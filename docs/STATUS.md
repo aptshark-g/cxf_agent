@@ -68,7 +68,7 @@ Mac 已验证 Pi 0.85.1 默认工具直连本地 xLAM。在四道目录题中，
 
 2026-11-25 Mac 同机 A→B 已有可复跑的原生流水线。E80 分开呈现上游生成、下游交接及首 token 后的耗时。当前核查本机调度和算子，局域网双机、四机及多轮并发待验。[分段实测](benchmarks/README.zh-CN.md#e80--同机双推理进程流水线)、[接入范围](adaptation-status.md#接入方式与验证范围)及[本轮功能核查](validation/pipeline-compute-audit-20261125.json)。
 
-2026-11-25 C SSE 审查支持按正文节奏自适应预填充。E79 复测 E78 三源并按实际提示 token 分档。[契约与复跑](design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](validation/adaptive-sse-review-20261125.json)及[长度图](benchmarks/figures/adaptive-sse-review.png)。
+独立入口已在一次真实 DeepSeek Flash SSE 请求期间驱动 Mac 的 C 审查进程。E79 用该次时序回放、匀速和突发源评估自适应预填充。常规 Agent HTTP 工具循环仍在收齐响应后派发。[契约与复跑](design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](validation/adaptive-sse-review-20261125.json)及[长度图](benchmarks/figures/adaptive-sse-review.png)。
 
 2026-11-25 Mac C 草稿完成本机 CPU／Metal 性能对照和分阶段验收。已知编辑边界时先算稳定块，停顿或回车补齐。跨后端输出差异与单后端复用正确性分别记录。[E77](evidence/native-draft-edits-20261125.json)及[分阶段验收](validation/native-draft-prefill-stages-20261125.json)。
 

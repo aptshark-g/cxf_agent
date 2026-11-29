@@ -6,25 +6,23 @@ The [tool handbook](docs/tools-manual.md) covers internal/wire names, purpose, a
 
 Tool-name compatibility: HTTP definitions and call history use portable names such as `fs_read`, `fs_edit` and `test_run`; legacy returned names such as `fs.read` remain accepted. Native definitions retain their canonical IDs. The [naming and deferred-loading contract](docs/design/tool-names-v1.md) specifies future loading boundaries and acceptance; discovery/loading is not implemented. This functional update does not upgrade historical performance results.
 
-E70 isolates sandbox application and launch-chain costs. Equivalent regex grouping reduces warm policy application9.860→5.242ms and helps new short tasks, but new C++ medians regress17.234/1.287ms, so default stays unchanged. All198 tasks and negative results are archived in the [report](docs/benchmarks/README.md).
-
-E69 separates provider, startup and tool variance with176 new tasks and identical-binary A/A controls. A numeric-loopback candidate saved0.264ms in provider time but regressed full CLI median by0.239ms, so it was rejected for default. E68 exit events and all security limits remain; [results and negatives](docs/benchmarks/README.md).
-
-E68 attributes the101ms regression and only changes avoidable EOF reaping wait (~11.004 ->1.129ms).88 new warm-file tasks pass; four cell medians improve0.148–9.780ms, with9/36 regressions retained. Cold-executable and allocator-observer negatives remain separate. Default strict JSON allocation/security unchanged; optional simdjson retained. Current archive:69 evidence files /38,859 main rows /47 figure pairs. [Results/scope](docs/benchmarks/README.md) · [Contract](docs/design/json-backends-v1.md).
-
-Default HTTP parsing now uses pure-C **yyjson** (E67): validate the complete response and all tool arguments before publishing; invalid responses dispatch no tools and leave output unchanged. Permissions/security remain. Normal/full ASan/UBSan each pass50/50 cases,181 assertions and40 actual CLI safety cases; full regression passes.8-call parsing4.905 ->1.175us; transient DOM, binary growth and E2E regressions remain, with no stable full-task speed claim. E67-stage archive:68 evidence files /38,771 main rows /46 figure pairs. [Contract](docs/design/json-backends-v1.md) · [Results](docs/benchmarks/README.md).
-
-New [same-load JSON comparison](docs/design/json-backends-v1.md) (E66): legacy27/50, simdjson/yyjson50/50 each in normal and ASan/UBSan tests.8-call parsing is about4.63 ->1.32us; small inputs have no universal gain and actual CLI has no stable causal speedup. The default parser is unchanged; its validation gaps and all regressions remain visible. C business adapters, no Go/HPC whole-library copy. E66-stage archive:67 evidence files /38,499 main rows /45 figure pairs; [full results](docs/benchmarks/README.md).
-
-New opt-in [bounded serial segments and suffix revision](docs/design/action-granularity-v1.md): `--segments` preserves confirmed prefixes, stops dependent suffixes and keeps trusted metadata receipts.138 normal/SAN assertions and13 normal/SAN CLI cases pass.12 DeepSeek Flash tasks are strict on6/6 versus off0/6; all formatting/retry failures remain and this is not general model accuracy.153 matched overhead blocks and97 API rounds are separate. [E65 results and limits](docs/benchmarks/README.md#e65--bounded-serial-segments-and-trusted-recovery-receipts). E65-stage archive:66 evidence files /37,443 main rows /44 figure pairs; no local model or KV changes.
-
 [简体中文](README.zh-CN.md) · [Results](docs/benchmarks/README.md) · [Design contracts](docs/design/README.md)
 
 A lightweight C agent runtime exploring closer coordination with **llama.cpp**: share canonical token prefixes, submit explicit context changes, and overlap local prefill with tool output.
 
 **Research prototype.** The tool execution loop and optional native backend work. Streaming prefill helps some sustained-output workloads; general end-to-end speedups, lower whole-process memory and autonomous coding quality have not been demonstrated. Experimental scheduling remains opt-in.
 
-For read-only self-prediction tests on another Windows machine, follow the [target-machine handoff](docs/self-speculation-handoff.md): use WSL2/CUDA, run functional acceptance first, then off/on comparisons. Native Windows and the target GPU remain unvalidated.
+## Streaming inference and distributed execution
+
+As an upstream agent generates text, the downstream model can apply its own template and tokenizer and prefill its local KV cache. It begins generating its answer after the complete input is confirmed.
+
+| Path | Entry point and evidence |
+| --- | --- |
+| DeepSeek Flash → Mac | A dedicated review driver receives text deltas over HTTPS/SSE and forwards them on arrival to C `draftctl --review-sse overlap`. In one live E78 request, the final commit reused 128 of 161 prompt tokens and evaluated the remaining 33. Paired latency measurements replay that capture at its observed cadence. E79 compares wait-all, fixed and adaptive prefill, including burst regressions. [Contract and reproduction](docs/design/hybrid-v1.md#云端正文流与本地审查) |
+| Windows Bonsai 27B → Mac | Run `/review tool-1.7b` in a configured service window. Separate mTLS connections carry text and control messages while the Mac prefills stable prefixes. E107 tested two-host replay. E108 tested live Windows generation and a wait-all replay of the same output. [TUI guide](docs/tui.md#windows-实时生成与-mac-审查) · [Two-host results](docs/benchmarks/METHODOLOGY.md#e108) |
+| Distributed tools and recovery | A Linux read worker serves remote reads over mTLS. Windows can seal an authorized file for analysis on the Mac. File and summary receipts are queried by original operation ID. On expiry of a single summary lease, one of two standby processes wins the next generation for reconciliation. An unresolved outcome stops dispatch. [Linux worker](docs/linux-worker.md) · [Summary lease](docs/design/distributed-control-v1.md#单笔汇总的心跳与租约) |
+
+The ordinary HTTP agent tool loop still receives and validates a complete response before dispatch. General provider SSE, physical KV transfer between machines, automatic node selection and general multi-session cluster scheduling remain open. A separate single-host, three-rank MPI/ULFM test rebuilds KV from confirmed history after inference-rank loss. [Design scope](docs/design/README.md) · [ULFM acceptance](docs/design/distributed-control-v1.md#单机-ulfm-验收)
 
 ## What is implemented
 
@@ -58,7 +56,7 @@ Three actual user-selected cloud DeepSeek Flash tasks pass exact-source checks: 
 
 ## Start with the tool loop
 
-Requirements: a POSIX environment, a C11 compiler, Make and Python 3.10+; model-free self-prediction tests also use C++17. The current OS-isolated test runner additionally requires the accepted macOS host-protection backend; other backends are pending. The validated host is macOS / Apple M5; native Windows and Windows/CUDA acceptance remain pending.
+The tool loop requires POSIX, a C11 compiler, Make and Python 3.10+. Model-free self-prediction tests also use C++17. Isolated test commands have been validated on macOS and in a Linux arm64 VM with cgroup v2 delegation. Windows native inference services and WSL2 controllers have separate acceptance records. [Isolation scope](docs/design/test-sandbox-portability.md) · [Platform coverage](docs/adaptation-status.md)
 
 ```sh
 make test
@@ -174,7 +172,7 @@ These are historical measured revisions, not a rerun of every current file. Sing
 
 ![Matched tool controls, including negative results](docs/benchmarks/figures/contention640-controls.svg)
 
-The archive contains **71 evidence files, 39,233 main raw records and 49 figures**. E64 adds capability-only auxiliary tasks without performance rows. E62/E63 add50 cloud rounds and60 serialization blocks, with20 task/30 tool auxiliary records separate. E59/E61 retain tool diagnostics; E60 records3 earlier cloud tasks separately. Inference performance remains tied to historical revisions. The [target-machine handoff](docs/self-speculation-handoff.md) covers later platform validation. Raw counts include warmups, metadata, correctness and prediction records; they are not independent latency samples. Reports separate functional acceptance, model failures, performance, historical observations and unvalidated claims. Gains from different experiments must not be added together.
+The full benchmark report ties measurements to their tested revisions and separates functional acceptance, model quality and performance. It preserves warmups, failures and regressions.
 
 [English results](docs/benchmarks/README.md) · [中文成果汇总](docs/benchmarks/README.zh-CN.md) · [Methodology](docs/benchmarks/METHODOLOGY.md) · [Validation matrix](docs/benchmarks/data/validation.csv)
 
@@ -182,7 +180,7 @@ The archive contains **71 evidence files, 39,233 main raw records and 49 figures
 
 `include/cxf/` and `src/` contain the C runtime and optional libllama adapter. `tests/` currently also hosts the CLI, tool implementations and native chat bridge; these have not been extracted into a separate application layer. `tools/` contains builders, acceptance runners and report generators. `docs/evidence/` holds immutable measured evidence.
 
-Near-term priorities are long-context memory accounting, fewer retained representations, stable task-level gains and larger-model validation on the target Windows machine. General multi-session scheduling, automatic local/cloud routing, cloud SSE, broader model templates and Windows/CUDA support remain unfinished. Scope and implemented subsets are tracked in the [design registry](docs/design/README.md).
+Further work includes long-context memory accounting, task-level latency and validation on additional hardware. The Windows read-only self-prediction experiment still needs acceptance on its target GPU. [Target-machine handoff](docs/self-speculation-handoff.md)
 
 ## Verify and prepare publication
 

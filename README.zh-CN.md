@@ -6,25 +6,23 @@
 
 工具名称兼容已补齐：HTTP 声明和历史调用使用 `fs_read`／`fs_edit`／`test_run` 等可移植名称，旧 `fs.read` 等返回调用继续兼容；Native 清单不变。新增 [名称与按需加载契约](docs/design/tool-names-v1.md)，按需发现／加载仅完成边界和验收设计，当前仍是固定清单。此轮为功能兼容更新，历史性能不升级。
 
-E70拆分main前启动：等价分组让策略应用9.860→5.242ms，新短任务有收益；新C++两轮仍慢17.234／1.287ms，因此默认不改。198任务及全部负结果归档，当前71证据／39,233主记录／49图。[报告](docs/benchmarks/README.zh-CN.md) · [设计](docs/design/test-sandbox-v1.md)。
-
-E69完成provider／启动／工具隔离：176新任务、A/A及观察器对照保留。数字回环候选使provider中位少0.264ms，完整任务反慢0.239ms、20/36回退，因此未进入默认；继续保持E68退出事件与安全限制。当前70证据／39,035主记录／48图。[结果与负例](docs/benchmarks/README.zh-CN.md) · [设计](docs/design/json-backends-v1.md)。
-
-E68已排查101ms回退：主要已知增量在工具跨度，补同负载诊断后只优化可避免的EOF回收等待（约11.004→1.129ms）。88个新暖文件任务通过，四格中位快0.148–9.780ms，仍有9/36回退，冷启动／分配观察负结果全部保留。默认JSON与安全权限不变，simdjson保留实验；当前69证据／38,859主记录／47图。[结果与范围](docs/benchmarks/README.zh-CN.md) · [设计](docs/design/json-backends-v1.md)。
-
-默认HTTP解析现已使用纯C **yyjson**（E67）：整份JSON及全部工具参数通过后才发布，非法响应不执行工具、失败不修改输出，原权限与安全限制保持。普通／ASan/UBSan各50/50、181断言、40真实CLI安全案例及完整回归通过。8工具解析4.905→1.175us；临时DOM、程序体积增长和端到端回退全部保留，尚无稳定整任务提速。E67阶段68证据／38,771主记录／46图。[现行设计](docs/design/json-backends-v1.md) · [完整成果](docs/benchmarks/README.zh-CN.md)。
-
-新增[JSON解析同负载对照](docs/design/json-backends-v1.md)（E66）：原C27/50、simdjson／yyjson各50/50（普通及ASan/UBSan）；8工具解析约4.63→1.32us，小输入无普适收益，完整CLI未证明稳定提速。默认解析器尚未替换，发现的完整校验缺口及全部回退均公开。业务适配为C，无Go／HPC整库复制。E66阶段67证据／38,499主记录／45图，详见[成果报告](docs/benchmarks/README.zh-CN.md)。
-
-新增可选[有界串行段与局部修订](docs/design/action-granularity-v1.md)：`--segments`保留成功前缀、失败后缀notrun，运行时维护可信元数据回执。138普通／SAN断言、各13CLI通过；12个DeepSeek Flash任务严格on6/6、off0/6（格式与失败负例全部保留，非通用能力分数）。153同负载开销block和97轮API分开记录；[E65成果与边界](docs/benchmarks/README.zh-CN.md#e65--有界串行段可信回执与局部修订)。E65阶段66证据／37,443主记录／44图，没有调用本地模型或新增KV优化。
-
 [English](README.md) · [测试成果](docs/benchmarks/README.zh-CN.md) · [设计契约](docs/design/README.md)
 
 一个用 C 实现的轻量 Agent 运行时，探索与 **llama.cpp** 更紧密的协调：共享规范 token 前缀、显式传递上下文变化，在工具输出过程中提前预填充。
 
 **当前是研究原型。** 工具执行闭环与可选原生后端已跑通；持续输出场景有局部收益，但尚未证明通用任务稳定提速、整体内存下降或可靠自主编程。调度实验保持显式可选。
 
-另一台 Windows 机器测试只读自预测时，先看[异机交接步骤](docs/self-speculation-handoff.md)：使用 WSL2/CUDA，先做功能验收，再跑开启／关闭对照；原生 Windows 和目标 GPU 尚待验收。
+## 哪些流水线已经跑通
+
+上游 Agent 生成正文时，下游用自己的模板和分词器提前预填充，KV 留在下游推理节点。完整正文确认后，下游才开始生成回答。
+
+| 路径 | 入口与验收范围 |
+| --- | --- |
+| DeepSeek Flash → Mac | 独立审查入口用 HTTPS 接收 SSE 正文增量，随到随送给 C `draftctl --review-sse overlap`。E78 的一次真实在线调用在最终提交时复用 161 个提示 token 中的 128 个，只需再算 33 个。延迟对照回放同一份到达时序。E79 对比收齐、固定和自适应预填充，覆盖突发流退化。[契约与复跑](docs/design/hybrid-v1.md#云端正文流与本地审查) |
+| Windows Bonsai 27B → Mac | 在已配置的服务窗口运行 `/review tool-1.7b`。正文与控制各走一条 mTLS 连接，Mac 对稳定前缀预填充。E107 是双机回放；E108 是 Windows 实时生成，再用同一份输出做收齐对照。[窗口用法](docs/tui.md#windows-实时生成与-mac-审查) · [双机结果](docs/benchmarks/METHODOLOGY.md#e108) |
+| 跨节点工具与恢复 | Linux 只读 worker 已经由 mTLS 跨机读取；Windows 可封存获准文件，Mac 取回分析。文件和汇总按原操作 ID 查回执。单笔汇总租约过期后，两个备用进程中只有一个取得下一世代的查账权，结果未知时停止。[Linux worker](docs/linux-worker.md) · [汇总租约](docs/design/distributed-control-v1.md#单笔汇总的心跳与租约) |
+
+普通 Agent 的 HTTP 工具循环仍整包接收并校验响应，再派发工具。通用提供者 SSE、跨机器传输物理 KV、自动选点和通用多会话集群调度仍待实现。同机 MPI／ULFM 另有三 rank 验收，推理 rank 掉线后可从已确认历史重建 KV。[设计范围](docs/design/README.md) · [ULFM 验收](docs/design/distributed-control-v1.md#单机-ulfm-验收)
 
 ## 已经实现什么
 
@@ -58,7 +56,7 @@ E64历史基线：底层支持一轮1–8动作，默认单工具是提示策略
 
 ## 先运行基本工具流程
 
-需要 POSIX 环境、C11 编译器、Make 与 Python 3.10+；无模型自预测测试另用 C++17。已验收主机是 macOS / Apple M5；原生 Windows 及 Windows/CUDA 尚未验收。
+工具循环需要 POSIX 环境、C11 编译器、Make 和 Python 3.10+，无模型自预测测试还使用 C++17。隔离的测试命令已在 macOS 和配置了 cgroup v2 委派的 Linux arm64 VM 验收。Windows 原生推理服务与 WSL2 控制器有单独的验收范围。[隔离范围](docs/design/test-sandbox-portability.md) · [平台适配](docs/adaptation-status.md)
 
 ```sh
 make test
@@ -174,7 +172,7 @@ python3 tools/build_agent_native.py \
 
 ![同负载控制与负结果](docs/benchmarks/figures/contention640-controls.svg)
 
-目前归档 **71 份证据、39,233 条主记录、49 张图**。E64新增能力附表，性能主记录不增；E62/E63新增50云轮次和60序列化block，20任务／30工具附表另列；E59／E61保留工具诊断，E60的3个早期真实云任务单列；推理性能仍对应历史版本。[异机交接步骤](docs/self-speculation-handoff.md)用于后续目标机器验证。主记录包括预热、元数据、正确性与预测样本，不能当成同等数量的独立性能样本。功能验收、模型失败、性能、历史读数与未验证项分开记录，不跨阶段累加收益。
+实验按测量版本归档。完整报告分别列出功能验收、模型能力与性能对照，保留预热、失败和负结果。
 
 [中文完整报告](docs/benchmarks/README.zh-CN.md) · [English results](docs/benchmarks/README.md) · [测试方法](docs/benchmarks/METHODOLOGY.md) · [验收矩阵](docs/benchmarks/data/validation.csv)
 
@@ -182,7 +180,7 @@ python3 tools/build_agent_native.py \
 
 `include/cxf/`、`src/` 是 C 运行时与可选 libllama 适配。`tests/` 当前也承载 CLI、工具实现与 Native 聊天桥，尚未抽成独立应用层。`tools/` 包含构建、验收和报告脚本；`docs/evidence/` 保存不可变的实测证据。
 
-下一步重点是长上下文的真实内存核算、减少保留表示、稳定的完整任务收益，以及目标 Windows 机器上的较大模型验证。通用多会话调度、自动端云路由、云端 SSE 接线、更多模板和 Windows/CUDA 仍未完成；设计范围和已实现切片见[设计入口](docs/design/README.md)。
+后续优先核查长上下文的真实内存、任务级延迟和不同硬件的适配。Windows 只读自预测实验仍需在目标 GPU 上单独验收。[异机交接步骤](docs/self-speculation-handoff.md)
 
 ## 校验与发布准备
 

@@ -26,13 +26,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 22479,
-      "sha256": "b6913a5085a33a2e0d9b36109d7e0f5aa253e2f46aab6428cbe0718c214a5b5b"
+      "bytes": 20758,
+      "sha256": "8c71f5d51f5f86c40666cf6ba114d2f4de846f364ae9657cc4da31afdfb6d880"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 19890,
-      "sha256": "e2f3b738df08d66200a1447680c0855b02e7d659f56d10cd46f0acbf1da6af71"
+      "bytes": 18349,
+      "sha256": "e8269a29df89b3c906f5c6a2f55020d16c4c781fb34b8984cb5a6342dc6aa887"
     },
     {
       "path": "agentctl.example.json",
@@ -56,13 +56,13 @@
     },
     {
       "path": "docs/STATUS.md",
-      "bytes": 209273,
-      "sha256": "c87dc7a272f3d9a2db67d6ae7110007d76caa2ae621b9a7c1e1e8c2f8c553ff2"
+      "bytes": 209380,
+      "sha256": "1e7ab6d516bdd0e8e781bf6621fabf547b0b812313966fa9e75437e42a3794c5"
     },
     {
       "path": "docs/adaptation-status.md",
-      "bytes": 83847,
-      "sha256": "b744ea1d7a3a2d7f4a48fec86a0d7278f0ad44cc00f6ad1de7e529930c92b0b5"
+      "bytes": 83954,
+      "sha256": "49495dc6a0d4bdcc2a454b8d46288a68003aa8841c7ead72b5fd7de863d33f81"
     },
     {
       "path": "docs/agent.md",
@@ -76,8 +76,8 @@
     },
     {
       "path": "docs/benchmarks/CHANGELOG.md",
-      "bytes": 117949,
-      "sha256": "0966239c18ae0cfc33ed22757730816084d51dfaef18211a5226ed87be15f25b"
+      "bytes": 118190,
+      "sha256": "11379f00869295a2b4ae36f7f20780c07c4637e0fcfc4918f1d3aaeb7ecae060"
     },
     {
       "path": "docs/benchmarks/MAINTENANCE.md",
@@ -2092,7 +2092,7 @@
     {
       "path": "docs/benchmarks/publication-manifest.json",
       "bytes": 161936,
-      "sha256": "871020c9964840ff42b433694dcea980f0e6c302861ab581f1fe220a2dcfd92b"
+      "sha256": "1d03320519e841671a2e26115e8a3bf935c14fc8613922f1d906a8adb12b2dac"
     },
     {
       "path": "docs/concurrency-snapshot-experiment.md",

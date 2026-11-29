@@ -66,7 +66,7 @@ Mac Native 窗口 `tool-1.7b` 已通过启动、执行任务和切回验收。Qw
 
 2026-11-25 Mac 同机两个 C 推理进程已跑通 A→B。E80 的逐次记录可分辨上游生成、交接和审查解码。该阶段只验同机。后续局域网回放和实时双机审查见 E107、E108；四机扇出和多轮并发仍待验收。[计算与优化验收](design/distributed-control-v1.md#本机计算与优化验收)、[分段实测](benchmarks/README.zh-CN.md#e80--同机双推理进程流水线)及[本轮功能核查](validation/pipeline-compute-audit-20261125.json)。
 
-2026-11-25 C SSE 审查支持按正文节奏自适应预填充。E79 复测 E78 三源并按实际提示 token 分档。[契约与复跑](design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](validation/adaptive-sse-review-20261125.json)及[长度图](benchmarks/figures/adaptive-sse-review.png)。
+独立入口已在一次真实 DeepSeek Flash SSE 请求期间驱动 Mac 的 C 审查进程。E79 用该次时序回放、匀速和突发源评估自适应预填充。常规 Agent HTTP 工具循环仍在收齐响应后派发。[契约与复跑](design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](validation/adaptive-sse-review-20261125.json)及[长度图](benchmarks/figures/adaptive-sse-review.png)。
 
 2026-11-25 本机 C draftctl 已复测 CPU、Metal 上的冷算、全文复用和补丁复用。规范 token 与 KV 归 C 引擎，终端经标准输入输出提交。E77 记录本机回车延迟和 KV 账目，E75/E76 为原型历史。[E77](evidence/native-draft-edits-20261125.json)及[分阶段验收](validation/native-draft-prefill-stages-20261125.json)。
 
