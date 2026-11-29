@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="920" height="365" preserveAspectRatio="xMinYMin meet" viewBox="0 0 920 365" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="920" height="365"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-365)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="920" height="365" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="24" y="329" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,658) scale(1,-1)">Bonsai 27B host checkpoint slots</text>
+			<text x="25" y="305" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,610) scale(1,-1)">Windows / RTX 3080 Laptop / 0 MiB host KV / same two tool turns</text>
+			<text x="25" y="260" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,520) scale(1,-1)">Engine memory in GiB</text>
+			<rect x="25" y="230" width="12" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,45%,48%); fill-rule: evenodd;"/>
+			<text x="42" y="230" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,460) scale(1,-1)">Peak working set</text>
+			<rect x="191" y="230" width="12" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(67%,34%,13%); fill-rule: evenodd;"/>
+			<text x="208" y="230" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,460) scale(1,-1)">Shared GPU after test</text>
+			<path d="M 110,58 L 110,212 Z" style="stroke: rgb(86%,89%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="107.22" y="46" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,92) scale(1,-1)">0</text>
+			<path d="M 215,58 L 215,212 Z" style="stroke: rgb(86%,89%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="212.22" y="46" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,92) scale(1,-1)">1</text>
+			<path d="M 320,58 L 320,212 Z" style="stroke: rgb(86%,89%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="317.22" y="46" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,92) scale(1,-1)">2</text>
+			<path d="M 425,58 L 425,212 Z" style="stroke: rgb(86%,89%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="422.22" y="46" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,92) scale(1,-1)">3</text>
+			<text x="25" y="188" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,376) scale(1,-1)">8 slots</text>
+			<rect x="110" y="192" width="260.3002166748047" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,45%,48%); fill-rule: evenodd;"/>
+			<text x="375.3002166748047" y="192" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,384) scale(1,-1)">2.479</text>
+			<rect x="110" y="176" width="127.353515625" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(67%,34%,13%); fill-rule: evenodd;"/>
+			<text x="242.353515625" y="176" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,352) scale(1,-1)">1.213</text>
+			<text x="25" y="137" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,274) scale(1,-1)">4 slots</text>
+			<rect x="110" y="141" width="200.0408935546875" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,45%,48%); fill-rule: evenodd;"/>
+			<text x="315.0408935546875" y="141" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,282) scale(1,-1)">1.905</text>
+			<rect x="110" y="125" width="67.060546875" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(67%,34%,13%); fill-rule: evenodd;"/>
+			<text x="182.060546875" y="125" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,250) scale(1,-1)">0.639</text>
+			<text x="25" y="86" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,172) scale(1,-1)">0 slots</text>
+			<rect x="110" y="90" width="146.14720344543457" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,45%,48%); fill-rule: evenodd;"/>
+			<text x="261.14720344543457" y="90" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,180) scale(1,-1)">1.392</text>
+			<rect x="110" y="74" width="6.767578125" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(67%,34%,13%); fill-rule: evenodd;"/>
+			<text x="121.767578125" y="74" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,148) scale(1,-1)">0.064</text>
+			<text x="482" y="260" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,520) scale(1,-1)">Zero-slot working set after the test</text>
+			<text x="482" y="224" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,448) scale(1,-1)">Executable images and libraries</text>
+			<text x="826.474" y="224" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,448) scale(1,-1)">237.9 MiB</text>
+			<text x="482" y="192" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,384) scale(1,-1)">Private allocations</text>
+			<text x="815.632" y="192" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,384) scale(1,-1)">1,090.2 MiB</text>
+			<text x="482" y="160" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,320) scale(1,-1)">Mapped allocations</text>
+			<text x="840.93" y="160" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,320) scale(1,-1)">0.3 MiB</text>
+			<text x="482" y="128" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,256) scale(1,-1)">Other</text>
+			<text x="840.93" y="128" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,256) scale(1,-1)">0.0 MiB</text>
+			<text x="482" y="77" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,154) scale(1,-1)">1,046.4 MiB checked against known tensor literals.</text>
+			<text x="25" y="17" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,34) scale(1,-1)">Left values average two independent starts per setting. The right panel comes from a separate run after both receipts.</text>
+		</g>
+	</g>
+</svg>

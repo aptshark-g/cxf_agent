@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-EXEC",
+  "date": "2026-11-19",
+  "platform": {
+    "os": "Debian GNU/Linux 13 in a disposable Docker Desktop Linux VM container",
+    "kernel": "7.0.12-linuxkit",
+    "arch": "aarch64",
+    "compiler": "GCC 14.2.0",
+    "landlock_abi": 8,
+    "cgroup": "v2 private delegation; cpu, memory and pids enabled",
+    "fixture": "No external network or workspace mount. A trusted container bootstrap mounts the private cgroup filesystem, and only the local synthetic HTTP fixture is used."
+  },
+  "validation": {
+    "linux_root": {
+      "passed": true,
+      "uid": 0,
+      "cases": [
+        "normal_files",
+        "default_network",
+        "failed_setup",
+        "refused_options",
+        "tree_normal",
+        "tree_failure",
+        "tree_timeout",
+        "tree_host_cancel",
+        "tree_host_killed",
+        "resource_pids",
+        "resource_memory",
+        "resource_cpu",
+        "resource_scratch"
+      ],
+      "binary_sha256": {
+        "agentctl": "ec909286b944bec68ca0cae7018eb380e23c8cad469ddde20877a69ea6e9d6c7",
+        "linux_sandbox_probe": "e67d78e571f40e0b6ea16981b563b625ca5317b08b16382bee73fce4b4e4810b"
+      }
+    },
+    "linux_delegated_user": {
+      "passed": true,
+      "uid": 65534,
+      "cases": [
+        "normal_files",
+        "default_network",
+        "failed_setup",
+        "refused_options",
+        "tree_normal",
+        "tree_failure",
+        "tree_timeout",
+        "tree_host_cancel",
+        "tree_host_killed",
+        "resource_pids",
+        "resource_memory",
+        "resource_cpu",
+        "resource_scratch"
+      ],
+      "binary_sha256": {
+        "agentctl": "ec909286b944bec68ca0cae7018eb380e23c8cad469ddde20877a69ea6e9d6c7",
+        "linux_sandbox_probe": "e67d78e571f40e0b6ea16981b563b625ca5317b08b16382bee73fce4b4e4810b"
+      }
+    },
+    "linux_targeted_sanitizers": {
+      "passed": true,
+      "uid": 65534,
+      "cases": [
+        "normal_files",
+        "default_network",
+        "failed_setup",
+        "refused_options",
+        "tree_normal",
+        "tree_failure",
+        "tree_timeout",
+        "tree_host_cancel",
+        "tree_host_killed",
+        "resource_pids",
+        "resource_memory",
+        "resource_cpu",
+        "resource_scratch"
+      ],
+      "binary_sha256": {
+        "agentctl": "63824d75269f527927076f6c5ebe11be8f381e6221b628ea87df40b11fab5dcf",
+        "linux_sandbox_probe": "e67d78e571f40e0b6ea16981b563b625ca5317b08b16382bee73fce4b4e4810b"
+      },
+      "instrumented_objects": [
+        "agent_sandbox",
+        "agent_basic",
+        "agent_policy"
+      ],
+      "sanitizers": [
+        "address",
+        "undefined"
+      ]
+    },
+    "macos_default_regression": {
+      "passed": true,
+      "command": "make -j4 test",
+      "os": "macOS 26.5.1 arm64",
+      "sandbox_c_checks": 561,
+      "seatbelt_suites": 15,
+      "binary_sha256": "2c1eedc7da29a653ce8cebc50797cfa1aea304fdbc56ea04b2aecc029251c337"
+    },
+    "x86_linux_compile": {
+      "passed": true,
+      "os": "Alpine 3.22, x86-64 compiler container",
+      "gcc": "14.2.0",
+      "binary_sha256": {
+        "agentctl": "e329b41951a2e1f9fb19a185a44bd38ebfd61632103fc0f06ce3eb89f66dcede",
+        "linux_sandbox_probe\n": "04620e12c61f6932487243d1dff90c57dc0fad81edd55c135cd6842c52a74637"
+      },
+      "scope": "Compilation. Kernel acceptance only on aarch64."
+    },
+    "linux_full_sanitizers": {
+      "passed": false,
+      "binary_sha256": {
+        "agentctl": "ee0ec2861ef5e75f7c6f9c21c694d0a2127666a79c2dceeabae470d566b2247d",
+        "linux_sandbox_probe": "e67d78e571f40e0b6ea16981b563b625ca5317b08b16382bee73fce4b4e4810b"
+      },
+      "reason": "GCC UBSan reports pre-existing AgentStore misalignment before tool execution: AgentStore contains a cache-line-aligned ring, while world allocates module state at minimum alignment.",
+      "diagnostic_source": "tests/agent.c and src/world.c"
+    }
+  },
+  "verified_kernel_budget": {
+    "cpu_max_us_per_period": [
+      100000,
+      100000
+    ],
+    "memory_max_bytes": 536870912,
+    "pids_max": 64,
+    "swap_max_bytes": 0,
+    "scratch_max_bytes": 67108864,
+    "observed": [
+      "CPU throttle counter",
+      "memory limit kills the job",
+      "fork denied at limit",
+      "scratch write ENOSPC"
+    ]
+  },
+  "development_findings": [
+    "Strict C11 Linux initially hid POSIX allocator/time declarations; the required source files now request POSIX declarations.",
+    "The first isolated shell ran but Debian cc was unresolved; exposing the system alternatives directory read-only restored C and C++ toolchain checks.",
+    "An initial targeted sanitizer link compiled the CLI translation units with sanitizer flags and rediscovered AgentStore alignment. The final targeted build links normally compiled CLI units with the three instrumented tool objects."
+  ],
+  "pending": [
+    "x86-64 runtime isolation and additional distro, bare-metal and kernel-policy combinations",
+    "WSL2, native Windows and gVisor backends",
+    "macOS full-process-tree and kernel resource quota enhancements",
+    "full Linux CLI sanitizer regression after the core alignment issue is fixed",
+    "MPI and ULFM implementation and fault-injection tests"
+  ],
+  "source_sha256": {
+    "Makefile": "4368e2337819aa807164bd8df990ade180e64c65fabffe63f65da96205d1c580",
+    "src/alloc.c": "fc2d8184d1ed60daae0b9f4ac90c35870525f7729b5a2120924c6847183677a3",
+    "src/world.c": "c9a4238083e5eaf34990b46c5a1d2a14374656e468519f5e54e58b6fc6268f2b",
+    "tests/agent.c": "cce19361844304bdc71bc97f41f833434c6ad41b52f4a5001e3665b030803153",
+    "tests/agent_basic.c": "b50119852297bbad983aef912f8601ec3013a877197cd41fe91bbbd9b18a0f9c",
+    "tests/agent_policy.c": "594ff65490d3c2f4d0df83f84b49ed891cd019d5bb5324fd69e4156c4e78aee3",
+    "tests/agent_policy.h": "40f8fd7fe7210b8afe656a9357e57f4266fd58a62e3798c6eb186ca1fb7f8a2f",
+    "tests/agent_sandbox.c": "42c69bd0f6ac9533703eaeb4f762d76bbb2f5ba5d435d51e6e9fa6f5984021c7",
+    "tests/agent_sandbox.h": "e17eb8dd1e563ab3910b7ec25e0f3a6be1d52682080142e8702a5520bc2b53f4",
+    "tests/agentctl.c": "97ab3539c6056342207e10d30d6b2135e77bd49d77d0fad09f0b780a3e3e7a53",
+    "tests/linux_sandbox_probe.c": "c1beb1e1d6860dc99a5036ede59fc2a41ca39734372c6b24f9615033c697bf1c",
+    "tests/test_linux_sandbox.py": "8a54818a770a75f50b7e12637bc3ab7009089b4707e761ba06ea0d26937c0685",
+    "tests/test_agentctl_repl.py": "09d9b2c3606413b64fc28af28c2a7cc6373bc82ec57c05acf338d8abff943da7",
+    "tests/test_segment_cli.py": "f351018dbc5e1ae3dcd96050623c3f702764d25e4f65e6043f537eed48ed25bd",
+    "tests/test_tool_names_cli.py": "7179e284748abfc33fe06f75dbae5fbd40e1919d8f762472ff44fff297106bd7"
+  },
+  "historical_evidence_unchanged": 71,
+  "performance_measurements": 0
+}

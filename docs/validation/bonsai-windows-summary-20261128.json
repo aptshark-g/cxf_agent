@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-28",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "hosts": [
+    "macOS arm64 TUI, controller and Native analyzer",
+    "Windows native SQLite executor and native CUDA Bonsai",
+    "Same Windows host, WSL2 scoped file executor"
+  ],
+  "cases": [
+    {
+      "fault": "after_windows_commit",
+      "original_task": "6e842fe72be16c9cd5bb6bdbc6e2f8a2-1",
+      "read_op": "9c64641ba64e11c09860bcebf2742f6a274e1aac8c162fc3d0216c3d39848065",
+      "analysis_op": "4edc6cd04c3df05d917dbd8920b8c6d79bb7989bfdbf1d7a2d35b3d5684c5427",
+      "summary_op": "16fa5486c7687c41c976276524e67879a2537ef986c50479f7009214efc7de70",
+      "windows_status_at_cut": "confirmed",
+      "mac_status_at_cut": "unknown",
+      "mac_status_after": "confirmed",
+      "confirmed_answer": "仓库现存32箱，低于安全库存40箱，缺口8箱，建议补货。",
+      "windows_committed_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+      "windows_inference_returned": true,
+      "windows_summary_runs": 1,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1,
+      "original_id_queries_during_fault_test": 1,
+      "primary_tool_selection_calls": 3,
+      "counts_before_lookup": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "counts_after_reopen": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "original_window_and_reopened_receipt_agree": true,
+      "delivered_bytes": 131,
+      "file_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+      "analysis_bytes": 436,
+      "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+      "tested_windows_worker_sha256": "8c8771c6bdeec7bb915614b450e4fe3fa2a10dd6f19c219c598e7d3e2a76301e",
+      "release_original_id_only_query": "confirmed",
+      "release_pending_controller_copy_model_trace_bytes": 0
+    },
+    {
+      "fault": "before_windows_commit",
+      "original_task": "a49a7c08cf9dd26d517d50be01151270-1",
+      "read_op": "e304f4d68c202d0f049b546390a288133726aa33ffc5369e830d54f6c48e1bc8",
+      "analysis_op": "2bdc43808e129696adbdefdedc9329785242d8a6d3b967812fe0e376746a00c0",
+      "summary_op": "fc41a9579d9ee61be41c1ede6a5c2dd35d0c8ea8fbccfe896c3d2a8ce5df1040",
+      "windows_status_at_cut": "unknown",
+      "mac_status_at_cut": "unknown",
+      "mac_status_after": "unknown",
+      "confirmed_answer": null,
+      "windows_committed_answer_sha256": null,
+      "windows_inference_returned": true,
+      "windows_summary_runs": 1,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1,
+      "original_id_queries_during_fault_test": 7,
+      "primary_tool_selection_calls": 3,
+      "counts_before_lookup": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "counts_after_reopen": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "original_window_and_reopened_receipt_agree": true,
+      "delivered_bytes": 131,
+      "file_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+      "analysis_bytes": 436,
+      "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+      "tested_windows_worker_sha256": "4bd1e69f608697e90079f307cae9ea860268834576002c85cceb8049c6122e77",
+      "release_original_id_only_query": "unknown",
+      "release_pending_controller_copy_model_trace_bytes": 0
+    }
+  ],
+  "method": [
+    "Both physically separate hosts used the same literal task in each independent case. Data routes were interrupted during local inference and restored before the one final call.",
+    "Windows observed its real loopback model request and response, then inspected its SQLite state via a separate connection. Mac terminated the dedicated OpenSSH execution channel before Windows wrote any reply bytes. A new stdio SSH invocation performed lookup by original summary ID.",
+    "The negative case interrupted the Windows worker after generation but before persisting the answer. The model witness cannot turn an unknown operation into a confirmed receipt.",
+    "File executor invocations and snapshot fetches came from the WSL2 witness. Local inference came from the Mac Native request and reply. Three original Bonsai tool-selection calls per task are separate from the one final Bonsai request.",
+    "The final release reader was rechecked on the original two Windows IDs. A private copy of each controller ledger containing the original pending intent used the ordinary TUI. Windows logged exactly one additional id request in each recheck and no model call. Original ledgers were preserved."
+  ],
+  "limits": [
+    "One independent task per controlled fault on this LAN. No throughput, latency, host power loss, or whole-network recovery claim.",
+    "Windows worker revisions at injection are recorded per case. Provisioning and read-only error handling were hardened during validation. Final-release checks reused the original ID and data without repeating inference.",
+    "The Windows ledger is scoped to deferred final synthesis. Normal tool-selection inference and legacy controller-only claims do not acquire retroactive Windows receipts."
+  ],
+  "release_source_sha256": {
+    "tools/windows_summary.py": "bc8c8dd7fa03a17c94f11421a85b4a802463581035cecebe16c796bf01133e3a",
+    "tools/node_window.py": "49f514c7b74a29d50a2b1dd9d8770393628d4432479ea862c68aaf7a4babbe05",
+    "tools/launch_tui.py": "edb5b072b94abd6aa580f737481b925e164aa2ef7ddd1b986f51b6f31fbc73ac",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tests/agentctl.c": "be191dbe48bb97e6d0c4015808919e4ee4d636e9c00d56a667509f9dbf2b95b7",
+    "tests/test_windows_summary.py": "44da783e7ee6b6e3f7e5f048bf1df63dd3d7d6942af7a05c8069674e07d80eea",
+    "tests/test_node_window.py": "5d5b10594b81e03fab61c986cfc03901c73f04781e3ea8745649bff3a9168b09",
+    "tests/test_node_window_disconnect.py": "dbbc5d01f1c18ffe2154210583119388e8edf276c06755dd458457b43a43c78f",
+    "tests/node_windows_receipt_live.py": "29911704c5dc47552b5552f00eb10eb411dda661902206f9cb15ad2e97d51c39",
+    "tests/windows_summary_witness.py": "10e2f23a3dd331f233b300537d334c66948ce482f6a26665bb789038edfcc144"
+  },
+  "mac_controller_binary_sha256": "24c66f6eb3cb3b9e28302074e328bd468d008a9cb247341e05fdc550cff90b1b",
+  "windows_wsl_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b"
+}

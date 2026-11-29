@@ -1,0 +1,449 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-24",
+  "platform": {
+    "hardware": "Apple M5",
+    "os": "macOS-26.5.1-arm64-arm-64bit",
+    "mpi": "mpirun (Open MPI) 5.0.9",
+    "pml": "ob1",
+    "model": "Qwen3-0.6B-Q8_0",
+    "llama_commit": "f1e44dcc11d8802d107bd7331a3d3fd3e6f57b93",
+    "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+    "gpu_layers": 99
+  },
+  "method": {
+    "launcher": "mpirun --with-ft ulfm --mca pml ob1 --bind-to none -n 3",
+    "fault": "One selected worker sends itself SIGKILL within a bounded, disposable job. Controller requires MPIX_ERR_PROC_FAILED before revoke, shrink and agreement.",
+    "tool": "Real fs.read under the existing read policy. Exclusive start/end witness files record whether each read actually ran and its result code. Controller never consults these files.",
+    "receipt": "Controller matches generation, task and operation and confirms complete replies once. Unknown is terminal for this attempt and blocks redispatch and late receipt acceptance.",
+    "inference": "When the inference rank dies, the surviving tool rank opens the same Native model and rebuilds two distinct histories from confirmed receipts. Each session matches all pre-fault canonical and three greedy token IDs. Tool loss retains the original Native owner."
+  },
+  "validation": {
+    "normal": {
+      "runtime": "mpirun (Open MPI) 5.0.9",
+      "platform": "macOS-26.5.1-arm64-arm-64bit",
+      "binary_sha256": "2e8b7d26fbd66c55adb6c98e509c490b275c24ea69c8dea09af36402ef90c8dc",
+      "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+      "gpu_layers": 99,
+      "disabled_rejected": true,
+      "repetitions": 3,
+      "cases": [
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 1,
+          "unknown": 1,
+          "resumed": 1,
+          "canonical_tokens": [
+            380,
+            0
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            0
+          ],
+          "case": "tool-before-read",
+          "repetition": 1,
+          "witnessed_reads": 1
+        },
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 1,
+          "unknown": 1,
+          "resumed": 1,
+          "canonical_tokens": [
+            380,
+            0
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            0
+          ],
+          "case": "tool-after-read",
+          "repetition": 1,
+          "witnessed_reads": 2
+        },
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 2,
+          "unknown": 0,
+          "resumed": 2,
+          "canonical_tokens": [
+            380,
+            380
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            7
+          ],
+          "case": "tool-after-receipt",
+          "repetition": 1,
+          "witnessed_reads": 2
+        },
+        {
+          "failed_rank": 1,
+          "survivors": [
+            0,
+            2
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 2,
+          "unknown": 0,
+          "resumed": 2,
+          "canonical_tokens": [
+            380,
+            380
+          ],
+          "replayed_prefill_tokens": [
+            380,
+            380
+          ],
+          "case": "inference",
+          "repetition": 1,
+          "witnessed_reads": 2
+        },
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 1,
+          "unknown": 1,
+          "resumed": 1,
+          "canonical_tokens": [
+            380,
+            0
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            0
+          ],
+          "case": "tool-before-read",
+          "repetition": 2,
+          "witnessed_reads": 1
+        },
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 1,
+          "unknown": 1,
+          "resumed": 1,
+          "canonical_tokens": [
+            380,
+            0
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            0
+          ],
+          "case": "tool-after-read",
+          "repetition": 2,
+          "witnessed_reads": 2
+        },
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 2,
+          "unknown": 0,
+          "resumed": 2,
+          "canonical_tokens": [
+            380,
+            380
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            7
+          ],
+          "case": "tool-after-receipt",
+          "repetition": 2,
+          "witnessed_reads": 2
+        },
+        {
+          "failed_rank": 1,
+          "survivors": [
+            0,
+            2
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 2,
+          "unknown": 0,
+          "resumed": 2,
+          "canonical_tokens": [
+            380,
+            380
+          ],
+          "replayed_prefill_tokens": [
+            380,
+            380
+          ],
+          "case": "inference",
+          "repetition": 2,
+          "witnessed_reads": 2
+        },
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 1,
+          "unknown": 1,
+          "resumed": 1,
+          "canonical_tokens": [
+            380,
+            0
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            0
+          ],
+          "case": "tool-before-read",
+          "repetition": 3,
+          "witnessed_reads": 1
+        },
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 1,
+          "unknown": 1,
+          "resumed": 1,
+          "canonical_tokens": [
+            380,
+            0
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            0
+          ],
+          "case": "tool-after-read",
+          "repetition": 3,
+          "witnessed_reads": 2
+        },
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 2,
+          "unknown": 0,
+          "resumed": 2,
+          "canonical_tokens": [
+            380,
+            380
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            7
+          ],
+          "case": "tool-after-receipt",
+          "repetition": 3,
+          "witnessed_reads": 2
+        },
+        {
+          "failed_rank": 1,
+          "survivors": [
+            0,
+            2
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 2,
+          "unknown": 0,
+          "resumed": 2,
+          "canonical_tokens": [
+            380,
+            380
+          ],
+          "replayed_prefill_tokens": [
+            380,
+            380
+          ],
+          "case": "inference",
+          "repetition": 3,
+          "witnessed_reads": 2
+        }
+      ]
+    },
+    "sanitizers": {
+      "runtime": "mpirun (Open MPI) 5.0.9",
+      "platform": "macOS-26.5.1-arm64-arm-64bit",
+      "binary_sha256": "2194dfff74f0a2c13d9eb4dda1b6148e02cdcde045f5620ab55d84ee3bdfdc09",
+      "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+      "gpu_layers": 99,
+      "disabled_rejected": true,
+      "repetitions": 1,
+      "cases": [
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 1,
+          "unknown": 1,
+          "resumed": 1,
+          "canonical_tokens": [
+            384,
+            0
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            0
+          ],
+          "case": "tool-before-read",
+          "repetition": 1,
+          "witnessed_reads": 1
+        },
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 1,
+          "unknown": 1,
+          "resumed": 1,
+          "canonical_tokens": [
+            384,
+            0
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            0
+          ],
+          "case": "tool-after-read",
+          "repetition": 1,
+          "witnessed_reads": 2
+        },
+        {
+          "failed_rank": 2,
+          "survivors": [
+            0,
+            1
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 2,
+          "unknown": 0,
+          "resumed": 2,
+          "canonical_tokens": [
+            384,
+            384
+          ],
+          "replayed_prefill_tokens": [
+            7,
+            7
+          ],
+          "case": "tool-after-receipt",
+          "repetition": 1,
+          "witnessed_reads": 2
+        },
+        {
+          "failed_rank": 1,
+          "survivors": [
+            0,
+            2
+          ],
+          "new_inference_rank": 1,
+          "epoch": 2,
+          "confirmed": 2,
+          "unknown": 0,
+          "resumed": 2,
+          "canonical_tokens": [
+            384,
+            384
+          ],
+          "replayed_prefill_tokens": [
+            384,
+            384
+          ],
+          "case": "inference",
+          "repetition": 1,
+          "witnessed_reads": 2
+        }
+      ]
+    },
+    "existing_mpi": {
+      "wrong_rank_count": true,
+      "forged_transcript_rejected": true,
+      "real_model_answer": true,
+      "real_model_tool_loop": true,
+      "failed_tool_skips_follow": true,
+      "greedy_parity": true,
+      "shared_checkpoint": true,
+      "resident_multiple_sessions": true
+    },
+    "default_regression": true,
+    "build_without_ulfm": true
+  },
+  "source_sha256": {
+    "tests/agent_mpi.cpp": "ee0834329d327de99f05e741d898c6a481cb865a21129ab5749a27f8af1636a2",
+    "tests/agent_native.cpp": "96676fad3c91aac73c9d0060857b981fdb3708654472396b31d21c6ac622dc94",
+    "tests/agent_native.h": "94b1ad201aa1e12bdafee466069fdef9d6651c52ff47cdc4d4ddd471512abcfc",
+    "tests/agent_basic.c": "b50119852297bbad983aef912f8601ec3013a877197cd41fe91bbbd9b18a0f9c",
+    "tests/agent_policy.c": "594ff65490d3c2f4d0df83f84b49ed891cd019d5bb5324fd69e4156c4e78aee3",
+    "src/llama.c": "10b8c969b7bf2cf4051df9fd00c4b5cb69286b1c3fde493a0de8252ca1c6a47e",
+    "tools/build_agent_native.py": "9937e56b2ed17be20fdb0b115ec90fbd0ae2b6f0aa629e6b4c35f2eacd323432",
+    "tools/test_mpi_ulfm.py": "bec135fff36451772b62f9c617f78385a0da1251c8ae40d8d91faf86d37d575e",
+    "tools/test_mpi_local.py": "d7e709ecd8d356b24dbf78fb2ce302c7913b5327ce2b7204d796ae12d10bc73f"
+  },
+  "limits": [
+    "One crash per job, same host, controller survives. The opt-in check is separate from the ordinary MPI entry.",
+    "Only existing reviewed sessions continue after shrink. New tool operations, persistent journals, controller loss, repeated faults and cross-host recovery are outside this run.",
+    "Tools in this run are read-only. Witness files verify execution count; no live writes or external side effects were exercised.",
+    "Counts of replayed context tokens verify reconstruction correctness. No new performance measurements; E71 retains its own measured revision."
+  ],
+  "archive_check": {
+    "unchanged_evidence_files": 72,
+    "unchanged_figure_files": 100,
+    "e71_sha256": "2a413c65abdff7ca08d8922b64748b64cd28faeadab69a8cfe2b8d01299bec42"
+  }
+}

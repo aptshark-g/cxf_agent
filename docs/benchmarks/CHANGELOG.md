@@ -1,5 +1,238 @@
 # 适配与成果变更记录
 
+2026-11-29 E109 固定 E107、E108 的原始正文，完成二模型、二提示、二题共八次审查。小模型加提示后能列数，但 E108 仍将四箱的 48 杯与两箱报数混比；Bonsai 两种提示均解出两箱 24 杯。全部自然结束。[逐题原文、答复和人工判读](data/warehouse-review-answers.md)
+
+2026-11-29 E108 双机 TUI 实时生成与同输出回放各 20 笔，起点至首 token p95 为 3.133 和 3.767 秒，整任务为 4.006 和 4.559 秒。32 与 256 上限都自然停在 27 token。E107 的原文复核至 61 token 仍答错。[实测与逐版复盘](METHODOLOGY.md#e108)
+
+2026-11-29 E107 在相同 Windows 正文回放与 Mac CPU 模型上交错测试 20 对。稳定组收齐至首 token 的 p95 从 2.456 秒降至 1.192 秒。正式任务正文期间共 239 次成功续租，最大往返 266.1 ms。两种断线均未提交最终推理，按原 ID 分别查得源端 unknown、confirmed。[逐笔数据](../evidence/lan-review-20261129.json) · [复盘入口](METHODOLOGY.md#e107)
+
+2026-11-29 E106 在同一 Windows 部署上交错测逐笔 worker、常驻 SSH 隧道、常驻直连 mTLS，三组整任务 p95 为 7.156、6.613、6.824 秒，检查点 p95 为 525.9、24.6、23.7 ms。两种常驻路径均由 Windows 拨回 Mac；原方向的临时 TCP 端口连接超时。常驻将同步成本大幅压低，本轮直连的整任务尾延迟高于隧道。[逐笔计时和连续传输](../evidence/resident-checkpoint-20261129.json) · [接管与缺失确认](../validation/resident-checkpoint-20261129.json)
+
+2026-11-28 E105 在同一局域网交错测三组各 20 笔任务，关闭备用、备用独立 SSH、备用仅复用检查点连接的 p95 分别为 6.575、7.404、6.976 秒。独立诊断见到 SSH 就绪中位数 202→6 ms，远端 worker 就绪 434→401 ms，SQLite 落账约 13–14 ms。短断线后主继续续租，到期的两名候选一胜一负。另测 Windows 已写检查点但确认丢失，Mac 只查原 ID，汇总推理为零。[E105 原始时序](../evidence/checkpoint-transport-20261128.json) · [故障验收](../validation/checkpoint-transport-20261128.json)
+
+2026-11-28 D-DIST 为单笔汇总增加可选心跳与租约。12 秒租约下业务链路短断 5.37 秒后续租成功，到期竞争的两个进程只有一个获得世代 2。E104 各 20 笔正式任务的 p95 从 6.368 秒变为 7.198 秒。预跑的租期回包版本不一致被拒绝，只查原 ID。 [故障证据](../validation/bonsai-summary-lease-20261128.json) · [逐笔耗时和预跑记录](../evidence/summary-lease-20261128.json)
+
+2026-11-28 D-DIST 新增可选的 Windows 汇总备用控制器，按操作同步检查点并在执行时校验世代。两次真实任务各有两个本机备用进程接管；已提交答复恢复，提交前中断保留未知。已提交组首次备用 CLI 入口接线失败，修好后使用原账本完成验收。[分阶段回执、故障记录与字节口径](../validation/bonsai-controller-standby-20261128.json)
+
+2026-11-28 D-DIST 补测 Windows 先回未知、原 worker 再提交。Mac 记下未知后才放行；原运行通道未返回正文。联网启动自动查账 0 次，手动按原 ID 取回已确认答复，禁网重启历史一条。各阶段文件读取、Mac 分析及 Bonsai 最终生成均为一次。[双机时序与计数](../validation/bonsai-windows-late-commit-20261128.json)
+
+2026-11-28 D-DIST 将已校验的 Windows 未知回执记入 Mac 账本。新版替代了每次启动都查一次的行为。真实双机先离线重启，恢复连接后自动查一次；第二次联网启动自动查询为零，手动按原 ID 查一次。文件读取和两端推理计数保持一致。[执行次数与逐阶段账本](../validation/bonsai-persist-peer-unknown-20261128.json)
+
+2026-11-28 D-DIST 双机补测 Windows 提交前退出、两端均为 `unknown`。同一窗口离线启动后重连，再联网重启一次；两次均按原 ID 查一次、收到未知即结束查询，未显示最终答复。文件读取、Mac 分析和 Bonsai 汇总各一次。[双端账本、线程退出与执行计数](../validation/bonsai-auto-reconnect-both-unknown-20261128.json)
+
+2026-11-28 D-DIST 为 Mac 已有意图、Windows 已提交的汇总补上重启自动对账。真实双机在 Mac 确认前中断，离线重启显示 `unknown`；恢复专用查账链路后，原窗口自动取回同一 ID 的答复。再次禁网重启时历史一条。Windows 实收一次 ID 查询，文件读取和两端推理计数无增长。[分阶段证据](../validation/bonsai-mac-auto-reconnect-summary-20261128.json)
+
+2026-11-28 D-DIST 将发起窗口名写入本机分析回执。Mac 已确认汇总、首屏显示前崩溃后，原窗口自动从本地账本恢复。两次禁网重启均在首个输入提示前显示同一答复和 ID，历史各一条；文件和模型计数保持一致。旧回执仍可显式查询。[逐次重启与双机计数](../validation/bonsai-mac-auto-offline-display-20261128.json)
+
+2026-11-28 D-DIST 已有本机账本的节点窗口可在连接后端前打开。双机实测在 Mac 已提交、答复尚未显示时终止控制器，重启的 `win-27b` 在禁网下按原汇总 ID 查询两次，历史保留一条。Windows 收到零次查账，文件读取与两端模型调用计数保持一致。[答复、断点和执行计数](../validation/bonsai-mac-offline-display-20261128.json)
+
+2026-11-28 D-DIST 在 Mac 已校验 Windows 答复、尚未写入确认回执时终止控制器。重启后的原窗口按汇总 ID 查回同一答复，再查命中本地账本；窗口历史只有一条，文件与推理计数保持一致。[双机断点与原 ID](../validation/bonsai-mac-summary-precommit-20261128.json)
+
+2026-11-28 D-DIST 补测在线汇总提交前退出。Bonsai 已返回，Windows worker 尚未提交答复即退出。原 TUI 自动按汇总 ID 查一次，重启后显式查一次，两端均为 `unknown`。Windows 文件读取、Mac 分析和 Bonsai 汇总各一次。[阶段计数与验收脚本退出码修正](../validation/bonsai-online-precommit-20261128.json)
+
+2026-11-28 D-DIST 将正常在线的最终答复接入双端账本。Mac 联网分析，Windows 提交答复后切断窗口的三条数据通道。重连后一次原 ID 查询找回同一句答复，原窗口可回看，文件与模型执行次数保持一致。[在线断点实测](../validation/bonsai-online-summary-20261128.json)
+
+2026-11-28 D-DIST 为恢复后的汇总增加 Windows 原生 SQLite 回执。Mac 未收到回复时，用同一汇总 ID 查回 Windows 已提交的库存结论。另一组在模型已返回、Windows 提交前中断，两端均保持未知。原窗口和重启复核都没有再次读取或推理。[实测与执行计数](../validation/bonsai-windows-summary-20261128.json)
+
+2026-11-28 D-DIST／D-TUI 增加断线后的最终汇总。Bonsai 在原窗口返回一句库存结论。另一个独立任务在真实回复返回后丢失确认，原窗口和重启复查都未重发。两组各读取、分析、汇总一次。[原 ID 与实测记录](../validation/bonsai-node-final-20261128.json)
+
+2026-11-28 D-DIST 补测同时断开文件与主模型转发、保留原 TUI 的情况。Mac 离线提交分析，Windows 最后一次汇总因网络中断失败。恢复后在原窗口对两个操作 ID 各查两次，读取和本地推理各执行一次。记录同时保留首轮验收脚本的跨进程时钟错误及原 ID 复核结果。[只断网验收](../validation/bonsai-node-link-only-20261128.json)
+
+2026-11-28 D-DIST 在物理双机切断两个节点窗口任务。Windows 快照提交后丢失的读取回执按原 ID 找回；Mac 模型已返回、控制器提交前退出的分析保持未知。查账前后执行计数相同。[断线验收](../validation/bonsai-node-disconnect-20261128.json)
+
+2026-11-28 D-DIST／D-TUI 新增节点工具窗口。验收分别记录 Bonsai 的真实工具选择、Mac Native 的分析、重启查账和本地故障注入。[双机验收](../validation/bonsai-node-window-20261128.json)
+
+2026-11-28 D-DIST 在 Mac 与 Windows WSL2 的局域网中完成双向文件交付，两端独立记录创建回执。核对了两个实际文件、原操作 ID 及回程证书。[双机验收](../validation/worker-operation-lan-20261128.json)
+
+2026-11-28 D-DIST／D-FILES 在 Mac 以独立进程验收交付文件回执。应答丢失时按原 ID 找回确认，发布后最终记账前中断时继续报告未知，两种情况均验证重启后没有重复写。[验收记录与源码摘要](../validation/worker-operation-receipts-20261128.json)
+
+2026-11-28 D-FILES 按重建目录的优先清单逐文件释放 292.09 MiB，保留原目录登记、恢复材料、运行时和验收结果。普通盘点仍将剩余文件列为保留。[清理回执与独立复核](../validation/mpi-priority-cleanup-20261128.json)
+
+2026-11-28 D-FILES 按已核查清单清理 2,016 个旧 MPI 占位文件。另对 918.38 MiB 重建目录做只读盘点，分别记录失败现场、探针和退役成功源码树后可恢复的文件。[清理回执与只读盘点](../validation/mpi-placeholder-cleanup-20261128.json)
+
+2026-11-28 D-DIST／D-FILES 用独立安装复跑同机 MPI 与 ULFM，按旧 Makefile 缺少依赖表时的实际修复结果核对 4,385 个文件，逐项清单仅作 dry-run。E71 容量成绩沿用原测版本。[复测与可回收范围](../validation/mpi-depfiles-dry-run-20261128.json)
+
+2026-11-28 D-FILES 增加持久清单、按路径查账和逐文件执行回执。Mac 首轮清理前后均核对恢复来源与范围外条目，单列目录占用与卷可用空间读数。[清理实测](../validation/file-manifest-cleanup-20261128.json)
+
+2026-11-28 D-FILES 在 Mac 验收目录级登记、共享引用、交付保护与进程异常退出后的只读查账，记录 build 的已分配块及仍打开旧文件的进程。以功能验收归档，沿用的性能实验保留原测版本。[盘点与回归](../validation/file-ownership-20261128.json)
+
+2026-11-27 归档 Windows Bonsai 2 27B 经 cxf 完成的 13 个默认任务、5 个停止提示对照和 3 个全文聊天对照。另记录开放评审的失败、NInfer 实返的未闭合工具调用，以及拆分读写与复议后的落盘结果。[验收与回执](../research/bonsai-agent-tasks-20261127.md)
+
+2026-11-27 补录 Windows 局域网端云设计讨论的 32 个新回执。两条 27B／Flash 混合链完成，保留 7B 的复议中止、同材料格式对照及三款模型的两轮图纸回应。[设计变化与验收](../research/session-affinity-hybrid-20261127.md)
+
+2026-11-27 同一份甲提案分别进行双向遮蔽与全共享讨论，归档 13 次 Flash 回执的可读视图，区分三条质疑中消解的部分与真正新增的决策。[讨论及原话](../research/session-affinity-two-way-20261127.md)
+
+2026-11-27 记录无会话 ID 的两组方案讨论，保留首次角色错认、复用初稿后的双向反例和双方签认边界。[研究记录](../research/session-affinity-design-20261127.md)
+
+2026-11-27 E103 冻结十份匿名会话和后续记录，在双人全共享与首轮分视图下检验开放预测。保留逐条回执摘要、同文异源反事实、独有预测与两份盲评的分歧。[结果与适用范围](README.zh-CN.md#e103--匿名会话续接与开放预测)
+
+2026-11-27 E102 在 DeepSeek Flash 上比较单人全证据、双人全共享和先遮后共享，另以完全相同初判只揭开证据。共八个冻结夹具、96 次真实请求，分别归档结论、长度截断、token 使用与云端延迟。[逐题结果](README.zh-CN.md#e102--云端多-agent-共享与遮蔽证据)
+
+2026-11-26 E101 在 Windows 用 0/4/8 槽完成 120 次约 4K 输入的跨会话切回，另以相同请求连续续聊核对额外重算。win-27b 选 0 槽，已从平时使用的启动脚本验证选值、实际回复和卸载。[逐次样本与默认值](README.zh-CN.md#e101--bonsai-长会话切换)
+
+2026-11-26 E100 在零 host KV 下比较 8、4、0 个主机检查点。三档按正反序分别重跑 E98，记录生效槽数、状态池、工作集和 WDDM 进程读数。另外用独立零槽进程核查两轮后的权重文件映射和可读驻留页中的已知张量片段。[结果和范围](README.zh-CN.md#e100--bonsai-主机检查点槽位)
+
+2026-11-26 E99 在 Windows 复用 E98 的两轮工具任务，对照三档 host KV 预算。正反序六次均通过。1024 MiB 相对零预算的工作集峰值增加 1.002 GiB，测试后共享 GPU 内存增加 1.000 GiB。原空档对应时段每次都有 123–124 个 WDDM 读数。探针引入额外驻留和跨进程时钟错位的预跑单独保留。[预算对照](README.zh-CN.md#e99--bonsai-的-host-kv-预算)
+
+2026-11-26 E98 在现有局域网上验收 Mac 控制器与 Windows Bonsai 2 27B 的跨轮工具协作。首轮改文件，切窗再回来后只提出测试请求。归档五次模型请求、两个配对回执、1,221 个加载至卸载前资源样本，以及卸载后的核对。初版评分器漏认带分隔换行的消息，按原包离线修正。[实测与局限](README.zh-CN.md#e98--bonsai-27b-跨轮改文件与测试)
+
+2026-11-26 D-TUI 新增同窗工具历史。记录真实 xLAM 修改文件和续轮测试、提示词失败样本、固定响应的跨窗口隔离与重复写拦截，以及写后供应商报错的恢复。另测 Windows 27B 单实例的两次稳态驻留和卸载后的整卡读数。[跨轮验收](../validation/window-tool-history-20261126.json) · [Windows 采样](../validation/bonsai-single-residency-20261126.json)
+
+2026-11-26 E97 由 DeepSeek Flash 实际完成读、写、回读，再提炼短技能。相同的 Mac xLAM 1B 在四组新文件和值上，无技能时写对 0/4；显式加载技能后写对且只答正确值 4/4，实际回读并严格通过 2/4。[逐题结果与技能](README.zh-CN.md#e97--从-deepseek-flash-示范中学习一个工作流)
+
+2026-11-26 E96 在 Mac 完成 48 个真实 xLAM 题次、13 个固定调用与标准功能回归。点名工具命中由 8/13 到 12/13，实际操作和状态达标从 0/13 到 1/13；两种提示的读写校验工作流都未完成。[逐工具与目录对照](README.zh-CN.md#e96--完整-cxf-工具与部署提示)
+
+2026-11-26 E95 以 E94 单文件示例为对照，只在示例加入 .md 条件和 archive.csv 干扰项。八个题次、29 次模型输入通过渲染核查。两道多文件题首次选对从 0/2 到 2/2，两组只答值均为 0/4。[完整结果和复跑差异](README.zh-CN.md#e95--按扩展名选文件)
+
+2026-11-26 E94 在同一台 Mac 上对照 xLAM 占位示例和真实的两轮调用示例，八个题次、35 次模型输入通过渲染核查。写明步骤的两题读对了路径，只给目标的两题选错文件，两组均无只答值的题次。[分项统计与轨迹](README.zh-CN.md#e94--xlam-原生提示中的真实调用示例)
+
+2026-11-26 E93 用同一 xLAM 成对重跑 E90 四题，原生说明与只追加一句路径用法各四题。完整路径读取均为 0/4；候选组两道目标题均改走搜索，一题选择了干扰值。[路径说明与阶段统计](README.zh-CN.md#e93--xlam-的一句路径用法)
+
+2026-11-26 E92 复现 E91 四个失败轮次。两次生成未声明的 ls 及顶层 dir，两次生成空数组；流式与非流式原文相同。另用同一 PEG 核对合法调用、独立的名称／参数错误、空数组和普通文本。[配对输出与证据](README.zh-CN.md#e92--pi-失败轮的-xlam-原始输出)
+
+2026-11-26 E91 在 Mac 实跑 Pi 0.85.1 默认工具和提示，与 E90 的 xLAM 原生说明基线配对。四题均未列出目标目录或形成最终正文，两次错误读取的回执均进入下一轮模型请求。[阶段统计与逐轮证据](README.zh-CN.md#e91--pi-与-cxf-使用同一-xlam)
+
+2026-11-26 E90 新增 xLAM 完整内置工具说明基线和两款模型的四种提示写法，共 36 个题次。原生基线四题都列目录并等到回执，四题都漏掉读取所需的父目录。若干写法取得实际目标文件读取，所有最终答复的精确通过数仍为零。另记录本地 Pi 源码的工具和提示配对。[图表与逐题数据](README.zh-CN.md#e90--原生工具说明与四种提示写法)
+
+2026-11-26 E89 在 E88 两款模型上完成 16 次系统提示配对试验。加入公开工具选择和等待回执的说明后，xLAM 实际派发由 0/4 到 2/4，Qwen Tool 由 4/4 到 2/4。两款在给步骤的两题中都看到了真实文件名，读取时都漏了父目录，严格通过仍为 0/4。[E89 逐题对照](README.zh-CN.md#e89--目录任务系统提示对照)
+
+2026-11-26 E88 新增 28 次 Mac 题次，另验收 xLAM 工具数组解析修正、真实回执进入下一轮以及 TUI 切换和卸载。xLAM 完成四次已知路径读取，给步骤和只给目标的目录任务均为零派发。Qwen Tool 完成一个未点名的已知路径任务。展示页分别列出 xLAM 推理与客户端进程的峰值。[E88 图表和逐题数据](README.zh-CN.md#e88--mac-上的-xlam-1b-与-qwen-tool)
+
+2026-11-26 E87 新增 28 次同规模原版／Tool 对照、14 次同模板控制和独立 TUI 验收。每项分别记录实际派发、整题结果和两种进程内存峰值，目录题核对每轮输入里的回执和随后派发的路径。原版 2/12、Tool 1/12 的整题通过分别来自点名和未点名的已知路径读取。验收后日常使用保留 Tool 窗口，原版归档供复跑。[图表与数据](README.zh-CN.md#e87--原版与-tool-版-qwen3-17b)
+
+2026-11-26 E86 对两个 Q3_K_M 实测 28 次，另验 Mac TUI 切窗。1.7B Tool 在 E85 已知路径的隐式读取中通过 1/2，给出目录步骤时能列出文件，但在同批中已猜错读路径；只给目标时两次均未读到目标。记录分轮派发、实际回执、两种进程内存峰值及同条件 0.6B 复测。[报告与图](README.zh-CN.md#e86--qwen3-tool-自主查找文件)
+
+2026-11-26 E85 记录 36 次 Mac Native Agent 任务，比较 Qwen3-0.6B 的 Q3_K_M、Q8_0 和替换同一聊天模板的 Q3 对照。明确命名读取时三组均取得真实回执，Q3 两次将 6 加 7 回答为 21，Q8 两次答 13。生成配置、实际动作、逐题通过条件和两种峰值内存独立归档。[报告与图](README.zh-CN.md#e85--qwen3-06b-工具调用)
+
+2026-11-26 E84 在 Mac 比较 Native 权重加载的 auto、mmap 与 none，310 个文件张量和 311 个后端引用逐项核验。三种方式共九次正式运行，输出 token 一致。新增 C 参数、Native 命令行及启动器设置，默认延续 libllama 的设备选择。E83 保留 Windows 独显的历史资源口径。[结果与图](README.zh-CN.md#e84--mac-metal-权重是否重复驻留)
+
+2026-11-26 启动器新增 SSH 连接已有模型服务。Mac 在两个 Windows 服务和本地 Native 间切换，七轮真实回复和逐条上下文均通过。打开前、三窗就绪和退出后的两组服务进程身份与专用显存相同。记录三次稳态采样，E83 的加载方式对照保留原版本和日期。[三窗验收](../validation/tui-attached-windows-20261126.json)
+
+2026-11-25 E83 Windows UI-TARS 7B Q8_0 加载方式对照。相同 16 层 GPU 配置下，首答后 mmap 的 GGUF 驻留映射为 7.00 GiB，关闭 mmap 后进程工作集减少 3.46 GiB，私有提交量上升。采样包括加载前、就绪和首答后，未测速度。[原始数据](../evidence/windows-model-memory-20261125.json)
+
+2026-11-25 Windows 局域网验收。Mac 服务窗口收到 RTX 3080 的真实回复，Windows 原生服务六组冷热生成 ID 一致。WSL2 的 cxf Native 六组提示与生成 ID 也与冷算一致，Mac 收到的 KV 计数逐项吻合。修复 Linux C11 构建的 POSIX 声明和进程测试的初始状态。[Windows 验收数据及复跑](../validation/windows-lan-editable-prefix-20261125.json)
+
+2026-11-25 原始 JSON 与逐条编辑共用消息草稿。Native 文本对话在完整检查点失配时逐 token 核对可保留的前缀。相同输入、尾部追加、修改开头／中段／尾部、删除尾部六组与冷算一致。本轮记录功能与 token 工作量，未复测历史延迟。[验收数据及复跑](../validation/tui-json-prefix-20261125.json)
+
+2026-11-25 空行回车进入内置上下文编辑器。Mac 伪终端验收中文多行粘贴、取消与确认发送，真实 GGUF 回复通过。外部 JSON 编辑移至 `/ctx external`。[功能验收](../validation/tui-context-editor-20261125.json)
+
+2026-11-25 启动器新增按窗口编辑的文本对话、恢复初始状态和命名快照。实际 GGUF 多轮追问、重开恢复、回环 HTTP 的逐消息核对及模拟 mTLS 网关通过。本轮记录功能与模型表现，之前的 KV 和性能读数仍对应原实测版本。[验收与复跑](../validation/tui-editable-context-20261125.json)
+
+2026-11-25 对 Finder 首答验收追加模型能力复核。Qwen3-0.6B 的同一句范围题在带工具时返回 `None`，去掉工具声明后给出十个范围内的整数。实际窗口回归新增明确格式的列数题和本轮用户输入快照检查。[原句、对照及限制](../validation/tui-native-replies-20261125.json)
+
+2026-11-25 新增双击启动器与可预加载的独立后端窗口。首轮 Finder 返回 `None.` 并显示 Metal 日志。修正本地聊天提示及输出后，重开命中构建缓存，实际回答“6加7等于13。”。新增窗口回归及模型验收，未新增性能实验。[功能记录](../validation/tui-launch-20261125.json)。
+
+2026-11-25 E82 复用 E81 二进制，完成 B 的 1／2／4 线程对照，432 次正式任务及 36 次预热全部匹配 E81。三档最差场景的关探针整任务 p95 为 15.49／10.48／11.64 秒。回环 mTLS 自适应组的 4 线程慢样本保留，第 20 个 token 的 decode 为 384.23 ms。此前的 [E81 归因](README.zh-CN.md#e81--审查首-token-之后的时间)仍可独立复核。[E82 图表及 CSV](README.zh-CN.md#e82--审查端-cpu-线程数)、[原始证据](../evidence/pipeline-threads-20261125.json)及[功能验收](../validation/pipeline-threads-20261125.json)。
+
+2026-11-25 新增纯 C 子进程所有权模块和 TUI `/runtime start/stop/attach`。按 MODEL_ID 启动 llama-server，健康检查后才注册，own／attach 生命周期分离；启动不自动切换，停止保护当前项，退出回收 own 而不停止外部服务。11 项进程检查、完整默认回归、真实 b10938 服务调用与回收、Native 构建内独立服务控制通过。功能验收不增加性能数据；分布式托管、restart、持久会话和 KV 迁移未实现。[契约](../tui.md#按名称托管本地服务已实现)。
+
+2026-11-25 新增纯 C 有界 GGUF 目录发现和 TUI `/models`、`/engines`。`/runtime use MODEL_ID` 使用发现路径和当前 llama.cpp 后端准备候选，重名禁用，失败保留旧 runtime。21 项目录检查、默认 REPL 回归及真实 b10938 按模型名加载通过；功能验收不新增性能数据，分布式节点发现未实现。
+
+2026-11-25 E81 沿用 E80 的 512 token 即发档，新增 144 次正式任务与 12 次预热。三策略、两传输、诊断开／关均与 E80 的提示与生成 token 相符。第 2–32 个 token 的全词表扫描平均 8.74 ms。最慢原生尾段 1.65 秒；同臂中等与最慢任务的 decode 主线程离 CPU 分别为 5.49 与 934.39 ms。E80 的 18.75 秒尾段未重现，调度优化仍待对照。[逐 token 图及整任务 p95](README.zh-CN.md#e81--审查首-token-之后的时间)、[原始记录](../evidence/pipeline-token-tail-20261125.json)及[功能验收](../validation/pipeline-token-tail-20261125.json)。
+
+2026-11-25 新增 `./cxf.sh native`：一条命令重建固定 b10938 Native、加载 GGUF 并进入现有 TUI，不启动 HTTP 服务。连续两次真实模型启动通过，第二次核对 `--llama-threads 2 --llama-max-tokens 32` 实际生效；仅功能验收，无新性能结论。
+
+2026-11-25 单机 runtime 控制面：新增纯 C 定长注册表、严格命名 HTTP／Native JSON profile、`/runtime` 和任务边界 `/runtime use`。HTTP 能力明确为 fallback，Native 继续直接 token／KV；候选打开失败保留旧 runtime，成功切走关闭旧 Native。63 项注册检查、完整默认回归、真实 b10938 构建／Native CLI 和两种损坏模型失败顺序通过。功能验收不增加性能编号；该阶段尚未实现进程托管，本轮 start／stop／attach 已完成并见上方记录，持久会话及分布式控制仍未实现。[契约](../tui.md#统一运行时控制面2026-11-25第一二阶段已实现)。
+
+2026-11-25 复核 E80，按同一观察端的逐次时间戳补出整条任务的三个区间，另列草稿与最终提交的原生预填充。原始性能样本沿用 E80 版本。当前构建另做功能核查及 arm64 反汇编检查。[分段表](README.zh-CN.md#e80--同机双推理进程流水线)、[计算与 SIMD 验收口径](../design/distributed-control-v1.md#本机计算与优化验收)及[功能记录](../validation/pipeline-compute-audit-20261125.json)。
+
+2026-11-25 E80 在同一 Mac 上完成两个 C 推理进程的流水线基线。Metal A 到 CPU B，管道与回环 mTLS 各轮换三种预填充策略。30 组正式对照的最终 token 一致。512 token 即发档直连自适应的交接 p95 由 1.64 秒降至 1.00 秒，整条任务 p95 由 9.40 秒升至 10.78 秒。回环固定组 24.94 秒的样本保留。[原始数据](../evidence/local-agent-pipeline-20261125.json)、[图](figures/local-agent-pipeline.png)及[验收](../validation/local-agent-pipeline-20261125.json)。
+
+2026-11-25 登记跨机 Agent 流式预填充为下一阶段。记录 FlashAgents 等研究以及双机、四机的对照和验收口径。本条为待实现设计。[D-DIST](../design/distributed-control-v1.md#跨机-agent-流式预填充)。
+
+2026-11-25 E79 端云审查按 SSE 到达节奏自适应预填充。E78 三源各 20 组，四个长度档各 12 组，合计 108 组三路输入和生成 token 一致。真实 DeepSeek 回放 SSE 收尾到首 token p95 为 80.4／20.0／21.2 ms（收齐／固定／自适应）。突发自适应曾提前提交的样本为 0/20。长度最大档为 1597 token。[原始数据](../evidence/adaptive-sse-review-20261125.json)、[长度图](figures/adaptive-sse-review.png)及[验收](../validation/adaptive-sse-review-20261125.json)。
+
+2026-11-25 E78 DeepSeek 流式生成与 C 本地审查。一次真实请求现场验证 prefill 与结束屏障，同一记录等速回放 20 对，与匀速、突发合成 SSE 各 20 对一起归档。60 对最终提示和生成 token 一致。真实回放 SSE 结束到本机首 token p95 由 83.8 降至 23.2 ms，审查输出结束 p95 由 2.763 降至 2.735 秒。突发负结果和 12 项 SSE 功能检查保留。[证据](../evidence/cloud-draft-review-20261125.json)及[功能验收](../validation/cloud-draft-review-20261125.json)。
+
+2026-11-25 E77 C 草稿在 Mac 本机顺序复测 CPU 与 Metal，使用 E76 同模型和五类编辑。每后端 120 组三路对照，组内的最终提示和生成 token 全部一致。尾部追加 p95 从冷算到补丁复用，CPU 546.2→36.3 ms，Metal 133.1→20.7 ms。跨后端保留 8 个 greedy 差异，基稿预填充单独归档。另核对打字期间稳定前缀、停顿补齐和转去编辑中段。[原始数据](../evidence/native-draft-edits-20261125.json)及[分阶段验收](../validation/native-draft-prefill-stages-20261125.json)。
+
+2026-11-25 本机草稿切入 C draftctl 和原生 cxf/libllama。CPU、Metal 及 ASan/UBSan 各通过五类编辑的冷算／全文／补丁 token 对照、八项协议核对和直接启动。本机终端已通过 C 子进程完成交互，既有 C 上下文回归也通过。保留 CPU Flash Attention 的 ASan 负例，草稿专用上下文改用常规注意力。E75/E76 留作原型数据。[原生验收](../validation/native-draft-20261125.json)。
+
+2026-11-25 E76 Mac 本地草稿增删改。Apple M5 CPU 4 线程运行原生 Qwen3 0.6B Q8_0。120 个三组对照的规范提示和全部生成 token 一致。尾部追加保留 320 个 KV 位置，中段替换保留 128 个，开头替换保留 0 个完整块内位置。分别保留尾部 BPE 合并、对齐重算和作废指标。补丁与同基稿的全文复用计算量一致，缩小编码后的更新体积。[复跑](../design/draft-prefill-v1.md)、[功能验收](../validation/local-draft-edits-20261125.json)及[E76](../evidence/local-draft-edits-20261125.json)。
+
+2026-11-25 E75 Mac→Windows 草稿稳定前缀。原生 Windows Qwen3 0.6B CPU 按 64 token 对齐。48 个输入的三组当轮生成 token 一致。冷算／整稿／稳定前缀对照的尾部改稿p95 2.62／1.82／1.40 秒，整稿到稳定前缀的每次作废量为 1→0 token。中段改稿p95 2.14／3.22／1.58 秒，整稿到稳定前缀的每次作废量为 169→0 token。保留可变分块的失败样本及历史生成核对。650 ms 停顿另做双机验收。[E75](../evidence/lan-draft-stable-prefix-20261125.json)、[功能验收](../validation/lan-draft-stable-prefix-20261125.json)及[复跑](../design/draft-prefill-v1.md)。
+
+2026-11-25 E74 Mac 到原生 Windows 的草稿预填充。通信使用局域网长连接和 mTLS，Windows 发起 TCP 并持有 Qwen3 0.6B CPU KV。正式 48 个配对的提示与全部生成 token 一致。尾部改稿的回车到首 token p95 为 2.60→1.88 秒，24 组中 23 组更快，每次作废 1 token。中段改稿 p95 为 2.83→2.89 秒，24 组中 4 组更快，每次作废 169 token。保留断线和先前引擎探针的结果，补样使用新编号。[E74](../evidence/lan-draft-prefill-20261125.json)、[功能验收](../validation/lan-draft-prefill-20261125.json)及[复跑](../design/draft-prefill-v1.md)。
+
+2026-11-24 Mac 通过既有局域网 SSH 接 Windows 回环上的 llama-server。LM Studio 已有 CUDA12 运行时和 Nemotron 4B GGUF，实际 `agentctl` 短提示得到 `42`。测试端口已核对关闭。本轮验收一条本地模型调用。[真实模型验收](../validation/mac-windows-llama-20261124.json)。
+
+2026-11-24 Mac 网关与 Windows WSL2 局域网直连验收。沿用现有远端复跑参数，省略 SOCKS5。Mac 以对端 LAN 地址见证三次探针，模拟上游仅收到一条授权请求。未新增真实模型或性能样本。[局域网验收](../validation/mac-windows-lan-mtls-20261124.json)。
+
+2026-11-24 WSL2 独立 Tailnet 直连补测。重启后保有原节点身份，Windows 原有测试转发保持关闭。实际 `agentctl` 直连 Linux mTLS 模拟网关，Linux 见证一条授权上游调用。同 CA 未授权及错误 SAN 均拒绝。新增远端复跑参数，Mac 和 WSL2 本地回归通过。未调用真实模型。[直连验收](../validation/wsl2-tailnet-direct-20261124.json)。
+
+2026-11-24 Windows 10 的 WSL2 控制器首轮验收。PowerShell 单命令启动模拟，Mac 和 WSL2 回归新 SOCKS5 选项。首轮实测使用 Windows SSH 回环转发经 Mac Tailnet 到 Linux，保留端到端 mTLS，记录一条授权请求以及证书和 SAN 拒绝。独立入网结果见后续直连补测。本轮无真实模型和性能采样。[首轮验收](../validation/wsl2-inference-gateway-20261124.json)。
+
+2026-11-24 单命令启动本地推理网关。Mac 验证真实 REPL，经双向 TLS 连接本地模拟上游，并核对隔离旧配置、拒绝权限过宽的 key 文件及退出回收。本轮无云模型请求或性能采样。[启动](../inference-gateway.md#本机一键启动)及[验收](../validation/inference-gateway-local-20261124.json)。
+
+2026-11-24 持钥推理网关实机验收。托管 Linux 网关接收同一 Tailnet 的 Mac 和同机 Linux 控制器请求，两台均通过 mTLS 且无需供应商 key。模拟上游只收到两条授权请求；另测同 CA 未授权、无证书、错误 SAN、外发拒绝及错误回显。真实 Flash 各跑一条短文本，保留 Linux 严格标记未匹配的结果。没有新增性能数据。[手册](../inference-gateway.md)及[验收](../validation/inference-gateway-20261124.json)。
+
+2026-11-24 E73 Mac 到托管 Linux 的 Tailnet 双机验收。首次 mTLS 换址查账 7.334 秒，仅留总计时。另跑 4 个热身和 12 个正式分段样本，故障操作各执行一次。冷备用组逐次握手和连接复用的端到端中位数为 4.03／2.45 秒。保留预启动备用监听有快有慢的配对结果。归档时核查了既有 73 份证据和 102 份图表的哈希。[功能验收](../validation/linux-worker-tailnet-20261124.json)、[E73](../evidence/linux-worker-failover-latency-20261124.json)及[复跑指南](../linux-worker.md#tailscale-双机复跑)。
+
+2026-11-24 E72 Linux worker 的 TLS 复用对照。两组各 400 次实测，均读取相同文件并写持久账本。逐次握手与复用的 p95 为 7.75／6.00 ms，保留 41 个复用更慢的配对位置及 80 次热身。独立功能验收模拟 DNS 换址，确认落账后断线只发原 ID 查账，未知时停止。数据范围为本机回环。[原始样本](../evidence/linux-worker-tls-20261124.json)及[功能验收](../validation/linux-worker-reconnect-20261124.json)。
+
+2026-11-24 Linux 只读 worker。macOS 控制器到 Debian arm64 Linux 容器通过 11 项功能验收，Native Qwen3 真实工具续轮及 x86-64 包内执行器冒烟分别记录。回执未知时终止原任务，已确认及处理中断的记录均经重启对账。新增只读部署工具清单，公开工具仍为 13 项并集。[功能验收](../validation/linux-worker-rpc-20261124.json)。
+
+2026-11-24 单机 ULFM 故障验收。Open MPI 5.0.9／ob1 的工具读取前、读取后未确认、确认后、推理 rank 掉线各通过普通构建 3 次和 ASan/UBSan 1 次。未知操作暂停，独立见证核对执行次数。推理丢失后从控制器历史重建两个会话，每会话 380–384 token，并与同一作业掉线前逐项比对规范 token 和 greedy 输出。常规 MPI 和默认回归通过，E71 性能证据保持原样。 [功能验收](../validation/mpi-ulfm-20261124.json)。
+
+2026-11-24 E71 同机 MPI 多会话。真实 Native 与 `fs.read` 三 rank 闭环通过。Metal 对照 90 批、645 个提交，固定 448 MiB KV 池，并按相同的 2048 MiB 推理 rank 峰值 RSS 及完整任务 p95≤2 秒筛选。冷／复用／共享最大合格批次 2／4／12。保留 CPU 试跑未达标、复用组 KV 耗尽和共享 16 档延迟超标。旧 71 份证据及图表原样保留。[契约](../design/distributed-control-v1.md)及[证据](../evidence/mpi-local-capacity-20261124.json)。
+
+2026-11-19 接入 Linux `test.run` 内核后端。arm64 Linux VM 的 root、普通委派用户及定向 ASan/UBSan 各通过 13 项内核验收。Linux x86-64 编译和 macOS 完整回归通过。全 CLI 的 Linux UBSan 确认既有模块状态对齐问题。记录包含负例、实测源码与二进制哈希。MPI 设计补充单机多进程和 ULFM 验收顺序。无新性能读数。[Linux 验收](../validation/linux-test-sandbox-20261119.json)及[分布式控制](../design/distributed-control-v1.md)。
+
+2026-11-19 修复模型调用范围。HTTP／Native 按实际公开工具清单整批准入，宿主保留 `agent.step`。10 个 HTTP CLI 案例在普通与 ASan/UBSan 构建均通过，覆盖先合法写入、后隐藏调用时的零派发及零副作用。默认回归、Native 14,357-token 和 6 个 Native CLI 用例通过。[验收记录](../validation/public-tool-dispatch-20261119.json)绑定实测源码与二进制。Linux 内核／gVisor 候选及 MPI／Slurm 分布式控制已登记为待实现设计，无新性能读数。[执行隔离](../design/test-sandbox-portability.md)及[分布式控制](../design/distributed-control-v1.md)。
+
+2026-11-19 安全边界核查。更新[手册](../tools-manual.md#安全边界)和[D-EXEC 跨平台设计](../design/test-sandbox-portability.md)。macOS 重跑445项策略C、561项隔离C、12组数据策略和15组OS安全回归通过。[功能记录](../validation/security-boundary-20261119.json)单列源码审查发现、已运行用例及未验收的平台。此轮无运行时改动、新性能读数或新实验编号。
+
+2026-11-16 文档整理：新增[统一工具手册](../tools-manual.md)，按实际/tools核对13工具、11部署配置、参数schema和示例；基础工具／维护页的旧阶段记录移到history，旧锚点保留。新增文档一致性与提醒边界测试、`make test-docs`。用户明确只要超过10天的读取时提醒，更新日和核查日分开记录，无定时任务。本轮不改运行时，旧证据／图表不变，无新模型或性能结果。
+
+2026-11-16 工具名称兼容：新增已挂载能力的可移植名称表，HTTP 声明／历史使用别名，旧名与新名返回调用均还原到内部ID；非法／重复／碰撞拒绝，未知名称不逆猜。Native清单不变。普通／SAN各84断言、各12真实CLI、14,357-token Native、实际Native清单及完整默认回归通过。[D-NAME](../design/tool-names-v1.md)冻结按需加载生效点、权限、版本、容量及验收矩阵，动态加载尚未实现。功能记录位于 `docs/validation/tool-names-20261116.json`，包含失败与源码哈希，不新增性能编号、主记录或图表，71份旧evidence原字节不变；未提交／推送。
+
+E70（2026-11-13）：继续拆main前45.989ms。132正式诊断＋42冷控制；普通简单命令已exec同PID，constructor到main约0.03ms不是完整dyld。实验同profile应用9.860ms／CPU9.288ms，等价72→6组降到5.242／4.712ms。新副本首次main约321–323ms、重复21–24ms，预核验／ad-hoc重签名均未消除，签名／VM／loader／调度未精确拆开；DYLD统计变量可见但无输出、短runnable计数负对保留。198新CLI任务通过：hash／scan四格完整中位快6.150／4.518／5.025／3.277ms（3/36回退），新固定target C++两轮反慢17.234／1.287ms（11/18回退、最差+194.853ms），因此分组仍仅实验，默认179份原运行时源码逐字节保持。普通／SAN各561 C、各15组OS，诊断启动器修复后15组OS、460路径差分及7诊断门禁通过；误接OFF及C++收尾日志竞态、4条中止样本和全部旧负结果保留。71证据／39,233主记录／49图，旧70证据／48图不改；无模型／Native／Windows复测或推送。
+
+
+E69（2026-11-13）：继续隔离旧+40.914ms，provider +17.379／工具 +12.468／父Popen +5.865／余项 +5.202ms；旧缺失边界不补造。144正式诊断（另72初测、8smoke）、36同负载观察器控制及176无插桩新任务分列。数字回环省名称解析候选使provider 34/36更快、中位−0.2635ms，但完整任务中位+0.2395ms、20/36回退、最差+9.699ms，未进入默认；原HTTP逐字节恢复E68，候选冻结为显式重建fixture。相同二进制A/A最差+14.370ms（工具+15.362ms）；诊断另见main前45.989ms／正文0.192ms，不能进一步冒称已区分签名、loader、IPC与纯调度。E68退出事件在新任务四格仍中位快11.556／8.278／11.128／12.350ms，9/36负对保留。普通／完整SAN各50/50、181断言、40CLI，新增数字／localhost协议和越界拒绝及最终默认完整回归通过。70证据／39,035主记录／48图；旧69证据／47图不改，无真实模型／Native／Windows复测或推送。
+
+
+## 2026-11-13 · E68 EOF退出等待、冷启动及分配归因
+
+E68（2026-11-13）：拆分旧+101.195ms，工具+76.633／provider+12.162／残差+12.400ms，缺失的历史分配／启动边界不补造。135诊断发现EOF轮询约11.004ms，已有事件路径约1.129ms；默认仅复用普通非tail事件回收，JSON仍为原heap，安全权限不变。528micro保留带计数／quiet控制，池差为亚微秒且未采纳。新复制程序首执行约307ms启动混杂单列；88新暖文件任务全通过，四格完整任务中位快9.780／6.282／0.148／7.315ms，9/36回退、最差+40.914ms保留。普通／SAN的50/50、181断言、各40CLI及新增默认EOF／超时／只执行一次测试和完整回归通过。simdjson仍为可选实验；两库均能一次解析后处理多字段，完整校验不放宽。当前69证据／38,859主记录／47图；旧68证据／46图原字节不改，无模型／Native／Windows复测或推送。
+
+先冻结D-JSON／D-EXEC，诊断生成私有翻译单元不改默认解析逻辑；保留malloc宏误改allocator成员的编译失败、链接最后diag/fault对象导致观察器未启用及对应旧资格试验失效。修正后用profile数量／live归零门禁重新验收。首轮264带分配观察micro与另264 quiet控制并存，不能把观察器删除算成malloc提速。原90冷复制诊断加45同inode复用，300ms启动间隙内机制未知，不能倒推原101ms。
+
+只有agent_basic普通非tail observed的event_reap由0切至原有2；真正waitpid确认、注册竞态有界回退、超时杀组／清理、输出与权限不变，显式output策略未改。新hash／scan按每轮任务复用输入／可执行文件inode，2预热＋9评价对，真实CLI及私有沙箱均新建；严格请求／结果／前缀相同。新结果只证明暖文件有限任务，保留冷启动及全部负对，JSON分配／模型性能不升级。源码、报告、CSV、新图与两份发布清单同步；未推送。
+
+## 2026-11-13 · E67 默认yyjson完整校验与错误恢复
+
+E67（2026-11-13）已将纯C yyjson接入默认HTTP解析：完整校验后整批发布，失败输出不变、无宽松回退，权限／敏感文件／网络／外发限制保持。普通与完整ASan/UBSan各50/50、181断言、40真实CLI安全案例通过；22个OOM点和REPL错误恢复覆盖。272正式block中单工具持平、8工具4.905→1.175us；临时DOM峰值单调用931B、8调用4,934B、48KB输入176,977B，返回后释放。132E2E任务通过但无稳定因果提速，+101.195ms回退保留；18独立CLI RSS任务、文件增长另列。当前68证据／38,771主记录／46图，旧67证据／45图不改；没有模型调用／Native复测／Windows验收或推送。
+
+先更新D-JSON，再将所有响应解析正本集中至agent_json.c。固定yyjson源码／头／MIT许可／UPSTREAM进入源码白名单，默认离线agentctl构建不引入C++；E66旧解析器冻结为历史fixture，禁止生产回退。make跟踪新增依赖；原Native两个入口补C源，未跑模型。动作先保留有界DOM视图，全部schema及总容量成功才编码；原始文本API仍只产生数据，辅助文本仍禁控制。HTTP标记truncated即拒绝、所有提前错误长度归零。
+
+纯C旧／新各15评价块均值，8形状／272行；短英文略慢、48KB临时DOM与程序体积增长都保留。132无包装E2E与18带system-time的RSS任务隔离；54评价配对包含+101.195ms段回退，无稳定端到端因果收益。旧证据／图和历史模型／Native版本均不升级；当前成果及源码清单重新生成，未推送。
+
+## 2026-11-13 · E66 JSON后端同负载对照
+
+E66 JSON对照（2026-11-13）：先写D-JSON，再实现原C／simdjson5.1.1／yyjson0.13.0实验适配；业务投影为C，无Go运行时或HPC整库复制，默认解析器未替换。普通及完整ASan/UBSan各50案例，原C27/50、候选各50/50；既有权限／编辑／段套件通过，新增原C协议门禁各2项失败（非法metadata仍触发授权追加）单列，默认完整校验缺口待修。1056正式block：8工具tight复用4.630→1.315／1.320us，单工具0.265→0.265／0.295us；参数解析16→8，simdjson另9次detach解析。内存／库内未知复制分列，保留cold回退和2112初测行。两整轮84真实CLI任务全通过、请求逐字节一致；毫秒波动掩盖微秒收益，无稳定因果端到端改善，+149.531ms长尾保留。建议下一阶段优先纯C yyjson安全收口，未迁移默认；67证据／38,499主记录／45图，旧66证据／44图原字节不改。没有模型调用、推理复测或推送。
+
+先冻结借用／padding／完整验证／失败零发布契约，再跑普通与全核心ASan/UBSan；正常99与SAN63个实际CLI案例中各2个原C协议负例保留，其余通过。make test通过，Windows未验收。simdjson48KB输入调用后堆增量347,200B，yyjson瞬时诊断峰值177,129B，不能混用；不同安全语义与逐对范围均展示。首轮owner计费混杂、另轮启动重叠、yyjson深度边界、编译／采集口径失败不删。离线报告新增CSV／图／provenance，补齐Nov4新增链接的成果白名单；通用回环桩URL与源码发布扫描口径对齐，真实服务及凭据仍排除。
+
+## 2026-11-04 · 原生 REPL 控制（功能验收）
+
+新增 `/native`、`/threads [N]`、`/max-tokens [N]`。线程调用 `cxf_llama_set_threads → llama_set_n_threads`，工具准备路径经既有 owner 队列；生成上限作用于下一任务，失败保留旧值。模型、KV context、batch、GPU layers 仍启动时固定，采样保持 greedy；HTTP 和非原生构建明确拒绝。
+
+固定 b10938 与 Qwen3-0.6B：14,357-token Native、模板／消息／脚本集成、真实 CLI 两次生成、owner 控制、非法参数及生成上限验收通过；完整 `make test` 通过。开发期原生编译发现 `ctl_parse_u32` 声明顺序错误，已补前置声明后重建通过；默认构建首次测试的预期诊断不符已修正，未放宽生产边界。成果检查仍停在 E16/E17 历史派生汇总的逐位浮点比较（差异约 1e-14），原始证据未改；不能宣称整包检查通过。本轮无新性能实验、模型能力分数、证据文件或图表，旧数据不改，未提交／推送。
+
+## 2026-11-02 · E65 串行段、可信回执与局部修订
+
+E65串行段（2026-11-02）：先冻结[D-ACT](../design/action-granularity-v1.md)再实现可选--segments／task.segment；可信元数据账本4,144B，成功前缀不重放、失败依赖notrun、只修未完成后缀，unknown停止。138普通／SAN断言、各13CLI、3计时归属和默认回归通过。DeepSeek Flash12任务／97API严格on6/6、off0/6，格式失败／重复追加／绕过尝试保留；不同提示及完成结果不能作通用能力或因果提速。153本地同负载block，真实读取额外中位0.56–24.39us/段；云协调0.023–1.103ms，原错误负残差与重放修正并存。66证据／37,443主记录／44图；旧65证据／43图不改，未调用本地模型／未复测Native／未推送。
+
+
+## 2026-11-02 · 失败恢复相关研究整理（无新实验）
+
+整理13组公开原始来源／22条链接：CodeAct、LLMCompiler、ReWOO、CodePlan、LangGraph、Temporal、AWS幂等实践、AgentDebug／AgentDebugX、Permission to Retry、Sagas／Microsoft补偿模式、MAST与Pi实现。明确阅读深度、近期预印本限制及Sagas全文抓取失败；总结恢复粒度、效果未确认窗口、操作身份、依赖失效、不可由模型回写的真实记录、语义失败与补偿边界。列出10类故障注入建议，均非已实现能力。资料在docs/research，D-ACT保持唯一契约；无新模型请求／性能样本，旧65证据／43图原字节不变，未推送。
+
+## 2026-11-02 · E64 动作粒度与失败续做审计
+
+先写D-ACT再测，不改生产执行器。6普通／6SAN机制证实多动作准入、错误位置、失败后缀继续及脚本重放／显式checkpoint差异。deepseek-v4-flash-0731共8任务／46API，严格0/8；独立batch=3，C修复2次通过替代算例，但6个文本输出任务漏LF；两次脚本重复前缀、一次改写audit。额外1次原始响应诊断args已无LF，回环字节控制保留LF；不修改字节合约追通过率。修正初采集器从标准化历史误读batch=1的问题，原值与原run保留，重放动作块纠正。外层回环拒绝、初夹具工具部署误读失败保留。65证据／37,290主记录／43图；不增加性能主样本或图，不跑Pi／Windows，不升级历史Native，未推送。
+
 ## 2026-11-02 · E59–E63 源码与成果同步
 
 按仓库所有者本轮授权，同步版本化多行编辑、云端逐轮观测、模型列与隐私整理；源码清单561文件，64证据／37,290主记录／43图。普通快进main，提交树必须逐文件匹配清单，不携带配置／实际API地址／key／私有日志／模型／运行时。保留模型名deepseek-v4-flash-0731和所有负结果；没有新增性能采样，旧未推送记录是同步前快照。

@@ -1,5 +1,23 @@
 # cxf agent
 
+**Quick start on Mac.** Double-click `cxf.command` in Finder, or run `./cxf.sh launch`. Choose a local GGUF, an existing model service, or an inference gateway. The launcher remembers your choice. Press Enter at an empty prompt to compose a message, edit the conversation, preview a request or save a snapshot. [Launcher guide](docs/tui.md#双击启动与后端窗口)
+
+The [tool handbook](docs/tools-manual.md) covers internal/wire names, purpose, arguments, examples, receipts and errors, checked against actual `/tools` output. The [maintenance protocol](docs/benchmarks/MAINTENANCE.md) separates current rules from history and records a nonblocking reminder when read more than ten days after review; no scheduled job is created.
+
+Tool-name compatibility: HTTP definitions and call history use portable names such as `fs_read`, `fs_edit` and `test_run`; legacy returned names such as `fs.read` remain accepted. Native definitions retain their canonical IDs. The [naming and deferred-loading contract](docs/design/tool-names-v1.md) specifies future loading boundaries and acceptance; discovery/loading is not implemented. This functional update does not upgrade historical performance results.
+
+E70 isolates sandbox application and launch-chain costs. Equivalent regex grouping reduces warm policy application9.860→5.242ms and helps new short tasks, but new C++ medians regress17.234/1.287ms, so default stays unchanged. All198 tasks and negative results are archived in the [report](docs/benchmarks/README.md).
+
+E69 separates provider, startup and tool variance with176 new tasks and identical-binary A/A controls. A numeric-loopback candidate saved0.264ms in provider time but regressed full CLI median by0.239ms, so it was rejected for default. E68 exit events and all security limits remain; [results and negatives](docs/benchmarks/README.md).
+
+E68 attributes the101ms regression and only changes avoidable EOF reaping wait (~11.004 ->1.129ms).88 new warm-file tasks pass; four cell medians improve0.148–9.780ms, with9/36 regressions retained. Cold-executable and allocator-observer negatives remain separate. Default strict JSON allocation/security unchanged; optional simdjson retained. Current archive:69 evidence files /38,859 main rows /47 figure pairs. [Results/scope](docs/benchmarks/README.md) · [Contract](docs/design/json-backends-v1.md).
+
+Default HTTP parsing now uses pure-C **yyjson** (E67): validate the complete response and all tool arguments before publishing; invalid responses dispatch no tools and leave output unchanged. Permissions/security remain. Normal/full ASan/UBSan each pass50/50 cases,181 assertions and40 actual CLI safety cases; full regression passes.8-call parsing4.905 ->1.175us; transient DOM, binary growth and E2E regressions remain, with no stable full-task speed claim. E67-stage archive:68 evidence files /38,771 main rows /46 figure pairs. [Contract](docs/design/json-backends-v1.md) · [Results](docs/benchmarks/README.md).
+
+New [same-load JSON comparison](docs/design/json-backends-v1.md) (E66): legacy27/50, simdjson/yyjson50/50 each in normal and ASan/UBSan tests.8-call parsing is about4.63 ->1.32us; small inputs have no universal gain and actual CLI has no stable causal speedup. The default parser is unchanged; its validation gaps and all regressions remain visible. C business adapters, no Go/HPC whole-library copy. E66-stage archive:67 evidence files /38,499 main rows /45 figure pairs; [full results](docs/benchmarks/README.md).
+
+New opt-in [bounded serial segments and suffix revision](docs/design/action-granularity-v1.md): `--segments` preserves confirmed prefixes, stops dependent suffixes and keeps trusted metadata receipts.138 normal/SAN assertions and13 normal/SAN CLI cases pass.12 DeepSeek Flash tasks are strict on6/6 versus off0/6; all formatting/retry failures remain and this is not general model accuracy.153 matched overhead blocks and97 API rounds are separate. [E65 results and limits](docs/benchmarks/README.md#e65--bounded-serial-segments-and-trusted-recovery-receipts). E65-stage archive:66 evidence files /37,443 main rows /44 figure pairs; no local model or KV changes.
+
 [简体中文](README.zh-CN.md) · [Results](docs/benchmarks/README.md) · [Design contracts](docs/design/README.md)
 
 A lightweight C agent runtime exploring closer coordination with **llama.cpp**: share canonical token prefixes, submit explicit context changes, and overlap local prefill with tool output.
@@ -21,6 +39,12 @@ For read-only self-prediction tests on another Windows machine, follow the [targ
 | Research adapters | Explicit KV save/restore, semantic-unit streaming, cost estimation and timing diagnostics |
 
 The adapters call upstream llama.cpp APIs; inference kernels are unchanged. Shared token storage does **not** mean every text representation disappears or physical KV allocation shrinks. Snapshot/eviction is an explicit experiment, not required for normal tool use. See the [adaptation inventory](docs/adaptation-status.md) for integration levels and pending work.
+
+## Action granularity and recovery audit (E64)
+
+Historical E64 baseline: The runtime accepts1–8 calls; the default one-tool policy is a prompt. Dependent serial short-circuiting, notrun, REWIND and automatic script resume were unimplemented. Eight real DeepSeek Flash tasks fail the strict full-task oracle: component arithmetic repairs succeed, while exact newlines and preserved-prefix requirements fail. See the [contract](docs/design/action-granularity-v1.md) and [all results](docs/benchmarks/README.md). E65 subsequently implements bounded serial short-circuiting and notrun; persistent and script-internal recovery remain outside its scope.
+
+Related work: [13 source groups on granularity and recovery](docs/research/action-recovery-20261102.md), with explicit evidence limits and proposed fault-injection checks. This research adds no runtime or performance results.
 
 ## Cloud request observations (E62/E63)
 
@@ -60,7 +84,7 @@ Enable writes and a fixed test command explicitly:
   --test-write /path/to/workspace --test-command 'DEVELOPER_DIR=/Library/Developer/CommandLineTools make test' --rounds 16
 ```
 
-`test.run` executes the launcher's fixed command. The CLI defaults to a minimal child environment; `--test-env inherit` explicitly restores environment inheritance. On macOS, OS isolation defaults to workspace reads, private temporary writes and no network; other platforms fail closed until a backend is available. `--test-write DIR` is independent from file-tool `--write`. Fixed commands that need external data or networking require explicit grants. REPL inputs currently create independent tasks; finite request/tool buffers suit small files and short tasks.
+`test.run` uses the launcher's fixed command with a minimal child environment. The example above uses macOS-specific grants. Linux requires `--test-cgroup DIR` and runs from a read-only workspace copy. Write build output to `$TMPDIR`. See the [tool handbook](docs/tools-manual.md#testrun).
 
 ## Use the optional local text helper
 
@@ -82,7 +106,7 @@ Configured credentials, common token/private-key patterns and known base64/hex r
 
 ## Isolate test commands
 
-`test.run` now defaults to macOS Seatbelt: workspace content read-only, a fresh private temporary directory writable, network denied for the command and descendants, and inherited file descriptors closed. Protected names and active configs/trace stay denied. Repeated `--test-read DIR` / `--test-write DIR` grants extend directories; `--test-net allow` independently permits networking. `--test-isolation off` explicitly removes OS restrictions. Unsupported backends or setup failures never fall back silently. Linux/Windows backends remain pending; this is not a VM or resource-exhaustion boundary.
+On macOS, Seatbelt denies network by default and supports explicit deployment grants. On Linux, the kernel backend uses namespaces, Landlock, seccomp and delegated cgroup v2 for network denial, process-tree cleanup and resource limits. Setup failures refuse the command. Run the project's own isolation suites from the host with the required delegation. [Deployment and limits](docs/design/test-sandbox-portability.md#linux-轻量后端).
 
 E53 passes542 C checks and12 OS-security suites under sanitizers, plus the prior12 policy /8 foundation suites and Native14K/Stream/output acceptance. A localhost-filter candidate admitted a local non-loopback interface and was removed; only deny/allow ship. Run this repository's own nested sandbox/network tests directly on the host; deployment commands do not automatically receive those privileges.
 
@@ -150,7 +174,7 @@ These are historical measured revisions, not a rerun of every current file. Sing
 
 ![Matched tool controls, including negative results](docs/benchmarks/figures/contention640-controls.svg)
 
-The archive contains **64 evidence files, 37,290 main raw records and 43 figures**. E62/E63 add50 cloud rounds and60 serialization blocks, with20 task/30 tool auxiliary records separate. E59/E61 retain tool diagnostics; E60 records3 earlier cloud tasks separately. Inference performance remains tied to historical revisions. The [target-machine handoff](docs/self-speculation-handoff.md) covers later platform validation. Raw counts include warmups, metadata, correctness and prediction records; they are not independent latency samples. Reports separate functional acceptance, model failures, performance, historical observations and unvalidated claims. Gains from different experiments must not be added together.
+The archive contains **71 evidence files, 39,233 main raw records and 49 figures**. E64 adds capability-only auxiliary tasks without performance rows. E62/E63 add50 cloud rounds and60 serialization blocks, with20 task/30 tool auxiliary records separate. E59/E61 retain tool diagnostics; E60 records3 earlier cloud tasks separately. Inference performance remains tied to historical revisions. The [target-machine handoff](docs/self-speculation-handoff.md) covers later platform validation. Raw counts include warmups, metadata, correctness and prediction records; they are not independent latency samples. Reports separate functional acceptance, model failures, performance, historical observations and unvalidated claims. Gains from different experiments must not be added together.
 
 [English results](docs/benchmarks/README.md) · [中文成果汇总](docs/benchmarks/README.zh-CN.md) · [Methodology](docs/benchmarks/METHODOLOGY.md) · [Validation matrix](docs/benchmarks/data/validation.csv)
 

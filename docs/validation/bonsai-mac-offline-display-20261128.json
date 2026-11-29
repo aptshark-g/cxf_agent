@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-28",
+  "case": "mac-committed-offline-display",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "window": "win-27b",
+  "task": "34dbecf24f7e90780ef84af8611aac39-1",
+  "read_op": "27c121d609abff8414633ba791bc4d436503a5f13788d10bb01380ef152a89d0",
+  "analysis_op": "112803d2b7323fff9391ee62e800af72daa562f2a06e83931687a6df3fc2ab96",
+  "summary_op": "dab77c756de6b759469cc2ceeb2aea5a6e3ad08ae9d4d0d1da105515bfe7bddf",
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "states_before_crash": {
+    "mac": "confirmed",
+    "windows": "confirmed"
+  },
+  "mac_exit_signal": 9,
+  "mac_after_restart": "confirmed",
+  "answer": "仓库现存32箱，低于安全库存40箱，缺口8箱，建议补货。",
+  "mac_received_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+  "mac_committed_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+  "windows_events": [
+    {
+      "event": "request",
+      "action": "run",
+      "op": "dab77c756de6b759469cc2ceeb2aea5a6e3ad08ae9d4d0d1da105515bfe7bddf"
+    },
+    {
+      "event": "model_request",
+      "op": "dab77c756de6b759469cc2ceeb2aea5a6e3ad08ae9d4d0d1da105515bfe7bddf",
+      "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f"
+    },
+    {
+      "event": "model_reply",
+      "op": "dab77c756de6b759469cc2ceeb2aea5a6e3ad08ae9d4d0d1da105515bfe7bddf",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    },
+    {
+      "event": "before_output",
+      "op": "dab77c756de6b759469cc2ceeb2aea5a6e3ad08ae9d4d0d1da105515bfe7bddf",
+      "status": "confirmed",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    }
+  ],
+  "stages": {
+    "before_crash": {
+      "windows_lists": 1,
+      "windows_reads": 1,
+      "snapshot_fetches": 1,
+      "mac_native_requests": 1,
+      "mac_native_replies": 1
+    },
+    "after_recovery": {
+      "windows_lists": 1,
+      "windows_reads": 1,
+      "snapshot_fetches": 1,
+      "mac_native_requests": 1,
+      "mac_native_replies": 1
+    }
+  },
+  "primary_selection_calls": 3,
+  "explicit_summary_lookups": 2,
+  "windows_id_queries": 0,
+  "history_entries": 1,
+  "file_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+  "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+  "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b",
+  "boundary": "before_mac_display",
+  "answer_visible_before_crash": false,
+  "network_denial_errno": 1,
+  "offline_activity": [
+    {
+      "event": "start"
+    },
+    {
+      "event": "end"
+    }
+  ],
+  "mac_receipts_unchanged": true,
+  "mac_predisplay_witness": {
+    "event": "before_mac_display",
+    "op": "dab77c756de6b759469cc2ceeb2aea5a6e3ad08ae9d4d0d1da105515bfe7bddf",
+    "mac_status": "confirmed",
+    "parent_op": "112803d2b7323fff9391ee62e800af72daa562f2a06e83931687a6df3fc2ab96",
+    "received_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+    "receipt_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+  },
+  "analysis_online": true,
+  "method": [
+    "One task in win-27b across two physical LAN hosts. Windows Bonsai selected the tools and generated the final reply, WSL2 listed and read the file, and Mac Native analyzed the delivered snapshot.",
+    "The Windows worker independently read its committed summary. At the Mac final display entry, before history insertion or terminal output, an independent SQLite reader saw the confirmed answer. The test matched the answer digests, checked the first transcript and killed the isolated controller process group with SIGKILL.",
+    "The restarted TUI and its children ran under a macOS Seatbelt profile denying all network operations. A separate control using the same profile received EPERM connecting to the live Windows file forward. The restarted process recorded socket connection and subprocess attempts.",
+    "The original authorized win-27b window issued two exact summary-ID queries and displayed its history. The same answer was returned twice, with one final entry in history. A separate measurement channel compared both node journals before and after recovery."
+  ],
+  "limits": [
+    "One process crash with intact Mac storage, the original window configuration and certificate material. Windows remained powered for independent evidence collection. The network denial applied to the restarted TUI process tree.",
+    "Window history is rebuilt by an explicit receipt lookup. This run validates recovery of one committed summary."
+  ],
+  "source_sha256": {
+    "tools/launch_tui.py": "ececaa42c8302ce838bfd752dbb00ab84e9a09500dd90309a2e67e74612c802c",
+    "tools/node_window.py": "cc6cf6b0db3d13541f32295225229136c7f1f405f74fa292a708ecd256414165",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tools/windows_summary.py": "bc8c8dd7fa03a17c94f11421a85b4a802463581035cecebe16c796bf01133e3a",
+    "tests/agentctl.c": "670242dedb9317ef6b682a5073b51da8c44a016e2264665cdb94b89302314f40",
+    "tests/test_node_window_disconnect.py": "135d5d7d3c0b00e69a0b73e2ba089439fa070a384d23468d51a050893b3da8b6",
+    "tests/windows_summary_witness.py": "5088ccf8ff098b101c126400d71d7535ce4cb2939e698a4759038680b39c35ef",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/node_windows_receipt_live.py": "29911704c5dc47552b5552f00eb10eb411dda661902206f9cb15ad2e97d51c39"
+  },
+  "mac_controller_binary_sha256": "ab827588ee003077497b6a1d90babf0362b2219d6a436b4ece5775483fbf87dc",
+  "mac_native_binary_sha256": "fd8cf4eae46e6003ab83077b776f5a76436cc9597150073379f72c726a18940b"
+}

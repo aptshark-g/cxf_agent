@@ -16,7 +16,7 @@ static unsigned checks;
 int main(void){
     regex_t rx[128];unsigned count=agent_policy_sensitive_patterns();CHECK(count<128);
     for(unsigned i=0;i<count;i++){char s[512];CHECK(agent_policy_sensitive_regex(i,s,sizeof s));CHECK(!regcomp(&rx[i],s,REG_EXTENDED|REG_NOSUB));}
-    const char *bad[]={".env",".env.example","dir/.ENV.LOCAL","server.pem","key","keys.yml","secret.txt","credentials.ini","ID_RSA.pub",".ssh/a",".git/config","agentctl.json","a.local.json",".workbuddy/config"};
+    const char *bad[]={".env",".env.example","dir/.ENV.LOCAL","server.pem","key","keys.yml","secret.txt","credentials.ini","ID_RSA.pub",".ssh/a",".git/config","agentctl.json","a.local.json",".workbuddy/config","state/.cxf-ownership/window.lease"};
     const char *good[]={"ordinary.c","monkey.txt","keyboard.c","agentctl.example.json","dir/keynote.txt"};
     for(unsigned i=0;i<sizeof bad/sizeof bad[0];i++){bool hit=false;for(unsigned n=0;n<count;n++)if(!regexec(&rx[n],bad[i],0,NULL,0))hit=true;CHECK(hit);}
     for(unsigned i=0;i<sizeof good/sizeof good[0];i++)for(unsigned n=0;n<count;n++)CHECK(regexec(&rx[n],good[i],0,NULL,0)!=0);

@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "contract": "D-DIST",
+  "kind": "functional",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "platforms": [
+    "macOS arm64 TUI and Native analyzer",
+    "Windows native CUDA primary model",
+    "Windows WSL2 scoped file worker"
+  ],
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "cases": [
+    {
+      "task": "c3f88aa7f1fafe84c0d224cbc1528103-1",
+      "read_op": "a3a977f756e20afc6dd0698f0bee60912694f5012969621db6b31d28fb095a87",
+      "analysis_op": "27f0ae6a1c2c9f0c3181261a41e239f7ac3db92f12d4a7783d231525ff6a0e4b",
+      "summary_op": "07afe26d9a9bbce83b763e8858710bd4d3d9438b71c60cb7abf130a4f98275bd",
+      "summary_parent_analysis": "27f0ae6a1c2c9f0c3181261a41e239f7ac3db92f12d4a7783d231525ff6a0e4b",
+      "offline_analysis_status": "confirmed",
+      "initial_final_dispatch": "not_sent",
+      "summary_status": "confirmed",
+      "final_answer": "仓库现存32箱，低于安全库存40箱，缺口8箱，建议补货。",
+      "source_bytes": 131,
+      "source_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+      "analysis_bytes": 436,
+      "summary_input_analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+      "input_fields": [
+        "analysis",
+        "analysis_op"
+      ],
+      "model_selected_actions": [
+        [
+          "fs.list",
+          "windows"
+        ],
+        [
+          "fs.read",
+          "windows/inventory-1adf541d4438.md"
+        ],
+        [
+          "llm.local",
+          "mac/inventory-1adf541d4438.md"
+        ]
+      ],
+      "primary_tool_round_rc": [
+        0,
+        0,
+        0
+      ],
+      "before_lookup_counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "after_lookup_counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "windows_final_requests": 1,
+      "windows_final_replies_observed": 1,
+      "same_window_resume_again": 2,
+      "restarted_window_resume_again": 1,
+      "restarted_receipt_matches": true,
+      "window_displayed_answer": true,
+      "offline_file_and_model_routes_closed": true
+    },
+    {
+      "task": "d983d54ef857d03228d541b10e9657c0-1",
+      "read_op": "58de0f03d2da49729d958e594ccb83bfc7802e5cb71ba5202b377ef20754495b",
+      "analysis_op": "2d00f1c9078239f037cba138e3d47f692215f896dff5937f712b3ac226d5850b",
+      "summary_op": "01b14b17aad24121a63d16aed0cf17c78c984e53ea14ff48db12615d7adf68bb",
+      "summary_parent_analysis": "2d00f1c9078239f037cba138e3d47f692215f896dff5937f712b3ac226d5850b",
+      "offline_analysis_status": "confirmed",
+      "initial_final_dispatch": "not_sent",
+      "summary_status": "unknown",
+      "final_answer": null,
+      "source_bytes": 131,
+      "source_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+      "analysis_bytes": 436,
+      "summary_input_analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+      "input_fields": [
+        "analysis",
+        "analysis_op"
+      ],
+      "model_selected_actions": [
+        [
+          "fs.list",
+          "windows"
+        ],
+        [
+          "fs.read",
+          "windows/inventory-1adf541d4438.md"
+        ],
+        [
+          "llm.local",
+          "mac/inventory-1adf541d4438.md"
+        ]
+      ],
+      "primary_tool_round_rc": [
+        0,
+        0,
+        0
+      ],
+      "before_lookup_counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "after_lookup_counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "windows_final_requests": 1,
+      "windows_final_replies_observed": 1,
+      "same_window_resume_again": 2,
+      "restarted_window_resume_again": 1,
+      "restarted_receipt_matches": true,
+      "window_displayed_answer": false,
+      "offline_file_and_model_routes_closed": true
+    }
+  ],
+  "observations": [
+    "Each case submitted the literal user task once. The original TUI polled only model readiness before sending one tool-free final request, with the original analysis ID and body.",
+    "In the loss case the observer consumed the real Windows reply then interrupted delivery before the host ledger commit. The private witness cannot confirm a result for the application.",
+    "The final receipt is authoritative on the controller. Remote source queries use the Windows file ledger. No equivalent of a Windows provider-side idempotency API was assumed."
+  ],
+  "limits": [
+    "Two individual runs, no latency or accuracy estimate. Private file and model routes were interrupted. Power loss and a host-wide LAN outage were not tested.",
+    "A previously untracked online completion with an ambiguous outcome is ineligible. A restarted TUI only resumes by explicit original ID."
+  ],
+  "source_sha256": {
+    "tools/node_window.py": "23ccb48bb3223344288a4132ad7b55a4ab0ac6d339af60a4466f9460e198b47a",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tools/launch_tui.py": "64b6e65f3a980d66674a0d99c81265fff54d8fc60812c0976fa589a51290860d",
+    "tools/ssh_service.py": "5c773df97bc17ebf86d9cf7be775978d942cfd7992d406c44e403360e303778a",
+    "tests/agentctl.c": "397bd0a1e511daea1850ea0f2f8a56ab593e992167c77b922222a8670fc47e5d",
+    "tests/test_node_window.py": "0db963da7a21397c392fba3bb4a84d7ac09e7bdfe7ab7a25fa49107abff9bf68",
+    "tests/test_node_window_disconnect.py": "4cbeb282173940861d1f06bce61a1114050a9c3845e274c4f37983f2153309b7",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/test_launch_tui.py": "bdc97ffd41f9da89b572da895aa2adc7b33de322915831bf9af2824ad0fed3d5"
+  },
+  "controller_sha256": "7ec6da06fa9fbc7286ead75827f3b83e43c9c31a1760d59c9e32faffac9755fb",
+  "wsl_worker_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b"
+}

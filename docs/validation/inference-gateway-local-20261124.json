@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-24",
+  "platform": "macOS 26.5.1 arm64, Python 3.9.6",
+  "source_sha256": {
+    "cxf.sh": "cf7ab81880f27d33bb9f8973e8bf553a137e4c9927ed624174398f7c977cf4c9",
+    "tools/inference_gateway.py": "aaa790cf31b6bef3007b4f3ebfe1ee3d74f5f1e8018ecdd30159a7ac21ab821a",
+    "tools/run_inference_gateway.py": "7573c5e582cb7b0d3cbd314fada27af44c83e84e75888572dd710df8acb5eb3c",
+    "tests/test_inference_gateway.py": "af3c2b4d16b39be584b0aa435116ee6dfc2e17adced8ab9e3182f76cd8b742df"
+  },
+  "validation": {
+    "one_command_mock_repl": true,
+    "existing_config_and_key_env_isolated": true,
+    "normal_exit_and_sigterm_cleaned": true,
+    "unsafe_key_file_stops_startup": true,
+    "existing_gateway_regression": true
+  },
+  "limits": [
+    "The one-command regression used a local mock and issued zero real model requests.",
+    "The earlier DeepSeek and two-host results cover the standalone gateway before the launcher changes."
+  ]
+}

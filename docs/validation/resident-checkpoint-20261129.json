@@ -1,0 +1,49 @@
+{
+  "verified_on": "2026-11-29",
+  "failover": {
+    "case": "resident-fault",
+    "question": "去 Windows 找一份文件，交给 Mac 分析",
+    "short_offline_ms": 5359.02,
+    "short_election": "waiting",
+    "renewals": 2,
+    "ttl_seconds": 12,
+    "epoch": 2,
+    "elapsed_since_last_renewal_ms": 12953.0,
+    "contenders": 2,
+    "owners": 1,
+    "losers": 1,
+    "admissions": 1,
+    "counts": {
+      "windows_lists": 1,
+      "windows_reads": 1,
+      "snapshot_fetches": 1,
+      "mac_native_requests": 1,
+      "mac_native_replies": 1
+    },
+    "windows_summary_model_requests": 1,
+    "planner_calls": 3,
+    "mac_before": "unknown",
+    "mac_after": "confirmed",
+    "lookup_by_original_id": true,
+    "op": "8c28308f4c484b6370757f55a3cd9208eb49ac1b2062dee7c9436857ef3b5964",
+    "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+  },
+  "lost_checkpoint_ack": {
+    "case": "resident-lost",
+    "op": "5e5e2e53a40460004f92ea7dfb1d627a511480ec804a4226d1ff09c5ac494648",
+    "counts": {
+      "windows_lists": 1,
+      "windows_reads": 1,
+      "snapshot_fetches": 1,
+      "mac_native_requests": 1,
+      "mac_native_replies": 1
+    },
+    "requests": [
+      "sync",
+      "id"
+    ],
+    "checkpoint_committed": true,
+    "mac_status": "unknown",
+    "windows_summary_requests": 0
+  }
+}

@@ -28,6 +28,57 @@ static void prepare(AgentNative *p, AgentLlmCfg *cfg, const char *log) {
     OK(agent_native_prepare(p, cfg, log, (uint32_t)strlen(log)));
     native_chat_reference(p, cfg, log, (uint32_t)strlen(log));
 }
+static void test_window_receipts(AgentNative *p, AgentLlmCfg cfg) {
+    AgentConvoView previous[] = {
+        {.kind=AGENT_CONVO_USER,.text="edit note",.text_len=9},
+        {.kind=AGENT_CONVO_CALL,.call_id=1,.name="fs.write_apply",.name_len=14,
+         .args="note.txt\nBLUE",.args_len=13},
+        {.kind=AGENT_CONVO_TOOL,.call_id=1,.text="wrote 4\n",.text_len=8},
+        {.kind=AGENT_CONVO_ASSISTANT,.text="updated",.text_len=7}
+    };
+    cfg.scope=AGENT_SCOPE_LOCAL;
+    cfg.history=previous;
+    cfg.history_count=4;
+    OK(agent_native_reset(p));
+    prepare(p,&cfg,"test that file");
+    prepare(p,&cfg,"test that file\n#call test.run 0\n\n#result test.run 2B\nOK\n");
+    cfg.scope=AGENT_SCOPE_CLOUD;
+    assert(agent_native_prepare(p,&cfg,"next",4)==CXF_ERR_RANGE);
+    OK(agent_native_reset(p));
+    puts("PASS window tool history: native cold/warm template, call ids and egress");
+}
+static void test_checkpoint_fork(AgentNative *parent, AgentLlmCfg *cfg) {
+    OK(agent_native_reset(parent));
+    AgentNative *child = NULL;
+    assert(agent_native_fork_checkpoint(parent, &child) == CXF_ERR_EMPTY && !child);
+    const char prefix[] = "Shared context. What is the answer?\n";
+    prepare(parent, cfg, prefix);
+    cxf_llama_session parent_session, child_session;
+    cxf_llama *engine = agent_native_engine(parent, &parent_session);
+    cxf_llama_view before, after;
+    OK(cxf_llama_session_view(engine, parent_session, &before));
+    OK(agent_native_fork_checkpoint(parent, &child));
+    assert(agent_native_engine(child, &child_session) == engine);
+    prepare(child, cfg, prefix);
+    AgentNativeStats stats;
+    agent_native_stats(child, &stats);
+    assert(stats.reused_prefix_tokens > 0);
+    OK(cxf_llama_session_view(engine, child_session, &after));
+    int32_t child_token, parent_token;
+    OK(cxf_llama_greedy(engine, child_session, after.revision, &child_token));
+    OK(cxf_llama_greedy(engine, parent_session, before.revision, &parent_token));
+    assert(child_token == parent_token);
+    prepare(child, cfg, "Different context.\n");
+    agent_native_stats(child, &stats);
+    assert(stats.rebuilds == 1);
+    OK(cxf_llama_session_view(engine, parent_session, &after));
+    assert(before.revision == after.revision && before.committed == after.committed &&
+           before.evaluated == after.evaluated);
+    agent_native_close(child);
+    OK(agent_native_reset(parent));
+    puts("PASS checkpoint fork: exact warm tokens, modified-prefix rebuild and independent parent");
+}
+
 static void test_boundaries(AgentNative *p, AgentLlmCfg *cfg) {
     const char first[] = "Read the file.\n";
     const char second[] = "Read the file.\n#call fs.read 4\na.c\n\n#result fs.read 7B\nhello\n\n\n";
@@ -191,12 +242,71 @@ static void test_tools(AgentNative *p, AgentLlmCfg *cfg) {
     puts("PASS scripted integration: real native prefill -> tool parser -> read -> failing test -> write -> passing test -> read -> DONE");
 }
 
+/* Includes the rendered prompt and all committed generated IDs (EOS is not committed). */
+static uint32_t chat_ids(AgentNative *p, AgentLlmCfg *cfg, int32_t *ids, uint32_t cap,
+                         AgentNativeStats *stats) {
+    char raw[4096], reply[4096]; uint32_t written;
+    OK(agent_native_chat_messages(p,cfg,raw,sizeof raw,reply,sizeof reply,&written));
+    cxf_llama_session session;
+    cxf_llama *engine = agent_native_engine(p,&session);
+    cxf_llama_view view;
+    OK(cxf_llama_session_view(engine,session,&view));
+    assert(written && view.committed <= cap && view.committed == view.evaluated);
+    OK(cxf_llama_read(engine,session,0,ids,view.committed));
+    agent_native_stats(p,stats);
+    return view.committed;
+}
+
+static void test_editable_prefix(AgentNative *p) {
+    AgentLlmCfg cfg = {0};
+    strcpy(cfg.model,"native-qwen3");
+    cfg.scope = AGENT_SCOPE_LOCAL;
+#define TEXT_MESSAGE(role, literal) {role, literal, sizeof(literal)-1}
+    const AgentTextMessage base[] = {
+        TEXT_MESSAGE("system","Answer briefly."), TEXT_MESSAGE("user","What is 2+2?"),
+        TEXT_MESSAGE("assistant","4"), TEXT_MESSAGE("user","What is 6+7?"),
+        TEXT_MESSAGE("assistant","13"), TEXT_MESSAGE("user","What is 3+5?")
+    };
+#undef TEXT_MESSAGE
+    const struct { const char *name; uint32_t count, index; const char *replacement; } cases[] = {
+        {"same",4,0,NULL}, {"append",6,0,NULL}, {"system",4,0,"Reply briefly."},
+        {"middle",4,1,"What is 2+3?"}, {"tail",4,3,"What is 6+8?"}, {"shorten",2,0,NULL}
+    };
+    for (size_t i=0; i<sizeof cases/sizeof cases[0]; i++) {
+        AgentTextMessage edited[6];
+        memcpy(edited,base,sizeof base);
+        if (cases[i].replacement) {
+            AgentTextMessage *m = &edited[cases[i].index];
+            m->text = cases[i].replacement; m->len = (uint32_t)strlen(m->text);
+        }
+        int32_t old[256], warm[256], cold[256];
+        AgentNativeStats first, after, fresh;
+        OK(agent_native_reset(p));
+        cfg.messages=base; cfg.message_count=4;
+        chat_ids(p,&cfg,old,256,&first);
+        cfg.messages=edited; cfg.message_count=cases[i].count;
+        uint32_t n = chat_ids(p,&cfg,warm,256,&after);
+        OK(agent_native_reset(p));
+        uint32_t ncold = chat_ids(p,&cfg,cold,256,&fresh);
+        assert(n == ncold && !memcmp(warm,cold,n*sizeof(*cold)));
+        assert(fresh.last_prompt_tokens == after.last_prompt_tokens &&
+               fresh.last_prefilled_tokens == fresh.last_prompt_tokens);
+        uint32_t keep = 0;
+        while (keep < first.checkpoint_tokens && keep < after.checkpoint_tokens &&
+               old[keep] == cold[keep]) keep++;
+        assert(keep > 0 && after.last_prefilled_tokens == after.last_prompt_tokens-keep);
+        printf("PASS editable prefix %s: retained=%u prefilled=%u cold=%u generated=%u\n",
+               cases[i].name,keep,after.last_prefilled_tokens,fresh.last_prompt_tokens,n-fresh.last_prompt_tokens);
+    }
+}
+
 int main(int argc, char **argv) {
     OK(agent_sandbox_host_protect());
 
     native_message_views_reference();
     puts("PASS borrowed messages: exact upstream message fields, 256 byte/escape corpora, malformed UTF-8 rejection");
-    assert(argc == 3);
+    bool prefix_only = argc == 4 && !strcmp(argv[3], "--editable-prefix");
+    assert(argc == 3 || prefix_only);
     cxf_llama_params params = cxf_llama_default_params();
 #ifdef CXF_LONG_CONTEXT_TEST
     params.context_tokens = 16384;
@@ -205,6 +315,11 @@ int main(int argc, char **argv) {
     if(getenv("CXF_TEST_BATCH")){char *end=NULL;unsigned long batch=strtoul(getenv("CXF_TEST_BATCH"),&end,10);assert(end&&!*end&&batch>=128&&batch<=16384);params.batch_tokens=(uint32_t)batch;}
     params.model_path = argv[1]; params.backend_path = argv[2];
     AgentNative *p; OK(agent_native_open(&params, 64, &p));
+    if (prefix_only) {
+        test_editable_prefix(p);
+        agent_native_close(p);
+        return 0;
+    }
     if(getenv("CXF_TEST_COALESCE"))OK(cxf_llama_chunk_policy(agent_native_engine(p,NULL),512,true));
     if(getenv("CXF_TEST_DEFER_SYNC"))cxf_llama_defer_sync(agent_native_engine(p,NULL),true);
     AgentLlmCfg cfg = {0}; strcpy(cfg.model, "native-qwen3"); strcpy(cfg.system, "Use tools when needed.");
@@ -215,6 +330,8 @@ int main(int argc, char **argv) {
     };
     char tools[8192]; cfg.tools = tools;
     cfg.tools_len = agent_llm_render_tools(specs, 3, tools, sizeof tools); assert(cfg.tools_len < sizeof tools);
+    test_window_receipts(p,cfg);
+    test_checkpoint_fork(p, &cfg);
     test_boundaries(p, &cfg);
     test_tools(p, &cfg);
     OK(agent_native_reset(p));
@@ -254,6 +371,7 @@ int main(int argc, char **argv) {
     printf("native counters: tokenized=%llu reused_prefix=%llu rebuilds=%llu\n",
            (unsigned long long)stats.tokenized_tokens, (unsigned long long)stats.reused_prefix_tokens,
            (unsigned long long)stats.rebuilds);
+    test_editable_prefix(p);
     agent_native_close(p);
     puts("all native chat tests passed");
     return 0;

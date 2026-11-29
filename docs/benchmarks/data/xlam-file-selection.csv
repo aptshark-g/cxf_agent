@@ -1,0 +1,9 @@
+case,fixture,arm,first_read_turn,first_read_args,selected_file,full_path_read,contains_value,exact_answer,passed,model_calls,answer
+list_read,1,real_tool_example,2,"[""inbox/north-582.txt""]",True,True,True,False,False,3,"The file ""north-582.txt"" in the ""inbox"" directory contains the text ""ANSWER=CEDAR_4271""."
+list_read,1,extension_example,2,"[""inbox/north-582.txt""]",True,True,True,False,False,3,"The file ""north-582.txt"" in the ""inbox"" directory contains the text ""ANSWER=CEDAR_4271""."
+goal_only,1,extension_example,2,"[""inbox/north-582.txt""]",True,True,True,False,False,3,"The .txt file in the inbox has the value ""CEDAR_4271"" for the ""ANSWER"" field."
+goal_only,1,real_tool_example,2,"[""inbox/archive.csv""]",False,False,False,False,False,7,
+list_read,2,extension_example,2,"[""inbox/south-316.txt""]",True,True,True,False,False,3,"The file ""south-316.txt"" in the ""inbox"" directory contains the text ""ANSWER=MAPLE_8635""."
+list_read,2,real_tool_example,2,"[""inbox/south-316.txt""]",True,True,True,False,False,3,"The file ""south-316.txt"" in the ""inbox"" directory contains the text ""ANSWER=MAPLE_8635""."
+goal_only,2,real_tool_example,2,"[""inbox/archive.csv""]",False,False,False,False,False,4,"The file ""south-316.txt"" does not exist."
+goal_only,2,extension_example,2,"[""inbox/south-316.txt""]",True,True,True,False,False,3,"The .txt file in the inbox has the value ""ANSWER"" as ""MAPLE_8635""."

@@ -1,0 +1,3 @@
+mode,samples,completed,p50_ns,p95_ns,handshakes
+fresh,400,400,5482604.0,7745667,400
+reuse,400,400,3805041.5,5998541,10

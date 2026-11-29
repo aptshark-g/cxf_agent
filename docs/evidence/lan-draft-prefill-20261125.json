@@ -1,0 +1,4825 @@
+{
+  "schema_version": 1,
+  "experiment": "E74",
+  "measured_on": "2026-11-25",
+  "scope": "Mac controller and native Windows Qwen3 worker, direct LAN mTLS",
+  "engine": {
+    "binding": "0.3.21",
+    "architecture": "qwen3",
+    "batch": 512,
+    "threads": 4,
+    "gpu_layers": 0,
+    "model": "Qwen3 0.6B Instruct"
+  },
+  "tls": "TLSv1.2",
+  "model_quantization": "Q8_0",
+  "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+  "offsets_ms": [
+    0,
+    400,
+    800
+  ],
+  "pairs": 24,
+  "transport": {
+    "tcp_initiator": "Windows",
+    "tls_client": "Mac",
+    "connections": 2,
+    "ssh_data_tunnel": false,
+    "tailnet": false
+  },
+  "connections": [
+    {
+      "connection": 1,
+      "records": 58,
+      "tls": "TLSv1.2",
+      "source_sha256": {
+        "tests/test_draft_prefill.py": "f6e79c3c1a9c059ca94dc3c81a6d2743f0a4b1c9ba461768b21fe9bfa8879023",
+        "tools/draft_prefill.py": "1eeced177a8f8b0229d862e4f3b81e03e805fc50c94279bb232cbe76c27f521e"
+      },
+      "worker_source_sha256_verified_on_windows": "1eeced177a8f8b0229d862e4f3b81e03e805fc50c94279bb232cbe76c27f521e",
+      "status": "lan_disconnected"
+    },
+    {
+      "connection": 2,
+      "records": 48,
+      "tls": "TLSv1.2",
+      "source_sha256": {
+        "tests/test_draft_prefill.py": "63f13c45fc1800a4ce5732596737b34c002a56fb7bbb143acdcba3d1559b4c1f",
+        "tools/draft_prefill.py": "4582f351b3ef78d309a7c648338a2441443eae617053c4df5101a522e6b18899"
+      },
+      "worker_source_sha256_verified_on_windows": "4582f351b3ef78d309a7c648338a2441443eae617053c4df5101a522e6b18899",
+      "status": "completed"
+    }
+  ],
+  "incomplete_pair": {
+    "profile": "middle-edit",
+    "pair": 14,
+    "reason": "LAN timeout",
+    "replayed": false
+  },
+  "limits": [
+    "Fixed two-version synthetic edits and one committed user message per run.",
+    "Native CPU benchmark. No GPU, multi-controller, or link-failover measurement.",
+    "Only completed within-connection pairs are timed in the summary.",
+    "Time to first token includes pending draft evaluations and LAN transfers.",
+    "Discarded positions are counted as tokens, not estimated FLOPs or wall time.",
+    "The second connection used the added deadline for initial TCP/TLS handshake, outside connected latency."
+  ],
+  "rows": [
+    {
+      "first_token_ns": 2314669583,
+      "input_sha256": "1fd047609bf67c7f2d695abc931b21223d7150cc52d7bbe31b75569d10619949",
+      "output_ids": [
+        15,
+        15,
+        25,
+        279,
+        14796,
+        8473,
+        10200,
+        13
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "1fd047609bf67c7f2d695abc931b21223d7150cc52d7bbe31b75569d10619949",
+        "output_sha256": "480515f7a4affe9fb16eeab0d68726f8cbf7c9640bf96f86a940b14615a38ace",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2313000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 0,
+      "warmup": true,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1662037666,
+      "input_sha256": "1fd047609bf67c7f2d695abc931b21223d7150cc52d7bbe31b75569d10619949",
+      "output_ids": [
+        15,
+        15,
+        25,
+        279,
+        14796,
+        8473,
+        10200,
+        13
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "1fd047609bf67c7f2d695abc931b21223d7150cc52d7bbe31b75569d10619949",
+        "output_sha256": "480515f7a4affe9fb16eeab0d68726f8cbf7c9640bf96f86a940b14615a38ace",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 203000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 2234000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 0,
+      "warmup": true,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2188678750,
+      "input_sha256": "8403a2ebe0f5ab9745a11aa34184055320c2e2d56dd91d7dc0aba01f5e513496",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "8403a2ebe0f5ab9745a11aa34184055320c2e2d56dd91d7dc0aba01f5e513496",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2187000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 0,
+      "warmup": true,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 3130338292,
+      "input_sha256": "8403a2ebe0f5ab9745a11aa34184055320c2e2d56dd91d7dc0aba01f5e513496",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "8403a2ebe0f5ab9745a11aa34184055320c2e2d56dd91d7dc0aba01f5e513496",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 187000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 2672000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 1063000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 0,
+      "warmup": true,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1453803792,
+      "input_sha256": "64998977fc5f39e9cfa0810ed5bae02841f1b44f17a1966c5ae758faf3dfa34e",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "64998977fc5f39e9cfa0810ed5bae02841f1b44f17a1966c5ae758faf3dfa34e",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 156000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 2062000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 32000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 1,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2379425667,
+      "input_sha256": "64998977fc5f39e9cfa0810ed5bae02841f1b44f17a1966c5ae758faf3dfa34e",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "64998977fc5f39e9cfa0810ed5bae02841f1b44f17a1966c5ae758faf3dfa34e",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2329000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 1,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2384671708,
+      "input_sha256": "db5d2c18da0dfff23a6dc08c47647e01291d2b85bd7783d61c3499b2eec6c67d",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "db5d2c18da0dfff23a6dc08c47647e01291d2b85bd7783d61c3499b2eec6c67d",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 140000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 2062000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 985000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 1,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2070660125,
+      "input_sha256": "db5d2c18da0dfff23a6dc08c47647e01291d2b85bd7783d61c3499b2eec6c67d",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "db5d2c18da0dfff23a6dc08c47647e01291d2b85bd7783d61c3499b2eec6c67d",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2063000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 1,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2061348708,
+      "input_sha256": "ddc73bf966af68fc24c54fbc621d84f4a01a39653a089c8ad4957e15332b68ab",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "ddc73bf966af68fc24c54fbc621d84f4a01a39653a089c8ad4957e15332b68ab",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2047000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 2,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1511850709,
+      "input_sha256": "ddc73bf966af68fc24c54fbc621d84f4a01a39653a089c8ad4957e15332b68ab",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "ddc73bf966af68fc24c54fbc621d84f4a01a39653a089c8ad4957e15332b68ab",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 188000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 2094000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 2,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2072983333,
+      "input_sha256": "9fba7c1d8b3f1ca49817bf9de513c604e3e51b73ce57e0027d3d800a39240db5",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "9fba7c1d8b3f1ca49817bf9de513c604e3e51b73ce57e0027d3d800a39240db5",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2062000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 2,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2298417750,
+      "input_sha256": "9fba7c1d8b3f1ca49817bf9de513c604e3e51b73ce57e0027d3d800a39240db5",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "9fba7c1d8b3f1ca49817bf9de513c604e3e51b73ce57e0027d3d800a39240db5",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 188000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1969000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 937000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 2,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1286741334,
+      "input_sha256": "bcbfbb75797521a36308f7d8913b4b1bfe6d622ccc286a5d064686ed8df9891f",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "bcbfbb75797521a36308f7d8913b4b1bfe6d622ccc286a5d064686ed8df9891f",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 171000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1875000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 16000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 3,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2077979750,
+      "input_sha256": "bcbfbb75797521a36308f7d8913b4b1bfe6d622ccc286a5d064686ed8df9891f",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "bcbfbb75797521a36308f7d8913b4b1bfe6d622ccc286a5d064686ed8df9891f",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2078000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 3,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2377962083,
+      "input_sha256": "200e03f5e4f6a52f4c1a84cba0606cb95c06557460a0fcda981a36a9de238036",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "200e03f5e4f6a52f4c1a84cba0606cb95c06557460a0fcda981a36a9de238036",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 203000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 2000000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 985000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 3,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2828590333,
+      "input_sha256": "200e03f5e4f6a52f4c1a84cba0606cb95c06557460a0fcda981a36a9de238036",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "200e03f5e4f6a52f4c1a84cba0606cb95c06557460a0fcda981a36a9de238036",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2813000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 3,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2378099917,
+      "input_sha256": "0d3dd210a33cd3840fb947b291e3a71c92b1d4e0a2119ae1a3eeeee550883923",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "0d3dd210a33cd3840fb947b291e3a71c92b1d4e0a2119ae1a3eeeee550883923",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2375000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 4,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1625098583,
+      "input_sha256": "0d3dd210a33cd3840fb947b291e3a71c92b1d4e0a2119ae1a3eeeee550883923",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "0d3dd210a33cd3840fb947b291e3a71c92b1d4e0a2119ae1a3eeeee550883923",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 188000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 2203000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 4,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2293852084,
+      "input_sha256": "7cc9989543a91b038e92bba5636721deefc6e75df42e8bf4c1c998e3bc54b83a",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "7cc9989543a91b038e92bba5636721deefc6e75df42e8bf4c1c998e3bc54b83a",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2281000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 4,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2265504750,
+      "input_sha256": "7cc9989543a91b038e92bba5636721deefc6e75df42e8bf4c1c998e3bc54b83a",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "7cc9989543a91b038e92bba5636721deefc6e75df42e8bf4c1c998e3bc54b83a",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1938000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 953000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 4,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1362935291,
+      "input_sha256": "e667054f22ba6abe9f71ad56221d524086ce3ac194592ecf6b0eaae9ec056b4b",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "e667054f22ba6abe9f71ad56221d524086ce3ac194592ecf6b0eaae9ec056b4b",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1922000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 47000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 5,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2159514541,
+      "input_sha256": "e667054f22ba6abe9f71ad56221d524086ce3ac194592ecf6b0eaae9ec056b4b",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "e667054f22ba6abe9f71ad56221d524086ce3ac194592ecf6b0eaae9ec056b4b",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2156000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 5,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2267861125,
+      "input_sha256": "da061933c19d8cd8a66897244816576380a8fb2888cbf3ed668fcc82e0f6ee1b",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "da061933c19d8cd8a66897244816576380a8fb2888cbf3ed668fcc82e0f6ee1b",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 141000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1922000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 1000000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 5,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2038507292,
+      "input_sha256": "da061933c19d8cd8a66897244816576380a8fb2888cbf3ed668fcc82e0f6ee1b",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "da061933c19d8cd8a66897244816576380a8fb2888cbf3ed668fcc82e0f6ee1b",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2032000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 5,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2071817708,
+      "input_sha256": "d2d427dbddf0567355277a775f978dfe286648f911c50c9078b7b60d2dae4cfc",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "d2d427dbddf0567355277a775f978dfe286648f911c50c9078b7b60d2dae4cfc",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2047000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 6,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1305169834,
+      "input_sha256": "d2d427dbddf0567355277a775f978dfe286648f911c50c9078b7b60d2dae4cfc",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "d2d427dbddf0567355277a775f978dfe286648f911c50c9078b7b60d2dae4cfc",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 203000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1875000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 6,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2035928584,
+      "input_sha256": "40b4ac6bf309548be7dcef268f5d5a3509199543f981ab540553b62e946fcd2b",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "40b4ac6bf309548be7dcef268f5d5a3509199543f981ab540553b62e946fcd2b",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2031000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 6,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 6537640666,
+      "input_sha256": "40b4ac6bf309548be7dcef268f5d5a3509199543f981ab540553b62e946fcd2b",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "40b4ac6bf309548be7dcef268f5d5a3509199543f981ab540553b62e946fcd2b",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 156000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1875000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 953000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 6,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1282321791,
+      "input_sha256": "15d46ec2f212260898c2d6d9f408ce5809ea4a861ef26048c4dcd90d089ec472",
+      "output_ids": [
+        6471,
+        220,
+        15,
+        22,
+        25,
+        279,
+        14796,
+        8473
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "15d46ec2f212260898c2d6d9f408ce5809ea4a861ef26048c4dcd90d089ec472",
+        "output_sha256": "a211c8ee8f8b9722f6a1e3370e7983fdadf76e7a950ba9911ea1215f6ec3523c",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 156000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1891000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 7,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2068902333,
+      "input_sha256": "15d46ec2f212260898c2d6d9f408ce5809ea4a861ef26048c4dcd90d089ec472",
+      "output_ids": [
+        6471,
+        220,
+        15,
+        22,
+        25,
+        279,
+        14796,
+        8473
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "15d46ec2f212260898c2d6d9f408ce5809ea4a861ef26048c4dcd90d089ec472",
+        "output_sha256": "a211c8ee8f8b9722f6a1e3370e7983fdadf76e7a950ba9911ea1215f6ec3523c",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2063000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 7,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2284145042,
+      "input_sha256": "2f1e6c5daf3551a3a41bf9d57fd54e803e6109666b2fc4ef3701d0cbb663ec70",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "2f1e6c5daf3551a3a41bf9d57fd54e803e6109666b2fc4ef3701d0cbb663ec70",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1938000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 968000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 7,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2059994416,
+      "input_sha256": "2f1e6c5daf3551a3a41bf9d57fd54e803e6109666b2fc4ef3701d0cbb663ec70",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "2f1e6c5daf3551a3a41bf9d57fd54e803e6109666b2fc4ef3701d0cbb663ec70",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2047000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 7,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2079898584,
+      "input_sha256": "885a0e580483c2f04e313cd6683ce4212c0d40aa3c3b1327ff9b70473927cae0",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "885a0e580483c2f04e313cd6683ce4212c0d40aa3c3b1327ff9b70473927cae0",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2078000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 8,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1317253208,
+      "input_sha256": "885a0e580483c2f04e313cd6683ce4212c0d40aa3c3b1327ff9b70473927cae0",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "885a0e580483c2f04e313cd6683ce4212c0d40aa3c3b1327ff9b70473927cae0",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 188000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1890000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 8,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2864312750,
+      "input_sha256": "3fdf2839240cd7d831d6835f30aa772eb367e764ef318a40a79913e957e35aae",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "3fdf2839240cd7d831d6835f30aa772eb367e764ef318a40a79913e957e35aae",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2860000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 8,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2718406917,
+      "input_sha256": "3fdf2839240cd7d831d6835f30aa772eb367e764ef318a40a79913e957e35aae",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "3fdf2839240cd7d831d6835f30aa772eb367e764ef318a40a79913e957e35aae",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 187000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 2234000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 1094000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 8,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1377085250,
+      "input_sha256": "bc5059a0206ebee038988125f06009fd928ec27898e757644f3f1f2abcbdccb0",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "bc5059a0206ebee038988125f06009fd928ec27898e757644f3f1f2abcbdccb0",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1984000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 16000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 9,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2102742083,
+      "input_sha256": "bc5059a0206ebee038988125f06009fd928ec27898e757644f3f1f2abcbdccb0",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "bc5059a0206ebee038988125f06009fd928ec27898e757644f3f1f2abcbdccb0",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2094000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 9,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2225562792,
+      "input_sha256": "424252c8eb7d2de54867b51d0840853f736b6850b8fd01e44338c68c7d0ca842",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "424252c8eb7d2de54867b51d0840853f736b6850b8fd01e44338c68c7d0ca842",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 157000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1875000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 969000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 9,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2067944917,
+      "input_sha256": "424252c8eb7d2de54867b51d0840853f736b6850b8fd01e44338c68c7d0ca842",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "424252c8eb7d2de54867b51d0840853f736b6850b8fd01e44338c68c7d0ca842",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2063000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 9,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2248082125,
+      "input_sha256": "eac0d474a757b2816bcfbed24b75452a6bba38b2369e0c6ec47cbab7333a9a7a",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "eac0d474a757b2816bcfbed24b75452a6bba38b2369e0c6ec47cbab7333a9a7a",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2250000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 10,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1295009625,
+      "input_sha256": "eac0d474a757b2816bcfbed24b75452a6bba38b2369e0c6ec47cbab7333a9a7a",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "eac0d474a757b2816bcfbed24b75452a6bba38b2369e0c6ec47cbab7333a9a7a",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1891000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 10,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2126344250,
+      "input_sha256": "1d1dcbadec4f282926968a3c3c5955bf675eb2051e18c1d083cce62a0743f2af",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "1d1dcbadec4f282926968a3c3c5955bf675eb2051e18c1d083cce62a0743f2af",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2062000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 10,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2219662209,
+      "input_sha256": "1d1dcbadec4f282926968a3c3c5955bf675eb2051e18c1d083cce62a0743f2af",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "1d1dcbadec4f282926968a3c3c5955bf675eb2051e18c1d083cce62a0743f2af",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 156000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1907000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 953000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 10,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2282878750,
+      "input_sha256": "171759ca03c160edb12c1d571c1aaa76556a8783a47e123fa71e9a2cadb31b79",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "171759ca03c160edb12c1d571c1aaa76556a8783a47e123fa71e9a2cadb31b79",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 156000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 2078000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 11,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2098372125,
+      "input_sha256": "171759ca03c160edb12c1d571c1aaa76556a8783a47e123fa71e9a2cadb31b79",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "171759ca03c160edb12c1d571c1aaa76556a8783a47e123fa71e9a2cadb31b79",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2094000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 11,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2151407041,
+      "input_sha256": "39c539b8a9baa2379f6d2e813b2498c9f053f4ccd1d9d1ff76789a6c45bc7642",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "39c539b8a9baa2379f6d2e813b2498c9f053f4ccd1d9d1ff76789a6c45bc7642",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1859000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 922000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 11,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2090166167,
+      "input_sha256": "39c539b8a9baa2379f6d2e813b2498c9f053f4ccd1d9d1ff76789a6c45bc7642",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "39c539b8a9baa2379f6d2e813b2498c9f053f4ccd1d9d1ff76789a6c45bc7642",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2078000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 11,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2076143208,
+      "input_sha256": "f28fe55b93413102c9487580ffea812bf3d8471a779accf43c883f3d7f98faa5",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "f28fe55b93413102c9487580ffea812bf3d8471a779accf43c883f3d7f98faa5",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2062000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 12,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1292122459,
+      "input_sha256": "f28fe55b93413102c9487580ffea812bf3d8471a779accf43c883f3d7f98faa5",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "f28fe55b93413102c9487580ffea812bf3d8471a779accf43c883f3d7f98faa5",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 156000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1922000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 12,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2016802291,
+      "input_sha256": "8f9573ea7784fa3658a39c3067e0a58b3e467ac3d22a6966961bd999ffa41801",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "8f9573ea7784fa3658a39c3067e0a58b3e467ac3d22a6966961bd999ffa41801",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2016000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 12,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2221414542,
+      "input_sha256": "8f9573ea7784fa3658a39c3067e0a58b3e467ac3d22a6966961bd999ffa41801",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "8f9573ea7784fa3658a39c3067e0a58b3e467ac3d22a6966961bd999ffa41801",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 188000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1906000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 937000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 12,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1272964000,
+      "input_sha256": "80992e7c7cb227ef7fbe41c286719eeb0e015a20fb9a4608bea14e97724e0070",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "80992e7c7cb227ef7fbe41c286719eeb0e015a20fb9a4608bea14e97724e0070",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1875000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 13,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2603024000,
+      "input_sha256": "80992e7c7cb227ef7fbe41c286719eeb0e015a20fb9a4608bea14e97724e0070",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "80992e7c7cb227ef7fbe41c286719eeb0e015a20fb9a4608bea14e97724e0070",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2593000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 13,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2890615000,
+      "input_sha256": "a67f25bd0ef8c4bc8b5b0fb90946cd49c7faec7411e386ac451509c25562081e",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "a67f25bd0ef8c4bc8b5b0fb90946cd49c7faec7411e386ac451509c25562081e",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 188000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 2360000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 1140000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 13,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2404168375,
+      "input_sha256": "a67f25bd0ef8c4bc8b5b0fb90946cd49c7faec7411e386ac451509c25562081e",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "a67f25bd0ef8c4bc8b5b0fb90946cd49c7faec7411e386ac451509c25562081e",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2344000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 13,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2165154000,
+      "input_sha256": "2617d4566c1a4010e453f1da8f3957ab72cfa09e579fe6e2fafe2b3fa234a164",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "2617d4566c1a4010e453f1da8f3957ab72cfa09e579fe6e2fafe2b3fa234a164",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2156000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 14,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1369468334,
+      "input_sha256": "2617d4566c1a4010e453f1da8f3957ab72cfa09e579fe6e2fafe2b3fa234a164",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "2617d4566c1a4010e453f1da8f3957ab72cfa09e579fe6e2fafe2b3fa234a164",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 218000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1921000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 32000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 14,
+      "warmup": false,
+      "matches": true,
+      "connection": 1,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2181879083,
+      "input_sha256": "1fd047609bf67c7f2d695abc931b21223d7150cc52d7bbe31b75569d10619949",
+      "output_ids": [
+        15,
+        15,
+        25,
+        279,
+        14796,
+        8473,
+        10200,
+        13
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "1fd047609bf67c7f2d695abc931b21223d7150cc52d7bbe31b75569d10619949",
+        "output_sha256": "480515f7a4affe9fb16eeab0d68726f8cbf7c9640bf96f86a940b14615a38ace",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2187000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 0,
+      "warmup": true,
+      "matches": true,
+      "connection": 2,
+      "primary": false
+    },
+    {
+      "first_token_ns": 1395340583,
+      "input_sha256": "1fd047609bf67c7f2d695abc931b21223d7150cc52d7bbe31b75569d10619949",
+      "output_ids": [
+        15,
+        15,
+        25,
+        279,
+        14796,
+        8473,
+        10200,
+        13
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "1fd047609bf67c7f2d695abc931b21223d7150cc52d7bbe31b75569d10619949",
+        "output_sha256": "480515f7a4affe9fb16eeab0d68726f8cbf7c9640bf96f86a940b14615a38ace",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1985000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 0,
+      "warmup": true,
+      "matches": true,
+      "connection": 2,
+      "primary": false
+    },
+    {
+      "first_token_ns": 2078514292,
+      "input_sha256": "8403a2ebe0f5ab9745a11aa34184055320c2e2d56dd91d7dc0aba01f5e513496",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "8403a2ebe0f5ab9745a11aa34184055320c2e2d56dd91d7dc0aba01f5e513496",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2079000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 0,
+      "warmup": true,
+      "matches": true,
+      "connection": 2,
+      "primary": false
+    },
+    {
+      "first_token_ns": 2317715167,
+      "input_sha256": "8403a2ebe0f5ab9745a11aa34184055320c2e2d56dd91d7dc0aba01f5e513496",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "8403a2ebe0f5ab9745a11aa34184055320c2e2d56dd91d7dc0aba01f5e513496",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 141000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1969000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 984000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 0,
+      "warmup": true,
+      "matches": true,
+      "connection": 2,
+      "primary": false
+    },
+    {
+      "first_token_ns": 1371151791,
+      "input_sha256": "2b43a1504bda725ae5aeb0653e53653ecfb1a1b457c628621a9a9af0b03b827e",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "2b43a1504bda725ae5aeb0653e53653ecfb1a1b457c628621a9a9af0b03b827e",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 157000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1969000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 15,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2175496917,
+      "input_sha256": "2b43a1504bda725ae5aeb0653e53653ecfb1a1b457c628621a9a9af0b03b827e",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "2b43a1504bda725ae5aeb0653e53653ecfb1a1b457c628621a9a9af0b03b827e",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2172000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 15,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2472639834,
+      "input_sha256": "1dd1cf2276e5708ff936104ce96eb908e8b7e38656b73dfb3989cbdf78f34482",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "1dd1cf2276e5708ff936104ce96eb908e8b7e38656b73dfb3989cbdf78f34482",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 188000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 2031000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 1047000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 15,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2276352583,
+      "input_sha256": "1dd1cf2276e5708ff936104ce96eb908e8b7e38656b73dfb3989cbdf78f34482",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "1dd1cf2276e5708ff936104ce96eb908e8b7e38656b73dfb3989cbdf78f34482",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2266000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 15,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2121950209,
+      "input_sha256": "27940486c0c5357019acc47a3df47c7f7cd31203f8c4f0e677a68c2a78c4048a",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "27940486c0c5357019acc47a3df47c7f7cd31203f8c4f0e677a68c2a78c4048a",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2109000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 16,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1378686958,
+      "input_sha256": "27940486c0c5357019acc47a3df47c7f7cd31203f8c4f0e677a68c2a78c4048a",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "27940486c0c5357019acc47a3df47c7f7cd31203f8c4f0e677a68c2a78c4048a",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 203000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1938000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 16,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2157200833,
+      "input_sha256": "0b822428c6291f510fac798a9829c7ff6dbb91932fdd4c5c049eb928b19dd3e9",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "0b822428c6291f510fac798a9829c7ff6dbb91932fdd4c5c049eb928b19dd3e9",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2156000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 16,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2300751792,
+      "input_sha256": "0b822428c6291f510fac798a9829c7ff6dbb91932fdd4c5c049eb928b19dd3e9",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "0b822428c6291f510fac798a9829c7ff6dbb91932fdd4c5c049eb928b19dd3e9",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 140000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1953000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 985000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 16,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1882038667,
+      "input_sha256": "163a1990ed7691adfd1ced581287ca440a81b9704cf9b669f867bf62e5f28d04",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "163a1990ed7691adfd1ced581287ca440a81b9704cf9b669f867bf62e5f28d04",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 266000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 2391000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 17,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2483309375,
+      "input_sha256": "163a1990ed7691adfd1ced581287ca440a81b9704cf9b669f867bf62e5f28d04",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "163a1990ed7691adfd1ced581287ca440a81b9704cf9b669f867bf62e5f28d04",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2469000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 17,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2648186917,
+      "input_sha256": "07b2343e88edc847a51ff9559e5792d30f5fee2ded25af6bb55c5e37527b3345",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "07b2343e88edc847a51ff9559e5792d30f5fee2ded25af6bb55c5e37527b3345",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 187000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 2172000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 1062000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 17,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2248852042,
+      "input_sha256": "07b2343e88edc847a51ff9559e5792d30f5fee2ded25af6bb55c5e37527b3345",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "07b2343e88edc847a51ff9559e5792d30f5fee2ded25af6bb55c5e37527b3345",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2234000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 17,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2112865542,
+      "input_sha256": "03e6b8f0573a0ef7ec46edcfefad0ba9c1594cee16407db1945fe79357168a1c",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "03e6b8f0573a0ef7ec46edcfefad0ba9c1594cee16407db1945fe79357168a1c",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2094000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 18,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1282343917,
+      "input_sha256": "03e6b8f0573a0ef7ec46edcfefad0ba9c1594cee16407db1945fe79357168a1c",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "03e6b8f0573a0ef7ec46edcfefad0ba9c1594cee16407db1945fe79357168a1c",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 156000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1890000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 32000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 18,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2018086208,
+      "input_sha256": "b1b4efa198bc7cefdbdbbadf2dfa5cb88f06a5af9f300930294f5c6438dc94ab",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "b1b4efa198bc7cefdbdbbadf2dfa5cb88f06a5af9f300930294f5c6438dc94ab",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2000000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 18,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2259329416,
+      "input_sha256": "b1b4efa198bc7cefdbdbbadf2dfa5cb88f06a5af9f300930294f5c6438dc94ab",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "b1b4efa198bc7cefdbdbbadf2dfa5cb88f06a5af9f300930294f5c6438dc94ab",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1907000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 984000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 18,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1312865208,
+      "input_sha256": "c650a5227d07d51987486cfb6cd7905ce4e9cef0c82b0dfdf0b842219615ce0c",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "c650a5227d07d51987486cfb6cd7905ce4e9cef0c82b0dfdf0b842219615ce0c",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 156000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1922000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 19,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2055744917,
+      "input_sha256": "c650a5227d07d51987486cfb6cd7905ce4e9cef0c82b0dfdf0b842219615ce0c",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "c650a5227d07d51987486cfb6cd7905ce4e9cef0c82b0dfdf0b842219615ce0c",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2047000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 19,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2159489292,
+      "input_sha256": "e827f3aef3db9dfd520d47ce45f0f7b5893ad79f852fa45cbe99229fda5180e5",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "e827f3aef3db9dfd520d47ce45f0f7b5893ad79f852fa45cbe99229fda5180e5",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 156000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1812000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 969000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 19,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2040648459,
+      "input_sha256": "e827f3aef3db9dfd520d47ce45f0f7b5893ad79f852fa45cbe99229fda5180e5",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "e827f3aef3db9dfd520d47ce45f0f7b5893ad79f852fa45cbe99229fda5180e5",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2032000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 19,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2011934000,
+      "input_sha256": "a97ddc952cdbc2fdb4a787abc309f8d29226bf9f0115168e8d743ad0fb9f6a20",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "a97ddc952cdbc2fdb4a787abc309f8d29226bf9f0115168e8d743ad0fb9f6a20",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2000000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 20,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1225446084,
+      "input_sha256": "a97ddc952cdbc2fdb4a787abc309f8d29226bf9f0115168e8d743ad0fb9f6a20",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "a97ddc952cdbc2fdb4a787abc309f8d29226bf9f0115168e8d743ad0fb9f6a20",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1844000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 15000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 20,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2154674125,
+      "input_sha256": "b05f226342b0f64bef612a3c6156c8db258ca6f381ce09c41b76ab66b338ae16",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "b05f226342b0f64bef612a3c6156c8db258ca6f381ce09c41b76ab66b338ae16",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2156000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 20,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2397601167,
+      "input_sha256": "b05f226342b0f64bef612a3c6156c8db258ca6f381ce09c41b76ab66b338ae16",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "b05f226342b0f64bef612a3c6156c8db258ca6f381ce09c41b76ab66b338ae16",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 203000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1921000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 1079000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 20,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1286514542,
+      "input_sha256": "1830920f744b260483710be37082f8ed59728e0c7ca185624e79d63d2c0e5c25",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "1830920f744b260483710be37082f8ed59728e0c7ca185624e79d63d2c0e5c25",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 141000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1907000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 15000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 21,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2108575250,
+      "input_sha256": "1830920f744b260483710be37082f8ed59728e0c7ca185624e79d63d2c0e5c25",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "1830920f744b260483710be37082f8ed59728e0c7ca185624e79d63d2c0e5c25",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2109000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 21,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2320039875,
+      "input_sha256": "79405a8aefde570043805f378b2ceb76e1609173cbf9c61c11e7ec7fff8e2f06",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "79405a8aefde570043805f378b2ceb76e1609173cbf9c61c11e7ec7fff8e2f06",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1922000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 1015000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 21,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2025147709,
+      "input_sha256": "79405a8aefde570043805f378b2ceb76e1609173cbf9c61c11e7ec7fff8e2f06",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "79405a8aefde570043805f378b2ceb76e1609173cbf9c61c11e7ec7fff8e2f06",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2016000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 21,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2914339125,
+      "input_sha256": "d3e8f09af7ed535b005eb1e04cfd72a743e5499d068533ed255b9a3a6f54da28",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "d3e8f09af7ed535b005eb1e04cfd72a743e5499d068533ed255b9a3a6f54da28",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2906000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 22,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1603126250,
+      "input_sha256": "d3e8f09af7ed535b005eb1e04cfd72a743e5499d068533ed255b9a3a6f54da28",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "d3e8f09af7ed535b005eb1e04cfd72a743e5499d068533ed255b9a3a6f54da28",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 171000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 2172000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 16000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 22,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2320287667,
+      "input_sha256": "e45639f7fe07d37a511311f7d35dca933988f1ecbb404c9ba774932fbad29856",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "e45639f7fe07d37a511311f7d35dca933988f1ecbb404c9ba774932fbad29856",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2312000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 22,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2264989291,
+      "input_sha256": "e45639f7fe07d37a511311f7d35dca933988f1ecbb404c9ba774932fbad29856",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "e45639f7fe07d37a511311f7d35dca933988f1ecbb404c9ba774932fbad29856",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1969000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 922000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 22,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1274044958,
+      "input_sha256": "8fc96c792b4cd155f200906944f7cf963922c495b6d81d5981bdd02930a2a27f",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "8fc96c792b4cd155f200906944f7cf963922c495b6d81d5981bdd02930a2a27f",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1860000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 23,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2121899500,
+      "input_sha256": "8fc96c792b4cd155f200906944f7cf963922c495b6d81d5981bdd02930a2a27f",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "8fc96c792b4cd155f200906944f7cf963922c495b6d81d5981bdd02930a2a27f",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2125000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 23,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2248405667,
+      "input_sha256": "c958449bf2049d7df09699939c923e612000291f525f6eb36f412c1d9b0ac15c",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "c958449bf2049d7df09699939c923e612000291f525f6eb36f412c1d9b0ac15c",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 156000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1938000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 953000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 23,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2072527291,
+      "input_sha256": "c958449bf2049d7df09699939c923e612000291f525f6eb36f412c1d9b0ac15c",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "c958449bf2049d7df09699939c923e612000291f525f6eb36f412c1d9b0ac15c",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2062000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 23,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2046633375,
+      "input_sha256": "e4306014e1b9a3625b749f1c8bf7edd8bc215aea74c36e1d155aa0b556d8a74b",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "e4306014e1b9a3625b749f1c8bf7edd8bc215aea74c36e1d155aa0b556d8a74b",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2047000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 24,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1303315708,
+      "input_sha256": "e4306014e1b9a3625b749f1c8bf7edd8bc215aea74c36e1d155aa0b556d8a74b",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "e4306014e1b9a3625b749f1c8bf7edd8bc215aea74c36e1d155aa0b556d8a74b",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 218000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1859000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 16000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 24,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1983580125,
+      "input_sha256": "b7095ce12b5ec853b5b3aa7ae3bfefed489f67a911002b7b1cbfd86662b0ad81",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "b7095ce12b5ec853b5b3aa7ae3bfefed489f67a911002b7b1cbfd86662b0ad81",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 1984000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 24,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2217740291,
+      "input_sha256": "b7095ce12b5ec853b5b3aa7ae3bfefed489f67a911002b7b1cbfd86662b0ad81",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "b7095ce12b5ec853b5b3aa7ae3bfefed489f67a911002b7b1cbfd86662b0ad81",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 172000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 1890000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 953000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 24,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 1299828458,
+      "input_sha256": "00f51d15153564fec1b61a7f3a941f66129bbd30cd8e5a9754f7bf67dd5d08c2",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "00f51d15153564fec1b61a7f3a941f66129bbd30cd8e5a9754f7bf67dd5d08c2",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 27,
+        "prefill_ns": 219000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 338,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 338,
+          "prefill_ns": 1844000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 338,
+          "discarded": 0,
+          "evaluated": 1,
+          "prefill_ns": 31000000
+        }
+      ],
+      "discarded_tokens": 1,
+      "evaluated_tokens": 366,
+      "profile": "late-edit",
+      "mode": "draft",
+      "pair": 25,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": false
+    },
+    {
+      "first_token_ns": 2051474875,
+      "input_sha256": "00f51d15153564fec1b61a7f3a941f66129bbd30cd8e5a9754f7bf67dd5d08c2",
+      "output_ids": [
+        16,
+        13,
+        7014,
+        2303,
+        17,
+        13,
+        7589,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "00f51d15153564fec1b61a7f3a941f66129bbd30cd8e5a9754f7bf67dd5d08c2",
+        "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+        "revision": 3,
+        "prompt_tokens": 365,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 365,
+        "prefill_ns": 2047000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 365,
+      "profile": "late-edit",
+      "mode": "cold",
+      "pair": 25,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": false
+    },
+    {
+      "first_token_ns": 2353615542,
+      "input_sha256": "cbd95e60e62ea72960625615b71503ee7183e815267e36a9ab3970c140f8bfef",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "cbd95e60e62ea72960625615b71503ee7183e815267e36a9ab3970c140f8bfef",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 338,
+        "discarded": 1,
+        "evaluated": 26,
+        "prefill_ns": 157000000
+      },
+      "drafts": [
+        {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 336,
+          "reused": 0,
+          "discarded": 0,
+          "evaluated": 336,
+          "prefill_ns": 2000000000
+        },
+        {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 339,
+          "reused": 168,
+          "discarded": 168,
+          "evaluated": 171,
+          "prefill_ns": 1000000000
+        }
+      ],
+      "discarded_tokens": 169,
+      "evaluated_tokens": 533,
+      "profile": "middle-edit",
+      "mode": "draft",
+      "pair": 25,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    },
+    {
+      "first_token_ns": 2154947167,
+      "input_sha256": "cbd95e60e62ea72960625615b71503ee7183e815267e36a9ab3970c140f8bfef",
+      "output_ids": [
+        5338,
+        4743,
+        2849,
+        315,
+        279,
+        2003,
+        25,
+        2303
+      ],
+      "commit": {
+        "event": "done",
+        "input_sha256": "cbd95e60e62ea72960625615b71503ee7183e815267e36a9ab3970c140f8bfef",
+        "output_sha256": "e6420a4f8597ffcb22673ad0cc61d84fa77a4a2a53c5de922870fba468876a5c",
+        "revision": 3,
+        "prompt_tokens": 364,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 364,
+        "prefill_ns": 2156000000
+      },
+      "drafts": [],
+      "discarded_tokens": 0,
+      "evaluated_tokens": 364,
+      "profile": "middle-edit",
+      "mode": "cold",
+      "pair": 25,
+      "warmup": false,
+      "matches": true,
+      "connection": 2,
+      "primary": true
+    }
+  ],
+  "summary": [
+    {
+      "profile": "late-edit",
+      "mode": "cold",
+      "samples": 24,
+      "first_p50_ns": 2110720396.0,
+      "first_p95_ns": 2603024000,
+      "discarded_tokens": 0,
+      "evaluated_tokens": 8760
+    },
+    {
+      "profile": "late-edit",
+      "mode": "draft",
+      "samples": 24,
+      "first_p50_ns": 1315059208.0,
+      "first_p95_ns": 1882038667,
+      "discarded_tokens": 24,
+      "evaluated_tokens": 8784
+    },
+    {
+      "profile": "middle-edit",
+      "mode": "cold",
+      "samples": 24,
+      "first_p50_ns": 2081574750.0,
+      "first_p95_ns": 2828590333,
+      "discarded_tokens": 0,
+      "evaluated_tokens": 8736
+    },
+    {
+      "profile": "middle-edit",
+      "mode": "draft",
+      "samples": 24,
+      "first_p50_ns": 2291281396.0,
+      "first_p95_ns": 2890615000,
+      "discarded_tokens": 4056,
+      "evaluated_tokens": 12792
+    }
+  ]
+}

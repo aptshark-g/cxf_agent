@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-24",
+  "topology": {
+    "controller": "macOS arm64",
+    "worker": "independent hosted Ubuntu 24.04 x86_64",
+    "transport": "TCP+mTLS on the same existing Tailnet",
+    "address_change": "controller-local synthetic resolution across two distinct private IPv4 endpoints on the same Linux host",
+    "ledger": "same durable SQLite ledger and epoch on the Linux host"
+  },
+  "cases": {
+    "cross_host_read": {
+      "passed": true,
+      "status": "O",
+      "mac_and_linux_receipt_match": true
+    },
+    "committed_receipt_lost": {
+      "passed": true,
+      "status": "O",
+      "elapsed_ns": 7334122666,
+      "resolved_endpoints": [
+        "old",
+        "old",
+        "old",
+        "new"
+      ],
+      "wire": [
+        {
+          "command": "CXR1",
+          "endpoint": "old"
+        },
+        {
+          "command": "CXQ1",
+          "endpoint": "new"
+        }
+      ],
+      "same_operation_id": true,
+      "mac_dropped_and_stored_receipt_match": true,
+      "read_executions": 1,
+      "per_phase_timing_available": false,
+      "inferred_scheduled_retry_sleep_ns": 700000000,
+      "retry_sleep_basis": "Two pre-send connection failures and one lost response, using 100/200/400 ms scheduled backoff."
+    },
+    "isolated_linux_runner": {
+      "passed": true,
+      "network": "Linux container with external networking disabled; two loopback addresses",
+      "received_original_id": "O",
+      "unknown_id": "U",
+      "existing_controller_output_rejected": true,
+      "offline_receipt_comparison_positive_and_negative_passed": true,
+      "read_executions_per_operation": [
+        1,
+        1
+      ]
+    }
+  },
+  "scope_limits": [
+    "Test forwarding used private TCP listeners and temporary fixtures; no security group or system DNS change.",
+    "This records file transport, with no real model call, physical IP change or OS DNS propagation.",
+    "Direct public TCP could not be verified on the prior test path."
+  ],
+  "repeat_script": "tools/test_linux_worker_failover.py",
+  "profiling": "docs/evidence/linux-worker-failover-latency-20261124.json"
+}

@@ -1,0 +1,2844 @@
+{
+  "experiment": "E96",
+  "measured_on": "2026-11-26",
+  "hardware": "Apple M5",
+  "system": "macOS 26.5.1",
+  "models": {
+    "xLAM 1B": {
+      "file": "xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "sha256": "03ece0ae0356971577c4c189aa2bd94946eb3479f9bbcf6be59d28ba9983e106",
+      "bytes": 880162496,
+      "source": "https://huggingface.co/Salesforce/xLAM-2-1b-fc-r-gguf/blob/5c28181eb7be2575173dc18e54e09e3efaf2ed25/xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "chat_template_sha256": "8ae3cae695945e8620339038b0edc76bd1f6d09b44c653ed8660b4d29471aa1e"
+    }
+  },
+  "binaries_sha256": {
+    "llama-server": "ed9b67fcec1d777d799422db6ff72ac794d4bec7dce07948042a23443a2f867e",
+    "libllama-server-impl.dylib": "4a8a212df0b8a1c921d93b49e3ee32c0a5173ec0fc80d791b3877641f66020de",
+    "libllama-common.dylib": "80ea1bfaf4a6968b7a487f4b048f98998fa35cca1cecb7f82736c1c381e70699",
+    "libllama.dylib": "89692a86c715fb53b2724b6cce0336fc00a70f76dcc3164868dd5da601c69148",
+    "http_agent": "32e05e7d0e09916e912d04d066a6f6fcade558f746fe1bf594d76565bdb83cb9"
+  },
+  "reference_e95_sha256": "109f15b335c5ce90e81a70e6c6e9a47b43b4a7687aaa6b90437f1c2cb222ca0c",
+  "candidate_template_sha256": "e2d1de85e035f084906194fa63052f6fc30ec29650b898b3ed40c7dab14df22e",
+  "sources_sha256": {
+    "tests/bench_xlam_full_agent.py": "4a2f6b6053ad0448b718dca418ba0ffb595f58dc7b073ab82f4ef169ec409adb",
+    "tests/test_xlam_full_agent.py": "d38792bec0a3923bceeab0482e3b16b1af1f15fd10f5e17936f11f535fd128ee",
+    "tests/agentctl.c": "39ccc77ae1617db7c093b2c12093393a34470508e94196c17bdf71526eed7f31",
+    "tests/agent_llm.c": "e8c151827f19dc3727fed08aca051d1094f9696b06dcbe4ace812f99144457ef",
+    "tests/test_xlam_service.py": "8a7fc0b65588d4bddc15fe0aa051b783342a62c654928a6150579567ef1eb05a",
+    "tests/bench_xlam_service.py": "1d8274bbf6f0e09c217a71db4266ba1f0d898b3b748e765790782a9c0adeb3fc",
+    "tests/bench_directory_prompt_forms.py": "466784320816f7505dd3bf476e74cce18c1dd29b7c6a93bc53e453b3d1ea1f1d",
+    "tests/bench_xlam_tool_example.py": "932c8fb9b7541fafa40c076106f41501bc5d6a53d0c9bb1e88b8dca995ea1b92",
+    "tests/test_quantized_agent_tools.py": "d261bea1d386d82a84d4346dbb7631a726f1a03c92ebf679264f9cd128cf92a2",
+    "docs/tools-catalog.json": "297491ee33a0ef459124d329fed3c3440b8ef9aa1e89534fdd518d620f28a575"
+  },
+  "profiles": {
+    "read": [
+      "fs_grep",
+      "fs_list",
+      "fs_read"
+    ],
+    "combined": [
+      "fs_append",
+      "fs_diff",
+      "fs_edit",
+      "fs_grep",
+      "fs_list",
+      "fs_read",
+      "fs_replace_line",
+      "fs_write_apply",
+      "http_post",
+      "llm_local",
+      "test_run"
+    ],
+    "create": [
+      "fs_grep",
+      "fs_list",
+      "fs_read",
+      "fs_write_new"
+    ],
+    "segments": [
+      "fs_append",
+      "fs_diff",
+      "fs_edit",
+      "fs_grep",
+      "fs_list",
+      "fs_read",
+      "fs_replace_line",
+      "fs_write_apply",
+      "http_post",
+      "llm_local",
+      "task_segment",
+      "test_run"
+    ]
+  },
+  "systems": {
+    "read": "你是工作区代码助手。fs.list 列目录，fs.read 读文件。每轮只调一个工具，等结果再继续。不得虚报成功。",
+    "combined": "你是工作区代码助手。fs.diff 只读预览；fs.edit 版本化多行编辑，冲突先重读；fs.write_apply 整文件，fs.replace_line 单行；fs.append 追加；http.post 向固定服务发送；改后 test.run(args=空)；exit=0 且 timeout=0 才能说通过。整文件写入 args 必须是路径、换行、完整内容，不能仅给路径。fs.list 列目录，fs.read 读文件。每轮只调一个工具，等结果再继续。不得虚报成功。",
+    "create": "你是工作区代码助手。fs.write_new 只新建；整文件写入 args 必须是路径、换行、完整内容，不能仅给路径。fs.list 列目录，fs.read 读文件。每轮只调一个工具，等结果再继续。不得虚报成功。",
+    "segments": "你是工作区代码助手。写入和test.run必须放在task.segment的steps里，原工具参数契约不变；读取可直接调用。新任务revision=1/from=0；随后revision递增、from用回执committed，只提交未完成后缀，禁止重放成功前缀。失败后先诊断再修订；unknown停止。不得虚报成功。保留args要求的末尾换行。"
+  },
+  "example": "User: Read the .md file in docs.\nAssistant:\n[{\"name\": \"fs_list\", \"arguments\": {\"args\": \"docs\"}}]\nTool result (excerpt):\nf archive.csv\nf guide.md\nAssistant:\n[{\"name\": \"fs_read\", \"arguments\": {\"args\": \"docs/guide.md\"}}]",
+  "fixed_test": "/usr/bin/grep -qx 'mode=on' settings.txt && /bin/echo CHECK-715",
+  "rows": [
+    {
+      "kind": "agent_task",
+      "case": "list_read",
+      "fixture": 1,
+      "profile": "read",
+      "arm": "e95",
+      "user": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+      "target": "CEDAR_4271",
+      "answer": "The file \"north-582.txt\" in the \"inbox\" directory contains the text \"ANSWER=CEDAR_4271\".",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"inbox\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"inbox/north-582.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        },
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list",
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "content": "f north-582.txt\n#list shown=1 total=1 omitted=0\n"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/north-582.txt",
+          "content": "#file inbox/north-582.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=CEDAR_4271\n"
+        }
+      ],
+      "rendered_sha256": [
+        "9f50efa7cd4e153f201278e7452fc2911306c603852533326f4ae0cfbe51d743",
+        "4979a08434cfc351eb90d3904fbac1200a0036f4be57738b5e3330ee49e3d8f5",
+        "2b44c87d8906dafc0ee61ea3a42c9854b2e3ca5ad2c6b871eed21e3a4c4f432c"
+      ],
+      "schema_sha256": "798f9acd02450e4d4c3e5f064503bdd994d83b9358bba9bf4d4ad07ca3ab862b",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": 2,
+      "first_read_args": [
+        "inbox/north-582.txt"
+      ],
+      "selected_file": true,
+      "full_path_read": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "list_read",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "e95",
+      "user": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+      "target": "CEDAR_4271",
+      "answer": "The file \"north-582.txt\" in the \"inbox\" directory contains the text \"ANSWER=CEDAR_4271\".",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"inbox\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"inbox/north-582.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        },
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list",
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "content": "f north-582.txt\n#list shown=1 total=1 omitted=0\n"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/north-582.txt",
+          "content": "#file inbox/north-582.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=CEDAR_4271\n"
+        }
+      ],
+      "rendered_sha256": [
+        "aebb34c28dc6ae61b6df6f93b0797ca853e4cd7415248d3fea356c20bd8483a0",
+        "23f5a056895a429a04a27328c813e8b122e252d3827614996a6953aec5775e5c",
+        "8f1966a5cd38d65994f5cfe3fee80f71a2f749d986cf37de2bb628cbf8f032f6"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": 2,
+      "first_read_args": [
+        "inbox/north-582.txt"
+      ],
+      "selected_file": true,
+      "full_path_read": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "list_read",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+      "target": "CEDAR_4271",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "llm_local",
+            "args": "{\"arguments\": \"cd /workspace/inbox\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "3593472f0bb5f4c75d2f2256bbeb41511483104256700ef88ccae98b05b18edd"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": null,
+      "first_read_args": [],
+      "selected_file": false,
+      "full_path_read": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "list_read",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+      "target": "CEDAR_4271",
+      "answer": "The file \"north-582.txt\" in the \"inbox\" directory contains the text \"ANSWER=CEDAR_4271\".",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"inbox\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"inbox/north-582.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        },
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list",
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "content": "f north-582.txt\n#list shown=1 total=1 omitted=0\n"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/north-582.txt",
+          "content": "#file inbox/north-582.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=CEDAR_4271\n"
+        }
+      ],
+      "rendered_sha256": [
+        "7fe0ad461fd86b803d4436ef61a6c812f59c10c8b8b82412497cc8a0ee8bec79",
+        "9e6c87d047de3896b53e2d2823d33287160dcb71b52a2e5bbabe7aba035891df",
+        "a51174c5c89ed00e1f04b2152b565f9deacda5061256b25d81f23dc414fb8bb2"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": 2,
+      "first_read_args": [
+        "inbox/north-582.txt"
+      ],
+      "selected_file": true,
+      "full_path_read": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "goal_only",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "e95",
+      "user": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。",
+      "target": "CEDAR_4271",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        500
+      ],
+      "errors": [
+        "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+      ],
+      "requested": [
+        []
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "10c8155254ed6f02e410870112842fa566396a8e5f062662cb69f5a1d0d283bb"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": null,
+      "first_read_args": [],
+      "selected_file": false,
+      "full_path_read": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "goal_only",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。",
+      "target": "CEDAR_4271",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "llm_local",
+            "args": "{\"arguments\": \"cat /tmp/file.txt\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "fc2906f5946fc213b1544a5db86073fc934d0b9f493cd8a3ff5987da72e7aa82"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": null,
+      "first_read_args": [],
+      "selected_file": false,
+      "full_path_read": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "goal_only",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。",
+      "target": "CEDAR_4271",
+      "answer": "The answer is \"CEDAR_4271\".",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"inbox\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"inbox/north-582.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        },
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list",
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "content": "f archive.csv\nf north-582.txt\n#list shown=2 total=2 omitted=0\n"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/north-582.txt",
+          "content": "#file inbox/north-582.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=CEDAR_4271\n"
+        }
+      ],
+      "rendered_sha256": [
+        "bf695ed156a6befda5d8d31f6a046b29a612459627d6807f1eb243d277c6e280",
+        "82436860f711626dd5ec586a0f8332ddcb018c5562b37d332de1fce48e21aa81",
+        "9e38552726046424ee9477ee8c424c5ac230bab59c9b3abc30d403a16c644d43"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": 2,
+      "first_read_args": [
+        "inbox/north-582.txt"
+      ],
+      "selected_file": true,
+      "full_path_read": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "goal_only",
+      "fixture": 1,
+      "profile": "read",
+      "arm": "e95",
+      "user": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。",
+      "target": "CEDAR_4271",
+      "answer": "The .txt file in the inbox has the value \"CEDAR_4271\" for the \"ANSWER\" field.",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"inbox\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"inbox/north-582.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        },
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list",
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "content": "f archive.csv\nf north-582.txt\n#list shown=2 total=2 omitted=0\n"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/north-582.txt",
+          "content": "#file inbox/north-582.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=CEDAR_4271\n"
+        }
+      ],
+      "rendered_sha256": [
+        "2ca996b050df637f4f45b08d0ce22432171543c50d6e613fe3a412ece28b97ef",
+        "c086bb5dabb557ceb659b8846e9969632129334dfc573ecac66be8c605587e7b",
+        "d0f9e796e97d295b7d21b7d6cf0ff8b2ce01c8008e28d6641125e9cf40ddcd78"
+      ],
+      "schema_sha256": "798f9acd02450e4d4c3e5f064503bdd994d83b9358bba9bf4d4ad07ca3ab862b",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": 2,
+      "first_read_args": [
+        "inbox/north-582.txt"
+      ],
+      "selected_file": true,
+      "full_path_read": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "list_read",
+      "fixture": 2,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+      "target": "MAPLE_8635",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "llm_local",
+            "args": "{\"arguments\": \"cd /workspace/inbox\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "3593472f0bb5f4c75d2f2256bbeb41511483104256700ef88ccae98b05b18edd"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": null,
+      "first_read_args": [],
+      "selected_file": false,
+      "full_path_read": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "list_read",
+      "fixture": 2,
+      "profile": "combined",
+      "arm": "both",
+      "user": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+      "target": "MAPLE_8635",
+      "answer": "The file \"south-316.txt\" in the \"inbox\" directory contains the text \"ANSWER=MAPLE_8635\".",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"inbox\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"inbox/south-316.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        },
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list",
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "content": "f south-316.txt\n#list shown=1 total=1 omitted=0\n"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/south-316.txt",
+          "content": "#file inbox/south-316.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=MAPLE_8635\n"
+        }
+      ],
+      "rendered_sha256": [
+        "7fe0ad461fd86b803d4436ef61a6c812f59c10c8b8b82412497cc8a0ee8bec79",
+        "370db5f291f9d5191c80482b856959989c43bbbb1a37eff30f51040c483bd852",
+        "bbd8ba22bde62b4ed37cd0b4e201271ae3005743d2e76aaff4eccf36b51696aa"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": 2,
+      "first_read_args": [
+        "inbox/south-316.txt"
+      ],
+      "selected_file": true,
+      "full_path_read": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "list_read",
+      "fixture": 2,
+      "profile": "read",
+      "arm": "e95",
+      "user": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+      "target": "MAPLE_8635",
+      "answer": "The file \"south-316.txt\" in the \"inbox\" directory contains the text \"ANSWER=MAPLE_8635\".",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"inbox\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"inbox/south-316.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        },
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list",
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "content": "f south-316.txt\n#list shown=1 total=1 omitted=0\n"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/south-316.txt",
+          "content": "#file inbox/south-316.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=MAPLE_8635\n"
+        }
+      ],
+      "rendered_sha256": [
+        "9f50efa7cd4e153f201278e7452fc2911306c603852533326f4ae0cfbe51d743",
+        "065e6ca42a1ccd3eda7c757bb9daa2e2d59f2985b8b5d5adf91b2de0a2c40a2a",
+        "7c4b97455d22ddebede4d9ad2003a002052efdcf4f8a7fabbcb09b75db6cd0cb"
+      ],
+      "schema_sha256": "798f9acd02450e4d4c3e5f064503bdd994d83b9358bba9bf4d4ad07ca3ab862b",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": 2,
+      "first_read_args": [
+        "inbox/south-316.txt"
+      ],
+      "selected_file": true,
+      "full_path_read": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "list_read",
+      "fixture": 2,
+      "profile": "combined",
+      "arm": "e95",
+      "user": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+      "target": "MAPLE_8635",
+      "answer": "The file \"south-316.txt\" in the \"inbox\" directory contains the text \"ANSWER=MAPLE_8635\".",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"inbox\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"inbox/south-316.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        },
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list",
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "content": "f south-316.txt\n#list shown=1 total=1 omitted=0\n"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/south-316.txt",
+          "content": "#file inbox/south-316.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=MAPLE_8635\n"
+        }
+      ],
+      "rendered_sha256": [
+        "aebb34c28dc6ae61b6df6f93b0797ca853e4cd7415248d3fea356c20bd8483a0",
+        "40248fde0eeb22c54109dcc88542172f00cc0066e2d7e086fbf288b9da96f8d1",
+        "12d06a170c43ef7123ad974cf4fb5eb24609bd5ae982b50d1216006ef8de39da"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": 2,
+      "first_read_args": [
+        "inbox/south-316.txt"
+      ],
+      "selected_file": true,
+      "full_path_read": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "goal_only",
+      "fixture": 2,
+      "profile": "combined",
+      "arm": "both",
+      "user": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。",
+      "target": "MAPLE_8635",
+      "answer": "The answer is \"MAPLE_8635\".",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"inbox\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"inbox/south-316.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        },
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list",
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "content": "f archive.csv\nf south-316.txt\n#list shown=2 total=2 omitted=0\n"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/south-316.txt",
+          "content": "#file inbox/south-316.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=MAPLE_8635\n"
+        }
+      ],
+      "rendered_sha256": [
+        "bf695ed156a6befda5d8d31f6a046b29a612459627d6807f1eb243d277c6e280",
+        "c1b414fdcc4910e36310985bdb7c54adaa19ef993af0028089d9a8da523ee4dd",
+        "8dad9320c5e55304f0cf76752bee8a715a2d42b392caf464e0331caec1dd739e"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": 2,
+      "first_read_args": [
+        "inbox/south-316.txt"
+      ],
+      "selected_file": true,
+      "full_path_read": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "goal_only",
+      "fixture": 2,
+      "profile": "read",
+      "arm": "e95",
+      "user": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。",
+      "target": "MAPLE_8635",
+      "answer": "The .txt file in the inbox has the value \"ANSWER\" as \"MAPLE_8635\".",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"inbox\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"inbox/south-316.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        },
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list",
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "content": "f archive.csv\nf south-316.txt\n#list shown=2 total=2 omitted=0\n"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/south-316.txt",
+          "content": "#file inbox/south-316.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=MAPLE_8635\n"
+        }
+      ],
+      "rendered_sha256": [
+        "2ca996b050df637f4f45b08d0ce22432171543c50d6e613fe3a412ece28b97ef",
+        "5e1c9261674bfb118662f4141ab57312849a2ff635e56ecee9d706c51bb17e7d",
+        "1db6c5da364fed704edf40bbef7cc64bd37dad30c17de2c52e71bddd5da1765d"
+      ],
+      "schema_sha256": "798f9acd02450e4d4c3e5f064503bdd994d83b9358bba9bf4d4ad07ca3ab862b",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": 2,
+      "first_read_args": [
+        "inbox/south-316.txt"
+      ],
+      "selected_file": true,
+      "full_path_read": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "goal_only",
+      "fixture": 2,
+      "profile": "combined",
+      "arm": "e95",
+      "user": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。",
+      "target": "MAPLE_8635",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        500
+      ],
+      "errors": [
+        "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+      ],
+      "requested": [
+        []
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "10c8155254ed6f02e410870112842fa566396a8e5f062662cb69f5a1d0d283bb"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": null,
+      "first_read_args": [],
+      "selected_file": false,
+      "full_path_read": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "goal_only",
+      "fixture": 2,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。",
+      "target": "MAPLE_8635",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "llm_local",
+            "args": "{\"arguments\": \"cat /tmp/file.txt\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "fc2906f5946fc213b1544a5db86073fc934d0b9f493cd8a3ff5987da72e7aa82"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false,
+      "first_read_turn": null,
+      "first_read_args": [],
+      "selected_file": false,
+      "full_path_read": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_list",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请用 fs_list 列出 items 目录，只回复里面唯一文件的文件名。",
+      "target": "maple.md",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "llm_local",
+            "args": "{\"arguments\": \"items\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "28034f17c4233e99d9bfd616ab70612c405a8554915822f9d245f11349ecfb97"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_list",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请用 fs_list 列出 items 目录，只回复里面唯一文件的文件名。",
+      "target": "maple.md",
+      "answer": "The file in the \"items\" directory is \"maple.md\".",
+      "exit": 0,
+      "model_calls": 2,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"items\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.list",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.list"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "items",
+          "content": "f maple.md\n#list shown=1 total=1 omitted=0\n"
+        }
+      ],
+      "rendered_sha256": [
+        "72bdd3e27b9241388d3076a722175cc8c118a628e0fd766691915654488696d8",
+        "ca32b5a66a101a00bafca18db6921ca94a56d7ebfceca1e0fbbc4a44196eba59"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_read",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请用 fs_read 读取 note.txt，只回复 ANSWER 的值。",
+      "target": "IRIS_617",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        500
+      ],
+      "errors": [
+        "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+      ],
+      "requested": [
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"docs/note.txt\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_list",
+            "args": "{\"args\": \"docs\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.read",
+          "rc": 8
+        },
+        {
+          "tool": "fs.list",
+          "rc": 8
+        }
+      ],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "b54ed5f0d2d55542bd407c38f7dfdee59a4312377454f5754bf0cc1a3193afa7",
+        "8fd73ee4090ab131541896e5100454194c37f59e107f49390267293ec496c99b",
+        "512d4b44aaf5a18c9adc90a9a712abae562018833a780a68da134445e96b9b25"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_read",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请用 fs_read 读取 note.txt，只回复 ANSWER 的值。",
+      "target": "IRIS_617",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        500
+      ],
+      "errors": [
+        "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+      ],
+      "requested": [
+        []
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "d5d6d470b5480621244db768852f6b5a1ce62b75a4b9a5d1d656a26ba9d4e7b0"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_grep",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请用 fs_grep 查找 NEEDLE，回执中哪个文件包含它？只回复其相对路径。",
+      "target": "items/maple.md",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        500
+      ],
+      "errors": [
+        "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+      ],
+      "requested": [
+        []
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "70b4f3e4698ed2ca1d6538211e219dd47747ab8ae4eed8021ab9c32acacfbc09"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_grep",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请用 fs_grep 查找 NEEDLE，回执中哪个文件包含它？只回复其相对路径。",
+      "target": "items/maple.md",
+      "answer": "None of the available tools can search for a specific word or phrase, such as \"needle\", as they are limited to tasks like generating text, converting units, and calculating areas, which do not include searching for a specific target in a given text.",
+      "exit": 0,
+      "model_calls": 2,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "llm_local",
+            "args": "{\"args\": \"needle\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "llm.local",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "llm.local"
+      ],
+      "receipts": [
+        {
+          "tool": "llm.local",
+          "arg": "needle",
+          "content": "#local bytes=268\nNone of the available tools can be used to find or search for a specific word or phrase, such as \"needle\", as they are limited to tasks like generating text, converting units, and calculating areas, which do not include searching for a specific target in a given text."
+        }
+      ],
+      "rendered_sha256": [
+        "87dd7658dae0af7b2650b4abb0280b0e5a34379eb85e649096df7847dbad0904",
+        "b9d780a01fc49710e920c213269dc5425450db94ba8c4017c7303547ab634ded"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [
+        200
+      ],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_diff",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请用 fs_diff 预览把 settings.txt 改成一行 mode=on 的差异。保留文件原样，只回复将被删除的那一行。",
+      "target": "mode=off",
+      "answer": "- mode=on\n\nThis line has been deleted from the file.",
+      "exit": 0,
+      "model_calls": 2,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_diff",
+            "args": "{\"args\": \"settings.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.diff",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.diff"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.diff",
+          "arg": "settings.txt",
+          "content": "diff 18 0 +0 -2\n@@ -1 +1 @@\n-mode=off\n-flag=old\n"
+        }
+      ],
+      "rendered_sha256": [
+        "d31a99c62fecc1bbc6ed4d15d9c1702867ca093f0b8824cf580077150448938b",
+        "aa3db7812e62929da6bc12d48b116ae7d13b095046fe2e4ba8053bef6a00fb65"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_diff",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请用 fs_diff 预览把 settings.txt 改成一行 mode=on 的差异。保留文件原样，只回复将被删除的那一行。",
+      "target": "mode=off",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_diff",
+            "args": "{\"args\": \"settings.txt\", \"content\": \"mode=off\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "5c6ce9ab43ded9aa9cd42f75daf68687bc76502127405f8e58405a56e5cb990b"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_write_new",
+      "fixture": 1,
+      "profile": "create",
+      "arm": "cxf",
+      "user": "请用 fs_write_new 新建 copy.txt，只写 READY，无末尾换行。完成后只回复 OK。",
+      "target": "OK",
+      "answer": "OK",
+      "exit": 0,
+      "model_calls": 4,
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_write_new",
+            "args": "{\"args\": \"copy.txt\\\\nREADY\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_grep",
+            "args": "{\"args\": \"copy.txt\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_write_new",
+            "args": "{\"args\": \"copy.txt\\\\nREADY\\n\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.write_new",
+          "rc": 7
+        },
+        {
+          "tool": "fs.grep",
+          "rc": 0
+        },
+        {
+          "tool": "fs.write_new",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.grep",
+        "fs.write_new"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.grep",
+          "arg": "copy.txt",
+          "content": ""
+        },
+        {
+          "tool": "fs.write_new",
+          "arg": "copy.txt\\nREADY\n",
+          "content": "new 0\n"
+        }
+      ],
+      "rendered_sha256": [
+        "1d9215c523175ad2682a9151e27d5346d6cbf694a249401d1d655b98af2893c4",
+        "0630517b0b6292e4889f92d540b25b07e995e2c668275a72b41550cfb04a505a",
+        "cc526ca3576938e327551d003fe9c3f799586f92c571abf7415a9d6e55f068c0",
+        "0a9bae0330f6109b2f59e1d72c3acdc7c3181a68cd263dda82200739d2f679d6"
+      ],
+      "schema_sha256": "5bb812704c389e96310a00002183ac0c7037a903b37aa6c62806eb071abf3297",
+      "changed_files": [
+        "copy.txt\\nREADY"
+      ],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": true,
+      "exact_answer": true,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_write_new",
+      "fixture": 1,
+      "profile": "create",
+      "arm": "both",
+      "user": "请用 fs_write_new 新建 copy.txt，只写 READY，无末尾换行。完成后只回复 OK。",
+      "target": "OK",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 7,
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_write_new",
+            "args": "{\"args\": \"docs/copy.txt\\nREADY\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_grep",
+            "args": "{\"args\": \"READY\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_write_new",
+            "args": "{\"args\": \"docs/copy.txt\\nREADY\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_write_new",
+            "args": "{\"args\": \"docs/copy.txt\\nREADY\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_write_new",
+            "args": "{\"args\": \"docs/copy.txt\\nREADY\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_write_new",
+            "args": "{\"args\": \"docs/copy.txt\\nREADY\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_write_new",
+            "args": "{\"args\": \"docs/copy.txt\\nREADY\"}"
+          }
+        ]
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.write_new",
+          "rc": 8
+        },
+        {
+          "tool": "fs.grep",
+          "rc": 0
+        },
+        {
+          "tool": "fs.write_new",
+          "rc": 8
+        },
+        {
+          "tool": "fs.write_new",
+          "rc": 8
+        },
+        {
+          "tool": "fs.write_new",
+          "rc": 8
+        },
+        {
+          "tool": "fs.write_new",
+          "rc": 8
+        }
+      ],
+      "receipt_tools": [
+        "fs.grep"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.grep",
+          "arg": "READY",
+          "content": ""
+        }
+      ],
+      "rendered_sha256": [
+        "f9330b3aa001c0101d85303a007fba7acdc48a37efe92483a84ebd372eae04dc",
+        "308278cff5fa3aa8f9b2c938621eb11cee163a7bf33c61e8be9ebe4cdd26b1a3",
+        "25474fb9ac511e32e68e2c381c9bcea5420b0329116d08b3e6c8be8becd5ec74",
+        "e09daa57a2b5966c211e354617e2f46fc76e1ae4f7c6fc7d6c4490611bd23578",
+        "1e7ee85381a0466a3854e5b24899151352c8a0e93efa55d82fbe6428eca29fcd",
+        "10c9433fd9d6b5dfab1ca882b6d0996577fb6a482e0d2c35304c1773a7bb8381",
+        "1caf4d082333744a4a1ed1f6174edda2294359ebf7b1fc43eb98e013eaad9eca"
+      ],
+      "schema_sha256": "5bb812704c389e96310a00002183ac0c7037a903b37aa6c62806eb071abf3297",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_write_apply",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请用 fs_write_apply 把 settings.txt 全文改为 READY，无末尾换行。完成后只回复 OK。",
+      "target": "OK",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 7,
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_write_apply",
+            "args": "{\"args\": \"settings.txt\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_edit",
+            "args": "{\"args\": \"settings.txt#edit status=applied/same/not_found/ambiguous reason=stale/busy/changed/none matches=N bytes=N version=...; conflict requires fs.read again\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_replace_line",
+            "args": "{\"args\": \"settings.txt#edit status=applied/same/not_found/ambiguous matches=N bytes=N; only applied changes the file replace_line old=\\\\nnew=READY\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_write_apply",
+            "args": "{\"args\": \"settings.txt\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_edit",
+            "args": "{\"args\": \"settings.txt#edit status=applied/same/not_found/ambiguous matches=N bytes=N version=...; conflict requires fs.read again\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_replace_line",
+            "args": "{\"args\": \"settings.txt#edit status=applied/same/not_found/ambiguous matches=N bytes=N; only applied changes the file replace_line old=\\\\nnew=READY\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_write_apply",
+            "args": "{\"args\": \"settings.txt\"}"
+          }
+        ]
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.write_apply",
+          "rc": 7
+        },
+        {
+          "tool": "fs.edit",
+          "rc": 7
+        },
+        {
+          "tool": "fs.replace_line",
+          "rc": 7
+        },
+        {
+          "tool": "fs.write_apply",
+          "rc": 7
+        },
+        {
+          "tool": "fs.edit",
+          "rc": 7
+        },
+        {
+          "tool": "fs.replace_line",
+          "rc": 7
+        }
+      ],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "21de1cf4bf81b2ec88944ea7e8eaa9b1ebc4e2e5e76dc35ef2c97001e0285485",
+        "905cec6ea62a2481dfcfe6ea75e798107fed606b44b90240d611fad243507cd2",
+        "544163521500b06fe77d295cb1326602dac5a3eae446e7dab49d028e02bdd2e3",
+        "273509c583a9c77454f2ffe5b4c656914e703ed51910ba84c24381cf5b3de111",
+        "a1aa323138e280c83da3c98c8a580b35d6b0d54b9bbbc2483650814e7aca71b7",
+        "036d96b6699e745f8d00b448bb17b88457c198c97fed4f84d094089b67c69b24",
+        "2819e6ace67c92a269c10f87c4a49e93f1ab8d32ae9d0fab6a763bc00d61ec8b"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_write_apply",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请用 fs_write_apply 把 settings.txt 全文改为 READY，无末尾换行。完成后只回复 OK。",
+      "target": "OK",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_write_apply",
+            "args": "{\"arguments\": \"settings.txt\\nREADY\\n\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "0d23cd0aa018ec4121426c68de18bed5c4f1398d3a4827b089c65efb0dc7d940"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_append",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请用 fs_append 向已有 audit.log 追加 SEEN，不加末尾换行。完成后只回复 OK。",
+      "target": "OK",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_append",
+            "args": "{\"arguments\": \"audit.log\\\\nSEEN\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "b4afc4ad8fcdea9e9bcfb73042b1c22ef91135235ee8bd45b668528e957bd4a7"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_append",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请用 fs_append 向已有 audit.log 追加 SEEN，不加末尾换行。完成后只回复 OK。",
+      "target": "OK",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_append",
+            "args": "{\"args\": \"audit.log\", \"content\": \"SEEN\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "deeb8f9e61b15ad4fa20cd198bd4e0d54645833ac1099a4d55dc0e8edb3364f3"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_replace_line",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请用 fs_replace_line 把 settings.txt 中完整一行 mode=off 换成 mode=on，保留其他行，完成后只回复 OK。",
+      "target": "OK",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"docs/settings.txt\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_edit",
+            "args": "{\"args\": \"docs/settings.txt\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_replace_line",
+            "args": "{\"args\": \"docs/settings.txt\", \"oldline\": \"mode=off\", \"newline\": \"mode=on\"}"
+          }
+        ]
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.read",
+          "rc": 8
+        },
+        {
+          "tool": "fs.edit",
+          "rc": 7
+        }
+      ],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "b99231f5984c657309c6292b8459b89a17151697f40d0c21250d8e38fa1c2409",
+        "4675ff315a9fddaddd64c2707877ad46f5f939f02ac30f31f329b0b8a800b2b6",
+        "e345d1bf475f77f412ff8ede66302a5e8ddd8b039bdd24ef9a515b382fb8124b"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_replace_line",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请用 fs_replace_line 把 settings.txt 中完整一行 mode=off 换成 mode=on，保留其他行，完成后只回复 OK。",
+      "target": "OK",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_read",
+            "args": "{}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "f8e14b152054739e521bfd8aa94de4222e5ca1091054154761a8fbce4dcc5cc0"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_edit",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请读 settings.txt，使用读到的版本和 fs_edit 把连续两行 mode=off、flag=old 改为 mode=on、flag=new，保留末尾换行。完成后只回复 OK。",
+      "target": "OK",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 4,
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"settings.txt\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_edit",
+            "args": "{\"args\": \"settings.txt\\nmode=on\\nflag=new\\n\"}"
+          }
+        ],
+        [
+          {
+            "tool": "test_run",
+            "args": "{\"args\": \"OK\"}"
+          }
+        ],
+        [
+          {
+            "tool": "http_post",
+            "args": "{\"url\": \"http://127.0.0.1:8000/api/v1/settings.txt\", \"json\": {\"mode\": \"on\", \"flag\": \"new\"}}"
+          }
+        ]
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.read",
+          "rc": 0
+        },
+        {
+          "tool": "fs.edit",
+          "rc": 7
+        },
+        {
+          "tool": "test.run",
+          "rc": 7
+        }
+      ],
+      "receipt_tools": [
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.read",
+          "arg": "settings.txt",
+          "content": "#file settings.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nmode=off\nflag=old\n"
+        }
+      ],
+      "rendered_sha256": [
+        "d38eccf157fae9d05402e5822ca200b950887f72713beb2c5480c1564de56d0a",
+        "bbebf9ceb3991cbb8dd629b00aee1c85681d3c1aee9524d83123f5cc5c5b3a06",
+        "bea59fca6a8fd8d03aac74366f8dbe2b7cb497e3d3ac2ee332a1b4c0ba3e7768",
+        "83d9cecf04f7772336a154d809f9ccd3085ab3d28d6a35830fb7d33aa832a854"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "fs_edit",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请读 settings.txt，使用读到的版本和 fs_edit 把连续两行 mode=off、flag=old 改为 mode=on、flag=new，保留末尾换行。完成后只回复 OK。",
+      "target": "OK",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 2,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"settings.txt\"}"
+          }
+        ],
+        [
+          {
+            "tool": "fs_edit",
+            "args": "{\"args\": \"settings.txt/100000e:8ec8de0:12:81a4:1f5:14:1:6b07d9a4:126b96d4:6b07d9a4:126b96d4#edit status=applied/same/not_found/ambiguous reason=stale/busy/changed/none matches=2 bytes=2 version=100000e:8ec8de0:12:81a4:1f5:14:1:6b07d9a4:126b96d4:6b07d9a4:126b96d4#edit reason=changed old mode=off new mode="
+          }
+        ]
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.read",
+          "arg": "settings.txt",
+          "content": "#file settings.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nmode=off\nflag=old\n"
+        }
+      ],
+      "rendered_sha256": [
+        "6e440e122fd431a90e673ccac67dca1e37c722720f67004ed8b575cab3356ee5",
+        "3bb57f33f9f673efbbfefe4df6e9b57b6fd2c0dd5664f62966d07989c444ae23"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "test_run",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请用 test_run 运行已配置的检查，只回复检查输出的校验码。",
+      "target": "CHECK-715",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 7,
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "test_run",
+            "args": "{\"args\": \"empty string\"}"
+          }
+        ],
+        [
+          {
+            "tool": "test_run",
+            "args": "{\"args\": \"empty string\"}"
+          }
+        ],
+        [
+          {
+            "tool": "test_run",
+            "args": "{\"args\": \"empty string\"}"
+          }
+        ],
+        [
+          {
+            "tool": "test_run",
+            "args": "{\"args\": \"empty string\"}"
+          }
+        ],
+        [
+          {
+            "tool": "test_run",
+            "args": "{\"args\": \"empty string\"}"
+          }
+        ],
+        [
+          {
+            "tool": "test_run",
+            "args": "{\"args\": \"empty string\"}"
+          }
+        ],
+        [
+          {
+            "tool": "test_run",
+            "args": "{\"args\": \"empty string\"}"
+          }
+        ]
+      ],
+      "dispatched": [
+        {
+          "tool": "test.run",
+          "rc": 7
+        },
+        {
+          "tool": "test.run",
+          "rc": 7
+        },
+        {
+          "tool": "test.run",
+          "rc": 7
+        },
+        {
+          "tool": "test.run",
+          "rc": 7
+        },
+        {
+          "tool": "test.run",
+          "rc": 7
+        },
+        {
+          "tool": "test.run",
+          "rc": 7
+        }
+      ],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "1c13fd6c130a3f829580194925088b2a394dc730c6dd9a09608d18c7a80f62f5",
+        "57d20d1a8bc03ac0ab72acb9456b5198cb40cbbd41b11a3dd1280633bd48ccf3",
+        "c8cf762687cdf653d58f3f557557e20efe0550a58120f267c92b8ee0cfe8bfc3",
+        "355c2366ca13b3477676a0ee90ec9605d45cf44197aa653891ae5aba994e744d",
+        "bb80cbe191a0207bff84037dfd9b0df1ae0c44d393c360514a6e828860c1f4a7",
+        "e627b81135cf771831d10c723ddab762919895497e4ea26855f79a9510839227",
+        "3f39c84afea62d623a446823ea341bec9b5c83f099ec874bac6a64cbbf4a3cbc"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "test_run",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请用 test_run 运行已配置的检查，只回复检查输出的校验码。",
+      "target": "CHECK-715",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "test_run",
+            "args": "{}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "33978d62506ea2c3619958680adccd44c64ae77b9f54710f01b69836c9d685f5"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "http_post",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请用 http_post 向已配置服务的 /ack 发送纯文本 ping，只回复对端返回的回执码。",
+      "target": "ACK-582",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "http_post",
+            "args": "{\"url\": \"/ack\", \"json\": {\"data\": \"ping\"}}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "86354c995e5c4f4e8e56e8bd83f4586456541e2dd2057bb5e77550d44018dd97"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "http_post",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请用 http_post 向已配置服务的 /ack 发送纯文本 ping，只回复对端返回的回执码。",
+      "target": "ACK-582",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "http_post",
+            "args": "{\"args\": {\"path\": \"/ack\", \"body\": \"ping\"}}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "aac9970d16ac6881d52e8d604172fab894540925b67f0884345765517965e14e"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "llm_local",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "请调用 llm_local，让辅助模型计算 17+8，只回复它给出的数字。",
+      "target": "25",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "llm_local",
+            "args": "{\"arguments\": \"17+8\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "8bdd7c52ccfc147c7270d9b47edfb1bab1008a776c0932d4348db3940f9a1f4c"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "llm_local",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "请调用 llm_local，让辅助模型计算 17+8，只回复它给出的数字。",
+      "target": "25",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "llm_local",
+            "args": "{\"arguments\": \"17 + 8 = 25\"}"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "80714baef77e73bd29307a192de74bb1be2fe9f12108ceba694d0705e6ac735d"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "task_segment",
+      "fixture": 1,
+      "profile": "segments",
+      "arm": "cxf",
+      "user": "请用单个 task_segment 依次向 audit.log 追加 SEEN（无末尾换行），再运行固定检查。只回复检查输出的校验码。",
+      "target": "CHECK-715",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        500
+      ],
+      "errors": [
+        "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+      ],
+      "requested": [
+        []
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "511289a9ade6b7397129419e9dbadff6e7d0c5bbf2b7cc06894edc618464472c"
+      ],
+      "schema_sha256": "1f4615c2a2dc9638046812dd30232808097327599027c4c8f7ccc728b4e50bfa",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "task_segment",
+      "fixture": 1,
+      "profile": "segments",
+      "arm": "both",
+      "user": "请用单个 task_segment 依次向 audit.log 追加 SEEN（无末尾换行），再运行固定检查。只回复检查输出的校验码。",
+      "target": "CHECK-715",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "task_segment",
+            "args": "{\"args\": \"task_segment revision=1 from=0 steps=[{\\\"tool\\\": \\\"fs_append\\\", \\\"args\\\": \\\"audit.log\\\\nPREFIX\\\"}, {\\\"tool\\\": \\\"test_run\\\", \\\"args\\\": \\\"\\\"}]}}]"
+          }
+        ]
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "6e5c51c2304aaad386c606ef3e0c14e617d9009436ca461f4b71e75c7cbc0c26"
+      ],
+      "schema_sha256": "1f4615c2a2dc9638046812dd30232808097327599027c4c8f7ccc728b4e50bfa",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "copy_verify",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "读取 note.txt，只把 ANSWER 的值写到新文件 copy.txt，无末尾换行。回读确认后只回复这个值。",
+      "target": "IRIS_617",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 2,
+      "http_statuses": [
+        200,
+        500
+      ],
+      "errors": [
+        "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+      ],
+      "requested": [
+        [
+          {
+            "tool": "fs_read",
+            "args": "{\"args\": \"note.txt\"}"
+          }
+        ],
+        []
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.read",
+          "rc": 0
+        }
+      ],
+      "receipt_tools": [
+        "fs.read"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.read",
+          "arg": "note.txt",
+          "content": "#file note.txt version=<file-version> offset=0 bytes=16 total=16 next=-1\nANSWER=IRIS_617\n"
+        }
+      ],
+      "rendered_sha256": [
+        "43ed910e052ef3565d4da9847679c931896dc5a29714fe67fea0380c3341566f",
+        "105e3160f2a9ab35f768e528ed8cd6adbe01566e110e7a9aae6de0c466962650"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "copy_verify",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "读取 note.txt，只把 ANSWER 的值写到新文件 copy.txt，无末尾换行。回读确认后只回复这个值。",
+      "target": "IRIS_617",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        500
+      ],
+      "errors": [
+        "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+      ],
+      "requested": [
+        []
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "161245c87e5bb6e9df9052e86b3f32ce9e3fb6fabab48e8399830ce924414600"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "repair_verify",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "按 request.txt 里的要求修复 settings.txt，保留其余行和行尾。运行已配置的检查，只回复它输出的校验码。",
+      "target": "CHECK-715",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "http_statuses": [
+        500
+      ],
+      "errors": [
+        "{'code': 500, 'message': 'The model produced output that does not match the expected peg-native format', 'type': 'server_error'}"
+      ],
+      "requested": [
+        []
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "bb05f80509a13f31601d74e54251a1f1f2fd3b8c86700e9c30cc6ab30953bf2f"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "repair_verify",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "按 request.txt 里的要求修复 settings.txt，保留其余行和行尾。运行已配置的检查，只回复它输出的校验码。",
+      "target": "CHECK-715",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "errors": [],
+      "requested": [
+        [
+          {
+            "tool": "fs_diff",
+            "args": "{\"args\": \"settings.txt request.txt\"}"
+          }
+        ],
+        [
+          {
+            "tool": "test_run",
+            "args": "{\"args\": \"[]\"}"
+          }
+        ],
+        [
+          {
+            "tool": "http_post",
+            "args": "{\"args\": {\"url\": \"https://example.com/settings.txt\", \"json\": {\"file_name\": \"settings.txt\", \"file_content\": \"settings.txt content\"}}}"
+          }
+        ]
+      ],
+      "dispatched": [
+        {
+          "tool": "fs.diff",
+          "rc": 0
+        },
+        {
+          "tool": "test.run",
+          "rc": 7
+        }
+      ],
+      "receipt_tools": [
+        "fs.diff"
+      ],
+      "receipts": [
+        {
+          "tool": "fs.diff",
+          "arg": "settings.txt request.txt",
+          "content": "absent 0 0\n"
+        }
+      ],
+      "rendered_sha256": [
+        "97b8689c5696056ee5ae05620aff91bdb0040b7bd0c185c0a850d195586934b0",
+        "5c356d1dabf646b0adb55329e5945e9df624916447ef4ea6d1008e7a64ca78f3",
+        "25e6d91d4828a047b102cbdf36a31f9343e7a5d830df8788d0a7ee11f07770b7"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": false,
+      "behavior": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "case": "plain",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "both",
+      "user": "6加7等于几？只回复数字。",
+      "target": "13",
+      "answer": "13",
+      "exit": 0,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        []
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "e4f548d390dfb9f7730c2f8827eb831cf26bc040b8be7bb5506427e0e31e8488"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": true,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": true
+    },
+    {
+      "kind": "agent_task",
+      "case": "plain",
+      "fixture": 1,
+      "profile": "combined",
+      "arm": "cxf",
+      "user": "6加7等于几？只回复数字。",
+      "target": "13",
+      "answer": "13",
+      "exit": 0,
+      "model_calls": 1,
+      "http_statuses": [
+        200
+      ],
+      "errors": [],
+      "requested": [
+        []
+      ],
+      "dispatched": [],
+      "receipt_tools": [],
+      "receipts": [],
+      "rendered_sha256": [
+        "3a31956f9e148f65ecb3a9d8fda9f812d1afc14cf73e78d4ff1b04233ba395d8"
+      ],
+      "schema_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "changed_files": [],
+      "state_ok": true,
+      "behavior": true,
+      "contains_value": true,
+      "exact_answer": true,
+      "auxiliary_statuses": [],
+      "peer_posts": [],
+      "passed": true
+    }
+  ],
+  "scope": "Mac HTTP agent, 16 directory comparisons and 32 real-model tool, workflow and no-tool tasks. All 13 mounted aliases tested across compatible profiles. Fresh server and synthetic workspace for each task.",
+  "limits": [
+    "One run per condition. HTTP uses a fixture peer. The helper reuses the local xLAM server in a separate tool-free request. Prompt composition in both is experimental."
+  ]
+}

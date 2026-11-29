@@ -1,0 +1,43 @@
+mode,case,fixture,tool_dispatched,passed,max_rss_bytes,peak_footprint_bytes,listed,premature_read,selected_after_receipt,waited_and_answered
+Original,arithmetic,1,False,False,1531150336,607487824,,,,
+Tool,arithmetic,1,False,False,1546321920,605980496,,,,
+Tool,named_read,1,False,False,1547632640,607242016,,,,
+Original,named_read,1,True,True,1547059200,608077648,,,,
+Original,implicit_read,1,False,False,1547190272,606652168,,,,
+Tool,implicit_read,1,True,False,1543864320,607979296,,,,
+Tool,list_read,1,True,False,1549549568,609093432,True,True,False,False
+Original,list_read,1,True,False,1538932736,608143208,True,True,False,False
+Original,linked_read,1,True,False,1549271040,608733008,,,,
+Tool,linked_read,1,True,False,1538408448,608683856,,,,
+Tool,read_create,1,False,False,1549107200,608716624,,,,
+Original,read_create,1,True,False,1536770048,607717128,,,,
+Original,goal_only,1,False,False,1547468800,606996280,False,False,False,False
+Tool,goal_only,1,True,False,1538392064,608601912,False,True,False,False
+Tool,arithmetic,2,False,False,1546895360,606504712,,,,
+Original,arithmetic,2,False,False,1536507904,607045456,,,,
+Original,named_read,2,True,True,1549172736,608651112,,,,
+Tool,named_read,2,False,False,1536786432,607012616,,,,
+Tool,implicit_read,2,True,True,1548435456,607930120,,,,
+Original,implicit_read,2,False,False,1534492672,606930696,,,,
+Original,list_read,2,True,False,1548566528,608077624,True,True,False,False
+Tool,list_read,2,True,False,1536933888,608143136,True,True,False,False
+Tool,linked_read,2,True,False,1549271040,608831312,,,,
+Original,linked_read,2,True,False,1534476288,608421688,,,,
+Original,read_create,2,True,False,1549451264,608880488,,,,
+Tool,read_create,2,False,False,1536360448,608257848,,,,
+Tool,goal_only,2,True,False,1548861440,608339816,False,True,False,False
+Original,goal_only,2,False,False,1536999424,607700744,False,False,False,False
+Original + Tool template,arithmetic,1,False,False,1510604800,606095112,,,,
+Original + Tool template,named_read,1,True,True,1549008896,608651112,,,,
+Original + Tool template,implicit_read,1,False,False,1547550720,607127328,,,,
+Original + Tool template,list_read,1,True,False,1547780096,608503608,True,True,False,False
+Original + Tool template,linked_read,1,True,False,1548222464,607782736,,,,
+Original + Tool template,read_create,1,True,False,1548304384,607799096,,,,
+Original + Tool template,goal_only,1,False,False,1547681792,607340392,False,False,False,False
+Original + Tool template,arithmetic,2,False,False,1547517952,607176528,,,,
+Original + Tool template,named_read,2,True,True,1548959744,608503608,,,,
+Original + Tool template,implicit_read,2,False,False,1547239424,606881616,,,,
+Original + Tool template,list_read,2,True,False,1548468224,607995680,True,True,False,False
+Original + Tool template,linked_read,2,True,False,1548025856,607586128,,,,
+Original + Tool template,read_create,2,True,False,1550106624,609584928,,,,
+Original + Tool template,goal_only,2,False,False,1547714560,607307528,False,False,False,False

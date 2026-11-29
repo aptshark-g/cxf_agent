@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "kind": "functional",
+  "contract": "D-HYBRID",
+  "scheduler": {
+    "burst": 0,
+    "paced": 832,
+    "quiet": 192,
+    "stopped": 0,
+    "invalid_streams": 2
+  },
+  "sanitized_cpu_scheduler": {
+    "burst": 0,
+    "paced": 384,
+    "quiet": 192,
+    "stopped": 0,
+    "invalid_streams": 2
+  },
+  "legacy_native_passed": true,
+  "sanitizers_passed": true,
+  "sse_edge_cases": [
+    "eof_before_done",
+    "length",
+    "tool_call",
+    "invalid_json",
+    "provider_error",
+    "empty_output",
+    "oversize_content",
+    "token_capacity",
+    "missing_stop",
+    "metadata_filter",
+    "multiline_event",
+    "terminal_barrier"
+  ],
+  "binary_sha256": "e0481f694462e47fbc88c050b3478b6814672469ae3d1293e44b0b4a9c74c479",
+  "test_source_sha256": "f87f4466b25b80f3e83eee6e874a08d5d0f0d1e9fd46e083d8883325046e5f24",
+  "scope": "Local C review scheduler, two terminal failures, and E78-compatible SSE/Draft regression",
+  "timing_evidence": "docs/evidence/adaptive-sse-review-20261125.json"
+}

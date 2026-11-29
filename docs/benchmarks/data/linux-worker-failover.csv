@@ -1,0 +1,5 @@
+mode,samples,total_median_ns,post_loss_median_ns,native_read_median_ns,replacement_ready_vs_drop_median_ns
+fresh-cold,3,4028698875,1999862375,1274972,127193395
+reuse-cold,3,2447569500,2080109041,1209140,116927968
+fresh-warm,3,4546467333,2242071708,1321488,-4963437286
+reuse-warm,3,2424408083,2058776667,1197771,-2542294780

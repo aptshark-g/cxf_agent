@@ -1,0 +1,396 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-16",
+  "kind": "functional",
+  "contract": "D-NAME",
+  "scope": "Tool-name compatibility only; synthetic loopback CLI plus local Native compatibility. Deferred discovery/loading is design only.",
+  "source_sha256": {
+    "Makefile": "62ed1dd1ea3a2be8014bbc6bdb174002579eef613fd01d073ac2ee5d7662e975",
+    "tests/agent_llm.c": "69ebe86cc49d1f4ff1ac3e72364eee0f4ec75ad220fa8c303aee9111f00edd39",
+    "tests/agent_llm.h": "e82277525883d2588eeca0e4cd99d751230f386955ee3a9dd2362a682ac21d3e",
+    "tests/agent_tool_names.c": "f8a7a980fee99b3a3cfe7812c6e6745a9c897a2fa243961c1976ae25eade7f1c",
+    "tests/agentctl.c": "df1e0426cb25bb46612350a9d858465924c09233f3f705c1d2b44663e50e3824",
+    "tests/agent_json.c": "d2aeae266b1a3e0e32ffe5aa4d06d6b1c5bc3a316b710d77bac287ae3fea6255",
+    "tests/agent_action.h": "fb8aa2734cb128741ca7e4692895d6f0bc2c100e09072de857e26f2bdc545ca2",
+    "tests/test_tool_names.c": "5f8d3826ab2ae6e7176e4fa7054dbb20057658abd24b48e55f8ac2b6ea075137",
+    "tests/test_tool_names_cli.py": "7179e284748abfc33fe06f75dbae5fbd40e1919d8f762472ff44fff297106bd7",
+    "tools/test_tool_names.py": "7bb2eb914f0b65e1b1daede960c50afb424f3874c0265251c76f8406626d603a",
+    "tools/build_agent_native.py": "83b67dde8a0db284fb8089f9445b963777e71ecf5c74dacd0a108cf17f5ba3ae",
+    "tests/test_agentctl_repl.py": "09d9b2c3606413b64fc28af28c2a7cc6373bc82ec57c05acf338d8abff943da7",
+    "tests/test_agent_foundation.py": "734d42e20cc9b37bb80310be4fd91fb161b10007bfd4889de28032c14cdeddd5",
+    "tests/test_versioned_edit_cli.py": "fe1c5d0b651a878deaa306582a47635bb4de31172be89ea8a8e5b9b6ac333329",
+    "tests/test_cloud_observe.py": "f8d05bd21a68177583d8f5e3f8325fcfe8c0f931b0e4a47a5f215ca25d72ad96"
+  },
+  "build_source_sha256": {
+    "normal": {
+      "src/base.c": "d552e4f05a2285f77f3413327abfa3fe32265f3b022c9128fa419a27c3b66174",
+      "src/alloc.c": "5afbb7848c5cec41fc2d0dba6b348da6b1cb9064ff102a41df9cfac7e4229619",
+      "src/arena.c": "101b99b827395575c24e683f9fa32be68f8eb91c8d213df7251f4a7a0cdc53ab",
+      "src/table.c": "295e575dbc3b28ae9c0c23d658941bdcb35c676b7dc323d0e90c50f740386e89",
+      "src/ring.c": "7db9c3c868b9a6a286fd1d82e9421921f14d3525fe5b2cab9d5c519251621cf6",
+      "src/service.c": "8854fec1eecc40e3678c246bfb76a3086676838ab35f0a78c3b90b37a5766184",
+      "src/world.c": "20335e81db1339dd6de476de67515a8b5beeb7aab6b5c0818d44eaf65cb5046b",
+      "src/type.c": "c767ed22c04fe0d4406629a57491eae0e71d0ce3d67916bb7720b94b1981b357",
+      "src/soa.c": "0c22553252ef28abefde1fae4f59a6a4e8dd28d74b57cac8081c12d1fc70b52e",
+      "src/str.c": "6bf536db204924fb2d3492b23ffb45223e596b998d35e1e291be5ae89a289966",
+      "src/sb.c": "e4a7cf42bcbff87fab745c6752d35e4d086b5752f50f7bacc409757fbc9c1d85",
+      "src/bitmap.c": "462076512d2fe487fcef766895ed9123e841badd2e076d5bcacdafd4cc85bc19",
+      "src/buf.c": "bc3ad7e775ceaf8c1ed28f8f55bcc94e9d8ab70beeae28704adffaceeda4dd34",
+      "src/blob.c": "6df2ddd2dbffe34499966116479943347866dbfc6e09db509451772959a30706",
+      "src/namemap.c": "999b71b7ddca9869a099f436d1254308669b60954219f2ec6d06cdec1669571c",
+      "src/algo.c": "f54e1a77dfb260ddf2957723cec2a2dbe94470b727f1535ca81cfc68ca383d6c",
+      "src/csr.c": "50fbe7c1df29f557de56899d10989d5ebb4c4150046bd3c4d41442fd79d3dff9",
+      "src/pqueue.c": "0e55b07a6be11d8761741dd7ccab2f96366f180d8f1476014857294ede9f7de3",
+      "src/vec.c": "c20493e1be3d05d7437ee29382ede06e6be7211f0d8bfe245aa40bbbea427084",
+      "src/cost.c": "aa693e589bf3b70fd72a2b45aa18e3167bc2131733177bfdbf1b51f70c4cd015",
+      "src/roofline.c": "f0e3cc6a79915d8c91e3fba45f5d0ea9e19bf0749e4835cfb1d6cce8a70a2f07",
+      "src/cost_residual.c": "7e94d87682e1ea2a12d9e8837581472ab08514abd8bb4aa84e61a86f213b7c01",
+      "src/cost_kalman.c": "2a667080e126b7bb1c74496055af8d2bb1970a2155b36a03ef42234b2e06cff1",
+      "tests/agent_types.gen.c": "1d32e73e577ca9cd7129932a9be70858f663276a234c6e07233e49effc6d06c0",
+      "tests/agent_caps.c": "66b328806444ce4a7823f4aa10272b9dd09917054167093be2ce131438724f4e",
+      "tests/agent_caps.gen.c": "e4eb560513ba51fb988b5023c7f3f71635fe0a2634af7b3609c15c8ac7c00f57",
+      "tests/agent_fs.c": "1b19645201debd4b04f713ebd49e4f2ee6f46cb15169e43ee7eb34d157495943",
+      "tests/agent_fs.gen.c": "b49bbaeb6535a9f54280ba012fb189fb830b709ee82ffbda0901e48a4c47344d",
+      "tests/agent_net.c": "0e32bd490cca685856b132afba1b7eb3116b0b80971e5e37fef05d291d2744b7",
+      "tests/agent.c": "42a93ab6afbc3eebb67ace36fb15ca37ab7c355f36e78a3a737dae00b5400c8a",
+      "tests/agent_http.c": "eb6f6ce668054163c206e0fc1eb11f3892e9f0e77d991f342bc8703faff689e1",
+      "tests/agent_llm.c": "69ebe86cc49d1f4ff1ac3e72364eee0f4ec75ad220fa8c303aee9111f00edd39",
+      "tests/agent_tool_names.c": "f8a7a980fee99b3a3cfe7812c6e6745a9c897a2fa243961c1976ae25eade7f1c",
+      "tests/agent_json.c": "d2aeae266b1a3e0e32ffe5aa4d06d6b1c5bc3a316b710d77bac287ae3fea6255",
+      "tests/agent_yyjson.c": "5ed52dfd374b87ad1701f8f89521d8b7affe33cb7292506c82cb3db8fe7cc0f7",
+      "tests/agent_policy.c": "bd5d334b95cd9f87bf9d91bed148cba1fdc6aace280acb3cd0af4afdce6d0fdd",
+      "tests/agent_sandbox.c": "35b56cebbcbcbcb6bcc93adabca5ea502046bb4a4007cf848ab8218172d1cf51",
+      "tests/agent_basic.c": "3120ea540b54ca3496896afd05ffff4fddc51182b252e03bb873f65c38dc4bb3",
+      "tests/agent_segment.c": "69cce9c876776d6add601c070cf42d5f1b3048b5111afe7d7b17c57e98625917",
+      "tests/agentctl.c": "df1e0426cb25bb46612350a9d858465924c09233f3f705c1d2b44663e50e3824",
+      "tests/agentctl_config.c": "5139b05a93a2e67b3f98a8a2a77b1d871343ee10ffb41138ea4035defaff9c1c",
+      "tests/test_tool_names.c": "5f8d3826ab2ae6e7176e4fa7054dbb20057658abd24b48e55f8ac2b6ea075137",
+      "tests/agent_llm.h": "e82277525883d2588eeca0e4cd99d751230f386955ee3a9dd2362a682ac21d3e",
+      "tests/agent_action.h": "fb8aa2734cb128741ca7e4692895d6f0bc2c100e09072de857e26f2bdc545ca2",
+      "tests/test_tool_names_cli.py": "7179e284748abfc33fe06f75dbae5fbd40e1919d8f762472ff44fff297106bd7",
+      "tools/test_tool_names.py": "7bb2eb914f0b65e1b1daede960c50afb424f3874c0265251c76f8406626d603a"
+    },
+    "sanitizers": {
+      "src/base.c": "d552e4f05a2285f77f3413327abfa3fe32265f3b022c9128fa419a27c3b66174",
+      "src/alloc.c": "5afbb7848c5cec41fc2d0dba6b348da6b1cb9064ff102a41df9cfac7e4229619",
+      "src/arena.c": "101b99b827395575c24e683f9fa32be68f8eb91c8d213df7251f4a7a0cdc53ab",
+      "src/table.c": "295e575dbc3b28ae9c0c23d658941bdcb35c676b7dc323d0e90c50f740386e89",
+      "src/ring.c": "7db9c3c868b9a6a286fd1d82e9421921f14d3525fe5b2cab9d5c519251621cf6",
+      "src/service.c": "8854fec1eecc40e3678c246bfb76a3086676838ab35f0a78c3b90b37a5766184",
+      "src/world.c": "20335e81db1339dd6de476de67515a8b5beeb7aab6b5c0818d44eaf65cb5046b",
+      "src/type.c": "c767ed22c04fe0d4406629a57491eae0e71d0ce3d67916bb7720b94b1981b357",
+      "src/soa.c": "0c22553252ef28abefde1fae4f59a6a4e8dd28d74b57cac8081c12d1fc70b52e",
+      "src/str.c": "6bf536db204924fb2d3492b23ffb45223e596b998d35e1e291be5ae89a289966",
+      "src/sb.c": "e4a7cf42bcbff87fab745c6752d35e4d086b5752f50f7bacc409757fbc9c1d85",
+      "src/bitmap.c": "462076512d2fe487fcef766895ed9123e841badd2e076d5bcacdafd4cc85bc19",
+      "src/buf.c": "bc3ad7e775ceaf8c1ed28f8f55bcc94e9d8ab70beeae28704adffaceeda4dd34",
+      "src/blob.c": "6df2ddd2dbffe34499966116479943347866dbfc6e09db509451772959a30706",
+      "src/namemap.c": "999b71b7ddca9869a099f436d1254308669b60954219f2ec6d06cdec1669571c",
+      "src/algo.c": "f54e1a77dfb260ddf2957723cec2a2dbe94470b727f1535ca81cfc68ca383d6c",
+      "src/csr.c": "50fbe7c1df29f557de56899d10989d5ebb4c4150046bd3c4d41442fd79d3dff9",
+      "src/pqueue.c": "0e55b07a6be11d8761741dd7ccab2f96366f180d8f1476014857294ede9f7de3",
+      "src/vec.c": "c20493e1be3d05d7437ee29382ede06e6be7211f0d8bfe245aa40bbbea427084",
+      "src/cost.c": "aa693e589bf3b70fd72a2b45aa18e3167bc2131733177bfdbf1b51f70c4cd015",
+      "src/roofline.c": "f0e3cc6a79915d8c91e3fba45f5d0ea9e19bf0749e4835cfb1d6cce8a70a2f07",
+      "src/cost_residual.c": "7e94d87682e1ea2a12d9e8837581472ab08514abd8bb4aa84e61a86f213b7c01",
+      "src/cost_kalman.c": "2a667080e126b7bb1c74496055af8d2bb1970a2155b36a03ef42234b2e06cff1",
+      "tests/agent_types.gen.c": "1d32e73e577ca9cd7129932a9be70858f663276a234c6e07233e49effc6d06c0",
+      "tests/agent_caps.c": "66b328806444ce4a7823f4aa10272b9dd09917054167093be2ce131438724f4e",
+      "tests/agent_caps.gen.c": "e4eb560513ba51fb988b5023c7f3f71635fe0a2634af7b3609c15c8ac7c00f57",
+      "tests/agent_fs.c": "1b19645201debd4b04f713ebd49e4f2ee6f46cb15169e43ee7eb34d157495943",
+      "tests/agent_fs.gen.c": "b49bbaeb6535a9f54280ba012fb189fb830b709ee82ffbda0901e48a4c47344d",
+      "tests/agent_net.c": "0e32bd490cca685856b132afba1b7eb3116b0b80971e5e37fef05d291d2744b7",
+      "tests/agent.c": "42a93ab6afbc3eebb67ace36fb15ca37ab7c355f36e78a3a737dae00b5400c8a",
+      "tests/agent_http.c": "eb6f6ce668054163c206e0fc1eb11f3892e9f0e77d991f342bc8703faff689e1",
+      "tests/agent_llm.c": "b3c75f3b45d3da15702982123813dca1902c75318a61f7c50bc46ec9b54f90b6",
+      "tests/agent_tool_names.c": "f8a7a980fee99b3a3cfe7812c6e6745a9c897a2fa243961c1976ae25eade7f1c",
+      "tests/agent_json.c": "d2aeae266b1a3e0e32ffe5aa4d06d6b1c5bc3a316b710d77bac287ae3fea6255",
+      "tests/agent_yyjson.c": "5ed52dfd374b87ad1701f8f89521d8b7affe33cb7292506c82cb3db8fe7cc0f7",
+      "tests/agent_policy.c": "bd5d334b95cd9f87bf9d91bed148cba1fdc6aace280acb3cd0af4afdce6d0fdd",
+      "tests/agent_sandbox.c": "35b56cebbcbcbcb6bcc93adabca5ea502046bb4a4007cf848ab8218172d1cf51",
+      "tests/agent_basic.c": "3120ea540b54ca3496896afd05ffff4fddc51182b252e03bb873f65c38dc4bb3",
+      "tests/agent_segment.c": "69cce9c876776d6add601c070cf42d5f1b3048b5111afe7d7b17c57e98625917",
+      "tests/agentctl.c": "df1e0426cb25bb46612350a9d858465924c09233f3f705c1d2b44663e50e3824",
+      "tests/agentctl_config.c": "5139b05a93a2e67b3f98a8a2a77b1d871343ee10ffb41138ea4035defaff9c1c",
+      "tests/test_tool_names.c": "5f8d3826ab2ae6e7176e4fa7054dbb20057658abd24b48e55f8ac2b6ea075137",
+      "tests/agent_llm.h": "4f850ba4b15742e11e26e2f518c9e01c2cdb5f529716196427b149c65301c3e6",
+      "tests/agent_action.h": "fb8aa2734cb128741ca7e4692895d6f0bc2c100e09072de857e26f2bdc545ca2",
+      "tests/test_tool_names_cli.py": "9d6422baa9721313f4760ba997bc51b00625914d7aa82554c6da21e325a110cf",
+      "tools/test_tool_names.py": "7bb2eb914f0b65e1b1daede960c50afb424f3874c0265251c76f8406626d603a"
+    }
+  },
+  "validation": {
+    "unit_normal": {
+      "passed": true,
+      "assertions": 84,
+      "stdout_sha256": "e5228870e85f8501080146bc752858c1d93c69defef19ded4fbd8ee5b38fdfe2",
+      "binary_sha256": "7f4de72fff99bf66348292354e17b4b5f758fe79ca5e653c7ec3396032182d7f"
+    },
+    "unit_sanitizers": {
+      "passed": true,
+      "assertions": 84,
+      "stdout_sha256": "e5228870e85f8501080146bc752858c1d93c69defef19ded4fbd8ee5b38fdfe2",
+      "binary_sha256": "3d1209b794a525e340a0116479917cf2d515772eac95480c5bfeb4d912ac98ef"
+    },
+    "cli_normal": {
+      "passed": true,
+      "cases": [
+        {
+          "case": "legacy",
+          "passed": true,
+          "requests": 3
+        },
+        {
+          "case": "wire",
+          "passed": true,
+          "requests": 3
+        },
+        {
+          "case": "mixed_batch",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "text_call",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "repl_reload",
+          "passed": true,
+          "requests": 4
+        },
+        {
+          "case": "unmounted_fs_write_apply",
+          "passed": true,
+          "requests": 1
+        },
+        {
+          "case": "unmounted_fs.write_apply",
+          "passed": true,
+          "requests": 1
+        },
+        {
+          "case": "segment_failure",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "segment_semantic_failure",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "segment_direct_bypass",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "sensitive_alias",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "invalid_batch",
+          "passed": true,
+          "requests": 2
+        }
+      ],
+      "summary_sha256": "452442c583c88bc1dad9f7cab9fbc91ae8e64c6ad52cda2a683a7313b5af8bb0"
+    },
+    "cli_sanitizers": {
+      "passed": true,
+      "cases": [
+        {
+          "case": "legacy",
+          "passed": true,
+          "requests": 3
+        },
+        {
+          "case": "wire",
+          "passed": true,
+          "requests": 3
+        },
+        {
+          "case": "mixed_batch",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "text_call",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "repl_reload",
+          "passed": true,
+          "requests": 4
+        },
+        {
+          "case": "unmounted_fs_write_apply",
+          "passed": true,
+          "requests": 1
+        },
+        {
+          "case": "unmounted_fs.write_apply",
+          "passed": true,
+          "requests": 1
+        },
+        {
+          "case": "segment_failure",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "segment_semantic_failure",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "segment_direct_bypass",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "sensitive_alias",
+          "passed": true,
+          "requests": 2
+        },
+        {
+          "case": "invalid_batch",
+          "passed": true,
+          "requests": 2
+        }
+      ],
+      "summary_sha256": "452442c583c88bc1dad9f7cab9fbc91ae8e64c6ad52cda2a683a7313b5af8bb0"
+    },
+    "native": {
+      "passed": true,
+      "context_tokens": 14357,
+      "checks": [
+        "PASS borrowed messages: exact upstream message fields, 256 byte/escape corpora, malformed UTF-8 rejection",
+        "PASS template: incremental suffix tokens equal independent full tokenization; changed prefix rebuilds; malformed tool rejected",
+        "PASS scripted integration: real native prefill -> tool parser -> read -> failing test -> write -> passing test -> read -> DONE",
+        "PASS real model generation: OK",
+        "PASS long context: 14357 tokens match full upstream tokenization; cached suffix preserves greedy result"
+      ],
+      "stdout_sha256": "1e493dfcfdfc5e14208434d02ffd962dbf21130032114a801f27937d1429448a",
+      "binary_sha256": "5f2ad317d1970ce27517b68b2d7adf8f8327a695d6c34fe34cc2d2ed81822ed4",
+      "measured_source_sha256": {
+        "src/algo.c": "f54e1a77dfb260ddf2957723cec2a2dbe94470b727f1535ca81cfc68ca383d6c",
+        "src/alloc.c": "5afbb7848c5cec41fc2d0dba6b348da6b1cb9064ff102a41df9cfac7e4229619",
+        "src/arena.c": "101b99b827395575c24e683f9fa32be68f8eb91c8d213df7251f4a7a0cdc53ab",
+        "src/base.c": "d552e4f05a2285f77f3413327abfa3fe32265f3b022c9128fa419a27c3b66174",
+        "src/bitmap.c": "462076512d2fe487fcef766895ed9123e841badd2e076d5bcacdafd4cc85bc19",
+        "src/blob.c": "6df2ddd2dbffe34499966116479943347866dbfc6e09db509451772959a30706",
+        "src/buf.c": "bc3ad7e775ceaf8c1ed28f8f55bcc94e9d8ab70beeae28704adffaceeda4dd34",
+        "src/cost.c": "aa693e589bf3b70fd72a2b45aa18e3167bc2131733177bfdbf1b51f70c4cd015",
+        "src/cost_kalman.c": "2a667080e126b7bb1c74496055af8d2bb1970a2155b36a03ef42234b2e06cff1",
+        "src/cost_residual.c": "7e94d87682e1ea2a12d9e8837581472ab08514abd8bb4aa84e61a86f213b7c01",
+        "src/csr.c": "50fbe7c1df29f557de56899d10989d5ebb4c4150046bd3c4d41442fd79d3dff9",
+        "src/llama.c": "10b8c969b7bf2cf4051df9fd00c4b5cb69286b1c3fde493a0de8252ca1c6a47e",
+        "src/namemap.c": "999b71b7ddca9869a099f436d1254308669b60954219f2ec6d06cdec1669571c",
+        "src/pqueue.c": "0e55b07a6be11d8761741dd7ccab2f96366f180d8f1476014857294ede9f7de3",
+        "src/ring.c": "7db9c3c868b9a6a286fd1d82e9421921f14d3525fe5b2cab9d5c519251621cf6",
+        "src/roofline.c": "f0e3cc6a79915d8c91e3fba45f5d0ea9e19bf0749e4835cfb1d6cce8a70a2f07",
+        "src/sb.c": "e4a7cf42bcbff87fab745c6752d35e4d086b5752f50f7bacc409757fbc9c1d85",
+        "src/service.c": "8854fec1eecc40e3678c246bfb76a3086676838ab35f0a78c3b90b37a5766184",
+        "src/soa.c": "0c22553252ef28abefde1fae4f59a6a4e8dd28d74b57cac8081c12d1fc70b52e",
+        "src/str.c": "6bf536db204924fb2d3492b23ffb45223e596b998d35e1e291be5ae89a289966",
+        "src/table.c": "295e575dbc3b28ae9c0c23d658941bdcb35c676b7dc323d0e90c50f740386e89",
+        "src/type.c": "c767ed22c04fe0d4406629a57491eae0e71d0ce3d67916bb7720b94b1981b357",
+        "src/vec.c": "c20493e1be3d05d7437ee29382ede06e6be7211f0d8bfe245aa40bbbea427084",
+        "src/world.c": "20335e81db1339dd6de476de67515a8b5beeb7aab6b5c0818d44eaf65cb5046b",
+        "tests/agent_types.gen.c": "1d32e73e577ca9cd7129932a9be70858f663276a234c6e07233e49effc6d06c0",
+        "tests/agent_caps.c": "66b328806444ce4a7823f4aa10272b9dd09917054167093be2ce131438724f4e",
+        "tests/agent_caps.gen.c": "e4eb560513ba51fb988b5023c7f3f71635fe0a2634af7b3609c15c8ac7c00f57",
+        "tests/agent_fs.c": "1b19645201debd4b04f713ebd49e4f2ee6f46cb15169e43ee7eb34d157495943",
+        "tests/agent_fs.gen.c": "b49bbaeb6535a9f54280ba012fb189fb830b709ee82ffbda0901e48a4c47344d",
+        "tests/agent_net.c": "0e32bd490cca685856b132afba1b7eb3116b0b80971e5e37fef05d291d2744b7",
+        "tests/agent.c": "42a93ab6afbc3eebb67ace36fb15ca37ab7c355f36e78a3a737dae00b5400c8a",
+        "tests/agent_http.c": "eb6f6ce668054163c206e0fc1eb11f3892e9f0e77d991f342bc8703faff689e1",
+        "tests/agent_llm.c": "b3c75f3b45d3da15702982123813dca1902c75318a61f7c50bc46ec9b54f90b6",
+        "tests/agent_tool_names.c": "f8a7a980fee99b3a3cfe7812c6e6745a9c897a2fa243961c1976ae25eade7f1c",
+        "tests/agent_json.c": "d2aeae266b1a3e0e32ffe5aa4d06d6b1c5bc3a316b710d77bac287ae3fea6255",
+        "tests/agent_yyjson.c": "5ed52dfd374b87ad1701f8f89521d8b7affe33cb7292506c82cb3db8fe7cc0f7",
+        "tests/agent_policy.c": "bd5d334b95cd9f87bf9d91bed148cba1fdc6aace280acb3cd0af4afdce6d0fdd",
+        "tests/agent_sandbox.c": "35b56cebbcbcbcb6bcc93adabca5ea502046bb4a4007cf848ab8218172d1cf51",
+        "tests/agent_basic.c": "3120ea540b54ca3496896afd05ffff4fddc51182b252e03bb873f65c38dc4bb3",
+        "tests/agent_segment.c": "69cce9c876776d6add601c070cf42d5f1b3048b5111afe7d7b17c57e98625917",
+        "tests/agent_native.cpp": "eca820176d8f83cbbedd003fa88d3a54f62cbcf930ac20cb62800351bf5ed293",
+        "tests/agent_native_messages.cpp": "78be816c0f173eb948a78862bb3530c1c2fbe7c887b8db38c4347e3f4b6b1079",
+        "tests/agent_kv_worker.cpp": "67939c14136008b8b99121f3e6b849c43a4a2ff7ac4c94c2a5dd8bc76ec0a4f2",
+        "tests/agent_tool_prepare.cpp": "67ffb7f9ff96032b3d582f8778d3602c627080c158bd9dc59569a6e59091e6bb",
+        "tests/agentctl.c": "df1e0426cb25bb46612350a9d858465924c09233f3f705c1d2b44663e50e3824",
+        "tests/agentctl_config.c": "5139b05a93a2e67b3f98a8a2a77b1d871343ee10ffb41138ea4035defaff9c1c",
+        "tests/test_native_chat.c": "146917a59b80d8e1b48432cac0653c265763c7d6adbf62068e579d402dcd26d8",
+        "tests/native_chat_reference.cpp": "7779715a57ec72a21fe47e6e123f2954de9733ac2aff57892220d9694d1c1bbf"
+      },
+      "limits": "Prebuilt b10938 upstream runtime is not sanitizer-instrumented. Subsequent edits to agent_llm.c/h only clarify JSON field order versus token placement; measured build identity remains separate."
+    },
+    "native_cli": {
+      "passed": true,
+      "case": "native_canonical_catalog",
+      "names": [
+        "fs.grep",
+        "fs.list",
+        "fs.read"
+      ],
+      "binary_sha256": "b1af6763987418e4ce279d4f5d0bf136dc6ae43ea440c02fa2af68bcbf995a3b"
+    },
+    "default_regression": {
+      "passed": true,
+      "command": "make test",
+      "stdout_sha256": "9e7acf5f316583cc96f97d326ffc1d0192e269e7c26751eb38efab772610386b"
+    }
+  },
+  "development_failures": [
+    {
+      "stage": "test-llm.log",
+      "reason": "Restricted execution cannot open loopback listeners; run interrupted and suite rerun on host.",
+      "private_log_sha256": "0f5090650ce59d281bfdb97e09c4ab0c8d37d5e3529a1bb193b3fa7bafc0b4bd"
+    },
+    {
+      "stage": "initial_unknown_tool_fixture",
+      "reason": "Initial fixture expected continuation; existing unmounted capability behavior is exit1 with no dispatch. Oracle corrected and final checks pass.",
+      "private_log_sha256": "5b2c3b10b68451acbb32741e855f6463fc602778470535b22bc2514079cf953a"
+    },
+    {
+      "stage": "default-regression.log",
+      "reason": "Old tool-list assertions still expected dotted public names.",
+      "private_log_sha256": "548f735421f6e208049d049044ee4440498573015526e72a869870307273e412"
+    },
+    {
+      "stage": "default-regression-v2.log",
+      "reason": "The /tools assertion still expected test.run instead of test_run.",
+      "private_log_sha256": "50abeede08db00f07a8bd36eeb1f4f415eaf187d2a4aaef887167d6ad6dadc6f"
+    },
+    {
+      "stage": "default-regression-v3.log",
+      "reason": "Cloud-observe tool-list assertion still expected fs.edit.",
+      "private_log_sha256": "f6dbcd9313e1e39cf888203c3736ee8689e430828339ddcf7f19a5a520f76163"
+    },
+    {
+      "stage": "default-regression-final.log",
+      "reason": "A migrated test assertion was indented incorrectly; corrected before the final full pass.",
+      "private_log_sha256": "5ba7cba0d8f8c5d1a85d616a390443d9cfee3d32348e6d15ed440ed42e6af5bc"
+    }
+  ],
+  "not_implemented": [
+    "provider_native_tool_search",
+    "additional_tools_loading",
+    "dynamic_schema_or_catalog_mutation",
+    "cloud_sse"
+  ],
+  "performance": {
+    "new_experiment": false,
+    "new_rows": 0,
+    "new_figures": 0,
+    "historical_evidence_unchanged": 71
+  },
+  "limits": [
+    "No live OpenAI or Claude API acceptance.",
+    "No general model-quality, cache-hit-rate, latency, RSS or KV benefit claimed.",
+    "Full normal default regression; the new naming suite and Native compatibility also use ASan/UBSan."
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "topic": "Action granularity,partial recovery and side-effect correctness",
+  "checked_on": "2026-11-02",
+  "groups": [
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R01",
+      "title": "Executable Code Actions Elicit Better LLM Agents",
+      "source_kind": "conference_paper",
+      "publication_or_revision": "ICML2024; arXiv2402.01030v4,2024-06-07",
+      "priority": "P0",
+      "urls": [
+        "https://arxiv.org/abs/2402.01030v4",
+        "https://arxiv.org/html/2402.01030v4"
+      ],
+      "reading_depth": "Abstract and section2 action/observation/multi-turn descriptions",
+      "evidence_boundary": "Code actions and self-correction are not proof of durable or exactly-once effects."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R02",
+      "title": "An LLM Compiler for Parallel Function Calling",
+      "source_kind": "conference_paper",
+      "publication_or_revision": "ICML2024; arXiv2312.04511v3,2024-06-05",
+      "priority": "P1",
+      "urls": [
+        "https://arxiv.org/abs/2312.04511v3",
+        "https://arxiv.org/html/2312.04511v3"
+      ],
+      "reading_depth": "Abstract,section3,AppendixB and latency discussion inAppendixE",
+      "evidence_boundary": "Planning/executor/final-answer failures and stragglers are relevant; no cxf speedup inferred."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R03",
+      "title": "ReWOO: Decoupling Reasoning from Observations for Efficient Augmented Language Models",
+      "source_kind": "preprint",
+      "publication_or_revision": "arXiv2305.18323v1,2023-05-23",
+      "priority": "P2",
+      "urls": [
+        "https://arxiv.org/abs/2305.18323v1"
+      ],
+      "reading_depth": "Abstract",
+      "evidence_boundary": "Its token efficiency and tool-failure experiments do not establish our side-effect replay contract."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R04",
+      "title": "CodePlan: Repository-level Coding using LLMs and Planning",
+      "source_kind": "preprint",
+      "publication_or_revision": "arXiv2309.12499v1,2023-09-21",
+      "priority": "P1",
+      "urls": [
+        "https://arxiv.org/abs/2309.12499v1"
+      ],
+      "reading_depth": "Abstract",
+      "evidence_boundary": "Incremental dependency/change-impact planning is relevant; not arbitrary workflow rollback."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R05",
+      "title": "LangGraph checkpoint,interrupt and granularity documentation",
+      "source_kind": "official_documentation",
+      "publication_or_revision": "Dynamic docs checked2026-11-02",
+      "priority": "P0",
+      "urls": [
+        "https://docs.langchain.com/oss/python/langgraph/checkpointers",
+        "https://docs.langchain.com/oss/python/langgraph/interrupts",
+        "https://docs.langchain.com/oss/javascript/langgraph/thinking-in-langgraph",
+        "https://docs.langchain.com/oss/python/langgraph/persistence"
+      ],
+      "reading_depth": "Selected official sections:pending writes,supersteps,restarted nodes,idempotent pre-interrupt effects,granularity; former durable-execution URL redirects to persistence",
+      "evidence_boundary": "Successful node writes may be reused; opaque work within a restarted node is not automatically resumed by line."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R06",
+      "title": "Temporal replay,Activity idempotency and Workflow determinism",
+      "source_kind": "official_documentation",
+      "publication_or_revision": "Dynamic docs checked2026-11-02",
+      "priority": "P0",
+      "urls": [
+        "https://docs.temporal.io/activity-definition",
+        "https://docs.temporal.io/workflow-definition",
+        "https://docs.temporal.io/tasks"
+      ],
+      "reading_depth": "Official sections on completed-result replay,unreported effects,whole-Activity retries,history size and non-deterministic operations",
+      "evidence_boundary": "Observed completion once does not imply external execution once; idempotency depends on the called service."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R07",
+      "title": "Making retries safe with idempotent APIs",
+      "source_kind": "official_engineering_article",
+      "publication_or_revision": "AWS Builders Library; checked2026-11-02",
+      "priority": "P0",
+      "urls": [
+        "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+      ],
+      "reading_depth": "Caller request identity,atomic token/effect recording,late arrivals and intent examples",
+      "evidence_boundary": "Parameter hash alone does not identify logical intent; no universal atomicity for arbitrary external services."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R08",
+      "title": "Where LLM Agents Fail and How They can Learn From Failures",
+      "source_kind": "preprint",
+      "publication_or_revision": "arXiv2509.25370v1,2025-09-29",
+      "priority": "P1",
+      "urls": [
+        "https://arxiv.org/abs/2509.25370v1"
+      ],
+      "reading_depth": "Abstract",
+      "evidence_boundary": "AgentDebug taxonomy/feedback are reference methods; benchmark improvements are not cxf results."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R09",
+      "title": "AgentDebugX: An Open-Source Toolkit for Failure Observability, Attribution, and Recovery in LLM Agents",
+      "source_kind": "preprint",
+      "publication_or_revision": "arXiv2607.18754v1,2026-07-21",
+      "priority": "P2",
+      "urls": [
+        "https://arxiv.org/abs/2607.18754v1"
+      ],
+      "reading_depth": "Abstract",
+      "evidence_boundary": "Root cause can precede visible failure; no reproduction or local-small-model quality guarantee."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R10",
+      "title": "Permission to Retry: A Study of Authorization and Recovery in AI Agent Workflows",
+      "source_kind": "recent_preprint",
+      "publication_or_revision": "arXiv2610.31916v1,2026-10-22",
+      "priority": "P1",
+      "urls": [
+        "https://arxiv.org/abs/2610.31916v1"
+      ],
+      "reading_depth": "Abstract,declared finite-study scope and ancillary artifact listing",
+      "evidence_boundary": "Current authority,effect evidence and reconciliation permission differ; finite histories/fake-component findings do not prove universal safety."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R11",
+      "title": "Sagas; Compensating Transaction pattern",
+      "source_kind": "classic_paper_and_official_documentation",
+      "publication_or_revision": "Sagas1987; Microsoft docs checked2026-11-02",
+      "priority": "P1",
+      "urls": [
+        "https://www.cs.princeton.edu/techreports/1987/070.pdf",
+        "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction"
+      ],
+      "reading_depth": "Author report abstract indexed by search; fullPDF fetch403. Microsoft sections on application-specific compensation and its own failures read.",
+      "evidence_boundary": "Compensation can fail and does not necessarily restore the original world; specific compensation claims rely on the official engineering page."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R12",
+      "title": "Why Do Multi-Agent LLM Systems Fail?",
+      "source_kind": "preprint",
+      "publication_or_revision": "MAST; arXiv2503.13657v3,2025-10-26",
+      "priority": "P1",
+      "urls": [
+        "https://arxiv.org/abs/2503.13657v3"
+      ],
+      "reading_depth": "v3 abstract,not mixed with v1 sample counts",
+      "evidence_boundary": "Failure taxonomy informs independent checks; multi-agent error rates are not cxf single-agent error rates."
+    },
+    {
+      "verified_on": "2026-11-02",
+      "primary_sources_only": true,
+      "locally_reproduced": false,
+      "id": "R13",
+      "title": "Pi agent loop and bash tool",
+      "source_kind": "official_source_code",
+      "publication_or_revision": "Main branch inspected in preceding E64 audit; mutable links",
+      "priority": "P1",
+      "urls": [
+        "https://github.com/earendil-works/pi/blob/main/packages/agent/src/agent-loop.ts",
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/bash.ts"
+      ],
+      "reading_depth": "Tool loop,sequential/parallel dispatch,error results and shell-command implementation",
+      "evidence_boundary": "No local installation or head-to-head benchmarking; tool loops and command execution do not imply script-internal recovery."
+    }
+  ],
+  "notes": [
+    "Bibliographic/research metadata only,not benchmark evidence.",
+    "Priority is cxf-specific engineering judgment.",
+    "No model requests or external baseline experiments performed.",
+    "Public original-source URLs only; no deployment config or credentials."
+  ]
+}

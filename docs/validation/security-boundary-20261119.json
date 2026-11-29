@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "date": "2026-11-19",
+  "platform": {
+    "system": "Darwin",
+    "kernel": "25.5.0",
+    "architecture": "arm64"
+  },
+  "scope": "Existing local data checks and OS execution checks with synthetic inputs and loopback receivers.",
+  "validation": {
+    "c_data_policy": {
+      "passed": true,
+      "checks": 445
+    },
+    "c_sandbox": {
+      "passed": true,
+      "checks": 561
+    },
+    "http_policy": {
+      "passed": true,
+      "cases": [
+        "test_default_cloud_zero_requests",
+        "test_task_scope_plain_text_and_reject_call",
+        "test_workspace_read_edit_test_roundtrip",
+        "test_sensitive_tools_and_config_aliases",
+        "test_tool_credentials_do_not_enter_context_or_cloud",
+        "test_input_and_response_leaks_withheld",
+        "test_auxiliary_isolated_and_response_filtered",
+        "test_http_independent_scope_and_body_guard",
+        "test_create_and_auxiliary_config_are_protected",
+        "test_config_cannot_elevate_cloud_permission",
+        "test_trace_refusal_preserves_files_and_capacity",
+        "test_nonloopback_never_connect"
+      ],
+      "report_sha256": "4bcdb6811ac8340b0920555e2c3069766053042d30f5b108e29fa91cd10e7804"
+    },
+    "seatbelt": {
+      "passed": true,
+      "cases": [
+        "test_normal_read_private_tmp_and_explicit_write",
+        "test_sensitive_names_reads_writes_and_descendants",
+        "test_outside_reads_and_explicit_grants",
+        "test_rename_symlink_hardlink_and_config_inode",
+        "test_protected_parent_rename_and_new_sensitive_files",
+        "test_inherited_file_descriptors_closed",
+        "test_tcp_udp_and_unix_default_deny_and_grants",
+        "test_unsupported_loopback_mode_refuses_before_execution",
+        "test_profile_quoting_and_private_tmp_cleanup",
+        "test_parent_environment_denied_even_with_network_grant",
+        "test_off_negative_control_and_no_network_implicit_grant",
+        "test_capacity_invalid_grant_refuses_before_side_effect",
+        "test_pinned_same_xcode_compile_and_security",
+        "test_binding_does_not_grant_directories_or_inherit_old_path",
+        "test_invalid_binding_fails_before_side_effect"
+      ],
+      "report_sha256": "acf160a0ab255204e42e807776d78470426efbe3891a9f2ddf1a66fded8eb9fe"
+    }
+  },
+  "source_sha256": {
+    "Makefile": "9739f267a8c55ee6f4bb4a4b88697e2f8a8b9a22bb7fb168678bca9179d36e20",
+    "tests/agentctl.c": "df1e0426cb25bb46612350a9d858465924c09233f3f705c1d2b44663e50e3824",
+    "tests/agent.c": "42a93ab6afbc3eebb67ace36fb15ca37ab7c355f36e78a3a737dae00b5400c8a",
+    "tests/agent_json.c": "d2aeae266b1a3e0e32ffe5aa4d06d6b1c5bc3a316b710d77bac287ae3fea6255",
+    "tests/agent_tool_names.c": "f8a7a980fee99b3a3cfe7812c6e6745a9c897a2fa243961c1976ae25eade7f1c",
+    "tests/agent_llm.c": "69ebe86cc49d1f4ff1ac3e72364eee0f4ec75ad220fa8c303aee9111f00edd39",
+    "tests/agent_http.c": "eb6f6ce668054163c206e0fc1eb11f3892e9f0e77d991f342bc8703faff689e1",
+    "tests/agent_net.c": "0e32bd490cca685856b132afba1b7eb3116b0b80971e5e37fef05d291d2744b7",
+    "tests/agent_basic.c": "3120ea540b54ca3496896afd05ffff4fddc51182b252e03bb873f65c38dc4bb3",
+    "tests/agent_fs.c": "1b19645201debd4b04f713ebd49e4f2ee6f46cb15169e43ee7eb34d157495943",
+    "tests/agent_policy.c": "bd5d334b95cd9f87bf9d91bed148cba1fdc6aace280acb3cd0af4afdce6d0fdd",
+    "tests/agent_sandbox.c": "35b56cebbcbcbcb6bcc93adabca5ea502046bb4a4007cf848ab8218172d1cf51",
+    "tests/sandbox_probe.c": "6a96bb3890f4d7bdb7016688f12ae3e407a80707f06c96d5f5a8c09c7c458b8f",
+    "tests/test_agent_data_policy.py": "39a86222afd6a6d431898bfccafccb712c1e5d69f26689884124a73187d69f90",
+    "tests/test_agent_sandbox.py": "d1ce77a6d7098f2ff95afeaf24c8022a86ac846bbe6d777a2fba459559977b88",
+    "tests/test_agentctl_repl.py": "09d9b2c3606413b64fc28af28c2a7cc6373bc82ec57c05acf338d8abff943da7",
+    "tests/test_agent_foundation.py": "734d42e20cc9b37bb80310be4fd91fb161b10007bfd4889de28032c14cdeddd5",
+    "tests/test_agent_policy.c": "eaaca0b6260ebae7994de102353c1ecd309a15851490f5531bea17860820bd48",
+    "tests/test_agent_sandbox.c": "c363973329c6a7826af3794fb8a09195da4666378657077c1dde606d21e770be"
+  },
+  "binary_sha256": {
+    "agentctl": "663f064e313fe15540e46de96f8153a881e86437238bc97c49dafaccbdaff4c8",
+    "sandbox_probe": "30fc321f6a73d156242e073541188611cfa00acc0ea34598c71a6600cb03046f",
+    "test_agent_policy": "7e6c4338a0c8a1f5437649036960a921ffd061ba9209b1bb9e20a41196ae0483",
+    "test_agent_sandbox": "c9c883e3435032e91cd92b600a3c418c8c46c8eaa696a20f8f4ed31b7de6a04f"
+  },
+  "open_review_items": {
+    "public_dispatch_allowlist": "Static review. The hidden internal entry remains in the runtime catalog and the permissive tool path does not separately check the advertised list. Existing trust and round limits still apply. No targeted dynamic replay was performed.",
+    "whole_process_tree_reaping": "Static review. Current completion and timeout paths do not demonstrate ownership of all descendants. Independent lifecycle and resource limits remain pending.",
+    "linux_wsl2_windows": "Proposed designs only. No target-platform sandbox was run."
+  }
+}

@@ -259,6 +259,39 @@ static int spawn_command(const TestRunCfg *cfg,const AgentSandboxJob *job,const 
     return rc;
 }
 #endif
+static cxf_result launch_test_command(const TestRunCfg *cfg, const AgentSandboxJob *job,
+                                      const int pipefd[2], TestRunBackend backend,
+                                      pid_t *pid, int *launch_error) {
+    long close_limit = sysconf(_SC_OPEN_MAX);
+    if (close_limit < 3) return CXF_ERR_RANGE;
+#if defined(__APPLE__) && __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ >= 260000
+    if (backend == TEST_RUN_SPAWN) {
+        *launch_error = spawn_command(cfg, job, pipefd, pid);
+        if (*launch_error) *pid = -1;
+        return CXF_OK;
+    }
+#else
+    (void)backend;
+    (void)launch_error;
+#endif
+    *pid = fork();
+    if (*pid < 0) return CXF_ERR_IO;
+    if (*pid > 0) return CXF_OK;
+
+    (void)setpgid(0, 0);
+    close(pipefd[0]);
+    int input = open("/dev/null", O_RDONLY);
+    if (input < 0 || dup2(input, STDIN_FILENO) < 0 ||
+        dup2(pipefd[1], STDOUT_FILENO) < 0 ||
+        dup2(pipefd[1], STDERR_FILENO) < 0) _exit(126);
+    if (input > STDERR_FILENO) close(input);
+    if (pipefd[1] > STDERR_FILENO) close(pipefd[1]);
+    if (chdir(cfg->root)) { perror("test.run cwd"); _exit(126); }
+    for (int fd = 3; fd < close_limit; fd++) close(fd);
+    execve(job->executable, job->argv, job->env);
+    _exit(127);
+}
+
 static cxf_result test_run_exec_full(const void *ctx,const char *args,uint32_t len,
                          char *out,uint32_t cap,uint32_t *out_len,TestRunTrace *trace,
                          TestRunBackend backend,TestRunProgressFn progress,void *progress_ctx,
@@ -293,32 +326,28 @@ static cxf_result test_run_exec_full(const void *ctx,const char *args,uint32_t l
     cxf_result sandbox_rc=agent_sandbox_prepare(&job,cfg->sandbox,cfg->root,cfg->command,envp);
     if(trace){trace->sandbox_prepare_ns=trace_ns()-setup;trace->sandbox_entries=job.entries;trace->sandbox_profile_bytes=job.used;}
     if(sandbox_rc!=CXF_OK)return sandbox_rc;
+#ifdef __linux__
+    const bool linux_isolated = cfg->sandbox && cfg->sandbox->mode == TEST_SANDBOX_ON;
+    AgentLinuxSandbox linux_job = { .lifetime = -1, .report = -1 };
+    if (linux_isolated && cfg->env_mode != 1) return CXF_ERR_RANGE;
+#endif
     if (pipe(pipefd)) { agent_sandbox_cleanup(&job);return CXF_ERR_IO; }
     (void)fcntl(pipefd[0], F_SETFD, FD_CLOEXEC);
     (void)fcntl(pipefd[1], F_SETFD, FD_CLOEXEC);
     if (trace) trace->spawn_begin_ns = trace_ns();
     int launch_error=0;
-    long close_limit=sysconf(_SC_OPEN_MAX);
-    if(close_limit<3){close(pipefd[0]);close(pipefd[1]);agent_sandbox_cleanup(&job);return CXF_ERR_RANGE;}
-#if defined(__APPLE__) && __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ >= 260000
-    if(backend==TEST_RUN_SPAWN){launch_error=spawn_command(cfg,&job,pipefd,&pid);if(launch_error)pid=-1;}
+#ifdef __linux__
+    if (linux_isolated)
+        sandbox_rc = agent_sandbox_linux_spawn(&linux_job, &job, cfg->sandbox, cfg->root, pipefd, &pid);
     else
 #endif
-    pid = fork();
-    if (pid != 0 && trace) trace->spawn_end_ns = trace_ns();
-    if (pid < 0 && !launch_error) { close(pipefd[0]); close(pipefd[1]); agent_sandbox_cleanup(&job);return CXF_ERR_IO; }
-    if (!pid) {
-        (void)setpgid(0, 0);
+        sandbox_rc = launch_test_command(cfg, &job, pipefd, backend, &pid, &launch_error);
+    if (trace) trace->spawn_end_ns = trace_ns();
+    if (sandbox_rc != CXF_OK) {
         close(pipefd[0]);
-        int input = open("/dev/null", O_RDONLY);
-        if (input < 0 || dup2(input, STDIN_FILENO) < 0 ||
-            dup2(pipefd[1], STDOUT_FILENO) < 0 || dup2(pipefd[1], STDERR_FILENO) < 0) _exit(126);
-        if (input > STDERR_FILENO) close(input);
-        if (pipefd[1] > STDERR_FILENO) close(pipefd[1]);
-        if (chdir(cfg->root)) { perror("test.run cwd"); _exit(126); }
-        for(int fd=3;fd<close_limit;fd++)close(fd);
-        execve(job.executable, job.argv, job.env);
-        _exit(127);
+        close(pipefd[1]);
+        agent_sandbox_cleanup(&job);
+        return sandbox_rc;
     }
     if(launch_error){
         status=126<<8;finished=true;
@@ -326,6 +355,9 @@ static cxf_result test_run_exec_full(const void *ctx,const char *args,uint32_t l
         used=(uint32_t)size;total=used;
         if(trace){trace->launch_error=launch_error;trace->reaped_ns=trace->spawn_end_ns;}
     }else{
+#ifdef __linux__
+        if (!linux_isolated)
+#endif
         (void)setpgid(pid,pid);
         if(progress)progress(progress_ctx,trace);
     }
@@ -379,14 +411,29 @@ static cxf_result test_run_exec_full(const void *ctx,const char *args,uint32_t l
         else (void)poll(&p, 1, 10);
     }
     if (pid>0 && (timed_out || io_error)) {
-        (void)kill(-pid, SIGKILL);
-        if (!finished) (void)kill(pid, SIGKILL);
+#ifdef __linux__
+        if (linux_isolated) agent_sandbox_linux_stop(&linux_job);
+        else
+#endif
+        {
+            (void)kill(-pid, SIGKILL);
+            if (!finished) (void)kill(pid, SIGKILL);
+        }
     }
     if (!finished) while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
     if (trace && !trace->reaped_ns) trace->reaped_ns = trace_ns();
     if(exit_queue>=0)close(exit_queue);
     close(pipefd[0]);
     uint64_t cleanup=trace_ns();if(!agent_sandbox_cleanup(&job))io_error=true;
+#ifdef __linux__
+    if (linux_isolated) {
+        sandbox_rc = agent_sandbox_linux_finish(&linux_job, &status, &io_error);
+        if (sandbox_rc != CXF_OK) {
+            if (trace) trace->launch_error = sandbox_rc;
+            return sandbox_rc;
+        }
+    }
+#endif
     if(trace)trace->sandbox_cleanup_ns=trace_ns()-cleanup;
     used = utf8_end(output, used);
     /* Commands emit text. Replace embedded NULs rather than prematurely ending
@@ -405,7 +452,7 @@ static cxf_result test_run_exec_full(const void *ctx,const char *args,uint32_t l
     if (trace) trace->finished_ns = trace_ns();
     return CXF_OK;
 }
-cxf_result test_run_exec_observed(const void *ctx,const char *args,uint32_t len,char *out,uint32_t cap,uint32_t *n,TestRunTrace *trace,TestRunBackend backend,TestRunProgressFn progress,void *opaque){return test_run_exec_full(ctx,args,len,out,cap,n,trace,backend,progress,opaque,NULL,NULL,false,false);}
+cxf_result test_run_exec_observed(const void *ctx,const char *args,uint32_t len,char *out,uint32_t cap,uint32_t *n,TestRunTrace *trace,TestRunBackend backend,TestRunProgressFn progress,void *opaque){return test_run_exec_full(ctx,args,len,out,cap,n,trace,backend,progress,opaque,NULL,NULL,false,2);}
 cxf_result test_run_exec_output(const void *ctx,const char *args,uint32_t len,char *out,uint32_t cap,uint32_t *n,TestRunTrace *trace,TestRunOutputFn observe,void *opaque){return test_run_exec_full(ctx,args,len,out,cap,n,trace,TEST_RUN_AUTO,NULL,NULL,observe,opaque,true,false);}
 cxf_result test_run_exec_output_event(const void *ctx,const char *args,uint32_t len,char *out,uint32_t cap,uint32_t *n,TestRunTrace *trace,TestRunOutputFn observe,void *opaque){return test_run_exec_full(ctx,args,len,out,cap,n,trace,TEST_RUN_AUTO,NULL,NULL,observe,opaque,true,true);}
 cxf_result test_run_exec_output_race(const void *ctx,const char *args,uint32_t len,char *out,uint32_t cap,uint32_t *n,TestRunTrace *trace,TestRunOutputFn observe,void *opaque){return test_run_exec_full(ctx,args,len,out,cap,n,trace,TEST_RUN_AUTO,NULL,NULL,observe,opaque,true,2);}

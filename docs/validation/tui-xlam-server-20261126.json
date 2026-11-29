@@ -1,0 +1,28 @@
+{
+  "structured_tool": "fs_read",
+  "host_tool": "fs.read",
+  "real_file_read": true,
+  "paired_receipt": true,
+  "rendered_tool_role": true,
+  "answer_contains_value": true,
+  "server_reaped": true,
+  "model_requests": 2,
+  "directory_diagnostics": {
+    "list_read": {
+      "fixture": 1,
+      "first_http_status": 500,
+      "host_calls": [],
+      "raw_completion": "[{\"name\": \"ls\", \"arguments\": {}}]"
+    },
+    "goal_only": {
+      "fixture": 1,
+      "first_http_status": 500,
+      "host_calls": [],
+      "raw_completion": "[]"
+    }
+  },
+  "tui_entry": "cxf.command",
+  "switched_back": true,
+  "tui_answer_contains_value": true,
+  "window_unloaded": true
+}

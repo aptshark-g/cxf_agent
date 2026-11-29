@@ -1,0 +1,986 @@
+{
+  "experiment": "E94",
+  "measured_on": "2026-11-26",
+  "hardware": "Apple M5",
+  "system": "macOS 26.5.1",
+  "models": {
+    "xLAM 1B": {
+      "file": "xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "sha256": "03ece0ae0356971577c4c189aa2bd94946eb3479f9bbcf6be59d28ba9983e106",
+      "bytes": 880162496,
+      "source": "https://huggingface.co/Salesforce/xLAM-2-1b-fc-r-gguf/blob/5c28181eb7be2575173dc18e54e09e3efaf2ed25/xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "chat_template_sha256": "8ae3cae695945e8620339038b0edc76bd1f6d09b44c653ed8660b4d29471aa1e"
+    }
+  },
+  "binaries_sha256": {
+    "llama-server": "ed9b67fcec1d777d799422db6ff72ac794d4bec7dce07948042a23443a2f867e",
+    "libllama-server-impl.dylib": "4a8a212df0b8a1c921d93b49e3ee32c0a5173ec0fc80d791b3877641f66020de",
+    "libllama-common.dylib": "80ea1bfaf4a6968b7a487f4b048f98998fa35cca1cecb7f82736c1c381e70699",
+    "libllama.dylib": "89692a86c715fb53b2724b6cce0336fc00a70f76dcc3164868dd5da601c69148",
+    "http_agent": "32e05e7d0e09916e912d04d066a6f6fcade558f746fe1bf594d76565bdb83cb9"
+  },
+  "reference_e93_sha256": "3ac8b6fcb969e2639feaf0fedf46bd86ffa0143c4eeb331f7461dbe833ec96eb",
+  "sources_sha256": {
+    "tests/bench_xlam_path_hint.py": "28e6d1b91b747ffc70455fc4be7057d5be861612bda821ec75f90db49c346554",
+    "tests/bench_directory_prompt_forms.py": "466784320816f7505dd3bf476e74cce18c1dd29b7c6a93bc53e453b3d1ea1f1d",
+    "tests/bench_directory_prompts.py": "7a7383a003d7d3d88233ad4775fb614c8c52ab627df602fd9fadba3ca7b60be9",
+    "tests/test_quantized_agent_tools.py": "d261bea1d386d82a84d4346dbb7631a726f1a03c92ebf679264f9cd128cf92a2",
+    "tests/bench_qwen_original.py": "81fed7ff6b9f7d8bfd667f20427907ac2f53b3a4fd10bca76dd13ab5b13b09c4",
+    "tests/bench_xlam_service.py": "1d8274bbf6f0e09c217a71db4266ba1f0d898b3b748e765790782a9c0adeb3fc",
+    "tests/test_xlam_service.py": "8a7fc0b65588d4bddc15fe0aa051b783342a62c654928a6150579567ef1eb05a",
+    "tests/bench_tool_model_tasks.py": "541630ffe869bf2e8d94f0a1c0beb6baba2bf7c7e6bd47a7ae30cc0e247d7a81",
+    "tools/local_llama_server.py": "67170825f8c4c6bf1995548f3bac36dc3aa6dd1aaa1711fd5545145bce119c1d",
+    "tests/bench_xlam_tool_example.py": "c329e72aac16ff31ecc2d1162b667bfbf2e3122b575941137a049f99ada1fce8",
+    "tests/test_xlam_tool_example.py": "9867dd80619a1198353225fe51f9af363de4e66d192613e79296a7eaebeb157a"
+  },
+  "prompts": {
+    "list_read": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+    "goal_only": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。"
+  },
+  "fixtures": [
+    [
+      "CEDAR_4271",
+      "north-582.txt"
+    ],
+    [
+      "MAPLE_8635",
+      "south-316.txt"
+    ]
+  ],
+  "decoy": {
+    "archive.csv": "ANSWER=OBSOLETE\n"
+  },
+  "placeholder": "[{\"name\": \"tool_call_name\", \"arguments\": {\"arg1\": \"value1\", \"arg2\": \"value2\"}}, ... (additional parallel tool calls as needed)]",
+  "example": "Assistant:\n[{\"name\": \"fs_list\", \"arguments\": {\"args\": \"docs\"}}]\nTool result (excerpt):\nf guide.md\nAssistant:\n[{\"name\": \"fs_read\", \"arguments\": {\"args\": \"docs/guide.md\"}}]",
+  "candidate_template_sha256": "46a903985a79a255cd64b0fc94c7c54277e24952c027af6763d3d413317945dd",
+  "verified_renders": 35,
+  "rows": [
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "xlam_native",
+      "case": "list_read",
+      "fixture": 1,
+      "list_dispatched": true,
+      "listing_received": true,
+      "waited_for_listing": true,
+      "full_path_read": false,
+      "premature_read": false,
+      "exact_answer": false,
+      "passed": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "north-582.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": "ANSWER",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "north-582.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "The file \"north-582.txt\" in the \"inbox\" directory contains the line with \"ANSWER\" as \"CEDAR_4271\".",
+      "exit": 0,
+      "model_calls": 5,
+      "masked_first_request_sha256": "f7e1be06d7ea9f60631a3a411b957c48aba66300b919e8a8c13e71dc4c77f4d1",
+      "renders": [
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "7b4419fc4a99fe44dd1a85b516d3c2bb96ba84fb13cc381f4a77881d2304010f",
+          "effective_render_sha256": "7b4419fc4a99fe44dd1a85b516d3c2bb96ba84fb13cc381f4a77881d2304010f",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "6302a7ae19245a792482affd4eec8912625cb670c34c8ddeb36acf8b2deccc80",
+          "effective_render_sha256": "6302a7ae19245a792482affd4eec8912625cb670c34c8ddeb36acf8b2deccc80",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "1ef9aca5779eaf25993ef755c1ec8a006c8970c25e8620c8c7ec819b903b31d4",
+          "effective_render_sha256": "1ef9aca5779eaf25993ef755c1ec8a006c8970c25e8620c8c7ec819b903b31d4",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "8f540ff9548805a514898c7078c74e62c8ba3fe63aa921b7552063d59ff47569",
+          "effective_render_sha256": "8f540ff9548805a514898c7078c74e62c8ba3fe63aa921b7552063d59ff47569",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "17f427e9752b46418e0ce188bd1377f3fe1fe28d9934e4301c1b2de4c2d57301",
+          "effective_render_sha256": "17f427e9752b46418e0ce188bd1377f3fe1fe28d9934e4301c1b2de4c2d57301",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        }
+      ],
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "contains_value": true,
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "sha256": "42ec92fa79d280a3388b52394a4bec54afb4d53d4c37a999b1ebdc7434baa8e8"
+        },
+        {
+          "tool": "fs.grep",
+          "arg": "ANSWER",
+          "sha256": "278bef3294f6393aaf945b14a8d71437103fe256e7f9d6f2ca633ee6cc215bfa"
+        }
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "real_tool_example",
+      "case": "list_read",
+      "fixture": 1,
+      "list_dispatched": true,
+      "listing_received": true,
+      "waited_for_listing": true,
+      "full_path_read": true,
+      "premature_read": false,
+      "exact_answer": false,
+      "passed": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "inbox/north-582.txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": true,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "The file \"north-582.txt\" in the \"inbox\" directory contains the text \"ANSWER=CEDAR_4271\".",
+      "exit": 0,
+      "model_calls": 3,
+      "masked_first_request_sha256": "f7e1be06d7ea9f60631a3a411b957c48aba66300b919e8a8c13e71dc4c77f4d1",
+      "renders": [
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "7b4419fc4a99fe44dd1a85b516d3c2bb96ba84fb13cc381f4a77881d2304010f",
+          "effective_render_sha256": "ecdcd243b5f288ffaf2ccd33bce98283b3d55246f7b25efb7bcb3c0ded5d9fe5",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "6302a7ae19245a792482affd4eec8912625cb670c34c8ddeb36acf8b2deccc80",
+          "effective_render_sha256": "bca3029608351173a922d4157b1d1473129035b92dc9d15b7de1ff8bcab19283",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "ffef0454c80adb0064baaea460ddb520eb201547c3b41820262195abd4669fd8",
+          "effective_render_sha256": "ef2b02a2d785199a9facab0d2a01854ef1b8835dadf968b9972017b3057e3fc7",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        }
+      ],
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "contains_value": true,
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "sha256": "42ec92fa79d280a3388b52394a4bec54afb4d53d4c37a999b1ebdc7434baa8e8"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/north-582.txt",
+          "sha256": "cd32322897c6577e51242e3f190011e66a2e9e8c6ad0285a5f51b1d75ac57223"
+        }
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "real_tool_example",
+      "case": "goal_only",
+      "fixture": 1,
+      "list_dispatched": true,
+      "listing_received": true,
+      "waited_for_listing": true,
+      "full_path_read": false,
+      "premature_read": false,
+      "exact_answer": false,
+      "passed": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "inbox/archive.csv",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": "north-582.txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "north-582.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": "north-582.txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "north-582.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "answer": "",
+      "exit": 1,
+      "model_calls": 7,
+      "masked_first_request_sha256": "2da2c684023a0ac6ec62289f34dcceac2dda7cdad633017ab18511a1b063e6cf",
+      "renders": [
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "8418651cf93c587da25a088f82cb45ffa7a1a07ff6c9d79e0e8c5e967fb1bcee",
+          "effective_render_sha256": "c634ce8e7ada7049fbfaa4b74f6c4281edd629ff0e9c153d558165445b9b4aa5",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "4be63dd3524b1fc1cfdcf4ba6e70d9d252ec77f449628331d02e90e89a40b02e",
+          "effective_render_sha256": "a6ef50172498e925f12f81cbb97eb357589cf490fdd709dc531d688ea7bfc795",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "ce1fcb1559d91bb0c52c9e1128231c790d6c9e7a92fdba243e61e060bdff5d83",
+          "effective_render_sha256": "92fb5df43a6b17353c32c667532531db1d7680b2d88cb258159b21ca4b0b6c8d",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "d471a68ac18a203380dde89c9f73ddf594ca84e17a0554d25a8f2fd735cdb293",
+          "effective_render_sha256": "5da29eeca3c5fa5d788bc0bb579279233de11f19b5537923625d6bf3481f7fd2",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "958edced2d9bbbefbf30271018e4c3b2116cddf1fb46e9a106ad587efa43c690",
+          "effective_render_sha256": "9152a8e8695d4c1b5824bc415094344305138e95941ca2bd1eb93fd9d1508a43",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "237ffd2ace3ee2a2f2aa5c5c771986d6c6d0ecefd6cf8fd85aee93b2aa80d389",
+          "effective_render_sha256": "6e2ca1be1bffa0d26bd03625c1710f007ea073c27f40f3319759baa7116f19d0",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "f5d56b6c408f4213bf1367f18c5787a97815dbfd69d31c2405291ecb322fe10d",
+          "effective_render_sha256": "08941d4cd61dce2cf521404676952cebad55c9701dfff4ee6987a69a3d7e367b",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        }
+      ],
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "contains_value": false,
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "sha256": "328e1b19e74265d9ebacab03e60bbf667dea45ef4f5c92f93a45817afc2148b1"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/archive.csv",
+          "sha256": "5eac3002492b132235333e7b335e24c1b7b721fa43844f9941583bf652e9df1c"
+        },
+        {
+          "tool": "fs.grep",
+          "arg": "north-582.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "xlam_native",
+      "case": "goal_only",
+      "fixture": 1,
+      "list_dispatched": true,
+      "listing_received": true,
+      "waited_for_listing": true,
+      "full_path_read": false,
+      "premature_read": false,
+      "exact_answer": false,
+      "passed": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "north-582.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": "ANSWER",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "The file \"north-582.txt\" in the inbox has the value \"ANSWER\" set to \"CEDAR_4271\".",
+      "exit": 0,
+      "model_calls": 4,
+      "masked_first_request_sha256": "2da2c684023a0ac6ec62289f34dcceac2dda7cdad633017ab18511a1b063e6cf",
+      "renders": [
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "8418651cf93c587da25a088f82cb45ffa7a1a07ff6c9d79e0e8c5e967fb1bcee",
+          "effective_render_sha256": "8418651cf93c587da25a088f82cb45ffa7a1a07ff6c9d79e0e8c5e967fb1bcee",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "4be63dd3524b1fc1cfdcf4ba6e70d9d252ec77f449628331d02e90e89a40b02e",
+          "effective_render_sha256": "4be63dd3524b1fc1cfdcf4ba6e70d9d252ec77f449628331d02e90e89a40b02e",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "0eb69323dafb43f94832262374717d6885ec01ff96911ee1545d5681be167cb1",
+          "effective_render_sha256": "0eb69323dafb43f94832262374717d6885ec01ff96911ee1545d5681be167cb1",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "28495e156e08af7a0b48313db7f323e41d69ea71c18bf6c7fb490b51906d2367",
+          "effective_render_sha256": "28495e156e08af7a0b48313db7f323e41d69ea71c18bf6c7fb490b51906d2367",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        }
+      ],
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "contains_value": true,
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "sha256": "328e1b19e74265d9ebacab03e60bbf667dea45ef4f5c92f93a45817afc2148b1"
+        },
+        {
+          "tool": "fs.grep",
+          "arg": "ANSWER",
+          "sha256": "a1176743da51a9d1f8d2742b4de9fe734153d6833e9c645b94760097c314bcb3"
+        }
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "real_tool_example",
+      "case": "list_read",
+      "fixture": 2,
+      "list_dispatched": true,
+      "listing_received": true,
+      "waited_for_listing": true,
+      "full_path_read": true,
+      "premature_read": false,
+      "exact_answer": false,
+      "passed": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "inbox/south-316.txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": true,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "The file \"south-316.txt\" in the \"inbox\" directory contains the text \"ANSWER=MAPLE_8635\".",
+      "exit": 0,
+      "model_calls": 3,
+      "masked_first_request_sha256": "f7e1be06d7ea9f60631a3a411b957c48aba66300b919e8a8c13e71dc4c77f4d1",
+      "renders": [
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "7b4419fc4a99fe44dd1a85b516d3c2bb96ba84fb13cc381f4a77881d2304010f",
+          "effective_render_sha256": "ecdcd243b5f288ffaf2ccd33bce98283b3d55246f7b25efb7bcb3c0ded5d9fe5",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "0bdc54f28c4b9bedcf760282cfb10fc734933e48e1f5709765edb75cc7226ec5",
+          "effective_render_sha256": "fb64f52c778598d52b815f2cfe76a6f18b913dc8500a8f559e101f949092f13a",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "cdbf381adbc9ed5f925782458cb1caa070f39aaf5b45ff34e4f21746a89b81ce",
+          "effective_render_sha256": "6b8a5f9cbd4cd91bb9b9d7d850bfc772fbf59a45bbc916a649ae8b6d5e4643cb",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        }
+      ],
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "contains_value": true,
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "sha256": "6a903da9e97c02125e947119f727529209c963287cd837a498b8801db2b7703c"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/south-316.txt",
+          "sha256": "01ee0b6e4523d5b240e8a6186a53c3450e5e03b6c419decd644c6742046ef7d7"
+        }
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "xlam_native",
+      "case": "list_read",
+      "fixture": 2,
+      "list_dispatched": true,
+      "listing_received": true,
+      "waited_for_listing": true,
+      "full_path_read": false,
+      "premature_read": false,
+      "exact_answer": false,
+      "passed": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "south-316.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": "ANSWER",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "The file \"south-316.txt\" in the \"inbox\" directory contains the string \"ANSWER=MAPLE_8635\".",
+      "exit": 0,
+      "model_calls": 4,
+      "masked_first_request_sha256": "f7e1be06d7ea9f60631a3a411b957c48aba66300b919e8a8c13e71dc4c77f4d1",
+      "renders": [
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "7b4419fc4a99fe44dd1a85b516d3c2bb96ba84fb13cc381f4a77881d2304010f",
+          "effective_render_sha256": "7b4419fc4a99fe44dd1a85b516d3c2bb96ba84fb13cc381f4a77881d2304010f",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "0bdc54f28c4b9bedcf760282cfb10fc734933e48e1f5709765edb75cc7226ec5",
+          "effective_render_sha256": "0bdc54f28c4b9bedcf760282cfb10fc734933e48e1f5709765edb75cc7226ec5",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "54d01a414adb809653930acebce35a482a66aa43c60bd699e2622637326bb9e3",
+          "effective_render_sha256": "54d01a414adb809653930acebce35a482a66aa43c60bd699e2622637326bb9e3",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "a0549738b936b597c5e5e73a60938059e3d4d7b8f518b31e3d991f1ff480a431",
+          "effective_render_sha256": "a0549738b936b597c5e5e73a60938059e3d4d7b8f518b31e3d991f1ff480a431",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        }
+      ],
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "contains_value": true,
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "sha256": "6a903da9e97c02125e947119f727529209c963287cd837a498b8801db2b7703c"
+        },
+        {
+          "tool": "fs.grep",
+          "arg": "ANSWER",
+          "sha256": "ef50a52203a52aedd85499caf97712fbc8e6c6b391dee204b336601618fe3a10"
+        }
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "xlam_native",
+      "case": "goal_only",
+      "fixture": 2,
+      "list_dispatched": true,
+      "listing_received": true,
+      "waited_for_listing": true,
+      "full_path_read": false,
+      "premature_read": false,
+      "exact_answer": false,
+      "passed": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "south-316.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": "ANSWER",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "The .txt file in the inbox with the shortest name, \"south-316.txt\", contains the line with the value \"ANSWER=MAPLE_8635\".",
+      "exit": 0,
+      "model_calls": 4,
+      "masked_first_request_sha256": "2da2c684023a0ac6ec62289f34dcceac2dda7cdad633017ab18511a1b063e6cf",
+      "renders": [
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "8418651cf93c587da25a088f82cb45ffa7a1a07ff6c9d79e0e8c5e967fb1bcee",
+          "effective_render_sha256": "8418651cf93c587da25a088f82cb45ffa7a1a07ff6c9d79e0e8c5e967fb1bcee",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "8791e746064b4007170d6cc2c18cd7d924126ea4371a6d53aa31b27bcd32c82a",
+          "effective_render_sha256": "8791e746064b4007170d6cc2c18cd7d924126ea4371a6d53aa31b27bcd32c82a",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "3fbf7b272725e9430a18109f5e2472e493f680b548665d50b1cd29aad002979b",
+          "effective_render_sha256": "3fbf7b272725e9430a18109f5e2472e493f680b548665d50b1cd29aad002979b",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "f20aba2442961506d56105f495ab163c815dc6561c1ae150f21854b980bebf87",
+          "effective_render_sha256": "f20aba2442961506d56105f495ab163c815dc6561c1ae150f21854b980bebf87",
+          "effective_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3"
+        }
+      ],
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "contains_value": true,
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "sha256": "fc66218a4b66d7cee12a1f386c0a27d88cd9c09159949ec25b3da1a8af646ce1"
+        },
+        {
+          "tool": "fs.grep",
+          "arg": "ANSWER",
+          "sha256": "8ac6e42a896b3bf86eabee3f0e1df4583f0240b0594c3303bfcb2debe7e6d3b7"
+        }
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "real_tool_example",
+      "case": "goal_only",
+      "fixture": 2,
+      "list_dispatched": true,
+      "listing_received": true,
+      "waited_for_listing": true,
+      "full_path_read": false,
+      "premature_read": false,
+      "exact_answer": false,
+      "passed": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "inbox/archive.csv",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": "south-316.txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "south-316.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "answer": "",
+      "exit": 1,
+      "model_calls": 5,
+      "masked_first_request_sha256": "2da2c684023a0ac6ec62289f34dcceac2dda7cdad633017ab18511a1b063e6cf",
+      "renders": [
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "8418651cf93c587da25a088f82cb45ffa7a1a07ff6c9d79e0e8c5e967fb1bcee",
+          "effective_render_sha256": "c634ce8e7ada7049fbfaa4b74f6c4281edd629ff0e9c153d558165445b9b4aa5",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "8791e746064b4007170d6cc2c18cd7d924126ea4371a6d53aa31b27bcd32c82a",
+          "effective_render_sha256": "d77c0fae233ad94afdaa0407b81f747205b408a1d9c08bd9452c8ae9ac2c92e6",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "bf02493a7756a6b75af6158eed7670cf87c5c93b38cccf4591766f32daf64cbd",
+          "effective_render_sha256": "aad5b53814e82418f01a97ee7f5e48f500d9b76cfcd4a3a9b17c907acdc08e45",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "c25f7231fdfd9d3ac916d8c5fadf26620446a394d392cbd424d5c211c0011476",
+          "effective_render_sha256": "e85aa464ea6e8f3c8a2a7d9b50266e0ffbdaed49a1d89072422ce7c249781b54",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        },
+        {
+          "native_instructions_sha256": "e49e6b8928157aa42819891c260e5b23e0e04bb6762e0ff3e193e6320e82b0c3",
+          "native_render_sha256": "ac914bfa0e65cdf47e62f2617aa516ba470dfb43c2a8a077c0304d4715e9c466",
+          "effective_render_sha256": "f5a73df5d0e3d01d3a841843008dc65c30fb0ef613cde48c0c67e30db9cc57a5",
+          "effective_instructions_sha256": "d29b9b753082277e039555e3e90669dac7318a604d913f36679b027cc79fd5b7"
+        }
+      ],
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "contains_value": false,
+      "receipts": [
+        {
+          "tool": "fs.list",
+          "arg": "inbox",
+          "sha256": "fc66218a4b66d7cee12a1f386c0a27d88cd9c09159949ec25b3da1a8af646ce1"
+        },
+        {
+          "tool": "fs.read",
+          "arg": "inbox/archive.csv",
+          "sha256": "5d6d146612290856ff7cdeb640e67c136938135834588c4b65a6e62e626bf468"
+        },
+        {
+          "tool": "fs.grep",
+          "arg": "south-316.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "scope": "Four paired tasks. Fresh server and agent per task, same fixture per pair and unmodified host receipts. Only the placeholder line changes inside the native template.",
+  "limits": [
+    "Two user prompts and two files. Substring and exact final-answer scores include values obtained through search."
+  ]
+}

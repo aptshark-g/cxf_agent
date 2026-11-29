@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DRAFT",
+  "date": "2026-11-25",
+  "protocol_regression": {
+    "passed": true,
+    "suites": 6,
+    "unicode_splice_roundtrips": 14641,
+    "cases": [
+      "Unicode-indexed insert, delete, replacement and ordered compound editing",
+      "Stale base and invalid edits fail before any KV mutation",
+      "Editor derives a patch after the acknowledged revision and can use a snapshot",
+      "Same-text pause and commit reuse tokenization and match fresh output",
+      "Loopback mTLS advertises the capability and accepts legacy snapshots and splices",
+      "Prior pause, stable-region and revision tests pass"
+    ]
+  },
+  "local": {
+    "hardware": "Apple M5",
+    "matched_triples": 120,
+    "terminal_passed": true,
+    "terminal_actions": [
+      "input",
+      "edit",
+      "pause",
+      "commit",
+      "stream",
+      "exit"
+    ],
+    "terminal_source_sha256": "01b15e8f65d33f2874ef05d2133c2c4e9a2268176f2200419f3800915d3f37b1",
+    "tail_plain_invalidated_cached_tokens": 0.0,
+    "tail_bpe_invalidated_cached_tokens": 2.0,
+    "head_replacement_retained_tokens": 0.0,
+    "network_used_by_model_test": false,
+    "timing_evidence": "docs/evidence/local-draft-edits-20261125.json"
+  }
+}

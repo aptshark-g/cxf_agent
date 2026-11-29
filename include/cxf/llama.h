@@ -16,6 +16,12 @@ extern "C" {
 typedef struct cxf_llama cxf_llama;
 typedef struct cxf_llama_session { uint64_t owner; cxf_handle slot; } cxf_llama_session;
 
+typedef enum cxf_llama_load_mode {
+    CXF_LLAMA_LOAD_AUTO = 0,
+    CXF_LLAMA_LOAD_MMAP,
+    CXF_LLAMA_LOAD_NONE
+} cxf_llama_load_mode;
+
 typedef struct cxf_llama_params {
     const char *model_path;
     const char *backend_path;
@@ -26,6 +32,7 @@ typedef struct cxf_llama_params {
     uint32_t prefill_min_tokens;
     int32_t gpu_layers;             /* 0 is explicit CPU execution */
     int32_t threads;
+    cxf_llama_load_mode load_mode;  /* weight I/O at open; zero keeps the backend's device policy */
 } cxf_llama_params;
 
 typedef struct cxf_llama_view {
@@ -53,6 +60,8 @@ typedef struct cxf_llama_stats {
 cxf_llama_params cxf_llama_default_params(void);
 cxf_result cxf_llama_open(const cxf_llama_params *, cxf_llama **out);
 void cxf_llama_close(cxf_llama *);
+/* Owner-only runtime control; does not rebuild the model, context, KV or batch. */
+cxf_result cxf_llama_set_threads(cxf_llama *, int32_t threads);
 
 cxf_result cxf_llama_session_new(cxf_llama *, cxf_llama_session *out);
 cxf_result cxf_llama_session_view(cxf_llama *, cxf_llama_session, cxf_llama_view *out);
@@ -92,6 +101,8 @@ bool cxf_llama_is_eog(cxf_llama *, int32_t token);
  */
 cxf_result cxf_llama_tokenize(cxf_llama *, const char *, uint32_t bytes, bool add_special,
                              int32_t *out, uint32_t cap, uint32_t *count);
+cxf_result cxf_llama_tokenize_ex(cxf_llama *, const char *, uint32_t bytes, bool add_special,
+                                bool parse_special, int32_t *out, uint32_t cap, uint32_t *count);
 cxf_result cxf_llama_piece(cxf_llama *, int32_t token, char *out, uint32_t cap, uint32_t *bytes);
 void cxf_llama_get_stats(cxf_llama *, cxf_llama_stats *out);
 

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "date": "2026-11-28",
+  "contract": "D-DIST",
+  "topology": "Two physical LAN hosts: macOS controller and Windows WSL2 worker",
+  "forward_transport": "mTLS inside LAN SSH port forwarding to WSL2",
+  "return_transport": "WSL2 direct LAN mTLS to macOS",
+  "workload": "Fixed UTF-8 text statistics; one input; no model inference",
+  "forward": {
+    "status": "confirmed",
+    "node": "win-wsl",
+    "policy_version": "deliverable.create/v1",
+    "bytes": 54,
+    "characters": 26,
+    "lines": 1,
+    "lookup_by_id_and_path": true,
+    "worker_file_sha256": "f7354429178d28bfd67895c27d1862c5e7005229d17fb9538600b36955417745",
+    "file_identity_matches": true,
+    "return_dispatches_for_id": 1
+  },
+  "returned": {
+    "status": "confirmed",
+    "node": "mac",
+    "policy_version": "deliverable.create/v1",
+    "independent_client_certificate": true,
+    "requested_task_matches": true,
+    "parent_operation_matches": true,
+    "file_identity_and_hash_match": true
+  },
+  "limits": [
+    "Cross-host packet loss and crash injection not exercised in this run.",
+    "Worker filesystem and runtime are in WSL2. Native Windows tools and free-form agent planning were outside the trial."
+  ],
+  "source_sha256": {
+    "tools/operation_receipt.py": "04ba8964d4071b588042d388f9cbd5c0ef222fa5e163452b289ca3c7667036cf",
+    "tools/file_ownership.py": "7f738e9feecc680b8e855c8967a0e6ac854450df9fc1760be5e082a2d628763c",
+    "tools/inference_gateway.py": "44bc1d925614118cf4075ac3ac46cbccf04878f781b855ad3209baf30bec52ac",
+    "tools/linux_worker.py": "db065c997174d4e02b1e1bdf7b0617774d836efd209bfbc3084dc4259abcb0c4"
+  }
+}

@@ -324,6 +324,10 @@ int main(int argc, char **argv) {
     cxf_llama_params p = cxf_llama_default_params();
     p.model_path = argv[1]; p.backend_path = argv[2]; p.alloc = &allocator;
     cxf_llama *e;
+    assert(p.load_mode == CXF_LLAMA_LOAD_AUTO);
+    cxf_llama_params invalid = p;
+    invalid.load_mode = (cxf_llama_load_mode)99;
+    assert(cxf_llama_open(&invalid, &e) == CXF_ERR_RANGE && e == NULL);
     OK(cxf_llama_open(&p, &e));
     char text[8000]; size_t len = 0;
     for (int i = 0; i < 90; i++) len += (size_t)snprintf(text + len, sizeof text - len,

@@ -17,11 +17,15 @@ MANIFEST = ROOT / "docs/github-release-manifest.json"
 ROOT_FILES = {".gitignore", "AGENTS.md", "Makefile", "README.md", "README.zh-CN.md",
               "agentctl.example.json", "cxf.sh", "cxf.command"}
 OPTIONAL_FILES = {"LICENSE", "NOTICE"}
+PINNED_FILES = {"third_party/yyjson/yyjson.c", "third_party/yyjson/yyjson.h",
+                "third_party/yyjson/LICENSE", "third_party/yyjson/UPSTREAM.json",
+                "tests/fixtures/warehouse-body-replay.json", "tests/fixtures/README.md", "tools/draft_review_sse.h", "tools/draft_token_profile.h"}
 TYPES = {"include": {".h"}, "src": {".c", ".h"},
          "tests": {".c", ".h", ".cpp", ".mm", ".py"},
          "tools": {".py", ".c", ".sh"},
          "docs": {".md", ".json", ".jsonl", ".ndjson", ".csv", ".svg", ".png"}}
 PATTERNS = {
+    "embedded_api_hostname": r"(?i)\bapi\.(?!example\.(?:com|net|org)\b)[a-z0-9-]+\.(?:com|net|org|cn|ai|io)\b",
     "home_path": r"/(?:Users|home)/[A-Za-z0-9_.-]+/|[A-Za-z]:\\Users\\[A-Za-z0-9_.-]+\\",
     "personal_model_default": r"Documents/" + r"test/agent-context-lab",
     "secret_token": r"\b(?:sk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16})",
@@ -40,6 +44,7 @@ def digest(p):
 def public_files(root=ROOT):
     files = [root / n for n in sorted(ROOT_FILES)]
     files += [root / n for n in sorted(OPTIONAL_FILES) if (root / n).exists()]
+    files += [root / n for n in sorted(PINNED_FILES) if (root / n).exists()]
     for directory, suffixes in TYPES.items():
         for p in sorted((root / directory).rglob("*")):
             if "__pycache__" in p.parts or any(part.startswith(".") for part in p.relative_to(root).parts):
@@ -118,6 +123,15 @@ def validate(files):
     failures = []
     allowed = {p.relative_to(ROOT).as_posix() for p in files} | {MANIFEST.relative_to(ROOT).as_posix()}
     candidates = git_candidates()
+    pin = ROOT / "third_party/yyjson/UPSTREAM.json"
+    try:
+        library = json.loads(pin.read_text())
+        assert library["version"] == "0.13.0" and library["license"] == "MIT"
+        for item in library["files"]:
+            path = ROOT / "third_party" / item["path"]
+            assert path.is_file() and not path.is_symlink() and digest(path) == item["sha256"]
+    except (OSError, ValueError, KeyError, AssertionError):
+        failures.append({"file": "third_party/yyjson/UPSTREAM.json", "rule": "vendor_pin_mismatch"})
     if candidates is not None:
         for name in sorted(candidates - allowed):
             failures.append({"file": name, "rule": "git_visible_but_not_allowlisted"})
@@ -164,7 +178,7 @@ def validate(files):
 
 
 def manifest(files):
-    return {"schema_version": 1, "prepared": "2026-11-02",
+    return {"schema_version": 1, "prepared": "2026-11-29",
             "scope": "Allowlisted public source and evidence working tree; excludes Git objects and local data; not a new inference benchmark",
             "license": "selected" if (ROOT / "LICENSE").exists() else "not_selected",
             "files": [{"path": p.relative_to(ROOT).as_posix(), "bytes": p.stat().st_size, "sha256": digest(p)} for p in files]}

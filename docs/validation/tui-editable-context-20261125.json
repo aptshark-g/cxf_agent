@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "contract": "D-TUI",
+  "kind": "functional",
+  "host": "Apple M5, macOS arm64",
+  "model": "Qwen3-0.6B-Q8_0.gguf",
+  "llama_cpp": "b10938",
+  "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+  "checks": {
+    "http_messages": "Captured requests matched the edited role array, content whitespace, Unicode and subsequent assistant and user turns. No tool declarations.",
+    "edit_reset": "JSON replacement, editor, system replacement, preview, reset to independent Agent and scoped draft restoration.",
+    "snapshot_restart": "Named snapshots survived launcher restart, with same-name protection and same-window, same-profile lookup.",
+    "failure_atomicity": "Invalid edits, duplicate snapshots, refused data, over-budget inputs and a 503 preserved the previous conversation without automatic resubmission.",
+    "isolation": "Separate service and simulated mTLS gateway windows, with per-window snapshots, no tool dispatch and independent active drafts.",
+    "native_followup": "Real cxf.command PTY and GGUF answered a name question from a manually edited role history, retained the name for the next ordinary input, and answered from the restored draft after restart."
+  },
+  "model_observation": {
+    "mode": "Native, fresh editable context, default chat system, no tools",
+    "turns": [
+      {
+        "user": "输出10个数字",
+        "assistant": "10个数字是：1, 2, 3, 4, 5, 6, 7, 8, 9, 10。"
+      },
+      {
+        "user": "在0-100",
+        "assistant": "在0到100之间的数字是：0, 1, 2, ..., 99, 100。"
+      }
+    ],
+    "result": "The first list had ten integers. The second reply did not preserve the count requirement."
+  },
+  "replay": [
+    "make test-repl test-inference-gateway",
+    "python3 -B tests/test_launch_native.py --sdk \"$CXF_LLAMA_SDK\" --runtime \"$CXF_LLAMA_RUNTIME\" --model \"$CXF_LLAMA_MODEL\""
+  ],
+  "scope": "Mac and local endpoints, gateway with a simulated upstream. Snapshots hold role/content text. Model accuracy and latency require separate evaluations.",
+  "sources_sha256": {
+    "tools/launcher_context.py": "3afe7b2f57bf2328a869ca7a0f51a4f6b1ae0e4a6408e3672a872421001c79ce",
+    "tools/launch_tui.py": "5d366bdf50057477f658f589fcef63f5ff89631e1be4769d19ec91656c3833ed",
+    "tests/agentctl.c": "48d43dc7a3496c25b40be6683f90adc492dc8db1f3c2d03ea40e8dc094cf17f3",
+    "tests/agent_llm.h": "d4a360f9872f52a34b0fac55e513e85c7712d14de95ff1030b1fdc2f06b618cb",
+    "tests/agent_llm.c": "e8c151827f19dc3727fed08aca051d1094f9696b06dcbe4ace812f99144457ef",
+    "tests/agent_native.h": "f08b6cec6f8bd3b9a6d26e00023e5e6edaae5b5802712876ea9217dcfcf47907",
+    "tests/agent_native.cpp": "2999915800fbda10cd4a191ddf4e9bdc59d2bf5eaecdddc858baf9c651ebb6d4",
+    "tests/agent_native_messages.cpp": "6e2fccc6adc1b5a476e919659f7b13ff1abaae3f354be122c8c08c4d27975f30",
+    "tests/test_launch_native.py": "9243b2f8473f0ae758e74bbf901aa79f492dc6ec7d5b5a53c91061b3bc12694f",
+    "tests/test_launch_tui.py": "0dc1e86dd7dd70d9795e1536074e1c4d3b4ec6e474aa4c0b0257f10299f2a590"
+  },
+  "native_binary_sha256": "5c9776727d1857f19804aec21a68ef5ed61b9391167ec1ac689f1036a792e640"
+}

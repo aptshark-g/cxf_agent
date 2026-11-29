@@ -1,0 +1,9 @@
+{
+  "renderer": "ReportLab 4.4.9",
+  "renderer_source_sha256": "6757ade83263cca574f18c1931fc8e8e23d6b049682694a58ab7f332f814d619",
+  "evidence_sha256": "88f3d67c3b2a894ccfc1f6f0a08586ded5bb42a4aa31c0ce9bd5bb07d14b4623",
+  "figures": {
+    "local-agent-pipeline.png": "6b90188e8ed3dadc49d39419f11f6bf7a0159e114630f2bd0504293f95c12060",
+    "local-agent-pipeline.svg": "aed79c769a4b510e7781f1ba446b12c5c84f675320f328e1a1227c0663cc828f"
+  }
+}

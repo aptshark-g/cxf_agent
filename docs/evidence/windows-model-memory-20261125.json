@@ -1,0 +1,114 @@
+{
+  "experiment": "E83",
+  "measured_on": "2026-11-25",
+  "scope": "Single-host resource snapshots of two sequential Windows llama.cpp load modes for one text model, reached from the Mac cxf service window.",
+  "windows": "Windows 10 22H2 x86_64, RTX 3080 Laptop GPU 16 GiB WDDM, Intel Core i7-10870H",
+  "runtime": "LM Studio bundled CUDA12 AVX2 llama-server 2.32.0, commit e4b9af0, standalone loopback server",
+  "runtime_sha256": "37adb83b6bd067824d0c641512a080572358d360fb33f2b56a246f7d9316dee4",
+  "model": "UI-TARS-1.5-7B.Q8_0.gguf",
+  "model_bytes": 8098525504,
+  "parameters": 7615616512,
+  "model_sha256": "75318ccb51c3bf56257205e379b01d3208fb47cbebd3c772abd0d142a3e9fb73",
+  "settings": {
+    "context": 2048,
+    "slots": 1,
+    "requested_gpu_layers": 16,
+    "vision_projector": false
+  },
+  "probe_sha256": "b8e3bdce629c1b858dc021c6272c876cc9fab41aa9fe1c33f2ad805b855114ae",
+  "controller_sha256": "effb7795e01b6429fd81c93c5936091eeff4b04196f81c5dd15969cff6bcb327",
+  "method": [
+    "One process at a time, in order mmap then none. Identical flags and synthetic prompt. Retained a separate existing inference job. Both runs had 8835 MiB total device memory in use before loading. The second before-load snapshot confirmed the first listener process was gone.",
+    "At ready and after reply, sample the listening llama-server PID. Working set and private commit via psutil on Windows. For committed MEM_MAPPED regions, resolve the mapped filename, then QueryWorkingSetEx for every 4096-byte page in the GGUF view. Count valid and locked valid pages. No memory pressure or working-set trim was induced.",
+    "Per-process dedicated/shared GPU memory and private working set from WDDM and PerfProc counters. Whole-device usage from nvidia-smi; available RAM is system-wide. Individual counters are sequential observations and can overlap.",
+    "Replay on the same GGUF using --ctx-size 2048 --parallel 1 --n-gpu-layers 16 --no-mmproj --load-mode mmap (then none). Bind the service to loopback, start only one instance, submit the same messages and collect baseline, ready and after-reply snapshots."
+  ],
+  "functional": {
+    "mmap_reply": "42",
+    "none_reply": "42",
+    "prompt": "What is 19 + 23?",
+    "tui_reopen_selected_service": true,
+    "reopen_reply": "42",
+    "transport": "LAN SSH loopback forward"
+  },
+  "limits": [
+    "One observation per stage. Shared GPU usage, private commit and working set have different and overlapping meanings; do not add them. GGUF page totals exclude system standby pages, driver mappings and arbitrary private copies. The measurement cannot identify duplicated tensors by byte.",
+    "This measures the standalone binary shipped by LM Studio. An initial CLI-managed load reported success but did not provide a persistent endpoint after the SSH launch returned; excluded from the comparison. No GUI, full offload, large context, vision, throughput, or load-latency comparison."
+  ],
+  "rows": [
+    {
+      "kind": "windows_residency",
+      "mode": "mmap",
+      "phase": "before_load",
+      "system_available_bytes": 13472133120,
+      "device_used_bytes": 9264168960
+    },
+    {
+      "kind": "windows_residency",
+      "mode": "mmap",
+      "phase": "ready",
+      "system_available_bytes": 5340020736,
+      "device_used_bytes": 14007926784,
+      "working_set_bytes": 7964803072,
+      "private_working_set_bytes": 368775168,
+      "private_commit_bytes": 5386186752,
+      "dedicated_gpu_bytes": 4743995392,
+      "shared_gpu_bytes": 90177536,
+      "gguf_mapped_bytes": 8098529280,
+      "gguf_resident_bytes": 7513542656,
+      "gguf_locked_resident_bytes": 0
+    },
+    {
+      "kind": "windows_residency",
+      "mode": "mmap",
+      "phase": "after_reply",
+      "system_available_bytes": 5316620288,
+      "device_used_bytes": 14010023936,
+      "working_set_bytes": 7982202880,
+      "private_working_set_bytes": 384626688,
+      "private_commit_bytes": 5407289344,
+      "dedicated_gpu_bytes": 4746092544,
+      "shared_gpu_bytes": 90177536,
+      "gguf_mapped_bytes": 8098529280,
+      "gguf_resident_bytes": 7513702400,
+      "gguf_locked_resident_bytes": 0
+    },
+    {
+      "kind": "windows_residency",
+      "mode": "none",
+      "phase": "before_load",
+      "system_available_bytes": 13517107200,
+      "device_used_bytes": 9264168960
+    },
+    {
+      "kind": "windows_residency",
+      "mode": "none",
+      "phase": "ready",
+      "system_available_bytes": 9298448384,
+      "device_used_bytes": 14007926784,
+      "working_set_bytes": 4251090944,
+      "private_working_set_bytes": 4168572928,
+      "private_commit_bytes": 9288642560,
+      "dedicated_gpu_bytes": 4751446016,
+      "shared_gpu_bytes": 3890216960,
+      "gguf_mapped_bytes": 0,
+      "gguf_resident_bytes": 0,
+      "gguf_locked_resident_bytes": 0
+    },
+    {
+      "kind": "windows_residency",
+      "mode": "none",
+      "phase": "after_reply",
+      "system_available_bytes": 9284145152,
+      "device_used_bytes": 14010023936,
+      "working_set_bytes": 4268466176,
+      "private_working_set_bytes": 4184567808,
+      "private_commit_bytes": 9198358528,
+      "dedicated_gpu_bytes": 4753543168,
+      "shared_gpu_bytes": 3890216960,
+      "gguf_mapped_bytes": 0,
+      "gguf_resident_bytes": 0,
+      "gguf_locked_resident_bytes": 0
+    }
+  ]
+}

@@ -16,7 +16,14 @@ void cxf_llama_defer_sync(cxf_llama *,bool);
 cxf_result cxf_llama_chunk_policy(cxf_llama *,uint32_t,bool);
 void cxf_llama_trace_enable(cxf_llama *,bool);
 void cxf_llama_trace_get(cxf_llama *,cxf_llama_decode_trace *);
+typedef struct {
+    uint64_t logits_ns, scan_ns;
+} cxf_llama_greedy_times;
+cxf_result cxf_llama_greedy_timed(cxf_llama *, cxf_llama_session, uint64_t, int32_t *,
+                                 cxf_llama_greedy_times *);
 const struct llama_model *cxf_llama_native_model(cxf_llama *);
+/* The pinned draft worker can opt out when CPU Flash Attention is unsafe. */
+cxf_result cxf_llama_open_with_attention(const cxf_llama_params *, bool disable_flash, cxf_llama **);
 /* Private, same-engine snapshots only. File contains KV, no token list.
  * Caller owns a fresh private path, validates file identity before restore and
  * serializes all calls. Canonical tokens and revision survive eviction. */

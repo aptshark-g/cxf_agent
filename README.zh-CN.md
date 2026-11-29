@@ -1,5 +1,23 @@
 # cxf agent
 
+**Mac 快速启动**　在 Finder 双击 `cxf.command`，第一次选择本地 GGUF、已有模型服务或持钥网关，下次直接进入上次的窗口。终端也可运行 `./cxf.sh launch`。在空提示符按回车打开内置编辑器，用方向键写消息、改提示词、预览发送或保存快照。[窗口与编辑器手册](docs/tui.md#双击启动与后端窗口)
+
+[统一工具使用手册](docs/tools-manual.md)：内部／对外名称、用途、参数、调用示例、返回值和错误处理。手册按实际 `/tools` 核对；[维护协议](docs/benchmarks/MAINTENANCE.md)将当前规则与历史记录分开，读取时距上次核查超过10天提醒，不创建定时任务。
+
+工具名称兼容已补齐：HTTP 声明和历史调用使用 `fs_read`／`fs_edit`／`test_run` 等可移植名称，旧 `fs.read` 等返回调用继续兼容；Native 清单不变。新增 [名称与按需加载契约](docs/design/tool-names-v1.md)，按需发现／加载仅完成边界和验收设计，当前仍是固定清单。此轮为功能兼容更新，历史性能不升级。
+
+E70拆分main前启动：等价分组让策略应用9.860→5.242ms，新短任务有收益；新C++两轮仍慢17.234／1.287ms，因此默认不改。198任务及全部负结果归档，当前71证据／39,233主记录／49图。[报告](docs/benchmarks/README.zh-CN.md) · [设计](docs/design/test-sandbox-v1.md)。
+
+E69完成provider／启动／工具隔离：176新任务、A/A及观察器对照保留。数字回环候选使provider中位少0.264ms，完整任务反慢0.239ms、20/36回退，因此未进入默认；继续保持E68退出事件与安全限制。当前70证据／39,035主记录／48图。[结果与负例](docs/benchmarks/README.zh-CN.md) · [设计](docs/design/json-backends-v1.md)。
+
+E68已排查101ms回退：主要已知增量在工具跨度，补同负载诊断后只优化可避免的EOF回收等待（约11.004→1.129ms）。88个新暖文件任务通过，四格中位快0.148–9.780ms，仍有9/36回退，冷启动／分配观察负结果全部保留。默认JSON与安全权限不变，simdjson保留实验；当前69证据／38,859主记录／47图。[结果与范围](docs/benchmarks/README.zh-CN.md) · [设计](docs/design/json-backends-v1.md)。
+
+默认HTTP解析现已使用纯C **yyjson**（E67）：整份JSON及全部工具参数通过后才发布，非法响应不执行工具、失败不修改输出，原权限与安全限制保持。普通／ASan/UBSan各50/50、181断言、40真实CLI安全案例及完整回归通过。8工具解析4.905→1.175us；临时DOM、程序体积增长和端到端回退全部保留，尚无稳定整任务提速。E67阶段68证据／38,771主记录／46图。[现行设计](docs/design/json-backends-v1.md) · [完整成果](docs/benchmarks/README.zh-CN.md)。
+
+新增[JSON解析同负载对照](docs/design/json-backends-v1.md)（E66）：原C27/50、simdjson／yyjson各50/50（普通及ASan/UBSan）；8工具解析约4.63→1.32us，小输入无普适收益，完整CLI未证明稳定提速。默认解析器尚未替换，发现的完整校验缺口及全部回退均公开。业务适配为C，无Go／HPC整库复制。E66阶段67证据／38,499主记录／45图，详见[成果报告](docs/benchmarks/README.zh-CN.md)。
+
+新增可选[有界串行段与局部修订](docs/design/action-granularity-v1.md)：`--segments`保留成功前缀、失败后缀notrun，运行时维护可信元数据回执。138普通／SAN断言、各13CLI通过；12个DeepSeek Flash任务严格on6/6、off0/6（格式与失败负例全部保留，非通用能力分数）。153同负载开销block和97轮API分开记录；[E65成果与边界](docs/benchmarks/README.zh-CN.md#e65--有界串行段可信回执与局部修订)。E65阶段66证据／37,443主记录／44图，没有调用本地模型或新增KV优化。
+
 [English](README.md) · [测试成果](docs/benchmarks/README.zh-CN.md) · [设计契约](docs/design/README.md)
 
 一个用 C 实现的轻量 Agent 运行时，探索与 **llama.cpp** 更紧密的协调：共享规范 token 前缀、显式传递上下文变化，在工具输出过程中提前预填充。
@@ -21,6 +39,12 @@
 | 实验适配 | 显式 KV 保存／恢复、语义块流式输入、耗时估算及分阶段诊断 |
 
 调用上游 llama.cpp 接口，没有修改推理 kernel。共享 token 存储不等于原文、模板和全部中间表示只占一份，也不代表物理 KV 缩小。普通工具流程不需要快照／逐出；它们属于显式资源策略实验。详细接线程度见[当前适配清单](docs/adaptation-status.md)。
+
+## 动作粒度与局部恢复审计（E64）
+
+E64历史基线：底层支持一轮1–8动作，默认单工具是提示策略；依赖串行短路、notrun、REWIND和脚本自动断点当时尚未实现。真实DeepSeek Flash8任务严格0/8，C计算修复分项成功，但末尾LF／成功前缀保留失败。见[现行契约](docs/design/action-granularity-v1.md)和[完整结果](docs/benchmarks/README.zh-CN.md)。 E65现已实现有界串行短路和notrun；持久恢复与脚本内部恢复仍在范围外。
+
+相关研究已整理为[13组原始来源与踩坑清单](docs/research/action-recovery-20261102.md)，注明阅读深度、证据限制与故障注入建议；本轮研究未新增运行时能力或性能结果。
 
 ## 云端请求观测（E62/E63）
 
@@ -60,7 +84,7 @@ cp agentctl.example.json agentctl.json
   --test-write /path/to/workspace --test-command 'DEVELOPER_DIR=/Library/Developer/CommandLineTools make test' --rounds 16
 ```
 
-`test.run` 执行启动者选定的固定命令，CLI 默认使用最小子进程环境，`--test-env inherit` 才显式继承环境；当前macOS默认有独立OS隔离：工作区只读、私有临时写、禁网；其他平台无后端时失败关闭。test.run的写目录授权独立于文件工具--write。REPL 每条输入目前创建独立任务，请求和工具缓冲区有上限，适合小文件、短任务。
+`test.run` 执行启动者固定的命令，默认使用最小子进程环境。上例是 macOS 的授权方式。Linux 需指定 `--test-cgroup DIR`，命令从只读工作区副本运行，构建产物写入 `$TMPDIR`。[工具手册](docs/tools-manual.md#testrun)。
 
 ## 启用可选本地文本辅助
 
@@ -82,7 +106,7 @@ HTTP 默认 UNKNOWN，云端外发默认 **deny**。回环也可能是云代理�
 
 ## 隔离测试命令
 
-`test.run`当前默认用macOS Seatbelt：工作区正文只读、独立临时目录可写、命令及后代禁网，并关闭已有fd。敏感名称和真实配置／trace仍拒绝。启动者用`--test-read DIR`／`--test-write DIR`扩展目录，`--test-net allow`独立授权联网；`--test-isolation off`才整体取消OS限制。后端或准备失败不自动降级，Linux／Windows后端仍待做；它不是VM或资源耗尽防护。框架自身的嵌套沙箱／网络测试在宿主直接运行，工具命令不自动获得这些权限。
+macOS Seatbelt 默认禁网，由启动者单独配置显式授权。Linux 用命名空间、Landlock、seccomp 和委派的 cgroup v2 管理禁网、进程树和资源限额。隔离建立失败即拒绝命令。框架自己的隔离测试在配置好委派的宿主侧运行。[部署与限额](docs/design/test-sandbox-portability.md#linux-轻量后端)。
 
 E53的542项C检查、12组OS安全套件以及原12组策略／8组基础套件在SAN下通过，Native14K／Stream／输出回归通过。候选localhost过滤放行本机非回环监听服务，已撤下，仅发布deny/allow。
 
@@ -150,7 +174,7 @@ python3 tools/build_agent_native.py \
 
 ![同负载控制与负结果](docs/benchmarks/figures/contention640-controls.svg)
 
-目前归档 **64 份证据、37,290 条主记录、43 张图**。E62/E63新增50云轮次和60序列化block，20任务／30工具附表另列；E59／E61保留工具诊断，E60的3个早期真实云任务单列；推理性能仍对应历史版本。[异机交接步骤](docs/self-speculation-handoff.md)用于后续目标机器验证。主记录包括预热、元数据、正确性与预测样本，不能当成同等数量的独立性能样本。功能验收、模型失败、性能、历史读数与未验证项分开记录，不跨阶段累加收益。
+目前归档 **71 份证据、39,233 条主记录、49 张图**。E64新增能力附表，性能主记录不增；E62/E63新增50云轮次和60序列化block，20任务／30工具附表另列；E59／E61保留工具诊断，E60的3个早期真实云任务单列；推理性能仍对应历史版本。[异机交接步骤](docs/self-speculation-handoff.md)用于后续目标机器验证。主记录包括预热、元数据、正确性与预测样本，不能当成同等数量的独立性能样本。功能验收、模型失败、性能、历史读数与未验证项分开记录，不跨阶段累加收益。
 
 [中文完整报告](docs/benchmarks/README.zh-CN.md) · [English results](docs/benchmarks/README.md) · [测试方法](docs/benchmarks/METHODOLOGY.md) · [验收矩阵](docs/benchmarks/data/validation.csv)
 

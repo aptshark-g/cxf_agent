@@ -1,0 +1,10 @@
+{
+  "renderer": "ReportLab 4.4.9",
+  "renderer_source_sha256": "5332fe8cd2bfc8f6dad1d850d6446f0dc4ec4c1395028db4df4b74229668074a",
+  "analysis_source_sha256": "6178d957e7d79029bbd364e68d914bb2b63fba3a8d186b205caa468d0a7d8a97",
+  "evidence_sha256": "ff17e6027a31604a8a7226eee6c2752b0b6df565949dde3384165af769f6752b",
+  "figures": {
+    "pipeline-token-tail.png": "39887bb173aed7ce8c78452f29e1a5168726d1f2920f54d893755fdb462572d8",
+    "pipeline-token-tail.svg": "d8d25ef9913a8a396d985fdb533db1a0c23db7aa8e75de60402f4a4540f8328a"
+  }
+}

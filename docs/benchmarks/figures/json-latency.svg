@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1260" height="1340" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1260 1340" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1260" height="1340"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-1340)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1260" height="1340" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="1297" style="font-family: Helvetica; font-size: 25px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,2594) scale(1,-1)">Where did the101ms go? Separate causes, retain the tails</text>
+			<text x="40" y="1268" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,2536) scale(1,-1)">E68 | Apple arm64 | strict yyjson retained | secure EOF event reuse | no model / KV change</text>
+			<text x="40" y="1224" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,2448) scale(1,-1)">A. Historical E67 pair:70.243 -&gt;171.438ms total</text>
+			<rect x="60" y="1168" width="817.8605779407208" height="26" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,45%,56%); fill-rule: evenodd;"/>
+			<text x="425.0622889703604" y="1176" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,2352) scale(1,-1)">Tools: +76.633ms</text>
+			<rect x="877.8605779407208" y="1168" width="129.7981332965569" height="26" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(48%,22%,92%); fill-rule: evenodd;"/>
+			<text x="891.8626445889992" y="1176" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,2352) scale(1,-1)">Provider: +12.162ms</text>
+			<rect x="1007.6587112372777" y="1168" width="132.34128876272257" height="26" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(39%,45%,54%); fill-rule: evenodd;"/>
+			<text x="1008.8688556186388" y="1176" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,2352) scale(1,-1)">Other residual: +12.400ms</text>
+			<text x="60" y="1137" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,2274) scale(1,-1)">test.run accounts for +77.727ms; file tools -1.094ms. No historical allocator/child-main/EOF probes.</text>
+			<text x="60" y="1110" style="font-family: Helvetica; font-size: 12px;fill: rgb(57%,25%,5%); stroke:none;" transform="translate(0,2220) scale(1,-1)">Missing historical boundaries stay unknown; new controls identify mechanisms, not that exact OS event.</text>
+			<text x="40" y="1064" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,2128) scale(1,-1)">B. Same secure heap path: avoidable EOF-to-reap polling</text>
+			<text x="60" y="1033" style="font-family: Helvetica; font-size: 14px;fill: rgb(5%,45%,56%); stroke:none;" transform="translate(0,2066) scale(1,-1)">heap_poll: median 11.004ms [10.090, 11.013], n=7</text>
+			<text x="60" y="1006" style="font-family: Helvetica; font-size: 14px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,2012) scale(1,-1)">heap_event: median 1.129ms [0.000, 1.130], n=7</text>
+			<text x="60" y="974" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1948) scale(1,-1)">Only reuse existing exit events/bounded1ms race retry; waitpid still proves actual exit. Permissions unchanged.</text>
+			<text x="40" y="930" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,1860) scale(1,-1)">C. A separate cold-executable confound (new diagnostic payload)</text>
+			<text x="60" y="898" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1796) scale(1,-1)">copied_per_block /first arm: launch-to-main 307.450ms; body 3.21us</text>
+			<text x="60" y="873" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1746) scale(1,-1)">copied_per_block /later arms: launch-to-main 24.115ms; body 1.67us</text>
+			<text x="60" y="848" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1696) scale(1,-1)">reused_payload /first arm: launch-to-main 21.513ms; body 1.92us</text>
+			<text x="60" y="823" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1646) scale(1,-1)">reused_payload /later arms: launch-to-main 20.211ms; body 1.65us</text>
+			<text x="60" y="787" style="font-family: Helvetica; font-size: 12px;fill: rgb(57%,25%,5%); stroke:none;" transform="translate(0,1574) scale(1,-1)">Original cold copies retained. Loader/signature/cache/IPC/scheduler within this gap are not distinguished.</text>
+			<text x="40" y="745" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,1490) scale(1,-1)">D. Allocation observation is not allocation cost</text>
+			<text x="60" y="713" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1426) scale(1,-1)">one_call: same-frame quiet heap 1.605us /pool 1.460us</text>
+			<text x="60" y="686" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1372) scale(1,-1)">eight_calls: same-frame quiet heap 5.790us /pool 5.365us</text>
+			<text x="60" y="659" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1318) scale(1,-1)">metadata48k: same-frame quiet heap 6.870us /pool 6.410us</text>
+			<text x="60" y="624" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1248) scale(1,-1)">Per-allocation counters/clocks inflate first controls. Keep all528 replay rows;1MiB pool is not default.</text>
+			<text x="40" y="580" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,1160) scale(1,-1)">E. New uninstrumented tasks, warmed executable inode/path</text>
+			<path d="M 340,283 L 340,525 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="332.0525" y="263" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,526) scale(1,-1)">-40</text>
+			<path d="M 480,283 L 480,525 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="472.0525" y="263" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,526) scale(1,-1)">-20</text>
+			<path d="M 620,283 L 620,525 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="616.942" y="263" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,526) scale(1,-1)">0</text>
+			<path d="M 760,283 L 760,525 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="753.884" y="263" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,526) scale(1,-1)">20</text>
+			<path d="M 900,283 L 900,525 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="893.884" y="263" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,526) scale(1,-1)">40</text>
+			<path d="M 620,283 L 620,525 Z" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="188.575" y="490.75" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,981) scale(1,-1)">run1 /hash</text>
+			<path d="M 380.103,494.75 L 615.779,494.75 Z" style="stroke: rgb(58%,63%,72%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="551.54" cy="494.75" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<text x="992" y="490.75" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,981) scale(1,-1)">-9.780ms; slower 0/9</text>
+			<text x="189.303" y="430.25" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,860) scale(1,-1)">run1 /scan</text>
+			<path d="M 318.825,434.25 L 906.398,434.25 Z" style="stroke: rgb(58%,63%,72%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="576.026" cy="434.25" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<text x="992" y="430.25" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,860) scale(1,-1)">-6.282ms; slower 4/9</text>
+			<text x="188.575" y="369.75" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,739) scale(1,-1)">run2 /hash</text>
+			<path d="M 529.413,373.75 L 672.717,373.75 Z" style="stroke: rgb(58%,63%,72%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="618.9639999999999" cy="373.75" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<text x="992" y="369.75" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,739) scale(1,-1)">-0.148ms; slower 4/9</text>
+			<text x="189.303" y="309.25" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,618) scale(1,-1)">run2 /scan</text>
+			<path d="M 508.182,313.25 L 777.465,313.25 Z" style="stroke: rgb(58%,63%,72%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="568.7950000000001" cy="313.25" r="4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<text x="992" y="309.25" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,618) scale(1,-1)">-7.315ms; slower 1/9</text>
+			<text x="40" y="224" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,448) scale(1,-1)">Event - poll milliseconds; dot=paired median, line=all evaluation min/max.88 tasks pass,36 evaluation pairs.</text>
+			<text x="40" y="195" style="font-family: Helvetica; font-size: 12px;fill: rgb(57%,25%,5%); stroke:none;" transform="translate(0,390) scale(1,-1)">27 pairs faster /9 regressions; worst +40.914ms retained. A~10ms wait fix does not eliminate all startup/tool tails.</text>
+			<text x="40" y="165" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,330) scale(1,-1)">Each run/task has2 warmup +9 evaluation pairs; identical requests/results, new CLI and private sandbox per task.</text>
+			<text x="40" y="135" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,270) scale(1,-1)">50-case normal/SAN JSON,181 assertions,40 CLI security cases/build and default EOF/timeout/once tests pass.</text>
+			<text x="40" y="105" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,210) scale(1,-1)">Both libraries can handle multiple fields; yyjson DOM and simdjson On-Demand have different traversal/ownership costs.</text>
+			<text x="40" y="75" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,150) scale(1,-1)">Optional simdjson retained; default JSON allocator unchanged. No Native inference, Windows or cold-start speed claim.</text>
+		</g>
+	</g>
+</svg>

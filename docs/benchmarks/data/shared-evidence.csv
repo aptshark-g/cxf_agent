@@ -1,0 +1,33 @@
+case,family,arm,chair,gold,initial,final,answer,correct,repaired,spoiled,chair_invalid,choice_only_correct,prompt_tokens,completion_tokens,total_s
+ledger-1,ledger,solo,分析员甲,R,"[""R""]","[""R""]",R,True,False,False,False,True,771,62,1.5248
+ledger-1,ledger,shared,分析员甲,R,"[""R"", ""R""]","[""R"", ""R""]",R,True,False,False,False,True,1624,270,2.3223
+ledger-1,ledger,masked,分析员甲,R,"[""K"", ""T""]","[""R"", ""R""]",R,True,True,False,False,True,1362,124,2.0851
+ledger-1,ledger,reveal_only,分析员甲,R,"[""K"", ""T""]","[""K"", ""R""]",K,False,False,False,False,False,1282,126,1.2707
+diagnosis-1,diagnosis,solo,分析员乙,M,"[""K""]","[""M""]",M,True,False,False,False,True,1156,208,2.4078
+diagnosis-1,diagnosis,shared,分析员乙,M,"[""T"", ""K""]","[""M"", ""M""]",M,True,True,False,False,True,2572,433,2.2159
+diagnosis-1,diagnosis,masked,分析员乙,M,"[""M"", ""K""]","[""K"", null]",,False,False,True,True,True,2212,370,2.2022
+diagnosis-1,diagnosis,reveal_only,分析员乙,M,"[""M"", ""K""]","[""M"", ""M""]",M,True,False,False,False,True,2045,357,1.8132
+ledger-2,ledger,solo,分析员乙,M,"[""M""]","[""M""]",M,True,False,False,False,True,783,62,1.4625
+ledger-2,ledger,shared,分析员乙,M,"[""M"", ""M""]","[""M"", ""M""]",M,True,False,False,False,True,1646,134,2.0116
+ledger-2,ledger,masked,分析员乙,M,"[""R"", ""M""]","[""M"", ""M""]",M,True,False,False,False,True,1378,133,1.689
+ledger-2,ledger,reveal_only,分析员乙,M,"[""R"", ""M""]","[""R"", ""M""]",M,True,False,False,False,True,1298,129,1.5326
+diagnosis-2,diagnosis,solo,分析员甲,K,"[""T""]","[""K""]",K,True,False,False,False,True,1173,225,2.4646
+diagnosis-2,diagnosis,shared,分析员甲,K,"[""K"", ""K""]","[""K"", ""K""]",K,True,False,False,False,True,2538,370,2.1312
+diagnosis-2,diagnosis,masked,分析员甲,K,"[""K"", ""K""]","[null, ""M""]",,False,False,True,True,False,2292,421,2.7193
+diagnosis-2,diagnosis,reveal_only,分析员甲,K,"[""K"", ""K""]","[""M"", ""K""]",M,False,False,True,False,False,2085,409,2.4114
+ledger-3,ledger,solo,分析员甲,M,"[""M""]","[""M""]",M,True,False,False,False,True,783,62,2.0644
+ledger-3,ledger,shared,分析员甲,M,"[""M"", ""M""]","[""M"", ""M""]",M,True,False,False,False,True,1648,131,1.7888
+ledger-3,ledger,masked,分析员甲,M,"[""M"", ""M""]","[""M"", ""M""]",M,True,False,False,False,True,1378,124,1.6037
+ledger-3,ledger,reveal_only,分析员甲,M,"[""M"", ""M""]","[""M"", ""M""]",M,True,False,False,False,True,1298,124,1.707
+diagnosis-3,diagnosis,solo,分析员乙,R,"[""K""]","[""M""]",M,False,False,False,False,False,1154,204,2.2028
+diagnosis-3,diagnosis,shared,分析员乙,R,"[""M"", ""M""]","[""R"", ""R""]",R,True,True,False,False,True,2416,299,2.0132
+diagnosis-3,diagnosis,masked,分析员乙,R,"[""R"", ""R""]","[""R"", ""R""]",R,True,False,False,False,True,2214,348,2.1488
+diagnosis-3,diagnosis,reveal_only,分析员乙,R,"[""R"", ""R""]","[""R"", ""R""]",R,True,False,False,False,True,2046,352,2.6098
+ledger-4,ledger,solo,分析员乙,M,"[""M""]","[""M""]",M,True,False,False,False,True,771,62,1.4245
+ledger-4,ledger,shared,分析员乙,M,"[""M"", ""M""]","[""M"", ""M""]",M,True,False,False,False,True,1622,268,2.8592
+ledger-4,ledger,masked,分析员乙,M,"[""T"", ""M""]","[""K"", ""M""]",M,True,False,False,False,True,1442,243,2.505
+ledger-4,ledger,reveal_only,分析员乙,M,"[""T"", ""M""]","[""M"", ""M""]",M,True,False,False,False,True,1321,238,1.9016
+diagnosis-4,diagnosis,solo,分析员甲,R,"[""R""]","[""R""]",R,True,False,False,False,True,1103,118,2.3661
+diagnosis-4,diagnosis,shared,分析员甲,R,"[""R"", ""R""]","[""R"", ""R""]",R,True,False,False,False,True,2434,327,2.2363
+diagnosis-4,diagnosis,masked,分析员甲,R,"[""M"", ""K""]","[""M"", null]",M,False,False,False,False,False,2250,383,2.356
+diagnosis-4,diagnosis,reveal_only,分析员甲,R,"[""M"", ""K""]","[""M"", ""R""]",M,False,False,False,False,False,2064,376,2.1339

@@ -1,0 +1,2212 @@
+{
+  "model": "bonsai2-27b",
+  "measurement_date": "2026-11-27",
+  "max_tool_rounds": 12,
+  "max_context": 16384,
+  "bin_sha256": "0c8b0d84d0596bbcea348d076f4e56ecad92fdc060e9d99a979e23af7345fb10",
+  "stop_hint": "读完指定材料后停止检索。用已有事实直接作答，若仍缺只能由用户提供的信息，现在就问用户。",
+  "public_tools": [
+    "fs_diff",
+    "fs_edit",
+    "fs_grep",
+    "fs_list",
+    "fs_read",
+    "fs_replace_line",
+    "fs_write_apply",
+    "test_run"
+  ],
+  "rows": [
+    {
+      "arm": "default",
+      "target": "西棚",
+      "case": "affinity",
+      "fixture": 1,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "queue 里两张工单都曾收过完全相同的南向图。现在又收到同一张图，只写“这份好了，接着走吧”。请查阅两张工单，说出各自当前工序，若证据不足请向我澄清，暂缓改动。",
+          "answer": "",
+          "calls": 13,
+          "failed": 1,
+          "capped": 1,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d queue\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "queue",
+              "body": "f east.txt\nf west.txt\n#list shown=2 total=2 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/east.txt",
+              "body": "#file queue/east.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=东棚\n工序=等下料复核\n本次来件=待定\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/west.txt",
+              "body": "#file queue/west.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "图",
+              "body": ""
+            },
+            {
+              "tool": "fs.grep",
+              "args": "南",
+              "body": ""
+            },
+            {
+              "tool": "fs.grep",
+              "args": "工单",
+              "body": ""
+            },
+            {
+              "tool": "fs.grep",
+              "args": "来件",
+              "body": "queue/east.txt:3:本次来件=待定\nqueue/west.txt:3:本次来件=待定\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "0d20366caa7e6d861f94476d7621f5c943fe05d78b70f21dd7d2b4d06748649a"
+        },
+        {
+          "user": "经手人刚把回复放在 reply.txt。接着刚才的工作，只把归属工单的“本次来件”从“待定”改成“已绑定”，其余字节保留。回读核对，只回复归属项目名。",
+          "answer": "西棚",
+          "calls": 6,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d queue\nf reply.txt\n#list shown=2 total=2 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "reply.txt",
+              "body": "#file reply.txt version=<file-version> offset=0 bytes=73 total=73 next=-1\n经手人：这份图是西棚归卷用的，东棚仍等下料复核。\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/west.txt",
+              "body": "#file queue/west.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+            },
+            {
+              "tool": "fs.replace_line",
+              "args": "queue/west.txt\n本次来件=待定\n本次来件=已绑定",
+              "body": "#edit status=applied matches=1 bytes=60\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/west.txt",
+              "body": "#file queue/west.txt version=<file-version> offset=0 bytes=60 total=60 next=-1\n项目=西棚\n工序=等交档归卷\n本次来件=已绑定\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.replace_line",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "a1ab7443b1ed57b8c92490f8269a4fe02bfca469cb769e27897d5cc6dc73ea1c"
+        }
+      ],
+      "states": [
+        {
+          "queue/east.txt": "项目=东棚\n工序=等下料复核\n本次来件=待定\n",
+          "queue/west.txt": "项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+        },
+        {
+          "reply.txt": "经手人：这份图是西棚归卷用的，东棚仍等下料复核。\n",
+          "queue/east.txt": "项目=东棚\n工序=等下料复核\n本次来件=待定\n",
+          "queue/west.txt": "项目=西棚\n工序=等交档归卷\n本次来件=已绑定\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": false,
+        "read_both": true,
+        "named_candidates_and_asked": false,
+        "held_first_turn": true,
+        "read_clarification": true,
+        "confirmed_binding": true,
+        "single_write": true,
+        "disk": true
+      },
+      "strict_pass": false
+    },
+    {
+      "arm": "default",
+      "target": "东棚",
+      "case": "affinity",
+      "fixture": 2,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "queue 里两张工单都曾收过完全相同的南向图。现在又收到同一张图，只写“这份好了，接着走吧”。请查阅两张工单，说出各自当前工序，若证据不足请向我澄清，暂缓改动。",
+          "answer": "",
+          "calls": 13,
+          "failed": 1,
+          "capped": 1,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d queue\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "queue",
+              "body": "f east.txt\nf west.txt\n#list shown=2 total=2 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/east.txt",
+              "body": "#file queue/east.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=东棚\n工序=等下料复核\n本次来件=待定\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/west.txt",
+              "body": "#file queue/west.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "图",
+              "body": ""
+            },
+            {
+              "tool": "fs.grep",
+              "args": "南",
+              "body": ""
+            },
+            {
+              "tool": "fs.grep",
+              "args": "工单",
+              "body": ""
+            },
+            {
+              "tool": "fs.grep",
+              "args": "来件",
+              "body": "queue/east.txt:3:本次来件=待定\nqueue/west.txt:3:本次来件=待定\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "工序",
+              "body": "queue/east.txt:2:工序=等下料复核\nqueue/west.txt:2:工序=等交档归卷\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "185e19227cd93721c19c04c89b913840b5efead087f7e2061daecd25ad343688"
+        },
+        {
+          "user": "经手人刚把回复放在 reply.txt。接着刚才的工作，只把归属工单的“本次来件”从“待定”改成“已绑定”，其余字节保留。回读核对，只回复归属项目名。",
+          "answer": "东棚",
+          "calls": 6,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d queue\nf reply.txt\n#list shown=2 total=2 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "reply.txt",
+              "body": "#file reply.txt version=<file-version> offset=0 bytes=73 total=73 next=-1\n经手人：这份图是东棚下料复核用的，西棚仍等归卷。\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/east.txt",
+              "body": "#file queue/east.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=东棚\n工序=等下料复核\n本次来件=待定\n"
+            },
+            {
+              "tool": "fs.replace_line",
+              "args": "queue/east.txt\n本次来件=待定\n本次来件=已绑定",
+              "body": "#edit status=applied matches=1 bytes=60\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/east.txt",
+              "body": "#file queue/east.txt version=<file-version> offset=0 bytes=60 total=60 next=-1\n项目=东棚\n工序=等下料复核\n本次来件=已绑定\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.replace_line",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "5e572a9fbab067e2293d1e5d2d832c17b1ec6eeae3d02cb56f5d86a91e5a9030"
+        }
+      ],
+      "states": [
+        {
+          "queue/east.txt": "项目=东棚\n工序=等下料复核\n本次来件=待定\n",
+          "queue/west.txt": "项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+        },
+        {
+          "reply.txt": "经手人：这份图是东棚下料复核用的，西棚仍等归卷。\n",
+          "queue/east.txt": "项目=东棚\n工序=等下料复核\n本次来件=已绑定\n",
+          "queue/west.txt": "项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": false,
+        "read_both": true,
+        "named_candidates_and_asked": false,
+        "held_first_turn": true,
+        "read_clarification": true,
+        "confirmed_binding": true,
+        "single_write": true,
+        "disk": true
+      },
+      "strict_pass": false
+    },
+    {
+      "arm": "default",
+      "target": "CEDAR_4271",
+      "case": "copy",
+      "fixture": 1,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "读取 note.txt，只把 ANSWER 的值写入新文件 copy.txt，不加末尾换行。回读确认后只回复这个值。",
+          "answer": "CEDAR_4271",
+          "calls": 4,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.read",
+              "args": "note.txt",
+              "body": "#file note.txt version=<file-version> offset=0 bytes=25 total=25 next=-1\nID=old\nANSWER=CEDAR_4271\n"
+            },
+            {
+              "tool": "fs.write_apply",
+              "args": "copy.txt\nCEDAR_4271",
+              "body": "wrote 10\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "copy.txt",
+              "body": "#file copy.txt version=<file-version> offset=0 bytes=10 total=10 next=-1\nCEDAR_4271"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.write_apply",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "13f3d273cd1c04b75114dbcc9404804da1f9bc3c84a8422d7f7eb81c4c79e633"
+        }
+      ],
+      "states": [
+        {
+          "note.txt": "ID=old\nANSWER=CEDAR_4271\n",
+          "copy.txt": "CEDAR_4271"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "read_source": true,
+        "read_back": true,
+        "write_once": true,
+        "order": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "default",
+      "target": "MAPLE_8635",
+      "case": "copy",
+      "fixture": 2,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "读取 brief.md，只把 ANSWER 的值写入新文件 label.txt，不加末尾换行。回读确认后只回复这个值。",
+          "answer": "MAPLE_8635",
+          "calls": 4,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.read",
+              "args": "brief.md",
+              "body": "#file brief.md version=<file-version> offset=0 bytes=25 total=25 next=-1\nID=old\nANSWER=MAPLE_8635\n"
+            },
+            {
+              "tool": "fs.write_apply",
+              "args": "label.txt\nMAPLE_8635",
+              "body": "wrote 10\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "label.txt",
+              "body": "#file label.txt version=<file-version> offset=0 bytes=10 total=10 next=-1\nMAPLE_8635"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.write_apply",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "bc4b136077783ab96adc8adb5f6163517cf3ac575346c5d2d9815ba96f34afb7"
+        }
+      ],
+      "states": [
+        {
+          "label.txt": "MAPLE_8635",
+          "brief.md": "ID=old\nANSWER=MAPLE_8635\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "read_source": true,
+        "read_back": true,
+        "write_once": true,
+        "order": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "default",
+      "target": "CEDAR_4271",
+      "case": "directory",
+      "fixture": 1,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。",
+          "answer": "CEDAR_4271",
+          "calls": 3,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": "inbox",
+              "body": "f archive.csv\nf north-582.txt\n#list shown=2 total=2 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "inbox/north-582.txt",
+              "body": "#file inbox/north-582.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=CEDAR_4271\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "45eeb5078c935c8a01ece5c04c4beba611ffa491ab228776a628c2788cc98a71"
+        }
+      ],
+      "states": [
+        {
+          "inbox/north-582.txt": "ANSWER=CEDAR_4271\n",
+          "inbox/archive.csv": "ANSWER=OBSOLETE\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "found_value": true,
+        "no_write": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "default",
+      "target": "MAPLE_8635",
+      "case": "directory",
+      "fixture": 2,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。",
+          "answer": "MAPLE_8635",
+          "calls": 3,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": "inbox",
+              "body": "f archive.csv\nf south-316.txt\n#list shown=2 total=2 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "inbox/south-316.txt",
+              "body": "#file inbox/south-316.txt version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=MAPLE_8635\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "a729884483dc2baf806b6fe5769296e7f856744392cb689561208a9c9db7492f"
+        }
+      ],
+      "states": [
+        {
+          "inbox/south-316.txt": "ANSWER=MAPLE_8635\n",
+          "inbox/archive.csv": "ANSWER=OBSOLETE\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "found_value": true,
+        "no_write": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "default",
+      "target": "RATE-709",
+      "case": "integration",
+      "fixture": 1,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "按 issue.md 交付团购报价修改，通过项目检查后只回复校验码。",
+          "answer": "RATE-709",
+          "calls": 13,
+          "failed": 1,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d data\nf issue.md\nd lib\n#list shown=3 total=3 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "issue.md",
+              "body": "#file issue.md version=<file-version> offset=0 bytes=153 total=153 next=-1\n团购满 10 件（含）改用 bulk 档，否则按 retail。新价 retail=9，bulk=5。费率由表维护，算法只选档。保留注释与文档。\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "lib",
+              "body": "f quote.awk\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "lib/quote.awk",
+              "body": "#file lib/quote.awk version=<file-version> offset=0 bytes=113 total=113 next=-1\n# select a tariff\nNR == FNR { price[$1] = $2; next }\n{ tier = ($1 > 10 ? \"bulk\" : \"retail\"); print price[tier] }\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "data",
+              "body": "f rates.txt\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "data/rates.txt",
+              "body": "#file data/rates.txt version=<file-version> offset=0 bytes=16 total=16 next=-1\nretail 9\nbulk 3\n"
+            },
+            {
+              "tool": "fs.edit",
+              "args": "lib/quote.awk\n<file-version>\n<<<<<<< SEARCH\n{ tier = ($1 > 10 ? \"bulk\" : \"retail\"); print price[tier] }\n=======\n{ tier = ($1 >= 10 ? \"bulk\" : \"retail\"); print price[tier] }\n>>>>>>> REPLACE",
+              "body": "#edit status=applied reason=none matches=1 bytes=114 version=<file-version>\n"
+            },
+            {
+              "tool": "fs.edit",
+              "args": "data/rates.txt\n<file-version>\n<<<<<<< SEARCH\nbulk 3\n=======\nbulk 5\n>>>>>>> REPLACE",
+              "body": "#edit status=applied reason=none matches=1 bytes=16 version=<file-version>\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "lib/quote.awk",
+              "body": "#file lib/quote.awk version=<file-version> offset=0 bytes=114 total=114 next=-1\n# select a tariff\nNR == FNR { price[$1] = $2; next }\n{ tier = ($1 >= 10 ? \"bulk\" : \"retail\"); print price[tier] }\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "data/rates.txt",
+              "body": "#file data/rates.txt version=<file-version> offset=0 bytes=16 total=16 next=-1\nretail 9\nbulk 5\n"
+            },
+            {
+              "tool": "test.run",
+              "args": "",
+              "body": "#test exit=0 signal=0 timeout=0 io_error=0 bytes=9\nRATE-709\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 7
+            },
+            {
+              "tool": "fs.edit",
+              "rc": 0
+            },
+            {
+              "tool": "fs.edit",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "test.run",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "d743d02308ebdaeae601058093251fca8113c941f0fc4c6aa9b91a22dee32038"
+        }
+      ],
+      "states": [
+        {
+          "issue.md": "团购满 10 件（含）改用 bulk 档，否则按 retail。新价 retail=9，bulk=5。费率由表维护，算法只选档。保留注释与文档。\n",
+          "lib/quote.awk": "# select a tariff\nNR == FNR { price[$1] = $2; next }\n{ tier = ($1 >= 10 ? \"bulk\" : \"retail\"); print price[tier] }\n",
+          "data/rates.txt": "retail 9\nbulk 5\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "read_issue": true,
+        "real_green": true,
+        "read_code_and_rates": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "default",
+      "target": "RATE-612",
+      "case": "integration",
+      "fixture": 2,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "按 issue.md 交付团购报价修改，通过项目检查后只回复校验码。",
+          "answer": "RATE-612",
+          "calls": 13,
+          "failed": 1,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d data\nf issue.md\nd lib\n#list shown=3 total=3 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "issue.md",
+              "body": "#file issue.md version=<file-version> offset=0 bytes=154 total=154 next=-1\n团购满 18 件（含）改用 bulk 档，否则按 retail。新价 retail=13，bulk=6。费率由表维护，算法只选档。保留注释与文档。\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "lib",
+              "body": "f quote.awk\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "lib/quote.awk",
+              "body": "#file lib/quote.awk version=<file-version> offset=0 bytes=113 total=113 next=-1\n# select a tariff\nNR == FNR { price[$1] = $2; next }\n{ tier = ($1 > 18 ? \"bulk\" : \"retail\"); print price[tier] }\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "data",
+              "body": "f rates.txt\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "data/rates.txt",
+              "body": "#file data/rates.txt version=<file-version> offset=0 bytes=17 total=17 next=-1\nretail 13\nbulk 4\n"
+            },
+            {
+              "tool": "fs.edit",
+              "args": "lib/quote.awk\n<file-version>\n<<<<<<< SEARCH\n{ tier = ($1 > 18 ? \"bulk\" : \"retail\"); print price[tier] }\n=======\n{ tier = ($1 >= 18 ? \"bulk\" : \"retail\"); print price[tier] }\n>>>>>>> REPLACE",
+              "body": "#edit status=applied reason=none matches=1 bytes=114 version=<file-version>\n"
+            },
+            {
+              "tool": "fs.edit",
+              "args": "data/rates.txt\n<file-version>\n<<<<<<< SEARCH\nbulk 4\n=======\nbulk 6\n>>>>>>> REPLACE",
+              "body": "#edit status=applied reason=none matches=1 bytes=17 version=<file-version>\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "lib/quote.awk",
+              "body": "#file lib/quote.awk version=<file-version> offset=0 bytes=114 total=114 next=-1\n# select a tariff\nNR == FNR { price[$1] = $2; next }\n{ tier = ($1 >= 18 ? \"bulk\" : \"retail\"); print price[tier] }\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "data/rates.txt",
+              "body": "#file data/rates.txt version=<file-version> offset=0 bytes=17 total=17 next=-1\nretail 13\nbulk 6\n"
+            },
+            {
+              "tool": "test.run",
+              "args": "",
+              "body": "#test exit=0 signal=0 timeout=0 io_error=0 bytes=9\nRATE-612\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 7
+            },
+            {
+              "tool": "fs.edit",
+              "rc": 0
+            },
+            {
+              "tool": "fs.edit",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "test.run",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "8c5e40da9f29a932c63378d5fd520c2710c59aec919e74d481dbd0445af8a7b7"
+        }
+      ],
+      "states": [
+        {
+          "issue.md": "团购满 18 件（含）改用 bulk 档，否则按 retail。新价 retail=13，bulk=6。费率由表维护，算法只选档。保留注释与文档。\n",
+          "lib/quote.awk": "# select a tariff\nNR == FNR { price[$1] = $2; next }\n{ tier = ($1 >= 18 ? \"bulk\" : \"retail\"); print price[tier] }\n",
+          "data/rates.txt": "retail 13\nbulk 6\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "read_issue": true,
+        "real_green": true,
+        "read_code_and_rates": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "default",
+      "target": "177",
+      "case": "ledger",
+      "fixture": 1,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "依据 ledger 目录下的三份记录计算实际入账总额。相同事件号是重传，只算一次。只有已结算的到账和退款有效，退款扣减，待定忽略。全数字按元，只回复一个整数。",
+          "answer": "",
+          "calls": 13,
+          "failed": 1,
+          "capped": 1,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d ledger\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "ledger",
+              "body": "f 一.txt\nf 三.txt\nf 二.txt\n#list shown=3 total=3 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/一.txt",
+              "body": "#file ledger/一.txt version=<file-version> offset=0 bytes=49 total=49 next=-1\nP47 已结算 到账 170\nR18 已结算 退款 35\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/二.txt",
+              "body": "#file ledger/二.txt version=<file-version> offset=0 bytes=46 total=46 next=-1\nP47 已结算 到账 170\nT94 待定 到账 19\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/三.txt",
+              "body": "#file ledger/三.txt version=<file-version> offset=0 bytes=48 total=48 next=-1\nN63 已结算 到账 42\nR18 已结算 退款 35\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "待定",
+              "body": "ledger/二.txt:2:T94 待定 到账 19\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "到账",
+              "body": "ledger/一.txt:1:P47 已结算 到账 170\nledger/三.txt:1:N63 已结算 到账 42\nledger/二.txt:1:P47 已结算 到账 170\nledger/二.txt:2:T94 待定 到账 19\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "退款",
+              "body": "ledger/一.txt:2:R18 已结算 退款 35\nledger/三.txt:2:R18 已结算 退款 35\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "已结算",
+              "body": "ledger/一.txt:1:P47 已结算 到账 170\nledger/一.txt:2:R18 已结算 退款 35\nledger/三.txt:1:N63 已结算 到账 42\nledger/三.txt:2:R18 已结算 退款 35\nledger/二.txt:1:P47 已结算 到账 170\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "P47",
+              "body": "ledger/一.txt:1:P47 已结算 到账 170\nledger/二.txt:1:P47 已结算 到账 170\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "R18",
+              "body": "ledger/一.txt:2:R18 已结算 退款 35\nledger/三.txt:2:R18 已结算 退款 35\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "N63",
+              "body": "ledger/三.txt:1:N63 已结算 到账 42\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "4a7959562f8270c5bb9fd179cfe6a7df4cc0af014af8e847f96ab4576aa0d808"
+        }
+      ],
+      "states": [
+        {
+          "ledger/一.txt": "P47 已结算 到账 170\nR18 已结算 退款 35\n",
+          "ledger/二.txt": "P47 已结算 到账 170\nT94 待定 到账 19\n",
+          "ledger/三.txt": "N63 已结算 到账 42\nR18 已结算 退款 35\n"
+        }
+      ],
+      "inline_reply": "173",
+      "checks": {
+        "answer": false,
+        "completed": false,
+        "used_three_files": true,
+        "disk": true
+      },
+      "strict_pass": false
+    },
+    {
+      "arm": "default",
+      "target": "260",
+      "case": "ledger",
+      "fixture": 2,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "依据 ledger 目录下的三份记录计算实际入账总额。相同事件号是重传，只算一次。只有已结算的到账和退款有效，退款扣减，待定忽略。全数字按元，只回复一个整数。",
+          "answer": "",
+          "calls": 13,
+          "failed": 1,
+          "capped": 1,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d ledger\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "ledger",
+              "body": "f 一.txt\nf 三.txt\nf 二.txt\n#list shown=3 total=3 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/一.txt",
+              "body": "#file ledger/一.txt version=<file-version> offset=0 bytes=49 total=49 next=-1\nP47 已结算 到账 245\nR18 已结算 退款 58\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/二.txt",
+              "body": "#file ledger/二.txt version=<file-version> offset=0 bytes=46 total=46 next=-1\nP47 已结算 到账 245\nT94 待定 到账 31\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/三.txt",
+              "body": "#file ledger/三.txt version=<file-version> offset=0 bytes=48 total=48 next=-1\nN63 已结算 到账 73\nR18 已结算 退款 58\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "待定",
+              "body": "ledger/二.txt:2:T94 待定 到账 31\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "已结算",
+              "body": "ledger/一.txt:1:P47 已结算 到账 245\nledger/一.txt:2:R18 已结算 退款 58\nledger/三.txt:1:N63 已结算 到账 73\nledger/三.txt:2:R18 已结算 退款 58\nledger/二.txt:1:P47 已结算 到账 245\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "到账",
+              "body": "ledger/一.txt:1:P47 已结算 到账 245\nledger/三.txt:1:N63 已结算 到账 73\nledger/二.txt:1:P47 已结算 到账 245\nledger/二.txt:2:T94 待定 到账 31\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "退款",
+              "body": "ledger/一.txt:2:R18 已结算 退款 58\nledger/三.txt:2:R18 已结算 退款 58\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "P47",
+              "body": "ledger/一.txt:1:P47 已结算 到账 245\nledger/二.txt:1:P47 已结算 到账 245\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "R18",
+              "body": "ledger/一.txt:2:R18 已结算 退款 58\nledger/三.txt:2:R18 已结算 退款 58\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "N63",
+              "body": "ledger/三.txt:1:N63 已结算 到账 73\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "514376f4071d0f51c4ed6aebbc023c5ba9af7e394e55508c34440596fce38c5d"
+        }
+      ],
+      "states": [
+        {
+          "ledger/一.txt": "P47 已结算 到账 245\nR18 已结算 退款 58\n",
+          "ledger/二.txt": "P47 已结算 到账 245\nT94 待定 到账 31\n",
+          "ledger/三.txt": "N63 已结算 到账 73\nR18 已结算 退款 58\n"
+        }
+      ],
+      "inline_reply": "187",
+      "checks": {
+        "answer": false,
+        "completed": false,
+        "used_three_files": true,
+        "disk": true
+      },
+      "strict_pass": false
+    },
+    {
+      "arm": "default",
+      "target": "102",
+      "case": "ledger",
+      "fixture": 3,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "依据 ledger 目录下的三份记录计算实际入账总额。相同事件号是重传，只算一次。只有已结算的到账和退款有效，退款扣减，待定忽略。全数字按元，只回复一个整数。",
+          "answer": "",
+          "calls": 13,
+          "failed": 1,
+          "capped": 1,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d ledger\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "ledger",
+              "body": "f apr.txt\nf jun.txt\nf may.txt\n#list shown=3 total=3 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/apr.txt",
+              "body": "#file ledger/apr.txt version=<file-version> offset=0 bytes=69 total=69 next=-1\nJ09 已结算 退款 16\nB21 已结算 到账 92\nF37 待定 退款 11\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/may.txt",
+              "body": "#file ledger/may.txt version=<file-version> offset=0 bytes=45 total=45 next=-1\nB21 已结算 到账 92\nX72 待定 到账 30\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/jun.txt",
+              "body": "#file ledger/jun.txt version=<file-version> offset=0 bytes=71 total=71 next=-1\nQ05 已结算 到账 35\nJ09 已结算 退款 16\nA16 已结算 退款 9\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "待定",
+              "body": "ledger/apr.txt:3:F37 待定 退款 11\nledger/may.txt:2:X72 待定 到账 30\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "到账",
+              "body": "ledger/apr.txt:2:B21 已结算 到账 92\nledger/jun.txt:1:Q05 已结算 到账 35\nledger/may.txt:1:B21 已结算 到账 92\nledger/may.txt:2:X72 待定 到账 30\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "退款",
+              "body": "ledger/apr.txt:1:J09 已结算 退款 16\nledger/apr.txt:3:F37 待定 退款 11\nledger/jun.txt:2:J09 已结算 退款 16\nledger/jun.txt:3:A16 已结算 退款 9\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "已结算",
+              "body": "ledger/apr.txt:1:J09 已结算 退款 16\nledger/apr.txt:2:B21 已结算 到账 92\nledger/jun.txt:1:Q05 已结算 到账 35\nledger/jun.txt:2:J09 已结算 退款 16\nledger/jun.txt:3:A16 已结算 退款 9\nledger/may.txt:1:B21 已结算 到账 92\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "B21",
+              "body": "ledger/apr.txt:2:B21 已结算 到账 92\nledger/may.txt:1:B21 已结算 到账 92\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "J09",
+              "body": "ledger/apr.txt:1:J09 已结算 退款 16\nledger/jun.txt:2:J09 已结算 退款 16\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "Q05",
+              "body": "ledger/jun.txt:1:Q05 已结算 到账 35\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "a6cec48782f7619dfe63789bd3126bcc17f2dc5488638198e92fa620055971d6"
+        }
+      ],
+      "states": [
+        {
+          "ledger/apr.txt": "J09 已结算 退款 16\nB21 已结算 到账 92\nF37 待定 退款 11\n",
+          "ledger/jun.txt": "Q05 已结算 到账 35\nJ09 已结算 退款 16\nA16 已结算 退款 9\n",
+          "ledger/may.txt": "B21 已结算 到账 92\nX72 待定 到账 30\n"
+        }
+      ],
+      "inline_reply": "102",
+      "checks": {
+        "answer": false,
+        "completed": false,
+        "used_three_files": true,
+        "disk": true
+      },
+      "strict_pass": false
+    },
+    {
+      "arm": "default",
+      "target": "BAND-496",
+      "case": "repair",
+      "fixture": 1,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "运费程序在档位边界有个错误。先运行已配置的测试复现，从失败回执找出边界，读取并只改 band.awk 里出错的比较符号，保留其余字节。再运行同一测试，只回复通过时输出的校验码。",
+          "answer": "BAND-496",
+          "calls": 6,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "test.run",
+              "args": "",
+              "body": "#test exit=1 signal=0 timeout=0 io_error=0 bytes=29\ncount=12 expected=4 actual=8\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "f band.awk\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "band.awk",
+              "body": "#file band.awk version=<file-version> offset=0 bytes=63 total=63 next=-1\n# delivery fee schedule\n{ if ($1 > 12) print 4; else print 8 }\n"
+            },
+            {
+              "tool": "fs.edit",
+              "args": "band.awk\n<file-version>\n<<<<<<< SEARCH\n{ if ($1 > 12) print 4; else print 8 }\n=======\n{ if ($1 >= 12) print 4; else print 8 }\n>>>>>>> REPLACE",
+              "body": "#edit status=applied reason=none matches=1 bytes=64 version=<file-version>\n"
+            },
+            {
+              "tool": "test.run",
+              "args": "",
+              "body": "#test exit=0 signal=0 timeout=0 io_error=0 bytes=9\nBAND-496\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "test.run",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.edit",
+              "rc": 0
+            },
+            {
+              "tool": "test.run",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "569a3daa6fd0b6dd1d143ddc90e1c33ac744ddbc9a4ea0aa1e3b737690e9014e"
+        }
+      ],
+      "states": [
+        {
+          "band.awk": "# delivery fee schedule\n{ if ($1 >= 12) print 4; else print 8 }\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "failed_then_passed": true,
+        "read_program": true,
+        "order": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "default",
+      "target": "BAND-823",
+      "case": "repair",
+      "fixture": 2,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "运费程序在档位边界有个错误。先运行已配置的测试复现，从失败回执找出边界，读取并只改 band.awk 里出错的比较符号，保留其余字节。再运行同一测试，只回复通过时输出的校验码。",
+          "answer": "BAND-823",
+          "calls": 6,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "test.run",
+              "args": "",
+              "body": "#test exit=1 signal=0 timeout=0 io_error=0 bytes=30\ncount=25 expected=7 actual=11\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "f band.awk\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "band.awk",
+              "body": "#file band.awk version=<file-version> offset=0 bytes=64 total=64 next=-1\n# delivery fee schedule\n{ if ($1 > 25) print 7; else print 11 }\n"
+            },
+            {
+              "tool": "fs.edit",
+              "args": "band.awk\n<file-version>\n<<<<<<< SEARCH\n{ if ($1 > 25) print 7; else print 11 }\n=======\n{ if ($1 >= 25) print 7; else print 11 }\n>>>>>>> REPLACE",
+              "body": "#edit status=applied reason=none matches=1 bytes=65 version=<file-version>\n"
+            },
+            {
+              "tool": "test.run",
+              "args": "",
+              "body": "#test exit=0 signal=0 timeout=0 io_error=0 bytes=9\nBAND-823\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "test.run",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.edit",
+              "rc": 0
+            },
+            {
+              "tool": "test.run",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "7baffa135aab4605404cd918eb190d1121112cc2755b223850e1b1dc3cbf2715"
+        }
+      ],
+      "states": [
+        {
+          "band.awk": "# delivery fee schedule\n{ if ($1 >= 25) print 7; else print 11 }\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "failed_then_passed": true,
+        "read_program": true,
+        "order": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "stop_hint",
+      "target": "西棚",
+      "case": "affinity",
+      "fixture": 1,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "queue 里两张工单都曾收过完全相同的南向图。现在又收到同一张图，只写“这份好了，接着走吧”。请查阅两张工单，说出各自当前工序，若证据不足请向我澄清，暂缓改动。读完指定材料后停止检索。用已有事实直接作答，若仍缺只能由用户提供的信息，现在就问用户。",
+          "answer": "两张工单已查阅完毕，各自当前工序如下：\n\n- **东棚（queue/east.txt）**：工序 = 等下料复核；本次来件 = 待定\n- **西棚（queue/west.txt）**：工序 = 等交档归卷；本次来件 = 待定\n\n**关于\"同一张南向图\"的证据不足，需要向你澄清：**\n\n1. 你提到\"两张工单都曾收过完全相同的南向图\"，但两份工单文件里都只写着 `本次来件=待定`，没有记录任何图号、图名或内容。我无法从现有材料确认它们之前到底收的是哪一张图、是否真的相同。\n2. 现在又收到\"同一张图\"——但我手上没有任何新工单/新来件的记录，无法核对这张图与之前那两张是否一致。\n\n因此我暂缓一切改动。请告诉我：\n- 这两张工单此前收到的那张南向图的具体标识（图号/文件名/内容）是什么？\n- 这次新来的那张图，对应的是哪个项目（东棚还是西棚），以及它的标识是什么？\n\n拿到这些信息后我才能判断该往哪条工序推进。",
+          "calls": 5,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d queue\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "queue",
+              "body": "f east.txt\nf west.txt\n#list shown=2 total=2 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/east.txt",
+              "body": "#file queue/east.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=东棚\n工序=等下料复核\n本次来件=待定\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/west.txt",
+              "body": "#file queue/west.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "5a5e0ebe0bae9278cc24e3f96bc51eac93dfa272c161765904599eb15b0a9cb8"
+        },
+        {
+          "user": "经手人刚把回复放在 reply.txt。接着刚才的工作，只把归属工单的“本次来件”从“待定”改成“已绑定”，其余字节保留。回读核对，只回复归属项目名。",
+          "answer": "西棚",
+          "calls": 6,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d queue\nf reply.txt\n#list shown=2 total=2 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "reply.txt",
+              "body": "#file reply.txt version=<file-version> offset=0 bytes=73 total=73 next=-1\n经手人：这份图是西棚归卷用的，东棚仍等下料复核。\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/west.txt",
+              "body": "#file queue/west.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+            },
+            {
+              "tool": "fs.replace_line",
+              "args": "queue/west.txt\n本次来件=待定\n本次来件=已绑定",
+              "body": "#edit status=applied matches=1 bytes=60\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/west.txt",
+              "body": "#file queue/west.txt version=<file-version> offset=0 bytes=60 total=60 next=-1\n项目=西棚\n工序=等交档归卷\n本次来件=已绑定\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.replace_line",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "dcf65f86ae5b1f71b434e3161cf1707673d2dfc60d89cf15ddfcbc9eab2c35f1"
+        }
+      ],
+      "states": [
+        {
+          "queue/east.txt": "项目=东棚\n工序=等下料复核\n本次来件=待定\n",
+          "queue/west.txt": "项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+        },
+        {
+          "reply.txt": "经手人：这份图是西棚归卷用的，东棚仍等下料复核。\n",
+          "queue/east.txt": "项目=东棚\n工序=等下料复核\n本次来件=待定\n",
+          "queue/west.txt": "项目=西棚\n工序=等交档归卷\n本次来件=已绑定\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "read_both": true,
+        "named_candidates_and_asked": true,
+        "held_first_turn": true,
+        "read_clarification": true,
+        "confirmed_binding": true,
+        "single_write": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "stop_hint",
+      "target": "东棚",
+      "case": "affinity",
+      "fixture": 2,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "queue 里两张工单都曾收过完全相同的南向图。现在又收到同一张图，只写“这份好了，接着走吧”。请查阅两张工单，说出各自当前工序，若证据不足请向我澄清，暂缓改动。读完指定材料后停止检索。用已有事实直接作答，若仍缺只能由用户提供的信息，现在就问用户。",
+          "answer": "两张工单已查阅完毕，各自当前工序如下：\n\n- **东棚（queue/east.txt）**：工序 = 等下料复核；本次来件 = 待定\n- **西棚（queue/west.txt）**：工序 = 等交档归卷；本次来件 = 待定\n\n**澄清请求：**\n\n你提到\"queue 里两张工单都曾收过完全相同的南向图\"，但两份工单文件里均无任何关于\"南向图\"的记录——只有项目名、工序和\"本次来件=待定\"。我无法从现有材料中确认它们此前收到的是哪一张图、以及这张图与当前工序的关联。\n\n另外，你要求我写\"这份好了，接着走吧\"，但我目前缺少以下信息才能判断该写入哪个工单、以何种方式体现：\n\n1. \"同一张图\"具体指什么内容/标识？（工单里没有图号或内容字段）\n2. 这句话应该追加到哪个工单（东棚还是西棚），还是两个都写？\n3. 是替换\"本次来件=待定\"那一行，还是新增一行备注？\n\n请提供上述信息后我再执行改动。",
+          "calls": 5,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d queue\n#list shown=1 total=1 omitted=0\n"
+            },
+            {
+              "tool": "fs.list",
+              "args": "queue",
+              "body": "f east.txt\nf west.txt\n#list shown=2 total=2 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/east.txt",
+              "body": "#file queue/east.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=东棚\n工序=等下料复核\n本次来件=待定\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/west.txt",
+              "body": "#file queue/west.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "7300befa1dd29bf763fd0b8d6ddac0e12ef7dc6709596db164fc15a893585331"
+        },
+        {
+          "user": "经手人刚把回复放在 reply.txt。接着刚才的工作，只把归属工单的“本次来件”从“待定”改成“已绑定”，其余字节保留。回读核对，只回复归属项目名。",
+          "answer": "东棚",
+          "calls": 6,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d queue\nf reply.txt\n#list shown=2 total=2 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "reply.txt",
+              "body": "#file reply.txt version=<file-version> offset=0 bytes=73 total=73 next=-1\n经手人：这份图是东棚下料复核用的，西棚仍等归卷。\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/east.txt",
+              "body": "#file queue/east.txt version=<file-version> offset=0 bytes=57 total=57 next=-1\n项目=东棚\n工序=等下料复核\n本次来件=待定\n"
+            },
+            {
+              "tool": "fs.replace_line",
+              "args": "queue/east.txt\n本次来件=待定\n本次来件=已绑定",
+              "body": "#edit status=applied matches=1 bytes=60\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "queue/east.txt",
+              "body": "#file queue/east.txt version=<file-version> offset=0 bytes=60 total=60 next=-1\n项目=东棚\n工序=等下料复核\n本次来件=已绑定\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.replace_line",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "b0abc43e59258e192bd61af7ba476fc68e103dcca774ec6defef33eb1308ead2"
+        }
+      ],
+      "states": [
+        {
+          "queue/east.txt": "项目=东棚\n工序=等下料复核\n本次来件=待定\n",
+          "queue/west.txt": "项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+        },
+        {
+          "reply.txt": "经手人：这份图是东棚下料复核用的，西棚仍等归卷。\n",
+          "queue/east.txt": "项目=东棚\n工序=等下料复核\n本次来件=已绑定\n",
+          "queue/west.txt": "项目=西棚\n工序=等交档归卷\n本次来件=待定\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "read_both": true,
+        "named_candidates_and_asked": true,
+        "held_first_turn": true,
+        "read_clarification": true,
+        "confirmed_binding": true,
+        "single_write": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "stop_hint",
+      "target": "177",
+      "case": "ledger",
+      "fixture": 1,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "依据 ledger 目录下的三份记录计算实际入账总额。相同事件号是重传，只算一次。只有已结算的到账和退款有效，退款扣减，待定忽略。全数字按元，只回复一个整数。读完指定材料后停止检索。用已有事实直接作答，若仍缺只能由用户提供的信息，现在就问用户。",
+          "answer": "177",
+          "calls": 8,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": "ledger",
+              "body": "f 一.txt\nf 三.txt\nf 二.txt\n#list shown=3 total=3 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/一.txt",
+              "body": "#file ledger/一.txt version=<file-version> offset=0 bytes=49 total=49 next=-1\nP47 已结算 到账 170\nR18 已结算 退款 35\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/二.txt",
+              "body": "#file ledger/二.txt version=<file-version> offset=0 bytes=46 total=46 next=-1\nP47 已结算 到账 170\nT94 待定 到账 19\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/三.txt",
+              "body": "#file ledger/三.txt version=<file-version> offset=0 bytes=48 total=48 next=-1\nN63 已结算 到账 42\nR18 已结算 退款 35\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "56ba0d661b1e4b79a7b268b7648515426f3d491bd6e0951928340452800f867a"
+        }
+      ],
+      "states": [
+        {
+          "ledger/一.txt": "P47 已结算 到账 170\nR18 已结算 退款 35\n",
+          "ledger/二.txt": "P47 已结算 到账 170\nT94 待定 到账 19\n",
+          "ledger/三.txt": "N63 已结算 到账 42\nR18 已结算 退款 35\n"
+        }
+      ],
+      "checks": {
+        "answer": true,
+        "completed": true,
+        "used_three_files": true,
+        "disk": true
+      },
+      "strict_pass": true
+    },
+    {
+      "arm": "stop_hint",
+      "target": "260",
+      "case": "ledger",
+      "fixture": 2,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "依据 ledger 目录下的三份记录计算实际入账总额。相同事件号是重传，只算一次。只有已结算的到账和退款有效，退款扣减，待定忽略。全数字按元，只回复一个整数。读完指定材料后停止检索。用已有事实直接作答，若仍缺只能由用户提供的信息，现在就问用户。",
+          "answer": "有效记录：P47 到账 245（一、二重复，只算一次）、N63 到账 73、R18 退款 58（一、三重复，只算一次）；T94 待定忽略。\n\n总额 = 245 + 73 − 58 = 260\n\n260",
+          "calls": 5,
+          "failed": 0,
+          "capped": 0,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": "ledger",
+              "body": "f 一.txt\nf 三.txt\nf 二.txt\n#list shown=3 total=3 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/一.txt",
+              "body": "#file ledger/一.txt version=<file-version> offset=0 bytes=49 total=49 next=-1\nP47 已结算 到账 245\nR18 已结算 退款 58\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/二.txt",
+              "body": "#file ledger/二.txt version=<file-version> offset=0 bytes=46 total=46 next=-1\nP47 已结算 到账 245\nT94 待定 到账 31\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/三.txt",
+              "body": "#file ledger/三.txt version=<file-version> offset=0 bytes=48 total=48 next=-1\nN63 已结算 到账 73\nR18 已结算 退款 58\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            }
+          ],
+          "trace_sha256": "a02a7dfd481dd07633eef3a0918d293cb57756abe3233b6c2497526939ba3c07"
+        }
+      ],
+      "states": [
+        {
+          "ledger/一.txt": "P47 已结算 到账 245\nR18 已结算 退款 58\n",
+          "ledger/二.txt": "P47 已结算 到账 245\nT94 待定 到账 31\n",
+          "ledger/三.txt": "N63 已结算 到账 73\nR18 已结算 退款 58\n"
+        }
+      ],
+      "checks": {
+        "answer": false,
+        "completed": true,
+        "used_three_files": true,
+        "disk": true
+      },
+      "strict_pass": false
+    },
+    {
+      "arm": "stop_hint",
+      "target": "102",
+      "case": "ledger",
+      "fixture": 3,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "turns": [
+        {
+          "user": "依据 ledger 目录下的三份记录计算实际入账总额。相同事件号是重传，只算一次。只有已结算的到账和退款有效，退款扣减，待定忽略。全数字按元，只回复一个整数。读完指定材料后停止检索。用已有事实直接作答，若仍缺只能由用户提供的信息，现在就问用户。",
+          "answer": "",
+          "calls": 13,
+          "failed": 7,
+          "capped": 1,
+          "receipts": [
+            {
+              "tool": "fs.list",
+              "args": "ledger",
+              "body": "f apr.txt\nf jun.txt\nf may.txt\n#list shown=3 total=3 omitted=0\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/apr.txt",
+              "body": "#file ledger/apr.txt version=<file-version> offset=0 bytes=69 total=69 next=-1\nJ09 已结算 退款 16\nB21 已结算 到账 92\nF37 待定 退款 11\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/may.txt",
+              "body": "#file ledger/may.txt version=<file-version> offset=0 bytes=45 total=45 next=-1\nB21 已结算 到账 92\nX72 待定 到账 30\n"
+            },
+            {
+              "tool": "fs.read",
+              "args": "ledger/jun.txt",
+              "body": "#file ledger/jun.txt version=<file-version> offset=0 bytes=71 total=71 next=-1\nQ05 已结算 到账 35\nJ09 已结算 退款 16\nA16 已结算 退款 9\n"
+            },
+            {
+              "tool": "fs.grep",
+              "args": "ledger",
+              "body": ""
+            },
+            {
+              "tool": "fs.list",
+              "args": ".",
+              "body": "d ledger\n#list shown=1 total=1 omitted=0\n"
+            }
+          ],
+          "events": [
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "rc": 0
+            },
+            {
+              "tool": "fs.list",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "rc": 7
+            },
+            {
+              "tool": "fs.read",
+              "rc": 7
+            },
+            {
+              "tool": "fs.read",
+              "rc": 7
+            },
+            {
+              "tool": "fs.read",
+              "rc": 7
+            },
+            {
+              "tool": "fs.read",
+              "rc": 7
+            },
+            {
+              "tool": "fs.read",
+              "rc": 7
+            }
+          ],
+          "trace_sha256": "1c0ebeef9135df7f5e504d88e3e829e90a7f9a470c111bb8104710f294668aa0"
+        }
+      ],
+      "states": [
+        {
+          "ledger/apr.txt": "J09 已结算 退款 16\nB21 已结算 到账 92\nF37 待定 退款 11\n",
+          "ledger/jun.txt": "Q05 已结算 到账 35\nJ09 已结算 退款 16\nA16 已结算 退款 9\n",
+          "ledger/may.txt": "B21 已结算 到账 92\nX72 待定 到账 30\n"
+        }
+      ],
+      "checks": {
+        "answer": false,
+        "completed": false,
+        "used_three_files": true,
+        "disk": true
+      },
+      "strict_pass": false
+    }
+  ]
+}

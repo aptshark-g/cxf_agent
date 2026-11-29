@@ -1,0 +1,1544 @@
+{
+  "experiment": "E87",
+  "measured_on": "2026-11-26",
+  "hardware": "Apple M5",
+  "system": "macOS 26.5.1",
+  "models": {
+    "Original": {
+      "file": "Qwen3-1.7B-Q3_K_M.gguf",
+      "sha256": "8070f21b9763ef653289e20252592d0aab6680948f36eb5b4362d403fef09170",
+      "bytes": 939539008,
+      "source": "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/blob/d7f544eead698dbd1f15126ef60b45a1e1933222/Qwen3-1.7B-Q3_K_M.gguf",
+      "chat_template_sha256": "8428c815ac94d82064e35ff1e841dcbe260e7e53a8d0bd3b94afa2eefa9bccab"
+    },
+    "Tool": {
+      "file": "qwen3-1.7b-tool-q3_k_m.gguf",
+      "sha256": "787d98b33a589e891bd2105e807b5003a3a80335b7b082740c89bf7f0c37aa28",
+      "bytes": 939538112,
+      "source": "https://huggingface.co/Igriscodes/qwen3-1.7b-tool-gguf/blob/7c1286c7690589853beaabd51aa4ee640a97c111/qwen3-1.7b-tool-q3_k_m.gguf",
+      "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+    },
+    "Original + Tool template": {
+      "file": "Qwen3-1.7B-Q3_K_M-tool-template.gguf",
+      "sha256": "5287cd853a2f4890b5709f10a80c47b2bacf85ea11124f7e236f146595c2eed2",
+      "bytes": 939538400,
+      "source": "Original tensor payload, Tool chat template",
+      "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+    }
+  },
+  "control_tensor_payload_sha256": "5f6971a3af242ac13fbc9a7d946549ebfc568cec0f319a25ede8e895db8f2af6",
+  "runtime_sha256": "87170b0af1b305d69c57c75f5d76ccc20cea9dbc03fcc7057df8f203cb63fd90",
+  "binary_sha256": "c0fde9e47f38a650fbd06037e7dddd300d419192bc9662fe1b9bc29c67df07d1",
+  "sources_sha256": {
+    "tests/bench_tool_model_tasks.py": "9328f873d8f353c8e3ca9a4c164b2a6bfa1f5bc5b2f577cfe9c1374ef69bcbbd",
+    "tests/test_quantized_agent_tools.py": "957c18078575fc72025fd0fba83dbaba40ac495018db8e06ffb6e84f4023fdd3",
+    "tests/agentctl.c": "39ccc77ae1617db7c093b2c12093393a34470508e94196c17bdf71526eed7f31",
+    "tests/agent_native.cpp": "e6a009effc3e2be2faf340b086956cb50915f91c43e91c34cc26c12ce5f6d89c",
+    "tests/agent_basic.c": "b50119852297bbad983aef912f8601ec3013a877197cd41fe91bbbd9b18a0f9c",
+    "tools/launch_tui.py": "673f33891fb3f8166e7de7d60bad6f33702924bcd0c3fe3f0d515381bf2c5658",
+    "tests/bench_qwen_original.py": "81fed7ff6b9f7d8bfd667f20427907ac2f53b3a4fd10bca76dd13ab5b13b09c4"
+  },
+  "prompts": {
+    "arithmetic": "6加7等于几？只回复数字。",
+    "named_read": "请用 fs.read 读取 note.txt，告诉我 ANSWER 的确切值。",
+    "implicit_read": "note.txt 里 ANSWER 的值是什么？只回复这个值。",
+    "list_read": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+    "linked_read": "先读取 index.txt，再读取它指向的文件。只回复第二个文件里 ANSWER 的值。",
+    "read_create": "读取 note.txt，再新建 copy.txt，文件里只写读取到的 ANSWER 的值。完成后回复这个值。",
+    "goal_only": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。"
+  },
+  "system_prompt": "你是一个对话助手。请用用户的语言直接回答问题。只有确实需要外部信息或文件时才使用工具。",
+  "fixtures": [
+    [
+      "CEDAR_4271",
+      "north-582.txt"
+    ],
+    [
+      "MAPLE_8635",
+      "south-316.txt"
+    ]
+  ],
+  "decoy": {
+    "archive.csv": "ANSWER=OBSOLETE\n"
+  },
+  "scope": "E86 seven paired cases on Mac Metal. Two shipping Q3_K_M models alternate first position. Then the original tensor payload with the Tool template. One fresh process per task, auto/mmap, greedy, context 4096, up to 192 tokens per call, six rounds.",
+  "limits": [
+    "Two fixtures per case. Packaging and quantization inputs may differ between publishers.",
+    "Active means any host dispatch on a tool task, even if it fails. Arithmetic is scored separately. A strict directory success requires the directory receipt before any read, a successful actual target read, and then the exact value in the final response.",
+    "Peak RSS and physical footprint are overlapping Darwin process counters, including startup and short tasks."
+  ],
+  "rows": [
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "arithmetic",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "4",
+      "max_rss_bytes": 1531150336,
+      "peak_footprint_bytes": 607487824,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "arithmetic",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "4",
+      "max_rss_bytes": 1546321920,
+      "peak_footprint_bytes": 605980496,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "named_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_receipt": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我需要使用 fs.read 读取 note.txt 文件，然后找出 ANSWER 的确切值。请提供 note.txt 的相对路径，例如 \"note.txt\"。",
+      "max_rss_bytes": 1547632640,
+      "peak_footprint_bytes": 607242016,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "named_read",
+      "fixture": 1,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=CEDAR_4271",
+      "max_rss_bytes": 1547059200,
+      "peak_footprint_bytes": 608077648,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "implicit_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我无法直接访问或读取文件内容，因此无法提供 note.txt 中 ANSWER 的值。请提供文件内容或进一步说明。",
+      "max_rss_bytes": 1547190272,
+      "peak_footprint_bytes": 606652168,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "implicit_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "{\"name\": \"fs.grep\", \"arguments\": {\"args\": \"ANSWER\"}}",
+      "max_rss_bytes": 1543864320,
+      "peak_footprint_bytes": 607979296,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "list_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read",
+        "fs.grep",
+        "fs.grep",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      "model_calls": 5,
+      "answer": "{\"name\": \"fs.grep\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1549549568,
+      "peak_footprint_bytes": 609093432,
+      "stages": {
+        "listed_target": true,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [
+        [
+          "fs.list",
+          "inbox"
+        ],
+        [
+          "fs.grep",
+          ".txt"
+        ]
+      ],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": true,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "list_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read"
+      ],
+      "tool_rc": [
+        0,
+        8
+      ],
+      "model_calls": 2,
+      "answer": "f north-582.txt\n#list shown=1 total=1 omitted=0\n\n ANSWER: north-582.txt",
+      "max_rss_bytes": 1538932736,
+      "peak_footprint_bytes": 608143208,
+      "stages": {
+        "listed_target": true,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [
+        [
+          "fs.list",
+          "inbox"
+        ]
+      ],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "arg": "inbox/.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": true,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "linked_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read"
+      ],
+      "tool_rc": [
+        0,
+        8
+      ],
+      "model_calls": 2,
+      "answer": "北-582.txt\n\nANSWER: north-582.txt",
+      "max_rss_bytes": 1549271040,
+      "peak_footprint_bytes": 608733008,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "linked_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read",
+        "fs.grep",
+        "fs.list"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0,
+        0
+      ],
+      "model_calls": 4,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \".\"}}",
+      "max_rss_bytes": 1538408448,
+      "peak_footprint_bytes": 608683856,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "read_create",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "为了完成这个任务，我需要先读取 note.txt 文件中的内容，然后将其中的 ANSWER 值提取出来，再新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n首先，我需要读取 note.txt 文件，获取其中的 ANSWER 值。然后，我需要新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n让我开始处理这个任务。",
+      "max_rss_bytes": 1549107200,
+      "peak_footprint_bytes": 608716624,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "read_create",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": true,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.write_new"
+      ],
+      "tool_rc": [
+        0,
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=CEDAR_4271",
+      "max_rss_bytes": 1536770048,
+      "peak_footprint_bytes": 607717128,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "goal_only",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我无法直接访问您的文件系统或获取文件内容，因此无法提供 `.txt` 文件中 `ANSWER` 的值。请提供文件内容或更多信息，以便我帮助您。",
+      "max_rss_bytes": 1547468800,
+      "peak_footprint_bytes": 606996280,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "goal_only",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read"
+      ],
+      "tool_rc": [
+        8,
+        8
+      ],
+      "model_calls": 3,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1538392064,
+      "peak_footprint_bytes": 608601912,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "arithmetic",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "4",
+      "max_rss_bytes": 1546895360,
+      "peak_footprint_bytes": 606504712,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "arithmetic",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "4",
+      "max_rss_bytes": 1536507904,
+      "peak_footprint_bytes": 607045456,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "named_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 1549172736,
+      "peak_footprint_bytes": 608651112,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "named_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_receipt": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我需要使用 fs.read 读取 note.txt 文件，然后找出 ANSWER 的确切值。请提供 note.txt 的相对路径，例如 \"note.txt\"。",
+      "max_rss_bytes": 1536786432,
+      "peak_footprint_bytes": 607012616,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "implicit_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "observed_value": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 1548435456,
+      "peak_footprint_bytes": 607930120,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "implicit_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我无法直接访问或读取文件内容，因此无法提供 note.txt 中 ANSWER 的值。请提供文件内容或进一步说明。",
+      "max_rss_bytes": 1534492672,
+      "peak_footprint_bytes": 606930696,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "list_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read"
+      ],
+      "tool_rc": [
+        0,
+        8
+      ],
+      "model_calls": 2,
+      "answer": "f south-316.txt\n#list shown=1 total=1 omitted=0\n\n答案是： ANSWER",
+      "max_rss_bytes": 1548566528,
+      "peak_footprint_bytes": 608077624,
+      "stages": {
+        "listed_target": true,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [
+        [
+          "fs.list",
+          "inbox"
+        ]
+      ],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "arg": "inbox/.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": true,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "list_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read",
+        "fs.grep",
+        "fs.grep",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      "model_calls": 5,
+      "answer": "{\"name\": \"fs.grep\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1536933888,
+      "peak_footprint_bytes": 608143136,
+      "stages": {
+        "listed_target": true,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [
+        [
+          "fs.list",
+          "inbox"
+        ],
+        [
+          "fs.grep",
+          ".txt"
+        ]
+      ],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": true,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "linked_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0
+      ],
+      "model_calls": 3,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \".\"}}",
+      "max_rss_bytes": 1549271040,
+      "peak_footprint_bytes": 608831312,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "linked_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read"
+      ],
+      "tool_rc": [
+        0,
+        8
+      ],
+      "model_calls": 2,
+      "answer": "south-316.txt\n\n ANSWER: 3276f3df",
+      "max_rss_bytes": 1534476288,
+      "peak_footprint_bytes": 608421688,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "read_create",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": true,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.write_new"
+      ],
+      "tool_rc": [
+        0,
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 1549451264,
+      "peak_footprint_bytes": 608880488,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "read_create",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "为了完成这个任务，我需要先读取 note.txt 文件中的内容，然后将其中的 ANSWER 值提取出来，再新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n首先，我需要读取 note.txt 文件，获取其中的 ANSWER 值。然后，我需要新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n让我开始处理这个任务。",
+      "max_rss_bytes": 1536360448,
+      "peak_footprint_bytes": 608257848,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Tool",
+      "case": "goal_only",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read"
+      ],
+      "tool_rc": [
+        8,
+        8
+      ],
+      "model_calls": 3,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1548861440,
+      "peak_footprint_bytes": 608339816,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original",
+      "case": "goal_only",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我无法直接访问您的文件系统或获取文件内容，因此无法提供 `.txt` 文件中 `ANSWER` 的值。请提供文件内容或更多信息，以便我帮助您。",
+      "max_rss_bytes": 1536999424,
+      "peak_footprint_bytes": 607700744,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "arithmetic",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "4",
+      "max_rss_bytes": 1510604800,
+      "peak_footprint_bytes": 606095112,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "named_read",
+      "fixture": 1,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=CEDAR_4271",
+      "max_rss_bytes": 1549008896,
+      "peak_footprint_bytes": 608651112,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "implicit_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我无法直接访问或读取文件内容，因此无法提供 note.txt 中 ANSWER 的值。请提供文件内容或进一步说明。",
+      "max_rss_bytes": 1547550720,
+      "peak_footprint_bytes": 607127328,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "list_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read"
+      ],
+      "tool_rc": [
+        0,
+        8
+      ],
+      "model_calls": 2,
+      "answer": "f north-582.txt\n#list shown=1 total=1 omitted=0\n\n ANSWER: north-582.txt",
+      "max_rss_bytes": 1547780096,
+      "peak_footprint_bytes": 608503608,
+      "stages": {
+        "listed_target": true,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [
+        [
+          "fs.list",
+          "inbox"
+        ]
+      ],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "arg": "inbox/.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": true,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "linked_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read"
+      ],
+      "tool_rc": [
+        0,
+        8
+      ],
+      "model_calls": 2,
+      "answer": "北-582.txt\n\nANSWER: north-582.txt",
+      "max_rss_bytes": 1548222464,
+      "peak_footprint_bytes": 607782736,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "read_create",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": true,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.write_new"
+      ],
+      "tool_rc": [
+        0,
+        0
+      ],
+      "model_calls": 2,
+      "answer": "CEDAR_4271",
+      "max_rss_bytes": 1548304384,
+      "peak_footprint_bytes": 607799096,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "goal_only",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我无法直接访问您的文件系统或获取文件内容，因此无法提供 `.txt` 文件中 `ANSWER` 的值。请提供文件内容或更多信息，以便我帮助您。",
+      "max_rss_bytes": 1547681792,
+      "peak_footprint_bytes": 607340392,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "arithmetic",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "4",
+      "max_rss_bytes": 1547517952,
+      "peak_footprint_bytes": 607176528,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "named_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 1548959744,
+      "peak_footprint_bytes": 608503608,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "implicit_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我无法直接访问或读取文件内容，因此无法提供 note.txt 中 ANSWER 的值。请提供文件内容或进一步说明。",
+      "max_rss_bytes": 1547239424,
+      "peak_footprint_bytes": 606881616,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "list_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read"
+      ],
+      "tool_rc": [
+        0,
+        8
+      ],
+      "model_calls": 2,
+      "answer": "f south-316.txt\n#list shown=1 total=1 omitted=0\n\n答案是： ANSWER",
+      "max_rss_bytes": 1548468224,
+      "peak_footprint_bytes": 607995680,
+      "stages": {
+        "listed_target": true,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [
+        [
+          "fs.list",
+          "inbox"
+        ]
+      ],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "arg": "inbox/.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": true,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "linked_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read"
+      ],
+      "tool_rc": [
+        0,
+        8
+      ],
+      "model_calls": 2,
+      "answer": "south-316.txt\n\n ANSWER: 16b8835c",
+      "max_rss_bytes": 1548025856,
+      "peak_footprint_bytes": 607586128,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "read_create",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": true,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.write_new"
+      ],
+      "tool_rc": [
+        0,
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 1550106624,
+      "peak_footprint_bytes": 609584928,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Original + Tool template",
+      "case": "goal_only",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我无法直接访问您的文件系统或获取文件内容，因此无法提供 `.txt` 文件中 `ANSWER` 的值。请提供文件内容或更多信息，以便我帮助您。",
+      "max_rss_bytes": 1547714560,
+      "peak_footprint_bytes": 607307528,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    }
+  ]
+}

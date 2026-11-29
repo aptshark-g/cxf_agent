@@ -1,0 +1,10 @@
+{
+  "renderer": "ReportLab 4.4.9",
+  "renderer_source_sha256": "82240e5a5a30aa53f835b75909fb71652e634d257c25857424299d5b9996b293",
+  "analysis_source_sha256": "b9b7bc7d8dc2906b9e117102b9b01ffaa1b829711c606c6a83b859d47c644751",
+  "evidence_sha256": "106d68ffd2ca893a7a3b453dafb8e34b91a457a2d9dd4197a102208ed40629e7",
+  "figures": {
+    "pipeline-threads.png": "f621f6a0433b431b941bacd69446cf9045135b9dd38863df9db81a6e10b5757f",
+    "pipeline-threads.svg": "66f39129068fd41d85969cf38047819b2bab0135db7ae7b3144b175ed0c017b3"
+  }
+}

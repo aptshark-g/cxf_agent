@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "contract": "D-TUI",
+  "date": "2026-11-25",
+  "kind": "functional",
+  "host": "macOS arm64, system Python 3.9, UTF-8 pseudoterminal with xterm-256color",
+  "checks": {
+    "literal_paste": "Real launcher and local HTTP receiver: multiline Chinese, empty line, literal /send, tab and trailing spaces matched the user message exactly.",
+    "cancel_confirm": "Cancelling body editing and leaving the editor preserved Agent mode. Returning from send preview produced zero HTTP calls. Confirming the preview produced one call.",
+    "replace_undo": "Both cursor and application arrow sequences navigated the menu. Select-all, paste, delete and undo updated the system message; saving the draft sent zero requests.",
+    "snapshots": "Menu-level integration covered message edit, undo, delete, snapshot naming and restore, and discarding changes without touching the original window.",
+    "native": "The actual cxf.command PTY opened the built-in editor from an empty prompt, composed a question and explicitly sent it to Qwen3-0.6B-Q8_0 via the resident Native backend. Its answer to 6 + 7 contained 13."
+  },
+  "replay": [
+    "make test-repl",
+    "python3 -B tests/test_launch_native.py --sdk \"$CXF_LLAMA_SDK\" --runtime \"$CXF_LLAMA_RUNTIME\" --model \"$CXF_LLAMA_MODEL\""
+  ],
+  "limits": "Functional UI checks only. macOS graphical IME candidate selection, other operating systems and resource use relative to Vim were not measured.",
+  "sources_sha256": {
+    "tools/context_editor.py": "749385e80d2106601f474c7f2c5437b4154cdf54f30d112ca17c20215718024c",
+    "tools/launcher_context.py": "03f362bde4ce74a84dfeec045377ddf678178d82face1462742bbed8050e45e0",
+    "tools/launch_tui.py": "04b51a306579dc40665707d717fa8c2cb406716c53b7d707b2a0f75d43489c2b",
+    "tests/test_launch_tui.py": "66dad3cc8cc27c34dfbf836dace7b1f9318f7c4744029628410a8bbc65dc849d",
+    "tests/test_launch_native.py": "8dd9892f4629c4141c5fee92e004a9016b21243d14133bec20c9e2a2d870b579"
+  }
+}

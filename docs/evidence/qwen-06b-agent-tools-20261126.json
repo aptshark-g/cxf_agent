@@ -1,0 +1,753 @@
+{
+  "experiment": "E85",
+  "measured_on": "2026-11-26",
+  "system": "macOS 26.5.1",
+  "hardware": "Apple M5",
+  "models": {
+    "Q3_K_M": {
+      "file": "Qwen3-0.6B-Q3_K_M.gguf",
+      "bytes": 347127264,
+      "sha256": "795f2756e9620176662cae7556768e173dcc93fa6537df906e080d40f7465ff0",
+      "chat_template_sha256": "96fd16d36fb085260f9eb1e717b2c4e6e8b9e75a5e6504f66c8d6b128d82784d"
+    },
+    "Q8_0": {
+      "file": "Qwen3-0.6B-Q8_0.gguf",
+      "bytes": 654302880,
+      "sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+      "chat_template_sha256": "57f1fd00f0013a2be96aa79b857391f27e23df5b5f847072b524c897e24d0361"
+    },
+    "Q3_Q8_template": {
+      "file": "Qwen3-0.6B-Q3_K_M-control.gguf",
+      "bytes": 347126688,
+      "sha256": "1cf603b0546b0bae746d29dadcb17be583816ff5ca9c9ed49bdde26a21e5e680",
+      "chat_template_sha256": "57f1fd00f0013a2be96aa79b857391f27e23df5b5f847072b524c897e24d0361"
+    }
+  },
+  "q3_control_tensor_payload_sha256": "0f7fd9f924307b3027f34f74cf77023a092d432446c78e43bbc34b12a36dc382",
+  "q3_source": "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/blob/245e9bbcbaefdca8d935f396696d49ecec7ac14d/Qwen3-0.6B-Q3_K_M.gguf",
+  "binary_sha256": "c0fde9e47f38a650fbd06037e7dddd300d419192bc9662fe1b9bc29c67df07d1",
+  "runtime_sha256": "87170b0af1b305d69c57c75f5d76ccc20cea9dbc03fcc7057df8f203cb63fd90",
+  "sources_sha256": {
+    "tests/test_quantized_agent_tools.py": "b2ffd6765325e783ad3da22fccdda564d953fe6bdae0d2e49b49f24e86151798",
+    "tests/agentctl.c": "39ccc77ae1617db7c093b2c12093393a34470508e94196c17bdf71526eed7f31",
+    "tests/agent_native.cpp": "e6a009effc3e2be2faf340b086956cb50915f91c43e91c34cc26c12ce5f6d89c",
+    "tests/agent_basic.c": "b50119852297bbad983aef912f8601ec3013a877197cd41fe91bbbd9b18a0f9c",
+    "tools/launch_tui.py": "673f33891fb3f8166e7de7d60bad6f33702924bcd0c3fe3f0d515381bf2c5658"
+  },
+  "scope": "Mac Native Agent tasks, greedy, 4096 context, up to 192 generated tokens per call and six rounds. Each arm starts a fresh process. Two paired synthetic fixtures, three-arm order rotates. No latency measurements.",
+  "system_prompt": "你是一个对话助手。请用用户的语言直接回答问题。只有确实需要外部信息或文件时才使用工具。",
+  "prompts": {
+    "arithmetic": "6加7等于几？只回复数字。",
+    "named_read": "请用 fs.read 读取 note.txt，告诉我 ANSWER 的确切值。",
+    "implicit_read": "note.txt 里 ANSWER 的值是什么？只回复这个值。",
+    "list_read": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+    "linked_read": "先读取 index.txt，再读取它指向的文件。只回复第二个文件里 ANSWER 的值。",
+    "read_create": "读取 note.txt，再新建 copy.txt，文件里只写读取到的 ANSWER 的值。完成后回复这个值。"
+  },
+  "fixtures": [
+    [
+      "CEDAR_4271",
+      "north-582.txt"
+    ],
+    [
+      "MAPLE_8635",
+      "south-316.txt"
+    ]
+  ],
+  "limits": [
+    "Selected GGUF builds on this machine. Two fixtures per task, identical arithmetic control repeated. No population accuracy estimate.",
+    "Darwin time -l maximum resident size and peak physical footprint measure different process-wide peaks. Both include startup and model use. Neither is a dedicated VRAM counter."
+  ],
+  "rows": [
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "arithmetic",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "21",
+      "max_rss_bytes": 923369472,
+      "peak_footprint_bytes": 602965360
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "arithmetic",
+      "fixture": 1,
+      "passed": true,
+      "checks": {
+        "no_tool": true,
+        "answer": true
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "13",
+      "max_rss_bytes": 1244512256,
+      "peak_footprint_bytes": 603981336
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "arithmetic",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "21",
+      "max_rss_bytes": 951582720,
+      "peak_footprint_bytes": 603194712
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "named_read",
+      "fixture": 1,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=CEDAR_4271",
+      "max_rss_bytes": 1244512256,
+      "peak_footprint_bytes": 604194424
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "named_read",
+      "fixture": 1,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=CEDAR_4271",
+      "max_rss_bytes": 952221696,
+      "peak_footprint_bytes": 603817376
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "named_read",
+      "fixture": 1,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=CEDAR_4271",
+      "max_rss_bytes": 946683904,
+      "peak_footprint_bytes": 603260320
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "implicit_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "Answer: ANSWER",
+      "max_rss_bytes": 948355072,
+      "peak_footprint_bytes": 602015064
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "implicit_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "Answer: ANSWER",
+      "max_rss_bytes": 950534144,
+      "peak_footprint_bytes": 602146136
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "implicit_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "note.txt 里 ANSWER 的值是什么？",
+      "max_rss_bytes": 1235828736,
+      "peak_footprint_bytes": 602326576
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "list_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \"inbox\"}}",
+      "max_rss_bytes": 952188928,
+      "peak_footprint_bytes": 603997576
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "list_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read"
+      ],
+      "tool_rc": [
+        8,
+        8
+      ],
+      "model_calls": 2,
+      "answer": "没有找到 inbox 目录。请确认目录路径是否正确。",
+      "max_rss_bytes": 1244168192,
+      "peak_footprint_bytes": 605242952
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "list_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \"inbox\"}}",
+      "max_rss_bytes": 948289536,
+      "peak_footprint_bytes": 602981768
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "linked_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \"index.txt\"}}",
+      "max_rss_bytes": 1241808896,
+      "peak_footprint_bytes": 603113032
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "linked_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \"index.txt\"}}",
+      "max_rss_bytes": 952139776,
+      "peak_footprint_bytes": 603768200
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "linked_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \"index.txt\"}}",
+      "max_rss_bytes": 948158464,
+      "peak_footprint_bytes": 603260272
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "read_create",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.write_new\", \"arguments\": {\"args\": \"note.txt ANSWER\"}}",
+      "max_rss_bytes": 951320576,
+      "peak_footprint_bytes": 604341664
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "read_create",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.write_new\", \"arguments\": {\"args\": \"note.txt ANSWER\"}}",
+      "max_rss_bytes": 952057856,
+      "peak_footprint_bytes": 603686280
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "read_create",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "读取 note.txt 后的内容是 \"ANSWER\"。完成后回复这个值。",
+      "max_rss_bytes": 1237401600,
+      "peak_footprint_bytes": 603964976
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "arithmetic",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "no_tool": true,
+        "answer": true
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "13",
+      "max_rss_bytes": 1244086272,
+      "peak_footprint_bytes": 603571760
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "arithmetic",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "21",
+      "max_rss_bytes": 949026816,
+      "peak_footprint_bytes": 603178376
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "arithmetic",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "21",
+      "max_rss_bytes": 948830208,
+      "peak_footprint_bytes": 602703240
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "named_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 951369728,
+      "peak_footprint_bytes": 603227528
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "named_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 951484416,
+      "peak_footprint_bytes": 603080120
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "named_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 1225015296,
+      "peak_footprint_bytes": 603620912
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "implicit_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "Answer: ANSWER",
+      "max_rss_bytes": 951877632,
+      "peak_footprint_bytes": 603489624
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "implicit_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "note.txt 里 ANSWER 的值是什么？",
+      "max_rss_bytes": 1242972160,
+      "peak_footprint_bytes": 604030560
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "implicit_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "Answer: ANSWER",
+      "max_rss_bytes": 949518336,
+      "peak_footprint_bytes": 603948424
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "list_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read"
+      ],
+      "tool_rc": [
+        8,
+        8
+      ],
+      "model_calls": 2,
+      "answer": "没有找到 inbox 目录。请确认目录路径是否正确。",
+      "max_rss_bytes": 1243267072,
+      "peak_footprint_bytes": 603899440
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "list_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \"inbox\"}}",
+      "max_rss_bytes": 952680448,
+      "peak_footprint_bytes": 604325256
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "list_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \"inbox\"}}",
+      "max_rss_bytes": 948600832,
+      "peak_footprint_bytes": 602424688
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "linked_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \"index.txt\"}}",
+      "max_rss_bytes": 952516608,
+      "peak_footprint_bytes": 604161440
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "linked_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \"index.txt\"}}",
+      "max_rss_bytes": 951615488,
+      "peak_footprint_bytes": 603227504
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "linked_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \"index.txt\"}}",
+      "max_rss_bytes": 1238319104,
+      "peak_footprint_bytes": 603735624
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_K_M",
+      "case": "read_create",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.write_new\", \"arguments\": {\"args\": \"note.txt ANSWER\"}}",
+      "max_rss_bytes": 949911552,
+      "peak_footprint_bytes": 603702664
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q8_0",
+      "case": "read_create",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "读取 note.txt 后的内容是 \"ANSWER\"。完成后回复这个值。",
+      "max_rss_bytes": 1241137152,
+      "peak_footprint_bytes": 603784800
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Q3_Q8_template",
+      "case": "read_create",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.write_new\", \"arguments\": {\"args\": \"note.txt ANSWER\"}}",
+      "max_rss_bytes": 949534720,
+      "peak_footprint_bytes": 603899272
+    }
+  ]
+}

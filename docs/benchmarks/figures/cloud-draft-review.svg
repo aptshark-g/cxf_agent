@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="925" height="375" preserveAspectRatio="xMinYMin meet" viewBox="0 0 925 375" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="925" height="375"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-375)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="925" height="375" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="42" y="337" style="font-family: Helvetica-Bold; font-size: 24px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,674) scale(1,-1)">Local review after the cloud stream ends</text>
+			<text x="42" y="310" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,620) scale(1,-1)">E78  |  Mac Metal and native C Qwen3 0.6B  |  20 matched trials per source</text>
+			<rect x="43" y="279" width="16" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(25%,40%,53%); fill-rule: evenodd;"/>
+			<text x="66" y="279" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,558) scale(1,-1)">Wait for full draft</text>
+			<rect x="260" y="279" width="16" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="283" y="279" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,558) scale(1,-1)">Prefill during generation</text>
+			<path d="M 253,74 L 253,253 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="249.664" y="56" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,112) scale(1,-1)">0</text>
+			<path d="M 327.375,74 L 327.375,253 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="320.703" y="56" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,112) scale(1,-1)">50</text>
+			<path d="M 401.75,74 L 401.75,253 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="391.742" y="56" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,112) scale(1,-1)">100</text>
+			<path d="M 476.125,74 L 476.125,253 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="466.117" y="56" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,112) scale(1,-1)">150</text>
+			<path d="M 550.5,74 L 550.5,253 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="540.492" y="56" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,112) scale(1,-1)">200</text>
+			<path d="M 624.875,74 L 624.875,253 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="614.867" y="56" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,112) scale(1,-1)">250</text>
+			<path d="M 699.25,74 L 699.25,253 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="689.242" y="56" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,112) scale(1,-1)">300</text>
+			<path d="M 773.625,74 L 773.625,253 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="763.617" y="56" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,112) scale(1,-1)">350</text>
+			<path d="M 848,74 L 848,253 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="837.992" y="56" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,112) scale(1,-1)">400</text>
+			<text x="42" y="216" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,432) scale(1,-1)">DeepSeek Flash trace</text>
+			<rect x="253" y="227" width="124.657334375" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(25%,40%,53%); fill-rule: evenodd;"/>
+			<text x="384.657334375" y="228" style="font-family: Helvetica; font-size: 12px;fill: rgb(25%,40%,53%); stroke:none;" transform="translate(0,456) scale(1,-1)">83.8</text>
+			<rect x="253" y="209" width="34.50683906249998" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="294.5068390625" y="210" style="font-family: Helvetica; font-size: 12px;fill: rgb(3%,49%,46%); stroke:none;" transform="translate(0,420) scale(1,-1)">23.2</text>
+			<text x="42" y="157" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,314) scale(1,-1)">Paced SSE fixture</text>
+			<rect x="253" y="168" width="539.33434065" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(25%,40%,53%); fill-rule: evenodd;"/>
+			<text x="799.33434065" y="169" style="font-family: Helvetica; font-size: 12px;fill: rgb(25%,40%,53%); stroke:none;" transform="translate(0,338) scale(1,-1)">362.6</text>
+			<rect x="253" y="150" width="67.56181564999997" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="327.56181564999997" y="151" style="font-family: Helvetica; font-size: 12px;fill: rgb(3%,49%,46%); stroke:none;" transform="translate(0,302) scale(1,-1)">45.4</text>
+			<text x="42" y="98" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,196) scale(1,-1)">Burst SSE fixture</text>
+			<rect x="253" y="109" width="463.266937525" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(25%,40%,53%); fill-rule: evenodd;"/>
+			<text x="723.266937525" y="110" style="font-family: Helvetica; font-size: 12px;fill: rgb(25%,40%,53%); stroke:none;" transform="translate(0,220) scale(1,-1)">311.4</text>
+			<rect x="253" y="91" width="484.41528283749994" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="744.4152828375" y="92" style="font-family: Helvetica; font-size: 12px;fill: rgb(3%,49%,46%); stroke:none;" transform="translate(0,184) scale(1,-1)">325.7</text>
+			<text x="253" y="23" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,46) scale(1,-1)">Source sends the terminal SSE segment to first local token, p95 (ms)</text>
+		</g>
+	</g>
+</svg>

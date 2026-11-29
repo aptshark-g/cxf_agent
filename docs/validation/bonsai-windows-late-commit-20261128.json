@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "case": "windows-late-commit",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "window": "win-27b",
+  "task": "a1f5b3e5cc6129a2dad34a8cc82095d0-1",
+  "read_op": "c0a782840f611c1b9f1092c3cd5c18852cb42683fee7d2071757851e7ded95cb",
+  "analysis_op": "1bda11d889203542bc85c7ab6423885ce78dc2db34171674f9c8e3e1f3f3e8ee",
+  "summary_op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b",
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+  "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+  "file_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+  "windows_events": [
+    {
+      "event": "request",
+      "action": "run",
+      "op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b"
+    },
+    {
+      "event": "model_request",
+      "op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b",
+      "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f"
+    },
+    {
+      "event": "model_reply",
+      "op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    },
+    {
+      "event": "commit_paused",
+      "op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b",
+      "pid": 145044,
+      "status": "unknown"
+    },
+    {
+      "event": "request",
+      "action": "id",
+      "op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b"
+    },
+    {
+      "event": "lookup_reply",
+      "op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b",
+      "status": "unknown",
+      "answer_sha256": null
+    },
+    {
+      "event": "commit_released",
+      "op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b",
+      "pid": 145044
+    },
+    {
+      "event": "committed_without_delivery",
+      "op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b",
+      "pid": 145044,
+      "status": "confirmed",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    },
+    {
+      "event": "request",
+      "action": "id",
+      "op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b"
+    },
+    {
+      "event": "lookup_reply",
+      "op": "ffc0d732cb5337bd8f2c2a3d462fcc1ec0c49a8f0731b6627521439be61c5e6b",
+      "status": "confirmed",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    }
+  ],
+  "stages": {
+    "worker_paused": {
+      "mac": "unknown",
+      "windows_id_queries": 0,
+      "peer_unknown_recorded": false,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_summary_requests": 1,
+      "windows_summary_replies": 1
+    },
+    "mac_observed_unknown": {
+      "mac": "unknown",
+      "windows_id_queries": 1,
+      "peer_unknown_recorded": true,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_summary_requests": 1,
+      "windows_summary_replies": 1
+    },
+    "original_worker_committed": {
+      "mac": "unknown",
+      "windows_id_queries": 1,
+      "peer_unknown_recorded": true,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_summary_requests": 1,
+      "windows_summary_replies": 1
+    },
+    "online_before_manual": {
+      "mac": "unknown",
+      "windows_id_queries": 1,
+      "peer_unknown_recorded": true,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_summary_requests": 1,
+      "windows_summary_replies": 1
+    },
+    "after_manual": {
+      "mac": "confirmed",
+      "windows_id_queries": 2,
+      "peer_unknown_recorded": true,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_summary_requests": 1,
+      "windows_summary_replies": 1
+    },
+    "offline_history": {
+      "mac": "confirmed",
+      "windows_id_queries": 2,
+      "peer_unknown_recorded": true,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_summary_requests": 1,
+      "windows_summary_replies": 1
+    }
+  },
+  "run_stdout_bytes": 0,
+  "online_auto_queries": 0,
+  "manual_queries": 1,
+  "manual_history_entries": 1,
+  "offline_history_entries": 1,
+  "offline_network_denial_errno": 1,
+  "offline_activity": [
+    {
+      "event": "start"
+    },
+    {
+      "event": "end"
+    }
+  ],
+  "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b",
+  "method": [
+    "The natural-language task was submitted once on two physical LAN hosts. Bonsai returned its real answer to the Windows worker. The worker recorded its digest and paused before the production SQLite commit. A second Mac TUI sharing the authorized window and ledger issued the first original-ID lookup while the first TUI waited for its run response.",
+    "An independent Mac SQLite reader verified the deployment-bound observation and pending intent before releasing the per-operation barrier. The same Windows process completed the normal commit. An independent database connection verified its answer digest. The run response was deliberately withheld and the submitting TUI closed before a fallback query.",
+    "The reopened online win-27b had no recovery thread. Before any input Windows still counted exactly one ID lookup. One explicit original-ID query returned the confirmed answer. The generated, committed and retrieved digests matched.",
+    "The last TUI and its children ran with networking denied. A separate probe under the same policy was denied on the live route. Startup displayed the confirmed answer and /history showed one entry. The runtime audit saw no network connection or child process during this boot."
+  ],
+  "limits": [
+    "One controlled run. The final network isolation applied to the Mac TUI and its children. Windows remained powered for independent observation."
+  ],
+  "source_sha256": {
+    "tools/launch_tui.py": "9bec0d39d0b595f7c206425a038b0cf54d8d7e847e7e77dc24fea58d66bfb2c4",
+    "tools/node_window.py": "46068e7475459d1f571650d6c2a1efeb5c62f1388211eaac98124971310e0027",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tools/windows_summary.py": "bc8c8dd7fa03a17c94f11421a85b4a802463581035cecebe16c796bf01133e3a",
+    "tests/agentctl.c": "b717115aa3574796fcfc8de19e3fc15df8dce508136d15b090879a7989985bb7",
+    "tests/test_node_window_disconnect.py": "3f567d007a3b09c38a828c634bad50210e31d45e1a4ae11a7a7d074510f2faa2",
+    "tests/windows_summary_witness.py": "5fe92b4329303f81fa85e8a1622191b0249126bc08dc74b938a0c23b47756cfc",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/node_windows_receipt_live.py": "29911704c5dc47552b5552f00eb10eb411dda661902206f9cb15ad2e97d51c39"
+  },
+  "mac_controller_binary_sha256": "770f5a1b92b161fa0ae58149fca9c0f6d64d0d683b48538c72a49824c4012524",
+  "mac_native_binary_sha256": "b8fccba770fc5333f1f6e58de8a2f9977c3b31df768d70e5b27b5d1b0724c717",
+  "transcript_sha256": {
+    "initial": "de476955d14fb3b38be2e8abed54d6b45534532a5e6448d42c80f5ca8c58420c",
+    "pending": "9fbe07a9114f3feb06685765be1d4940f8f325a3591d7a6d55e93b23a9abcae1",
+    "manual": "63a97a414aec11ea412e3b28c61e8a1305d8548aacb02279b8f7d14ceb71335b",
+    "offline": "3aa2b4433b24661aa48edfb13e2dcdc6aa0e3ab4faeec10efe298b3a68325c87"
+  }
+}

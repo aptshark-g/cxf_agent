@@ -1,0 +1,320 @@
+{
+  "experiment": "E92",
+  "measured_on": "2026-11-26",
+  "system": "26.5.1",
+  "hardware": "Apple M5",
+  "reference_e91_sha256": "554ee4fc0e72909dbdb3e12c7c5a06b658a9eae7d45d2703a1951a5a1458eec3",
+  "models": {
+    "xLAM 1B": {
+      "file": "xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "sha256": "03ece0ae0356971577c4c189aa2bd94946eb3479f9bbcf6be59d28ba9983e106",
+      "bytes": 880162496,
+      "source": "https://huggingface.co/Salesforce/xLAM-2-1b-fc-r-gguf/blob/5c28181eb7be2575173dc18e54e09e3efaf2ed25/xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "chat_template_sha256": "8ae3cae695945e8620339038b0edc76bd1f6d09b44c653ed8660b4d29471aa1e"
+    }
+  },
+  "server_sha256": {
+    "llama-server": "ed9b67fcec1d777d799422db6ff72ac794d4bec7dce07948042a23443a2f867e",
+    "libllama-server-impl.dylib": "4a8a212df0b8a1c921d93b49e3ee32c0a5173ec0fc80d791b3877641f66020de",
+    "libllama-common.dylib": "80ea1bfaf4a6968b7a487f4b048f98998fa35cca1cecb7f82736c1c381e70699",
+    "libllama.dylib": "89692a86c715fb53b2724b6cce0336fc00a70f76dcc3164868dd5da601c69148"
+  },
+  "tools": [
+    "bash",
+    "edit",
+    "read",
+    "write"
+  ],
+  "rows": [
+    {
+      "kind": "parser_replay",
+      "case": "list_read",
+      "fixture": 1,
+      "turn": 1,
+      "request_sha256": "e470fcc71492912969f3241ae6cf00f8df234adc7d517463801da07c7e6720ae",
+      "prompt_sha256": "f8865e9c54439da14f89b53ed09f5855a821c640ef152a057febdac1dd77a690",
+      "parser_sha256": "e05ec7ae16d7b0bb3414e04843d4c5b1772ba5b299417cdff74695bc63a5c38a",
+      "generation_prefix": "<|im_start|>assistant\n",
+      "arms": {
+        "stream": {
+          "http": 200,
+          "sent_sha256": "e470fcc71492912969f3241ae6cf00f8df234adc7d517463801da07c7e6720ae",
+          "error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "parser_input_after_prefix": "[{\"name\": \"ls\", \"dir\": \"inbox\"}]"
+        },
+        "nonstream": {
+          "http": 500,
+          "sent_sha256": "344f67e2a9550e589fad05aaa1c367d1267404ce3e55206e283d633ef2d4f773",
+          "error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "parser_input_after_prefix": "[{\"name\": \"ls\", \"dir\": \"inbox\"}]"
+        }
+      },
+      "template_instruction_in_rendered_prompt": false,
+      "raw_completion": "[{\"name\": \"ls\", \"dir\": \"inbox\"}]",
+      "raw_token_ids": [
+        58,
+        4913,
+        606,
+        788,
+        330,
+        4730,
+        497,
+        330,
+        3741,
+        788,
+        330,
+        84699,
+        9207,
+        60,
+        151645
+      ],
+      "raw_stop": "eos",
+      "raw_truncated": false,
+      "shape": {
+        "valid_json": true,
+        "array": true,
+        "count": 1,
+        "entries": [
+          {
+            "name": "ls",
+            "published": false,
+            "argument_object": false
+          }
+        ]
+      },
+      "offline_observed": {
+        "error": "The model produced output that does not match the expected peg-native format"
+      }
+    },
+    {
+      "kind": "parser_replay",
+      "case": "list_read",
+      "fixture": 2,
+      "turn": 1,
+      "request_sha256": "cc5e34c85f9c941d183aac758a24e5ce052b3ebef17ddc0bbc72638d8cc7e0da",
+      "prompt_sha256": "9d09899e65a2a52eb0da9532c65b14284fa3a60bce58f02e1b3f488665edbf0d",
+      "parser_sha256": "e05ec7ae16d7b0bb3414e04843d4c5b1772ba5b299417cdff74695bc63a5c38a",
+      "generation_prefix": "<|im_start|>assistant\n",
+      "arms": {
+        "stream": {
+          "http": 200,
+          "sent_sha256": "cc5e34c85f9c941d183aac758a24e5ce052b3ebef17ddc0bbc72638d8cc7e0da",
+          "error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "parser_input_after_prefix": "[{\"name\": \"ls\", \"dir\": \"inbox\"}]"
+        },
+        "nonstream": {
+          "http": 500,
+          "sent_sha256": "eede78bf8cf050414d6ef66d7f149c8abc208b07a1b841f91f4ce78ce94a91c4",
+          "error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "parser_input_after_prefix": "[{\"name\": \"ls\", \"dir\": \"inbox\"}]"
+        }
+      },
+      "template_instruction_in_rendered_prompt": false,
+      "raw_completion": "[{\"name\": \"ls\", \"dir\": \"inbox\"}]",
+      "raw_token_ids": [
+        58,
+        4913,
+        606,
+        788,
+        330,
+        4730,
+        497,
+        330,
+        3741,
+        788,
+        330,
+        84699,
+        9207,
+        60,
+        151645
+      ],
+      "raw_stop": "eos",
+      "raw_truncated": false,
+      "shape": {
+        "valid_json": true,
+        "array": true,
+        "count": 1,
+        "entries": [
+          {
+            "name": "ls",
+            "published": false,
+            "argument_object": false
+          }
+        ]
+      },
+      "offline_observed": {
+        "error": "The model produced output that does not match the expected peg-native format"
+      }
+    },
+    {
+      "kind": "parser_replay",
+      "case": "goal_only",
+      "fixture": 1,
+      "turn": 2,
+      "request_sha256": "baf787d73e441f028384b68b4ae387662c8ef7ef5abbb7e874d6075649826c54",
+      "prompt_sha256": "a9f53727f1cbadf34cc74e2b9776df3c5b8d3f973426c17532707df9f6ff9f6e",
+      "parser_sha256": "e05ec7ae16d7b0bb3414e04843d4c5b1772ba5b299417cdff74695bc63a5c38a",
+      "generation_prefix": "<|im_start|>assistant\n",
+      "arms": {
+        "stream": {
+          "http": 200,
+          "sent_sha256": "baf787d73e441f028384b68b4ae387662c8ef7ef5abbb7e874d6075649826c54",
+          "error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "parser_input_after_prefix": "[]"
+        },
+        "nonstream": {
+          "http": 500,
+          "sent_sha256": "cfb77dc07b16446a775b3bb38019e11846b786933ce672bb780a2b72a294b6c3",
+          "error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "parser_input_after_prefix": "[]"
+        }
+      },
+      "template_instruction_in_rendered_prompt": false,
+      "raw_completion": "[]",
+      "raw_token_ids": [
+        1294,
+        151645
+      ],
+      "raw_stop": "eos",
+      "raw_truncated": false,
+      "shape": {
+        "valid_json": true,
+        "array": true,
+        "count": 0,
+        "entries": []
+      },
+      "offline_observed": {
+        "error": "The model produced output that does not match the expected peg-native format"
+      }
+    },
+    {
+      "kind": "parser_replay",
+      "case": "goal_only",
+      "fixture": 2,
+      "turn": 2,
+      "request_sha256": "b5ea4464fc807ee24dd64482e1128813517216f02e9310b484616bb9371c8e51",
+      "prompt_sha256": "0fd1a0163a50727b2dc2d42097ccdd67b7b60f7fcf9c280307b8823f49579e46",
+      "parser_sha256": "e05ec7ae16d7b0bb3414e04843d4c5b1772ba5b299417cdff74695bc63a5c38a",
+      "generation_prefix": "<|im_start|>assistant\n",
+      "arms": {
+        "stream": {
+          "http": 200,
+          "sent_sha256": "b5ea4464fc807ee24dd64482e1128813517216f02e9310b484616bb9371c8e51",
+          "error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "parser_input_after_prefix": "[]"
+        },
+        "nonstream": {
+          "http": 500,
+          "sent_sha256": "752e71ebe60266fb24035812ee636d99e9c8467ae125667079040ac2bfa8e393",
+          "error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "parser_input_after_prefix": "[]"
+        }
+      },
+      "template_instruction_in_rendered_prompt": false,
+      "raw_completion": "[]",
+      "raw_token_ids": [
+        1294,
+        151645
+      ],
+      "raw_stop": "eos",
+      "raw_truncated": false,
+      "shape": {
+        "valid_json": true,
+        "array": true,
+        "count": 0,
+        "entries": []
+      },
+      "offline_observed": {
+        "error": "The model produced output that does not match the expected peg-native format"
+      }
+    }
+  ],
+  "offline_controls": {
+    "valid_bash": {
+      "raw": "[{\"name\":\"bash\",\"arguments\":{\"command\":\"ls inbox\"}}]",
+      "result": {
+        "text": "",
+        "calls": [
+          {
+            "name": "bash",
+            "arguments": {
+              "command": "ls inbox"
+            }
+          }
+        ]
+      }
+    },
+    "unknown_name": {
+      "raw": "[{\"name\":\"ls\",\"arguments\":{\"command\":\"ls inbox\"}}]",
+      "result": {
+        "error": "The model produced output that does not match the expected peg-native format"
+      }
+    },
+    "flat_parameters": {
+      "raw": "[{\"name\":\"bash\",\"command\":\"ls inbox\"}]",
+      "result": {
+        "error": "The model produced output that does not match the expected peg-native format"
+      }
+    },
+    "empty_array": {
+      "raw": "[]",
+      "result": {
+        "error": "The model produced output that does not match the expected peg-native format"
+      }
+    },
+    "plain_text": {
+      "raw": "Unable to find a file.",
+      "result": {
+        "text": "Unable to find a file.",
+        "calls": []
+      }
+    }
+  },
+  "sources_sha256": {
+    "tests/bench_pi_peg.py": "2b8055cda492f30d9dbe9fbe5c03395aab30919a1c81620bdc9226024850ffcd",
+    "tests/archive_pi_peg.py": "ccc07892e3106db4f09555034d3599e4a50ca8dcdd06644c1b8fd17f9c169370",
+    "tests/pi_peg_probe.cpp": "1e2683d8e6b0d6ea7e7993c61fe0193765f7aa6a95e24a59b4f4fe213e3ca489",
+    "tools/build_xlam_server.sh": "9858650498873a27f475d8ca0e30982ba1659c2f41a86602fcc812615e2048d8"
+  },
+  "parser_sources_sha256": {
+    "common/chat.cpp": "a226aa0cbf844490cd480bb805c458df16af8771b1ecb53a8fe608e3b2e60d3c",
+    "common/chat-peg-parser.cpp": "a069958a4967609f67a3feea22a37dd3a8d712687eb37c56d75ea078aac540e3",
+    "common/chat-auto-parser-generator.cpp": "b67161d3f5023958a14881a1c450a064742605b3a959b0b87c73f42bf1f7a768"
+  },
+  "scope": "Four archived failed Pi requests. Only stream changes between chat arms, including prior receipts and stream_options. Each arm uses a fresh copy of the pinned local server. Prior turns warm the slot; archived IDs stay intact. Independent raw completions and exact server parser logs agree.",
+  "limits": [
+    "Parser diagnostics, not four new solved tasks. No tool execution and no prompt intervention. E91 contains post-parser responses only. The captured raw bytes are from E92 replays."
+  ]
+}

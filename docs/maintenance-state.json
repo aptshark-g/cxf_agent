@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "timezone": "Asia/Shanghai",
+  "reminder_mode": "on_read",
+  "remind_after_days": 10,
+  "blocking": false,
+  "scheduled_job": false,
+  "last_updated": "2026-11-29",
+  "last_reviewed": "2026-11-16",
+  "latest_scoped_review": {
+    "date": "2026-11-29",
+    "scope": "E109 fixed-body model and prompt comparison, archived answers and assessment criteria",
+    "record": "docs/evidence/review-content-20261129.json"
+  },
+  "review_scope": "Current tool handbook, mounted declarations, tool contracts and maintenance entry points; not a semantic audit of every historical design.",
+  "contract_owners": {
+    "D-FILES": "docs/design/file-ownership-v1.md",
+    "D-TOOLS": "docs/basic-agent.md",
+    "D-NAME": "docs/design/tool-names-v1.md",
+    "D-EDIT": "docs/design/versioned-edit-v1.md",
+    "D-ACT": "docs/design/action-granularity-v1.md",
+    "D-HYBRID": "docs/design/hybrid-v1.md",
+    "D-DIST": "docs/design/distributed-control-v1.md",
+    "D-DATA": "docs/design/data-policy-v1.md",
+    "D-EXEC": "docs/design/test-sandbox-v1.md"
+  },
+  "history_documents": [
+    "docs/history/basic-agent-20261116.md",
+    "docs/history/benchmark-maintenance-20261116.md"
+  ],
+  "size_baseline": {
+    "docs/tools-manual.md": {
+      "lines": 298,
+      "bytes": 16862
+    },
+    "docs/basic-agent.md": {
+      "lines": 61,
+      "bytes": 4300
+    },
+    "docs/benchmarks/MAINTENANCE.md": {
+      "lines": 90,
+      "bytes": 6827
+    },
+    "docs/design/README.md": {
+      "lines": 60,
+      "bytes": 8491
+    }
+  },
+  "reviewed_sha256": {
+    "docs/tools-manual.md": "49af5f14d0df8f164d6e133a809a067139565681cf6bd4823f9cb832558b29b4",
+    "docs/basic-agent.md": "19a59587f09a710560cae85f878276ea124efe3beca527ce1b4417f20b5a6603",
+    "docs/benchmarks/MAINTENANCE.md": "c6f8ba70caf62bc5648cd24cad6f6c22b93575ca895bc3a1cb29e0a1a22e8cae",
+    "docs/design/README.md": "971d6216c1ea8ed9381ca8eb0fc45e6927aa1509c6d3fc5f13317798539318c9",
+    "docs/tools-catalog.json": "a43846ec827d209b9b03c3a28b4fd5332dee648da8641802f1af72167030eab1",
+    "docs/design/tool-names-v1.md": "b1a39c5ce7e987b1843952f38c7119ab72db1f23961ae76012c36d7b347ae2a7",
+    "docs/design/versioned-edit-v1.md": "7a459563b805501f46add9d99822d558d6149571b8c2ba1e7ca0f2670378f0df",
+    "docs/design/action-granularity-v1.md": "0ebe2155f7bc9746c0b1a2907e607c5179d898541a88cda6bb993ccc47fa3ea7",
+    "docs/design/hybrid-v1.md": "351525887274809f5eda586e10e17ebee67d73e8cc46a1a2966bb5b0028b3280",
+    "docs/design/data-policy-v1.md": "6d995d33b3d84469cf828ee4b643ac4472bce19b186e2d0e31ff370db5d1817a",
+    "docs/design/test-sandbox-v1.md": "1e182c9f2460e018c93dfe2b18e813f49b921ba2ba8ee8da0a2ae41028ba0f7e"
+  },
+  "checks": [
+    "make test-docs",
+    "python3 tools/build_benchmark_report.py --check",
+    "python3 tools/prepare_github_release.py --check"
+  ],
+  "limits": [
+    "Mechanical checks do not prove every natural-language decision is consistent.",
+    "A read, snapshot refresh or release-manifest rebuild never advances last_reviewed.",
+    "Growth and repeated paragraphs only remind; they do not authorize automatic deletion or force a size cap."
+  ],
+  "validation": {
+    "passed": true,
+    "tools": 13,
+    "profiles": 11,
+    "document_tests": 14,
+    "model_requests": 0,
+    "runtime_changed": false,
+    "historical_evidence_unchanged": 71,
+    "checked_on": "2026-11-16"
+  },
+  "check_sources_sha256": {
+    "tools/check_tool_manual.py": "9b6691a18597fc7903cae66b98714c9e2df37e99dd95d870bd48b9ba3ea6e11a",
+    "tools/check_docs_maintenance.py": "9294b5a2ed8293ba73cbe68fcd66ae3e83530e39d68d6684a47f07c3cd5de7d1",
+    "tests/test_tool_docs.py": "a10812ad3157096014dff7ed175c979036478331fede748094e386a3ea5bee81"
+  }
+}

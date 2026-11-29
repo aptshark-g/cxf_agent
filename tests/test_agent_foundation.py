@@ -219,7 +219,7 @@ def test_permissions_without_mounts():
                 p = Path(workspace, "a.txt"); p.write_text("a\n")
                 proc = execute(primary, workspace, "attempt\n")
                 assert p.read_text() == "a\n"
-                assert tool not in {t["function"]["name"] for t in primary.bodies[0]["tools"]}
+                assert tool.replace('.', '_') not in {t["function"]["name"] for t in primary.bodies[0]["tools"]}
                 assert proc.returncode != 0 or "#fail" in tool_results(primary.bodies[-1])
         finally:
             primary.close()

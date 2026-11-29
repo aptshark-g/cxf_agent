@@ -1,0 +1,1036 @@
+{
+  "experiment": "E106",
+  "measured_on": "2026-11-29",
+  "scope": "One authorized file, Mac analysis and Windows Bonsai final; common Windows deployment, same 12-second lease and checkpoint.",
+  "rows": [
+    {
+      "mode": "reuse",
+      "pair": 0,
+      "warmup": true,
+      "task_ms": 8417.085,
+      "sync_ms": 458.270583
+    },
+    {
+      "mode": "tunnel",
+      "pair": 0,
+      "warmup": true,
+      "task_ms": 6828.856,
+      "sync_ms": 24.509542
+    },
+    {
+      "mode": "direct",
+      "pair": 0,
+      "warmup": true,
+      "task_ms": 7438.208,
+      "sync_ms": 23.781416
+    },
+    {
+      "mode": "reuse",
+      "pair": 1,
+      "warmup": false,
+      "task_ms": 6649.404,
+      "sync_ms": 462.174167
+    },
+    {
+      "mode": "direct",
+      "pair": 1,
+      "warmup": false,
+      "task_ms": 6674.256,
+      "sync_ms": 23.672667
+    },
+    {
+      "mode": "tunnel",
+      "pair": 1,
+      "warmup": false,
+      "task_ms": 6519.882,
+      "sync_ms": 20.284166
+    },
+    {
+      "mode": "tunnel",
+      "pair": 2,
+      "warmup": false,
+      "task_ms": 6110.41,
+      "sync_ms": 22.92025
+    },
+    {
+      "mode": "reuse",
+      "pair": 2,
+      "warmup": false,
+      "task_ms": 7155.639,
+      "sync_ms": 465.853167
+    },
+    {
+      "mode": "direct",
+      "pair": 2,
+      "warmup": false,
+      "task_ms": 6263.418,
+      "sync_ms": 21.52925
+    },
+    {
+      "mode": "tunnel",
+      "pair": 3,
+      "warmup": false,
+      "task_ms": 6385.033,
+      "sync_ms": 22.698416
+    },
+    {
+      "mode": "direct",
+      "pair": 3,
+      "warmup": false,
+      "task_ms": 6823.657,
+      "sync_ms": 21.762375
+    },
+    {
+      "mode": "reuse",
+      "pair": 3,
+      "warmup": false,
+      "task_ms": 6764.59,
+      "sync_ms": 487.600542
+    },
+    {
+      "mode": "direct",
+      "pair": 4,
+      "warmup": false,
+      "task_ms": 6344.876,
+      "sync_ms": 20.521875
+    },
+    {
+      "mode": "reuse",
+      "pair": 4,
+      "warmup": false,
+      "task_ms": 6769.695,
+      "sync_ms": 455.465291
+    },
+    {
+      "mode": "tunnel",
+      "pair": 4,
+      "warmup": false,
+      "task_ms": 6424.312,
+      "sync_ms": 24.308375
+    },
+    {
+      "mode": "direct",
+      "pair": 5,
+      "warmup": false,
+      "task_ms": 6515.646,
+      "sync_ms": 22.529
+    },
+    {
+      "mode": "tunnel",
+      "pair": 5,
+      "warmup": false,
+      "task_ms": 6620.944,
+      "sync_ms": 37.781959
+    },
+    {
+      "mode": "reuse",
+      "pair": 5,
+      "warmup": false,
+      "task_ms": 7228.167,
+      "sync_ms": 457.84425
+    },
+    {
+      "mode": "reuse",
+      "pair": 6,
+      "warmup": false,
+      "task_ms": 6743.924,
+      "sync_ms": 446.558416
+    },
+    {
+      "mode": "tunnel",
+      "pair": 6,
+      "warmup": false,
+      "task_ms": 6165.593,
+      "sync_ms": 22.128375
+    },
+    {
+      "mode": "direct",
+      "pair": 6,
+      "warmup": false,
+      "task_ms": 6262.451,
+      "sync_ms": 23.034459
+    },
+    {
+      "mode": "reuse",
+      "pair": 7,
+      "warmup": false,
+      "task_ms": 6690.498,
+      "sync_ms": 462.697959
+    },
+    {
+      "mode": "direct",
+      "pair": 7,
+      "warmup": false,
+      "task_ms": 6392.966,
+      "sync_ms": 23.792917
+    },
+    {
+      "mode": "tunnel",
+      "pair": 7,
+      "warmup": false,
+      "task_ms": 6463.36,
+      "sync_ms": 23.391
+    },
+    {
+      "mode": "tunnel",
+      "pair": 8,
+      "warmup": false,
+      "task_ms": 6386.695,
+      "sync_ms": 22.601458
+    },
+    {
+      "mode": "reuse",
+      "pair": 8,
+      "warmup": false,
+      "task_ms": 6989.257,
+      "sync_ms": 479.545792
+    },
+    {
+      "mode": "direct",
+      "pair": 8,
+      "warmup": false,
+      "task_ms": 6497.966,
+      "sync_ms": 22.598875
+    },
+    {
+      "mode": "tunnel",
+      "pair": 9,
+      "warmup": false,
+      "task_ms": 6115.141,
+      "sync_ms": 21.589625
+    },
+    {
+      "mode": "direct",
+      "pair": 9,
+      "warmup": false,
+      "task_ms": 6249.814,
+      "sync_ms": 22.795208
+    },
+    {
+      "mode": "reuse",
+      "pair": 9,
+      "warmup": false,
+      "task_ms": 6626.504,
+      "sync_ms": 525.917875
+    },
+    {
+      "mode": "direct",
+      "pair": 10,
+      "warmup": false,
+      "task_ms": 6261.019,
+      "sync_ms": 22.963542
+    },
+    {
+      "mode": "reuse",
+      "pair": 10,
+      "warmup": false,
+      "task_ms": 6497.489,
+      "sync_ms": 456.668375
+    },
+    {
+      "mode": "tunnel",
+      "pair": 10,
+      "warmup": false,
+      "task_ms": 5964.415,
+      "sync_ms": 21.763458
+    },
+    {
+      "mode": "direct",
+      "pair": 11,
+      "warmup": false,
+      "task_ms": 6340.497,
+      "sync_ms": 22.255875
+    },
+    {
+      "mode": "tunnel",
+      "pair": 11,
+      "warmup": false,
+      "task_ms": 6612.928,
+      "sync_ms": 21.422708
+    },
+    {
+      "mode": "reuse",
+      "pair": 11,
+      "warmup": false,
+      "task_ms": 6627.395,
+      "sync_ms": 468.980208
+    },
+    {
+      "mode": "reuse",
+      "pair": 12,
+      "warmup": false,
+      "task_ms": 6833.35,
+      "sync_ms": 465.631375
+    },
+    {
+      "mode": "tunnel",
+      "pair": 12,
+      "warmup": false,
+      "task_ms": 6235.172,
+      "sync_ms": 22.524375
+    },
+    {
+      "mode": "direct",
+      "pair": 12,
+      "warmup": false,
+      "task_ms": 5907.496,
+      "sync_ms": 22.934
+    },
+    {
+      "mode": "reuse",
+      "pair": 13,
+      "warmup": false,
+      "task_ms": 6272.692,
+      "sync_ms": 506.462166
+    },
+    {
+      "mode": "direct",
+      "pair": 13,
+      "warmup": false,
+      "task_ms": 6379.252,
+      "sync_ms": 22.222166
+    },
+    {
+      "mode": "tunnel",
+      "pair": 13,
+      "warmup": false,
+      "task_ms": 6377.295,
+      "sync_ms": 24.031833
+    },
+    {
+      "mode": "tunnel",
+      "pair": 14,
+      "warmup": false,
+      "task_ms": 6096.33,
+      "sync_ms": 24.197708
+    },
+    {
+      "mode": "reuse",
+      "pair": 14,
+      "warmup": false,
+      "task_ms": 6666.596,
+      "sync_ms": 452.62625
+    },
+    {
+      "mode": "direct",
+      "pair": 14,
+      "warmup": false,
+      "task_ms": 6250.37,
+      "sync_ms": 23.112167
+    },
+    {
+      "mode": "tunnel",
+      "pair": 15,
+      "warmup": false,
+      "task_ms": 6348.874,
+      "sync_ms": 22.52325
+    },
+    {
+      "mode": "direct",
+      "pair": 15,
+      "warmup": false,
+      "task_ms": 7136.804,
+      "sync_ms": 22.302416
+    },
+    {
+      "mode": "reuse",
+      "pair": 15,
+      "warmup": false,
+      "task_ms": 6610.807,
+      "sync_ms": 490.381292
+    },
+    {
+      "mode": "direct",
+      "pair": 16,
+      "warmup": false,
+      "task_ms": 6777.579,
+      "sync_ms": 21.875416
+    },
+    {
+      "mode": "reuse",
+      "pair": 16,
+      "warmup": false,
+      "task_ms": 6214.755,
+      "sync_ms": 473.492459
+    },
+    {
+      "mode": "tunnel",
+      "pair": 16,
+      "warmup": false,
+      "task_ms": 5961.956,
+      "sync_ms": 24.322667
+    },
+    {
+      "mode": "direct",
+      "pair": 17,
+      "warmup": false,
+      "task_ms": 6422.349,
+      "sync_ms": 23.017375
+    },
+    {
+      "mode": "tunnel",
+      "pair": 17,
+      "warmup": false,
+      "task_ms": 6180.881,
+      "sync_ms": 24.201167
+    },
+    {
+      "mode": "reuse",
+      "pair": 17,
+      "warmup": false,
+      "task_ms": 6618.544,
+      "sync_ms": 477.08625
+    },
+    {
+      "mode": "reuse",
+      "pair": 18,
+      "warmup": false,
+      "task_ms": 6661.947,
+      "sync_ms": 457.571625
+    },
+    {
+      "mode": "tunnel",
+      "pair": 18,
+      "warmup": false,
+      "task_ms": 6377.15,
+      "sync_ms": 24.554042
+    },
+    {
+      "mode": "direct",
+      "pair": 18,
+      "warmup": false,
+      "task_ms": 6264.617,
+      "sync_ms": 22.725875
+    },
+    {
+      "mode": "reuse",
+      "pair": 19,
+      "warmup": false,
+      "task_ms": 6724.888,
+      "sync_ms": 461.31
+    },
+    {
+      "mode": "direct",
+      "pair": 19,
+      "warmup": false,
+      "task_ms": 6192.911,
+      "sync_ms": 23.660833
+    },
+    {
+      "mode": "tunnel",
+      "pair": 19,
+      "warmup": false,
+      "task_ms": 5884.751,
+      "sync_ms": 21.925208
+    },
+    {
+      "mode": "tunnel",
+      "pair": 20,
+      "warmup": false,
+      "task_ms": 6383.016,
+      "sync_ms": 22.602292
+    },
+    {
+      "mode": "reuse",
+      "pair": 20,
+      "warmup": false,
+      "task_ms": 7091.776,
+      "sync_ms": 740.27175
+    },
+    {
+      "mode": "direct",
+      "pair": 20,
+      "warmup": false,
+      "task_ms": 6291.111,
+      "sync_ms": 22.93825
+    }
+  ],
+  "load": {
+    "rows": [
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.765334,
+        "renewal_ms": 23.562625,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.589167,
+        "renewal_ms": 20.646708,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.113416,
+        "renewal_ms": 21.836917,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.157416,
+        "renewal_ms": 22.42975,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 9.770583,
+        "renewal_ms": 20.904333,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.047541,
+        "renewal_ms": 24.447792,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 9.919708,
+        "renewal_ms": 21.613417,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.737125,
+        "renewal_ms": 21.747416,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.230583,
+        "renewal_ms": 22.412292,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.472584,
+        "renewal_ms": 22.880875,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 11.093875,
+        "renewal_ms": 21.336875,
+        "body_bytes": 49152
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 14.605334,
+        "renewal_ms": 38.869208,
+        "body_bytes": 131072
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 15.24475,
+        "renewal_ms": 22.106208,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 11.540167,
+        "renewal_ms": 22.985291,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 10.08425,
+        "renewal_ms": 24.2775,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 10.679667,
+        "renewal_ms": 23.863708,
+        "body_bytes": 98304
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 14.177792,
+        "renewal_ms": 31.938125,
+        "body_bytes": 98304
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 14.730333,
+        "renewal_ms": 21.965584,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 11.0685,
+        "renewal_ms": 23.200166,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 11.897583,
+        "renewal_ms": 27.195,
+        "body_bytes": 98304
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 10.968208,
+        "renewal_ms": 21.746167,
+        "body_bytes": 49152
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 10.767542,
+        "renewal_ms": 21.545958,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 10.942292,
+        "renewal_ms": 26.983833,
+        "body_bytes": 98304
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 14.24275,
+        "renewal_ms": 21.202333,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 10.927666,
+        "renewal_ms": 22.152209,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 11.12875,
+        "renewal_ms": 21.8835,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 11.592459,
+        "renewal_ms": 28.669083,
+        "body_bytes": 98304
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 13.767875,
+        "renewal_ms": 22.621209,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 12.024958,
+        "renewal_ms": 27.460292,
+        "body_bytes": 98304
+      },
+      {
+        "mode": "tunnel",
+        "busy": true,
+        "receipt_ms": 14.792167,
+        "renewal_ms": 21.372041,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.394625,
+        "renewal_ms": 22.831042,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.850208,
+        "renewal_ms": 22.529417,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 11.832667,
+        "renewal_ms": 21.93675,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 12.334458,
+        "renewal_ms": 22.777,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.854125,
+        "renewal_ms": 22.75025,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 11.278667,
+        "renewal_ms": 22.392166,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 11.17275,
+        "renewal_ms": 21.121709,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.736667,
+        "renewal_ms": 21.656792,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 10.686458,
+        "renewal_ms": 25.246625,
+        "body_bytes": 0
+      },
+      {
+        "mode": "tunnel",
+        "busy": false,
+        "receipt_ms": 12.459375,
+        "renewal_ms": 23.135583,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.370166,
+        "renewal_ms": 21.709084,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 11.142708,
+        "renewal_ms": 22.520958,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.15225,
+        "renewal_ms": 21.10425,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.381125,
+        "renewal_ms": 21.398083,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.177583,
+        "renewal_ms": 20.95025,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 11.000916,
+        "renewal_ms": 23.470709,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.438875,
+        "renewal_ms": 22.996166,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.774875,
+        "renewal_ms": 21.102625,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.572292,
+        "renewal_ms": 23.030458,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.009917,
+        "renewal_ms": 22.176917,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.243,
+        "renewal_ms": 21.939833,
+        "body_bytes": 81920
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.419125,
+        "renewal_ms": 23.909,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.622417,
+        "renewal_ms": 22.328916,
+        "body_bytes": 98304
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.126,
+        "renewal_ms": 22.324375,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 13.134042,
+        "renewal_ms": 21.991041,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.614667,
+        "renewal_ms": 22.275291,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.777917,
+        "renewal_ms": 21.157833,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.744291,
+        "renewal_ms": 20.556792,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.035042,
+        "renewal_ms": 21.774375,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 9.621708,
+        "renewal_ms": 21.888542,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 11.4355,
+        "renewal_ms": 22.14775,
+        "body_bytes": 49152
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.441583,
+        "renewal_ms": 24.216833,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.95275,
+        "renewal_ms": 21.186167,
+        "body_bytes": 98304
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 9.62075,
+        "renewal_ms": 20.210791,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 9.871833,
+        "renewal_ms": 22.230792,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 11.931042,
+        "renewal_ms": 20.53325,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.715375,
+        "renewal_ms": 22.380375,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 10.57375,
+        "renewal_ms": 22.522375,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 13.473,
+        "renewal_ms": 23.67175,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": true,
+        "receipt_ms": 8.830542,
+        "renewal_ms": 22.724333,
+        "body_bytes": 65536
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 9.928584,
+        "renewal_ms": 21.614208,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 18.087,
+        "renewal_ms": 19.665917,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 9.950833,
+        "renewal_ms": 21.792334,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 11.076,
+        "renewal_ms": 19.596916,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.545917,
+        "renewal_ms": 20.525583,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.0655,
+        "renewal_ms": 21.185666,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.504459,
+        "renewal_ms": 21.971375,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.246625,
+        "renewal_ms": 21.937709,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 10.850458,
+        "renewal_ms": 21.015542,
+        "body_bytes": 0
+      },
+      {
+        "mode": "direct",
+        "busy": false,
+        "receipt_ms": 11.328541,
+        "renewal_ms": 25.698375,
+        "body_bytes": 0
+      }
+    ],
+    "connection_ready_ms": {
+      "tunnel": 21.772458,
+      "direct": 365.282833
+    },
+    "control_frames_per_connection": 81
+  },
+  "model": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "windows_benchmark_sha256": {
+    "resident_checkpoint.py": "c0d050fddfc1db1469fd2d3dbe4a48a8ea8686827fb4eb4d93dfb3a8a582aa86",
+    "resident_runner.py": "72a562bc2da2aa446c768f74c748eb742d0a1b2491272d4944c6f5d216a33cf6",
+    "worker.py": "87159ef6df42e1e607c985c0981335bf056d641d7bb788673b05eea835e16b31",
+    "windows_summary.py": "408e7e9438df38e40496aee0767014135ba1ad69fc9c67ae18f254d08957f90b"
+  },
+  "sources_at_archive": {
+    "tools/windows_summary.py": "408e7e9438df38e40496aee0767014135ba1ad69fc9c67ae18f254d08957f90b",
+    "tools/node_window.py": "06b0e574e029d5636e5e6f3d6985861ce990f49cc001d8fd448c6c48421ca315",
+    "tools/resident_checkpoint.py": "14afb5274cf6644a58e2914866c98cf3ce41482e8feca9cd26c332a86ac7fd7f",
+    "tests/resident_checkpoint_live.py": "3b0ef1b72b2c9dc0a14a7af59903a791d56066a2269f19cee471bb130933eb0a"
+  },
+  "limits": [
+    "Ready-window latency excludes session establishment; subsequent inference, file transport and original-ID lookup still use the E105 paths.",
+    "The direct inbound Windows TCP probe timed out. Both resident arms use a Windows-initiated TCP connection; the worker presents its TLS server identity.",
+    "One LAN topology, 20 interleaved measured tasks per arm. Control pressure uses paced synthetic text on a separate authenticated socket, not a saturated link."
+  ]
+}

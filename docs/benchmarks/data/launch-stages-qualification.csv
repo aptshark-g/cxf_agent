@@ -1,0 +1,8 @@
+case,passed
+plain,True
+staged,True
+inner_direct,True
+inner_shell,True
+missing_launcher_no_payload,True
+invalid_profile_fail_closed,True
+own_pid_clock_under_original_sandbox,True

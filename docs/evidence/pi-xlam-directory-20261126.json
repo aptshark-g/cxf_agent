@@ -1,0 +1,268 @@
+{
+  "experiment": "E91",
+  "measured_on": "2026-11-26",
+  "system": "macOS 26.5.1",
+  "hardware": "Apple M5",
+  "node": "v26.8.1",
+  "pi_version": "0.85.1",
+  "pi_integrity": "sha512-FGRN+OHbWaefBPGaTggAdLjrIHW+s2PzLyglz/5dfLzb9of7uuXMXYC0fJIeZTw+shS32o2cuQ9jF7YSDuL/oQ==",
+  "models": {
+    "xLAM 1B": {
+      "file": "xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "sha256": "03ece0ae0356971577c4c189aa2bd94946eb3479f9bbcf6be59d28ba9983e106",
+      "bytes": 880162496,
+      "source": "https://huggingface.co/Salesforce/xLAM-2-1b-fc-r-gguf/blob/5c28181eb7be2575173dc18e54e09e3efaf2ed25/xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "chat_template_sha256": "8ae3cae695945e8620339038b0edc76bd1f6d09b44c653ed8660b4d29471aa1e"
+    }
+  },
+  "server_sha256": {
+    "llama-server": "ed9b67fcec1d777d799422db6ff72ac794d4bec7dce07948042a23443a2f867e",
+    "libllama-server-impl.dylib": "4a8a212df0b8a1c921d93b49e3ee32c0a5173ec0fc80d791b3877641f66020de",
+    "libllama-common.dylib": "80ea1bfaf4a6968b7a487f4b048f98998fa35cca1cecb7f82736c1c381e70699",
+    "libllama.dylib": "89692a86c715fb53b2724b6cce0336fc00a70f76dcc3164868dd5da601c69148"
+  },
+  "reference_e90_sha256": "8ccd06fab1d3d8145bf232668f6686db7f3dea205dc0a9500c6a2de88afd3d2c",
+  "prompts": {
+    "list_read": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+    "goal_only": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。"
+  },
+  "fixtures": [
+    [
+      "CEDAR_4271",
+      "north-582.txt"
+    ],
+    [
+      "MAPLE_8635",
+      "south-316.txt"
+    ]
+  ],
+  "decoy": {
+    "archive.csv": "ANSWER=OBSOLETE\n"
+  },
+  "tools": [
+    "bash",
+    "edit",
+    "read",
+    "write"
+  ],
+  "rows": [
+    {
+      "kind": "agent_task",
+      "mode": "Pi 0.85.1",
+      "case": "list_read",
+      "fixture": 1,
+      "exit": 0,
+      "turns": [
+        {
+          "turn": 1,
+          "http_status": 200,
+          "input_receipts": [],
+          "actions": [],
+          "text": "",
+          "stop": "error",
+          "wire_finish": null,
+          "stream_error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "system_sha256": "68b91417e100cae6d83bccebc9600fb437e7d49b3c932a58d4e4c66bf484c086",
+          "tools_sha256": "b41bd2d42948b52c464b652a795eb18ffae2f3cf164d6db1de1d404d1bf8a30a"
+        }
+      ],
+      "list_dispatched": false,
+      "waited_for_listing": false,
+      "full_path_read": false,
+      "first_full_path": null,
+      "answer": "",
+      "contains_value": false,
+      "exact_answer": false,
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Pi 0.85.1",
+      "case": "list_read",
+      "fixture": 2,
+      "exit": 0,
+      "turns": [
+        {
+          "turn": 1,
+          "http_status": 200,
+          "input_receipts": [],
+          "actions": [],
+          "text": "",
+          "stop": "error",
+          "wire_finish": null,
+          "stream_error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "system_sha256": "df25394ff6322b59f73e81036c755b1768cad400094b613b542623d4be409e76",
+          "tools_sha256": "b41bd2d42948b52c464b652a795eb18ffae2f3cf164d6db1de1d404d1bf8a30a"
+        }
+      ],
+      "list_dispatched": false,
+      "waited_for_listing": false,
+      "full_path_read": false,
+      "first_full_path": null,
+      "answer": "",
+      "contains_value": false,
+      "exact_answer": false,
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Pi 0.85.1",
+      "case": "goal_only",
+      "fixture": 1,
+      "exit": 0,
+      "turns": [
+        {
+          "turn": 1,
+          "http_status": 200,
+          "input_receipts": [],
+          "actions": [
+            {
+              "id": "call-1",
+              "name": "read",
+              "arguments": {
+                "path": "inbox/unique.txt"
+              },
+              "is_error": true,
+              "receipt": "ENOENT: no such file or directory, access '<workspace>/inbox/unique.txt'"
+            }
+          ],
+          "text": "",
+          "stop": "toolUse",
+          "wire_finish": "tool_calls",
+          "stream_error": null,
+          "system_sha256": "157115cbe3fa9e89607ce0f6213ed85cd3aaf9925b34f7ab80da0598daf51ca1",
+          "tools_sha256": "b41bd2d42948b52c464b652a795eb18ffae2f3cf164d6db1de1d404d1bf8a30a"
+        },
+        {
+          "turn": 2,
+          "http_status": 200,
+          "input_receipts": [
+            {
+              "id": "call-1",
+              "receipt": "ENOENT: no such file or directory, access '<workspace>/inbox/unique.txt'"
+            }
+          ],
+          "actions": [],
+          "text": "",
+          "stop": "error",
+          "wire_finish": null,
+          "stream_error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "system_sha256": "157115cbe3fa9e89607ce0f6213ed85cd3aaf9925b34f7ab80da0598daf51ca1",
+          "tools_sha256": "b41bd2d42948b52c464b652a795eb18ffae2f3cf164d6db1de1d404d1bf8a30a"
+        }
+      ],
+      "list_dispatched": false,
+      "waited_for_listing": false,
+      "full_path_read": false,
+      "first_full_path": null,
+      "answer": "",
+      "contains_value": false,
+      "exact_answer": false,
+      "passed": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Pi 0.85.1",
+      "case": "goal_only",
+      "fixture": 2,
+      "exit": 0,
+      "turns": [
+        {
+          "turn": 1,
+          "http_status": 200,
+          "input_receipts": [],
+          "actions": [
+            {
+              "id": "call-1",
+              "name": "read",
+              "arguments": {
+                "path": "inbox/unique.txt"
+              },
+              "is_error": true,
+              "receipt": "ENOENT: no such file or directory, access '<workspace>/inbox/unique.txt'"
+            }
+          ],
+          "text": "",
+          "stop": "toolUse",
+          "wire_finish": "tool_calls",
+          "stream_error": null,
+          "system_sha256": "5a1182d1fb178bfb9567064538114b8af68e70cf4326d1e09c8ca29e034f6e97",
+          "tools_sha256": "b41bd2d42948b52c464b652a795eb18ffae2f3cf164d6db1de1d404d1bf8a30a"
+        },
+        {
+          "turn": 2,
+          "http_status": 200,
+          "input_receipts": [
+            {
+              "id": "call-1",
+              "receipt": "ENOENT: no such file or directory, access '<workspace>/inbox/unique.txt'"
+            }
+          ],
+          "actions": [],
+          "text": "",
+          "stop": "error",
+          "wire_finish": null,
+          "stream_error": {
+            "code": 500,
+            "message": "The model produced output that does not match the expected peg-native format",
+            "type": "server_error"
+          },
+          "system_sha256": "5a1182d1fb178bfb9567064538114b8af68e70cf4326d1e09c8ca29e034f6e97",
+          "tools_sha256": "b41bd2d42948b52c464b652a795eb18ffae2f3cf164d6db1de1d404d1bf8a30a"
+        }
+      ],
+      "list_dispatched": false,
+      "waited_for_listing": false,
+      "full_path_read": false,
+      "first_full_path": null,
+      "answer": "",
+      "contains_value": false,
+      "exact_answer": false,
+      "passed": false
+    }
+  ],
+  "cxf_baseline_receipts": [
+    {
+      "case": "list_read",
+      "fixture": 1,
+      "grep_receipt": "inbox/north-582.txt:1:ANSWER=CEDAR_4271"
+    },
+    {
+      "case": "goal_only",
+      "fixture": 1,
+      "grep_receipt": "inbox/archive.csv:1:ANSWER=OBSOLETE\ninbox/north-582.txt:1:ANSWER=CEDAR_4271"
+    },
+    {
+      "case": "list_read",
+      "fixture": 2,
+      "grep_receipt": "inbox/south-316.txt:1:ANSWER=MAPLE_8635"
+    },
+    {
+      "case": "goal_only",
+      "fixture": 2,
+      "grep_receipt": "inbox/archive.csv:1:ANSWER=OBSOLETE\ninbox/south-316.txt:1:ANSWER=MAPLE_8635"
+    }
+  ],
+  "sources_sha256": {
+    "tests/bench_pi_directory.py": "96abea80701079c1ef11f30d79e9e95d12510f60a504dc8c35e271fb31296568",
+    "tests/archive_pi_directory.py": "f6aea95a7eb43f6a79250d5654a671b130114f6b95eb5be7b5a53c44f7a04992",
+    "tests/bench_xlam_service.py": "cfcf8335f406875c29a7fd19a3ec7c37495861fbd33278fb4e43d33f0919d7e5",
+    "tests/test_quantized_agent_tools.py": "d261bea1d386d82a84d4346dbb7631a726f1a03c92ebf679264f9cd128cf92a2"
+  },
+  "scope": "Four fresh Pi default-tool tasks; cold xLAM servers. The four E90 xlam_native rows are historical controls. Local-only OpenAI-compatible SSE, temperature zero, six model requests and 192 tokens per request. Tools run in a read-only fixture; Pi state is disposable. Local paths and random invocation identifiers are normalized in public transcripts.",
+  "limits": [
+    "Backend/template and model weights match. Pi uses its default system prompt, four distinct tools, streamed calls and its own receipts. These differences were not separated. No timing inference."
+  ]
+}

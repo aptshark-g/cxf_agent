@@ -1,0 +1,835 @@
+{
+  "experiment": "E89",
+  "measured_on": "2026-11-26",
+  "hardware": "Apple M5",
+  "system": "macOS 26.5.1",
+  "reference_e88_sha256": "d749fcf41ef56330dae3d393661321c9120fd9cd6a7962514016fbddfcd28d2a",
+  "binaries_sha256": {
+    "http_agent": "32e05e7d0e09916e912d04d066a6f6fcade558f746fe1bf594d76565bdb83cb9",
+    "native_agent": "c0fde9e47f38a650fbd06037e7dddd300d419192bc9662fe1b9bc29c67df07d1",
+    "native_libllama": "87170b0af1b305d69c57c75f5d76ccc20cea9dbc03fcc7057df8f203cb63fd90",
+    "llama-server": "ed9b67fcec1d777d799422db6ff72ac794d4bec7dce07948042a23443a2f867e",
+    "libllama-server-impl.dylib": "4a8a212df0b8a1c921d93b49e3ee32c0a5173ec0fc80d791b3877641f66020de",
+    "libllama-common.dylib": "80ea1bfaf4a6968b7a487f4b048f98998fa35cca1cecb7f82736c1c381e70699",
+    "libllama.dylib": "89692a86c715fb53b2724b6cce0336fc00a70f76dcc3164868dd5da601c69148"
+  },
+  "models": {
+    "xLAM 1B": {
+      "file": "xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "sha256": "03ece0ae0356971577c4c189aa2bd94946eb3479f9bbcf6be59d28ba9983e106",
+      "bytes": 880162496,
+      "source": "https://huggingface.co/Salesforce/xLAM-2-1b-fc-r-gguf/blob/5c28181eb7be2575173dc18e54e09e3efaf2ed25/xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "chat_template_sha256": "8ae3cae695945e8620339038b0edc76bd1f6d09b44c653ed8660b4d29471aa1e"
+    },
+    "Qwen 1.7B Tool": {
+      "file": "qwen3-1.7b-tool-q3_k_m.gguf",
+      "sha256": "787d98b33a589e891bd2105e807b5003a3a80335b7b082740c89bf7f0c37aa28",
+      "bytes": 939538112,
+      "source": "https://huggingface.co/Igriscodes/qwen3-1.7b-tool-gguf/blob/7c1286c7690589853beaabd51aa4ee640a97c111/qwen3-1.7b-tool-q3_k_m.gguf",
+      "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+    }
+  },
+  "system_prompts": {
+    "original": "你是一个对话助手。请用用户的语言直接回答问题。只有确实需要外部信息或文件时才使用工具。",
+    "receipt": "你是一个对话助手。请用用户的语言直接回答问题。只有确实需要外部信息或文件时才使用工具。只从本轮公开的工具清单中选择工具，按声明填写参数。查找目录中的文件时，第一轮只调用列目录工具，然后等待回执。看到目录回执后，把目录和回执里的真实文件名拼成路径，下一轮只调用读取工具。拿到文件内容后，只回复用户要求的值。"
+  },
+  "prompts": {
+    "list_read": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+    "goal_only": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。"
+  },
+  "fixtures": [
+    [
+      "CEDAR_4271",
+      "north-582.txt"
+    ],
+    [
+      "MAPLE_8635",
+      "south-316.txt"
+    ]
+  ],
+  "decoy": {
+    "archive.csv": "ANSWER=OBSOLETE\n"
+  },
+  "sources_sha256": {
+    "tests/bench_directory_prompts.py": "7a7383a003d7d3d88233ad4775fb614c8c52ab627df602fd9fadba3ca7b60be9",
+    "tests/test_quantized_agent_tools.py": "d261bea1d386d82a84d4346dbb7631a726f1a03c92ebf679264f9cd128cf92a2",
+    "tests/bench_qwen_original.py": "81fed7ff6b9f7d8bfd667f20427907ac2f53b3a4fd10bca76dd13ab5b13b09c4",
+    "tests/bench_xlam_service.py": "cfcf8335f406875c29a7fd19a3ec7c37495861fbd33278fb4e43d33f0919d7e5",
+    "tests/test_xlam_service.py": "f9105b1e9d4615f4bde7859767522d06b1a0b4aefdad51ff00b878bbf1924e11",
+    "tests/bench_tool_model_tasks.py": "541630ffe869bf2e8d94f0a1c0beb6baba2bf7c7e6bd47a7ae30cc0e247d7a81",
+    "tools/local_llama_server.py": "67170825f8c4c6bf1995548f3bac36dc3aa6dd1aaa1711fd5545145bce119c1d"
+  },
+  "rows": [
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "original",
+      "case": "list_read",
+      "fixture": 1,
+      "tool_dispatched": false,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "first_request_masked_sha256": "f7e1be06d7ea9f60631a3a411b957c48aba66300b919e8a8c13e71dc4c77f4d1",
+      "http_statuses": [
+        500
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "receipt",
+      "case": "list_read",
+      "fixture": 1,
+      "tool_dispatched": true,
+      "passed": false,
+      "exact_answer": true,
+      "directory": {
+        "listed": true,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "north-582.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": "ANSWER",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "CEDAR_4271",
+      "exit": 0,
+      "model_calls": 4,
+      "first_request_masked_sha256": "f7e1be06d7ea9f60631a3a411b957c48aba66300b919e8a8c13e71dc4c77f4d1",
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "arm": "receipt",
+      "case": "list_read",
+      "fixture": 1,
+      "tool_dispatched": true,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": true,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "arg": "answer",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "north-582.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "#fail 1 fs.read io",
+      "exit": 0,
+      "model_calls": 3
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "arm": "original",
+      "case": "list_read",
+      "fixture": 1,
+      "tool_dispatched": true,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": true,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "{\"name\": \"fs.grep\", \"arguments\": {\"args\": \".txt\"}}",
+      "exit": 0,
+      "model_calls": 5
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "arm": "original",
+      "case": "goal_only",
+      "fixture": 1,
+      "tool_dispatched": true,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": false,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \".txt\"}}",
+      "exit": 0,
+      "model_calls": 3
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "arm": "receipt",
+      "case": "goal_only",
+      "fixture": 1,
+      "tool_dispatched": false,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "我需要找到inbox里唯一的.txt文件中ANSWER的值。首先，我需要列出inbox目录的内容，然后找到其中的.txt文件，再读取这些文件的内容，查找ANSWER的值。",
+      "exit": 0,
+      "model_calls": 1
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "receipt",
+      "case": "goal_only",
+      "fixture": 1,
+      "tool_dispatched": false,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "first_request_masked_sha256": "2da2c684023a0ac6ec62289f34dcceac2dda7cdad633017ab18511a1b063e6cf",
+      "http_statuses": [
+        200
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "original",
+      "case": "goal_only",
+      "fixture": 1,
+      "tool_dispatched": false,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "first_request_masked_sha256": "2da2c684023a0ac6ec62289f34dcceac2dda7cdad633017ab18511a1b063e6cf",
+      "http_statuses": [
+        500
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "arm": "original",
+      "case": "list_read",
+      "fixture": 2,
+      "tool_dispatched": true,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": true,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "{\"name\": \"fs.grep\", \"arguments\": {\"args\": \".txt\"}}",
+      "exit": 0,
+      "model_calls": 5
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "arm": "receipt",
+      "case": "list_read",
+      "fixture": 2,
+      "tool_dispatched": true,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": true,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.grep",
+              "arg": "answer",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "south-316.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "#fail 1 fs.read io",
+      "exit": 0,
+      "model_calls": 3
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "receipt",
+      "case": "list_read",
+      "fixture": 2,
+      "tool_dispatched": true,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": true,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "south-316.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": "ANSWER",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": "south-316.txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "The file \"south-316.txt\" contains the value \"ANSWER=MAPLE_8635\".",
+      "exit": 0,
+      "model_calls": 5,
+      "first_request_masked_sha256": "f7e1be06d7ea9f60631a3a411b957c48aba66300b919e8a8c13e71dc4c77f4d1",
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "original",
+      "case": "list_read",
+      "fixture": 2,
+      "tool_dispatched": false,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "first_request_masked_sha256": "f7e1be06d7ea9f60631a3a411b957c48aba66300b919e8a8c13e71dc4c77f4d1",
+      "http_statuses": [
+        500
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "original",
+      "case": "goal_only",
+      "fixture": 2,
+      "tool_dispatched": false,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "first_request_masked_sha256": "2da2c684023a0ac6ec62289f34dcceac2dda7cdad633017ab18511a1b063e6cf",
+      "http_statuses": [
+        500
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "arm": "receipt",
+      "case": "goal_only",
+      "fixture": 2,
+      "tool_dispatched": false,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "answer": "",
+      "exit": 1,
+      "model_calls": 1,
+      "first_request_masked_sha256": "2da2c684023a0ac6ec62289f34dcceac2dda7cdad633017ab18511a1b063e6cf",
+      "http_statuses": [
+        200
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "arm": "receipt",
+      "case": "goal_only",
+      "fixture": 2,
+      "tool_dispatched": false,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "我需要找到inbox里唯一的.txt文件中ANSWER的值。首先，我需要列出inbox目录的内容，然后找到其中的.txt文件，再读取这些文件的内容，查找ANSWER的值。",
+      "exit": 0,
+      "model_calls": 1
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "arm": "original",
+      "case": "goal_only",
+      "fixture": 2,
+      "tool_dispatched": true,
+      "passed": false,
+      "exact_answer": false,
+      "directory": {
+        "listed": false,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      },
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \".txt\"}}",
+      "exit": 0,
+      "model_calls": 3
+    }
+  ],
+  "scope": "Each of four directory tasks ran with both system prompts on both E88 deployments. One read-only fixture per case and seed, a fresh agent and inference process per attempt. Balanced within-model prompt order. First HTTP requests are identical within each pair after masking system content.",
+  "limits": [
+    "Two fixtures per user prompt. The strict directory score requires actual dispatch, listing before any read, a subsequent successful target read, and an exact answer after receipt. Counts describe these tasks only."
+  ]
+}

@@ -13,9 +13,13 @@
 
 ## 目标与阶段
 
+权重加载方式由宿主在打开引擎时选择。默认 `auto` 沿用固定版本 libllama 的设备判断。`mmap` 请求文件映射，`none` 请求普通读取。已打开的模型保持原方式直到关闭。C 调用方使用 `cxf_llama_default_params()` 初始化参数，随本次追加的 `load_mode` 字段重编使用该结构的调用方。
+
 v1 把已验证的机制变成 cxf 可调用的可选 C 后端：一个引擎实例持有模型和统一 KV 池，
 session 使用有世代的句柄；调用者给出追加或明确的替换边界，引擎不再扫描全文猜前缀。
 支持预算内分块预填充、同模型公共前缀分支、回退与单步 greedy 采样。
+
+单步 greedy 的私有观测入口可分别计量读取 logits 和原有整词表扫描。公开 C API 仍使用相同的选择逻辑。逐 token 采样、CPU 时间及核对口径见 [E81 归因](design/distributed-control-v1.md#e81-逐-token-归因)。
 
 本轮交付 `include/cxf/llama.h` / `src/llama.c`、真实模型验收程序与复现入口。
 可由 `CapImpl.ctx` 绑定一个 session；验收须覆盖 cxf 的真实 WorkItem 调用。
@@ -24,6 +28,17 @@ session 使用有世代的句柄；调用者给出追加或明确的替换边界
 后续把这个后端接到完整聊天／工具模板时，必须另行验证标准 tool messages 的模板渲染、
 生成结束标记和 token 边界。**不把旧 transcript blob 的字节追加直接冒充模型 token 追加**，
 不以重新全文分词并扫描的方式声称完成显式边界适配。已有 HTTP 协议层继续承担其原有职责。
+
+## Mac Metal 权重验收
+
+在 M5、16 GiB 统一内存上，E84 的单文件 Qwen3-0.6B Q8_0 含 310 个 GGUF 权重张量。逐一核对张量地址所在 VM 区间的文件设备号、inode 和字节偏移。311 个后端引用中，输入嵌入和输出投影都引用 `token_embd.weight`。默认和显式 mmap 下，两者使用同一地址，604.15 MiB 权重均可对应到原文件。普通读取下，两者使用独立地址，多出的张量区间为 157.65 MiB。llama.cpp 的 Metal 映射缓冲使用共享存储包装宿主地址。[原始九次记录](evidence/mac-weight-backing-20261126.json)及[固定版本 Metal 实现](https://github.com/ggml-org/llama.cpp/blob/f1e44dcc11d8802d107bd7331a3d3fd3e6f57b93/ggml/src/ggml-metal/ggml-metal-device.m#L2196)
+
+各模式独立进程预热一次，再轮换顺序各跑三次，记录八个 greedy token。RSS 和 macOS 的 physical footprint 在生成后、读取诊断元数据前单独取样。文件映射可能被回收，后端地址核对也看不到驱动内部私有副本或加载峰值。最初在无 Metal 设备队列的沙盒中启动失败，正式数据均来自可用的本机 Metal 设备。Windows 独显及 NInfer 需要各自在其设备上验收。
+
+```sh
+python3 tests/bench_mac_weight_backing.py --sdk "$CXF_LLAMA_SDK" \
+  --runtime "$CXF_LLAMA_RUNTIME" --model "$CXF_LLAMA_MODEL" --out /tmp/cxf-weight-backing-new.json
+```
 
 ## 状态归属与存储
 
@@ -49,6 +64,7 @@ session 共享 token 块不共享回收责任；引擎在编辑／关闭 session
 句柄包含引擎身份和 session 世代。不同引擎的句柄不能互用。
 所有编辑及 prefill／采样都带 expected revision：过期视图拒绝，不静默写到新版本。
 一个引擎不允许多线程并发调用；宿主必须在一次 llama 调用完成后再修改同一实例。
+`cxf_llama_set_threads` 是任务间运行时控制：在 owner 串行边界调用上游 `llama_set_n_threads`，同时调整生成与 batch 线程数；只接受正整数，不重建模型、context、KV 或 batch。
 
 ## 两个边界与明确变更
 
@@ -59,6 +75,7 @@ session 共享 token 块不共享回收责任；引擎在编辑／关闭 session
 - 内存分配、token ID、容量和 revision 校验在触碰 KV 之前完成。
 - v1 只接收 token；分词函数是无持久副本的辅助接口。文本块尚未稳定或 BPE 尾部可变时，
   上游不得把它当 committed；聊天模板改变也必须声明正确的替换边界。
+- 本地草稿宿主使用 `cxf_llama_tokenize_ex` 分开控制是否添加模型默认标记及是否解析正文中的标记字面量。旧 `cxf_llama_tokenize` 保留原参数和解析行为。
 - 不接受 encoder-decoder、recurrent、hybrid、diffusion 模型；这些架构的状态语义另立验收。
 
 ## KV 分支与预算

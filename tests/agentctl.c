@@ -25,25 +25,36 @@
 #else
 #define _POSIX_C_SOURCE 200809L
 #endif
+#include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <netdb.h>
+#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <sys/un.h>
 #include <time.h>     /* clock_gettime：分段耗时 */
 #include <unistd.h>   /* getpid / isatty */
 
 #include "cxf/world.h"
+#include "cxf/runtime.h"
+#include "cxf/catalog.h"
+#include "cxf/process.h"
 
 #include "agent.h"
 #include "agent_basic.h"
+#include "agent_segment.h"
 #include "agent_action.h"
 #include "agent_caps.h"
 #include "agent_caps.gen.h"
 #include "agent_fs.h"
 #include "agent_fs.gen.h"
 #include "agent_llm.h"
+#include "../third_party/yyjson/yyjson.h"
 #ifdef CXF_NATIVE_LLAMA
 #include "agent_native.h"
 #include "agent_tool_prepare.h"
@@ -57,6 +68,8 @@ static AgentNative *g_native;
 static const char *g_native_model, *g_native_backend;
 static uint32_t g_native_context = 4096, g_native_max = 512, g_native_batch = 512;
 static int32_t g_native_gpu = 99, g_native_threads = 4;
+static cxf_llama_load_mode g_native_load_mode;
+static const char *const native_load_names[] = {"auto", "mmap", "none"};
 static void ctl_native_close(void) {
     if (g_native || g_tool_prepare) {
         AgentNativeStats s; if(g_tool_prepare) agent_tool_prepare_stats(g_tool_prepare, &s); else agent_native_stats(g_native, &s);
@@ -91,14 +104,192 @@ static AgentPolicy g_policy;
 static uint32_t g_model_scope = AGENT_SCOPE_UNKNOWN, g_net_scope = AGENT_SCOPE_UNKNOWN;
 static AgentLlmCfg g_llm;
 static AgentLlmCfg g_local;
+static AgentToolNames g_tool_names;
 static const char *g_local_path;
+static const char *g_read_worker_socket;
+static bool g_node_tools;
 static bool g_local_enabled;
 static uint32_t g_local_calls;
 static char        g_config_path[CTL_CFG_PATH_CAP] = "agentctl.json";
 static bool        g_config_explicit;
 static bool        g_config_loaded;
+static CxfRuntimeRegistry g_runtimes;
+static AgentLlmCfg g_runtime_base;
+static uint32_t g_runtime_profile_count;
+static CtlRuntimeFileConfig g_runtime_profiles[CTL_CFG_RUNTIMES_CAP];
+static CxfModelCatalog g_models;
+static void die(const char *msg);
+static char g_model_dirs[CXF_MODEL_DIRS_CAP][CXF_MODEL_PATH_CAP];
+static uint32_t g_model_dir_count;
+typedef struct CtlOwnedRuntime {
+    char name[CXF_RUNTIME_NAME_CAP];
+    CxfChildProcess process;
+    bool used;
+} CtlOwnedRuntime;
+static CtlOwnedRuntime g_owned[CXF_RUNTIME_REGISTRY_CAP];
+static uint32_t g_process_serial;
+static CtlOwnedRuntime *ctl_owned_find(const char *name) {
+    for (uint32_t i = 0; i < CXF_RUNTIME_REGISTRY_CAP; ++i)
+        if (g_owned[i].used && !strcmp(g_owned[i].name, name)) return &g_owned[i];
+    return NULL;
+}
+static void ctl_owned_cleanup(void) {
+    for (uint32_t i = 0; i < CXF_RUNTIME_REGISTRY_CAP; ++i) {
+        CtlOwnedRuntime *owned = &g_owned[i];
+        if (!owned->used || !owned->process.owned) continue;
+        if (cxf_process_stop(&owned->process, 2000u) != CXF_OK)
+            fprintf(stderr, "agentctl: 回收 runtime '%s' (pid %ld) 失败\n",
+                    owned->name, (long)owned->process.pid);
+    }
+}
+static void ctl_model_dirs_init(void) {
+    const char *source = getenv("CXF_MODEL_DIRS");
+    if (!source || !*source) source = "local-model/models";
+    while (*source) {
+        const char *colon = strchr(source, ':');
+        size_t n = colon ? (size_t)(colon - source) : strlen(source);
+        if (g_model_dir_count == CXF_MODEL_DIRS_CAP || !n || n >= CXF_MODEL_PATH_CAP)
+            die("CXF_MODEL_DIRS requires 1..4 nonempty paths below 1024 bytes");
+        memcpy(g_model_dirs[g_model_dir_count++], source, n);
+        g_model_dirs[g_model_dir_count - 1u][n] = '\0';
+        source = colon ? colon + 1 : source + n;
+        if (!colon) break;
+    }
+}
+static bool ctl_models_refresh(void) {
+    cxf_result rc = cxf_model_catalog_scan(&g_models, g_model_dirs, g_model_dir_count);
+    if (rc != CXF_OK) fprintf(stderr, "agentctl: 模型目录扫描失败：%s\n", cxf_result_str(rc));
+    return rc == CXF_OK;
+}
+static void ctl_repl_models(void) {
+    if (!ctl_models_refresh()) return;
+    printf("[models] directories %u scanned, %u failed\n",
+           g_models.directories_scanned, g_models.directories_failed);
+    for (uint32_t i = 0; i < g_model_dir_count; ++i)
+        printf("[models] dir %s\n", g_model_dirs[i]);
+    for (uint32_t i = 0; i < g_models.count; ++i) {
+        const CxfModelEntry *m = &g_models.entries[i];
+        printf("[models] %-32s %12llu B  %s%s\n", m->id,
+               (unsigned long long)m->bytes, m->path,
+               m->duplicate ? "  DUPLICATE (disabled)" : "");
+    }
+    if (!g_models.count) puts("[models] no direct regular .gguf files found");
+    puts("[models] /runtime use MODEL_ID = Native；/runtime start MODEL_ID = own HTTP 服务");
+    puts("[models] duplicate IDs require an explicit named profile");
+    puts("[models] end");
+}
+static void ctl_repl_engines(void) {
+#ifdef CXF_NATIVE_LLAMA
+    const char *backend = g_native_backend;
+    if (!backend || !*backend) backend = getenv("CXF_LLAMA_RUNTIME");
+    printf("[engines] llama.cpp native | direct_kv incremental_prefill | backend %s\n",
+           backend && *backend ? backend : "process-linked");
+#else
+    puts("[engines] llama.cpp native | unavailable in this build");
+#endif
+    uint32_t http = 0, service = 0;
+    for (uint32_t i = 0; i < g_runtimes.count; ++i) {
+        if (g_runtimes.entries[i].kind == CXF_RUNTIME_KIND_HTTP) http++;
+        if (g_runtimes.entries[i].kind == CXF_RUNTIME_KIND_SERVICE) service++;
+    }
+    printf("[engines] OpenAI-compatible HTTP fallback | %u configured\n", http);
+    printf("[engines] managed llama-server fallback | %u registered\n", service);
+    puts("[engines] dedicated composite adapters: none registered");
+    puts("[engines] end");
+}
+
+static const CtlRuntimeFileConfig *ctl_runtime_profile(const char *name) {
+    for (uint32_t i = 0; i < g_runtime_profile_count; ++i)
+        if (!strcmp(g_runtime_profiles[i].name, name)) return &g_runtime_profiles[i];
+    return NULL;
+}
+static bool ctl_runtime_register_current(void) {
+    CxfRuntimeDescriptor d;
+    const char *name;
+    g_runtime_base = g_llm;
+    memset(&d, 0, sizeof(d));
+#ifdef CXF_NATIVE_LLAMA
+    if (g_native_model) {
+        name = "native";
+        d.kind = CXF_RUNTIME_KIND_NATIVE;
+        d.capabilities = CXF_RUNTIME_CAP_TOOLS | CXF_RUNTIME_CAP_DIRECT_KV |
+                         CXF_RUNTIME_CAP_INC_PREFILL;
+        snprintf(d.model, sizeof(d.model), "native-qwen3");
+        if (strlen(g_native_model) >= sizeof(d.target)) return false;
+        memcpy(d.target, g_native_model, strlen(g_native_model) + 1u);
+    } else
+#endif
+    {
+        name = "http";
+        d.kind = CXF_RUNTIME_KIND_HTTP;
+        d.capabilities = CXF_RUNTIME_CAP_TOOLS | CXF_RUNTIME_CAP_FALLBACK_HTTP;
+        if (strlen(g_llm.model) >= sizeof(d.model)) return false;
+        memcpy(d.model, g_llm.model, strlen(g_llm.model) + 1u);
+        if (snprintf(d.target, sizeof(d.target), "http://%s:%u%s", g_llm.host,
+                     (unsigned)g_llm.port, g_llm.path) >= (int)sizeof(d.target)) return false;
+    }
+    memcpy(d.name, name, strlen(name) + 1u);
+    d.state = CXF_RUNTIME_READY;
+    d.ownership = CXF_RUNTIME_ATTACHED;
+    d.config_revision = 1;
+    cxf_runtime_registry_init(&g_runtimes);
+    if (cxf_runtime_register(&g_runtimes, &d) != CXF_OK ||
+        cxf_runtime_select(&g_runtimes, name) != CXF_OK) return false;
+    for (uint32_t i = 0; i < g_runtime_profile_count; ++i) {
+        const CtlRuntimeFileConfig *p = &g_runtime_profiles[i];
+        memset(&d, 0, sizeof(d));
+        if (!p->name[0] || (strcmp(p->type, "http") && strcmp(p->type, "native"))) return false;
+        d.state = CXF_RUNTIME_READY;
+        d.ownership = CXF_RUNTIME_ATTACHED;
+        d.config_revision = 1;
+        if (snprintf(d.name, sizeof(d.name), "%s", p->name) >= (int)sizeof(d.name)) return false;
+        if (!strcmp(p->type, "http")) {
+            AgentLlmCfg endpoint;
+            if (!p->url[0] || !p->model[0] ||
+                (p->timeout_ms && (p->timeout_ms < 1000u || p->timeout_ms > 600000u))) return false;
+            d.kind = CXF_RUNTIME_KIND_HTTP;
+            d.capabilities = CXF_RUNTIME_CAP_TOOLS | CXF_RUNTIME_CAP_FALLBACK_HTTP;
+            memset(&endpoint, 0, sizeof(endpoint));
+            if (snprintf(d.model, sizeof(d.model), "%s", p->model) >= (int)sizeof(d.model) ||
+                agent_llm_cfg_set_url(&endpoint, p->url) != CXF_OK ||
+                snprintf(d.target, sizeof(d.target), "http://%s:%u%s", endpoint.host,
+                         (unsigned)endpoint.port, endpoint.path) >= (int)sizeof(d.target)) return false;
+        } else {
+#ifndef CXF_NATIVE_LLAMA
+            return false;
+#else
+            if (!p->model_path[0] || strlen(p->model_path) >= sizeof(d.target)) return false;
+            d.kind = CXF_RUNTIME_KIND_NATIVE;
+            d.state = CXF_RUNTIME_STOPPED;
+            d.capabilities = CXF_RUNTIME_CAP_TOOLS | CXF_RUNTIME_CAP_DIRECT_KV |
+                             CXF_RUNTIME_CAP_INC_PREFILL;
+            snprintf(d.model, sizeof(d.model), "native-qwen3");
+            memcpy(d.target, p->model_path, strlen(p->model_path) + 1u);
+#endif
+        }
+        if (cxf_runtime_register(&g_runtimes, &d) != CXF_OK) return false;
+    }
+    return true;
+}
 /* Check tool results before the executor can append them to its transcript. */
 static FILE *g_trace;
+static bool g_segments,g_segment_dispatching;
+static AgentSegment g_segment;
+static CapImpl g_segment_impl;
+static uint64_t g_segment_epoch;
+#ifdef CXF_SEGMENT_TEST
+static bool g_segment_receipt_dropped;
+static bool ctl_drop_receipt(void) {
+    if(g_segment_receipt_dropped||!getenv("CXF_SEGMENT_DROP_RECEIPT_ONCE"))return false;
+    g_segment_receipt_dropped=true;
+    if(g_trace)fputs("[fault] receipt_delivery_lost_after_effect\n",g_trace);
+    return true;
+}
+#endif
+static bool ctl_task_only(void);
+static bool ctl_read_tool(const char *name) {
+    return !strcmp(name,"fs.read")||!strcmp(name,"fs.list")||!strcmp(name,"fs.grep")||!strcmp(name,"fs.diff");
+}
 static uint64_t ctl_observe_ns(void) {
     struct timespec t;
     return clock_gettime(CLOCK_MONOTONIC,&t)==0 ? (uint64_t)t.tv_sec*1000000000u+(uint64_t)t.tv_nsec : 0;
@@ -109,6 +300,37 @@ static void ctl_timing(const char *kind,const char *name,uint64_t a,uint64_t b,u
     fprintf(g_trace,"[timing] {\"kind\":\"%s\",\"name\":\"%s\",\"valid\":%s,\"before_ns\":%llu,\"exec_ns\":%llu,\"after_ns\":%llu,\"total_ns\":%llu,\"rc\":%d}\n",
         kind,name,valid?"true":"false",(unsigned long long)(valid?b-a:0),(unsigned long long)(valid?c-b:0),(unsigned long long)(valid?d-c:0),(unsigned long long)(valid?d-a:0),rc);
 }
+#include "agent_window_history.h"
+#include "agent_ownership.h"
+
+/* A user-directed write reserves its path before a potentially irreversible commit.
+ * This also protects a retained file nested below a managed temporary directory. */
+static const char *ownership_write_root;
+static const struct stat ownership_path_only = {0};
+static bool ownership_reserve_write(const char *name, const char *args, uint32_t n, char path[PATH_MAX]) {
+    path[0] = 0;
+    if (ownership_fd() < 0 || !window_write(name) || !ownership_write_root) return true;
+    const char *nl = memchr(args, '\n', n);
+    if (!nl) return true;
+    AgentPolicyPath at;
+    if (agent_policy_parent(&g_policy, ownership_write_root, args, (uint32_t)(nl-args), &at) != CXF_OK)
+        return true; /* Preserve the tool's normal invalid-path receipt. */
+    char parent[PATH_MAX];
+    bool ok = false;
+#ifdef __APPLE__
+    ok = fcntl(at.parent, F_GETPATH, parent) == 0;
+#elif defined(__linux__)
+    char link[64];
+    snprintf(link, sizeof link, "/proc/self/fd/%d", at.parent);
+    ssize_t size = readlink(link, parent, sizeof parent-1);
+    if (size >= 0 && size < (ssize_t)sizeof parent-1) { parent[size]=0; ok=true; }
+#endif
+    close(at.parent);
+    if (!ok) return false;
+    int len = snprintf(path, PATH_MAX, "%s/%s", parent, at.leaf);
+    return len > 0 && len < PATH_MAX && ownership_record("reserve", path, &ownership_path_only);
+}
+
 typedef struct CtlGuard { CapImpl original, exposed; const char *name; } CtlGuard;
 static CtlGuard g_guards[12];
 static uint32_t g_guards_count;
@@ -116,10 +338,25 @@ static cxf_result ctl_guard_exec(const void *ctx,const char *args,uint32_t n,cha
     const CtlGuard *g=ctx;
     uint64_t a=g_trace?ctl_observe_ns():0,b,c;
     *written=0;
+    if(g_segments&&!g_segment_dispatching&&!ctl_read_tool(g->original.capability))return CXF_ERR_DEP;
     if(!agent_policy_text(&g_policy,args,n)) {
         b=g_trace?ctl_observe_ns():0;ctl_timing("tool",g->name,a,b,b,b,CXF_ERR_RANGE);return CXF_ERR_RANGE;
     }
+    bool writing = window_history.enabled && window_write(g->original.capability);
+    if (window_history.enabled && (window_history.full || window_history.uncertain))
+        return CXF_ERR_DEP;
+    WindowWrite *slot = writing ? window_write_slot(g->original.capability,args,n) : NULL;
+    if (writing && (!slot || n > sizeof slot->args)) {
+        window_history.full=true;
+        return CXF_ERR_RANGE;
+    }
+    if (slot && slot->tool) {
+        fputs("[task] skipped already committed write; check its earlier receipt\n",stderr);
+        return CXF_ERR_DEP;
+    }
     b=g_trace?ctl_observe_ns():0;
+    char delivery[PATH_MAX];
+    if (!ownership_reserve_write(g->original.capability,args,n,delivery)) return CXF_ERR_IO;
     cxf_result rc=g->original.exec(g->original.ctx,args,n,out,cap,written);
     c=g_trace?ctl_observe_ns():0;
     uint32_t visible=*written<cap?*written:cap;
@@ -128,7 +365,72 @@ static cxf_result ctl_guard_exec(const void *ctx,const char *args,uint32_t n,cha
         fputs("[policy] blocked tool result; content withheld\n",stderr);
         rc=CXF_ERR_RANGE;
     }
+    if(g_trace&&rc==CXF_OK&&!strcmp(g->original.capability,"test.run")) {
+        char head[192];uint32_t h=0;while(h<visible&&h+1<sizeof head&&out[h]!='\n'){head[h]=out[h];h++;}head[h]=0;
+        int code=-1,sig=-1;unsigned timeout=1,io=1;
+        if(sscanf(head,"#test exit=%d signal=%d timeout=%u io_error=%u",&code,&sig,&timeout,&io)==4)
+            fprintf(g_trace,"[test-status] {\"exit\":%d,\"signal\":%d,\"timeout\":%u,\"io_error\":%u}\n",code,sig,timeout,io);
+    }
+    AgentConvoView result={.text=out,.text_len=visible};
+    bool committed = (slot || delivery[0]) && rc == CXF_OK && window_committed(&result);
+    if (delivery[0] && committed)
+        (void)ownership_record("keep", delivery, &ownership_path_only);
+    if (slot && committed) {
+        window_history.write_count++;
+        slot->tool=g->original.capability;
+        slot->len=n;
+        memcpy(slot->args,args,n);
+    }
+    if (writing && rc==CXF_ERR_IO) window_history.uncertain=true;
+    if (writing && rc==CXF_ERR_RANGE && !*written && visible) window_history.uncertain=true;
     ctl_timing("tool",g->name,a,b,c,g_trace?ctl_observe_ns():0,rc);
+#ifdef CXF_SEGMENT_TEST
+    if(!g_segments&&!strcmp(g->original.capability,"fs.append")&&rc==CXF_OK&&ctl_drop_receipt()){*written=0;return CXF_ERR_IO;}
+#endif
+    return rc;
+}
+static CtlGuard *ctl_segment_tool(const char *tool) {
+    const char *internal = agent_llm_tool_internal(&g_tool_names, tool, (uint32_t)strlen(tool));
+    if (internal) tool = internal;
+    if(strncmp(tool,"fs.",3)&&strcmp(tool,"test.run"))return NULL;
+    for(uint32_t i=0;i<g_guards_count;i++)if(!strcmp(g_guards[i].original.capability,tool))return &g_guards[i];
+    return NULL;
+}
+static bool ctl_segment_allow(void *ctx,const char *tool,const char *args,uint32_t len) {
+    (void)ctx;return !ctl_task_only()&&ctl_segment_tool(tool)&&agent_policy_text(&g_policy,args,len);
+}
+static SegmentState ctl_segment_dispatch(void *ctx,const char *tool,const char *args,uint32_t len,
+                                         char *out,uint32_t cap,uint32_t *n,cxf_result *rc) {
+    (void)ctx;CtlGuard *g=ctl_segment_tool(tool);*n=0;
+    if(!g){*rc=CXF_ERR_DEP;return SEG_FAILED;}
+    tool=g->original.capability;
+    g_segment_dispatching=true;*rc=ctl_guard_exec(g,args,len,out,cap,n);g_segment_dispatching=false;
+    if(*rc!=CXF_OK)return ctl_read_tool(tool)?SEG_FAILED:SEG_UNKNOWN;
+    if(!strcmp(tool,"test.run")) {
+        char head[192];uint32_t h=0;while(h<*n&&h+1<sizeof head&&out[h]!='\n'){head[h]=out[h];h++;}head[h]=0;
+        int code=-1,sig=-1;unsigned timeout=1,io=1;
+        /* Only the trusted adapter header, never a PASS string in stdout. */
+        return sscanf(head,"#test exit=%d signal=%d timeout=%u io_error=%u",&code,&sig,&timeout,&io)==4&&code==0&&sig==0&&!timeout&&!io?SEG_COMMITTED:SEG_FAILED;
+    }
+    if(!strcmp(tool,"fs.edit")||!strcmp(tool,"fs.replace_line"))
+        return !strncmp(out,"#edit status=applied ",21)||!strncmp(out,"#edit status=same ",18)?SEG_COMMITTED:SEG_FAILED;
+    if((!strcmp(tool,"fs.write_new")&&*n>=7&&!memcmp(out,"exists ",7))||
+       (!strcmp(tool,"fs.append")&&*n>=6&&!memcmp(out,"absent",6)))return SEG_FAILED;
+    return SEG_COMMITTED;
+}
+static cxf_result ctl_segment_exec(const void *ctx,const char *args,uint32_t len,char *out,uint32_t cap,uint32_t *n) {
+    uint64_t a=g_trace?ctl_observe_ns():0;
+    if(!agent_policy_text(&g_policy,args,len))return CXF_ERR_RANGE;
+    uint32_t before=g_segment.count;
+    cxf_result rc=agent_segment_exec(ctx,args,len,out,cap,n);
+    if(g_trace)for(uint32_t i=before;i<g_segment.count;i++){
+        const SegmentEvent *e=&g_segment.events[i];
+        fprintf(g_trace,"[segment-event] {\"operation\":%u,\"revision\":%u,\"tool\":\"%s\",\"state\":%u,\"rc\":%d,\"bytes\":%u}\n",e->operation,e->revision,e->tool,e->state,e->rc,e->bytes);
+    }
+    uint64_t b=g_trace?ctl_observe_ns():0;ctl_timing("segment","task.segment",a,a,b,b,rc);
+#ifdef CXF_SEGMENT_TEST
+    if(g_segment.committed&&rc==CXF_OK&&ctl_drop_receipt()){*n=0;return CXF_ERR_IO;}
+#endif
     return rc;
 }
 static bool ctl_task_only(void) { return g_llm.scope != AGENT_SCOPE_LOCAL && g_policy.cloud_egress != AGENT_EGRESS_WORKSPACE; }
@@ -235,6 +537,10 @@ static uint32_t    g_tools_len;
 static const CapDef *g_public_tools[CAP_MAX];
 static uint32_t g_public_tool_count;
 
+static uint32_t ctl_public_tool_count(void) {
+    return ctl_task_only() ? 0u : g_public_tool_count;
+}
+
 static char        g_trace_path[1024];
 static uint32_t    g_calls;
 static uint32_t    g_total_ticks;
@@ -290,6 +596,112 @@ typedef struct CtlContext {
 } CtlContext;
 
 static CtlContext g_context;
+static unsigned char g_worker_job[16];
+static uint32_t g_worker_op;
+static bool g_worker_unknown;
+static bool g_final_deferred;
+
+static bool ctl_worker_transfer(int fd, void *data, size_t len, bool write_data) {
+    unsigned char *p = data;
+    while (len) {
+        const ssize_t n = write_data ? send(fd, p, len,
+#ifdef MSG_NOSIGNAL
+                                            MSG_NOSIGNAL
+#else
+                                            0
+#endif
+                                           ) : recv(fd, p, len, 0);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) return false;
+        p += n;
+        len -= (size_t)n;
+    }
+    return true;
+}
+
+static bool ctl_worker_init(void) {
+    struct sockaddr_un address;
+    char parent[sizeof(address.sun_path)];
+    struct stat info;
+    size_t len = strlen(g_read_worker_socket);
+    if (len >= sizeof(parent) || len < 2u || g_read_worker_socket[0] != '/') return false;
+    memcpy(parent, g_read_worker_socket, len + 1u);
+    char *slash = strrchr(parent, '/');
+    if (slash == parent || !slash[1]) return false;
+    *slash = '\0';
+    if (stat(parent, &info) != 0 || !S_ISDIR(info.st_mode) || info.st_uid != geteuid() ||
+        (info.st_mode & 077) != 0) return false;
+    FILE *random = fopen("/dev/urandom", "rb");
+    if (!random) return false;
+    bool ok = fread(g_worker_job, 1, sizeof(g_worker_job), random) == sizeof(g_worker_job);
+    fclose(random);
+    return ok;
+}
+
+static cxf_result ctl_worker_read(const void *ctx, const char *args, uint32_t len,
+                                  char *out, uint32_t cap, uint32_t *written) {
+    struct sockaddr_un address = {0};
+    struct timeval timeout = {g_node_tools ? 180 : 20, 0};
+    unsigned char frame[26 + 1 + 1024], reply[3];
+    struct stat info;
+    cxf_result result = CXF_ERR_DEP;
+    const char *tag = g_node_tools ? (const char *)ctx : "";
+    const char *prefix = !strcmp(tag,"L") ? "#list " : !strcmp(tag,"A") ? "#local " : "#file ";
+    size_t prefix_len = strlen(prefix);
+    *written = 0;
+    if (g_worker_unknown || g_final_deferred) return result;
+    if (!len || len > 1024u || memchr(args, 0, len) || !g_context.task || g_worker_op == UINT32_MAX)
+        return CXF_ERR_RANGE;
+    uint32_t task = htonl(g_context.task), op = htonl(++g_worker_op);
+    uint16_t size = htons((uint16_t)(len + strlen(tag)));
+    memcpy(frame, g_worker_job, 16);
+    memcpy(frame + 16, &task, 4);
+    memcpy(frame + 20, &op, 4);
+    memcpy(frame + 24, &size, 2);
+    memcpy(frame + 26, tag, strlen(tag));
+    memcpy(frame + 26 + strlen(tag), args, len);
+    address.sun_family = AF_UNIX;
+    memcpy(address.sun_path, g_read_worker_socket, strlen(g_read_worker_socket) + 1u);
+    int fd = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (fd >= 0) {
+        bool ready = fcntl(fd, F_SETFD, FD_CLOEXEC) == 0 &&
+            setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) == 0 &&
+            setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == 0;
+#ifdef SO_NOSIGPIPE
+        int no_signal = 1;
+        ready = ready && setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &no_signal, sizeof(no_signal)) == 0;
+#endif
+        if (ready && lstat(address.sun_path, &info) == 0 && S_ISSOCK(info.st_mode) &&
+            info.st_uid == geteuid() && (info.st_mode & 077) == 0 &&
+            connect(fd, (struct sockaddr *)&address, sizeof(address)) == 0 &&
+            ctl_worker_transfer(fd, frame, 26u + strlen(tag) + len, true) &&
+            ctl_worker_transfer(fd, reply, sizeof(reply), false)) {
+            memcpy(&size, reply + 1, 2);
+            size = ntohs(size);
+            if (reply[0] == 'F' && !size) result = CXF_ERR_IO;
+            if (reply[0] == 'P' && !size && !strcmp(tag,"A")) {
+                g_final_deferred = true;
+                result = CXF_OK;
+            }
+            if (reply[0] == 'O' && size >= prefix_len && size <= cap && size <= BASIC_OUT_HINT &&
+                ctl_worker_transfer(fd, out, size, false) && !memcmp(out, prefix, prefix_len) &&
+                !memchr(out, 0, size)) {
+                *written = size;
+                result = CXF_OK;
+            }
+        }
+        close(fd);
+    }
+    if (g_final_deferred) {
+        fputs("[worker] analysis committed; final reply deferred before dispatch\n",stderr);
+    } else if (result == CXF_ERR_DEP) {
+        g_worker_unknown = true;
+        fputs("[worker] result unknown, task stopped; job=", stderr);
+        for (size_t i = 0; i < sizeof(g_worker_job); i++) fprintf(stderr, "%02x", (unsigned)g_worker_job[i]);
+        fprintf(stderr, " task=%u op=%u\n", g_context.task, g_worker_op);
+    }
+    return result;
+}
 
 static void ctl_context_begin(void) {
     uint32_t task = g_context.task + 1u;
@@ -297,6 +709,9 @@ static void ctl_context_begin(void) {
     memset(&g_context, 0, sizeof(g_context));
     g_context.valid = true;
     g_context.task = task;
+    g_worker_op = 0u;
+    g_worker_unknown = false;
+    g_final_deferred = false;
     (void)snprintf(g_context.host, sizeof(g_context.host), "%s", g_llm.host);
     (void)snprintf(g_context.path, sizeof(g_context.path), "%s", g_llm.path);
     (void)snprintf(g_context.model, sizeof(g_context.model), "%s", g_llm.model);
@@ -376,6 +791,28 @@ static cxf_result ctl_register_impl(const char *name,const CapImpl *impl) {
     return cxf_service_register(&g_world,name,1,&g->exposed);
 }
 
+/* Providers have already resolved their wire names. Check the whole batch
+ * against the declarations before handing any action to the dispatcher. */
+static cxf_result ctl_check_model_actions(const char *actions, uint32_t len) {
+    const uint32_t count = ctl_public_tool_count();
+    for (uint32_t off = 0; off < len;) {
+        AgentAct action;
+        if (!agent_act_decode(actions + off, len - off, &action)) return CXF_ERR_FORMAT;
+        off += agent_act_bytes(&action);
+        if (g_node_tools && agent_act_bytes(&action) != len) return CXF_ERR_RANGE;
+        if (action.kind != AGENT_ACT_CALL) continue;
+
+        uint32_t i = 0;
+        for (; i < count; i++) {
+            const char *name = g_public_tools[i]->name;
+            if (strlen(name) == action.cap_len && memcmp(name, action.cap, action.cap_len) == 0)
+                break;
+        }
+        if (i == count) return CXF_ERR_RANGE;
+    }
+    return CXF_OK;
+}
+
 static cxf_result ctl_step_exec(const void *ctx, const char *args, uint32_t args_len,
                                 char *out, uint32_t out_cap, uint32_t *out_len) {
     static char raw[AGENT_LLM_RAW_CAP];   /* 响应原始字节；static 理由同配置 */
@@ -383,6 +820,16 @@ static cxf_result ctl_step_exec(const void *ctx, const char *args, uint32_t args
     uint32_t alen = 0;
     cxf_result rc;
 
+    if (g_final_deferred) {
+        /* Mac has committed the analysis. The host owns the final answer now. */
+        uint32_t need = agent_act_encode(AGENT_ACT_DONE, NULL, 0, NULL, 0, out, out_cap);
+        *out_len = need <= out_cap ? need : 0;
+        return need <= out_cap ? CXF_OK : CXF_ERR_FULL;
+    }
+    if (g_worker_unknown || (window_history.enabled && (window_history.full || window_history.uncertain))) {
+        *out_len = 0;
+        return CXF_ERR_DEP;
+    }
     g_calls++;
     *out_len=0; raw[0]=0;
     if (!agent_policy_egress(&g_policy,g_llm.scope,agent_llm_data_class(args,args_len),args,args_len)) {
@@ -425,25 +872,34 @@ static cxf_result ctl_step_exec(const void *ctx, const char *args, uint32_t args
 #endif
     rc = agent_llm_chat_action((AgentLlmCfg *)ctx, args, args_len,
                                raw, (uint32_t)sizeof(raw), act, (uint32_t)sizeof(act), &alen);
+    if (window_history.enabled && rc == CXF_ERR_FULL && g_llm.history_count) {
+        window_history.full = true;
+        rc = CXF_ERR_RANGE;  /* Growing the work item cannot grow the provider request. */
+    }
     uint64_t provider_end=g_trace?ctl_observe_ns():0;
     ctl_timing("provider","primary",provider_start,provider_start,provider_end,provider_end,rc);
     raw[sizeof raw-1]=0;
-    bool withheld = !agent_policy_text(&g_policy,raw,(uint32_t)strlen(raw));
-    if (rc==CXF_OK) {
-        if(!agent_policy_text(&g_policy,act,alen)) withheld=true;
-        if(ctl_task_only()) for(uint32_t off=0;off<alen;) {
-            AgentAct action;
-            if(!agent_act_decode(act+off,alen-off,&action)||action.kind==AGENT_ACT_CALL) { rc=CXF_ERR_RANGE;break; }
-            off+=agent_act_bytes(&action);
+    bool withheld = !agent_policy_text(&g_policy,raw,(uint32_t)strlen(raw)) ||
+                    (rc == CXF_OK && !agent_policy_text(&g_policy,act,alen));
+    bool rejected = false;
+    if (withheld) {
+        rc = CXF_ERR_RANGE;
+        alen = 0;
+    } else if (rc == CXF_OK) {
+        rc = ctl_check_model_actions(act, alen);
+        rejected = rc != CXF_OK;
+        if (rejected) {
+            alen = 0;
+            fputs(rc == CXF_ERR_RANGE ? "[tools] model batch rejected: tool outside published catalog\n"
+                                     : "[tools] model batch rejected: invalid action encoding\n", stderr);
         }
     }
-    if(withheld){rc=CXF_ERR_RANGE;alen=0;raw[0]=0;}
     ctl_context_record(g_calls, rc, args, args_len, act, alen);
 
     /* 失败时把正文头部留下来（见 g_raw_head 的注释）。成功则清空 ——
        不留上一次的残值，否则下一次失败会读到上一轮的正文。 */
     if (withheld) snprintf(g_raw_head,sizeof g_raw_head,"response withheld by data policy");
-    else if (rc != CXF_OK)
+    else if (rc != CXF_OK && !rejected)
         raw_body_head(raw, g_raw_head, sizeof(g_raw_head));
     else
         g_raw_head[0] = '\0';
@@ -492,9 +948,14 @@ static cxf_result ctl_register_tool(const char *key, const CapDef *def) {
 }
 
 static uint32_t ctl_render_tools(void) {
-    if (ctl_task_only()) { memcpy(g_tools,"[]",3); return 2; }
+    const uint32_t count = ctl_public_tool_count();
+    if (count == 0) {
+        memset(&g_tool_names, 0, sizeof g_tool_names);
+        g_llm.tool_names = &g_tool_names;
+        memcpy(g_tools,"[]",3); return 2;
+    }
     AgentToolSpec specs[CAP_MAX];
-    for (uint32_t i = 0; i < g_public_tool_count; i++) {
+    for (uint32_t i = 0; i < count; i++) {
         const CapDef *d = g_public_tools[i];
         AgentToolSpec s = { d->name, d->desc, d->in_schema, d->out_schema };
         uint32_t j = i;
@@ -503,7 +964,16 @@ static uint32_t ctl_render_tools(void) {
         }
         specs[j] = s;
     }
-    return agent_llm_render_tools(specs, g_public_tool_count, g_tools, sizeof g_tools);
+    if (agent_llm_tool_names_init(&g_tool_names, specs, count) != CXF_OK)
+        die("工具名称非法、重复、映射碰撞或超过容量");
+#ifdef CXF_NATIVE_LLAMA
+    if (g_native_model) {
+        g_llm.tool_names = NULL; /* Preserve Native template/token identity. */
+        return agent_llm_render_tools(specs, count, g_tools, sizeof g_tools);
+    }
+#endif
+    g_llm.tool_names = &g_tool_names;
+    return agent_llm_render_tools_named(specs, count, &g_tool_names, g_tools, sizeof g_tools);
 }
 
 /*
@@ -550,6 +1020,10 @@ typedef struct CtlRoots {
  */
 static void ctl_system(char *dst, size_t cap,
                        bool diff, bool create, bool write, bool append, bool net, bool test) {
+    if(g_segments) {
+        snprintf(dst,cap,"你是工作区代码助手。写入和test.run必须放在task.segment的steps里，原工具参数契约不变；读取可直接调用。新任务revision=1/from=0；随后revision递增、from用回执committed，只提交未完成后缀，禁止重放成功前缀。失败后先诊断再修订；unknown停止。不得虚报成功。保留args要求的末尾换行。");
+        return;
+    }
     static const char BASE[] =
         "你是工作区代码助手。";
     static const char F_DIFF[] =
@@ -663,6 +1137,7 @@ static bool ctl_config_apply(const CtlFileConfig *f, char *err, uint32_t err_cap
        !agent_policy_text(&updated,next.system,(uint32_t)strlen(next.system))) {
         snprintf(err,err_cap,"sensitive model metadata blocked");return false;
     }
+    if (window_history.enabled && strcmp(next.api_key,g_llm.api_key)) window_reset();
     g_policy=updated;g_llm = next;
 
     if (g_store != NULL) {
@@ -684,6 +1159,9 @@ static bool ctl_config_reload(bool initial, bool verbose) {
     CtlFileConfig f;
     char err[256];
     CtlConfigReadResult rc = ctl_config_read(g_config_path, &f, err, sizeof(err));
+    const CxfRuntimeDescriptor *active = cxf_runtime_active(&g_runtimes);
+    if (g_config_loaded && active && strcmp(active->name, "http"))
+        f.present &= ~(CTL_CFG_API_URL | CTL_CFG_API_MODEL | CTL_CFG_API_KEY | CTL_CFG_API_TIMEOUT);
 
     if (rc == CTL_CONFIG_NOT_FOUND) {
         if ((initial && !g_config_explicit) || (!initial && !g_config_loaded)) return true;
@@ -691,7 +1169,12 @@ static bool ctl_config_reload(bool initial, bool verbose) {
     } else if (rc == CTL_CONFIG_OK) {
         if (!ctl_config_apply(&f, err, sizeof(err))) rc = CTL_CONFIG_ERROR;
         else {
+            if (!g_config_loaded) {
+                g_runtime_profile_count = f.runtime_count;
+                memcpy(g_runtime_profiles, f.runtimes, sizeof(g_runtime_profiles));
+            }
             g_config_loaded = true;
+            if (active && !strcmp(active->name, "http")) g_runtime_base = g_llm;
             if (verbose)
                 printf("[config] 已加载 %s；model %s，key %s\n",
                        g_config_path, g_llm.model, g_llm.api_key[0] != '\0' ? "已设置" : "未设置");
@@ -788,6 +1271,20 @@ static const CapDef g_local_def = {
     "#local receipt followed by plain text; at most two local requests per task; validate any conclusions",
     {IFACENAME_TASK, NULL}, "llm.text"
 };
+static const CapDef node_list_def = {
+    "fs.list", "List the authorized Windows source directory", "node address: windows",
+    "#list windows and real filenames", {IFACENAME_TASK, NULL}, "fs.view"
+};
+static const CapDef node_read_def = {
+    "fs.read", "Read and seal a complete text file on Windows",
+    "windows/<filename seen in this task's directory receipt>",
+    "#file reference, byte count and SHA-256", {IFACENAME_TASK, NULL}, "fs.view"
+};
+static const CapDef node_analysis_def = {
+    "llm.local", "Deliver a confirmed file snapshot to the Mac and ask its local model to analyze it",
+    "mac/<filename from the current task's read receipt>",
+    "#local followed by the Mac model's analysis", {IFACENAME_TASK, NULL}, "llm.text"
+};
 static const CapImpl g_local_impl = {"llm.local", "local-text", CAP_TIER_LLM, 10,
     CAP_TRUST_IO, ctl_local_exec, &g_local, BASIC_OUT_HINT, NULL};
 
@@ -839,19 +1336,32 @@ static void ctl_setup(const CtlRoots *r,
 
     if (g_llm.system[0] == '\0' && ctl_task_only())
         snprintf(g_llm.system,sizeof g_llm.system,"Answer the supplied task as text. Workspace tools are disabled by deployment policy.");
+    if (!g_llm.system[0] && g_node_tools)
+        snprintf(g_llm.system, sizeof g_llm.system,
+                 "你是多节点文件助手。按用户目标选择节点和公开工具，每轮最多调用一个。"
+                 "文件名和执行结果以本任务的真实回执为准，使用用户的语言回答。");
+    if (g_llm.system[0] == '\0' && g_read_worker_socket)
+        snprintf(g_llm.system, sizeof g_llm.system, "Use fs.read to read files in the authorized remote workspace.");
     if (g_llm.system[0] == '\0')
         ctl_system(g_llm.system, sizeof g_llm.system,
                    want_diff, want_create, want_apply, want_append, want_net, r->test_command != NULL);
 
     g_fs = (FsCfg){ r->read, 0u, 0u, &g_policy };
     g_wfs = (FsRootCfg){ fsroot, &g_policy };
+    ownership_write_root = fsroot;
 
     g_grep_impl = fs_capimpl_grep;      /* 模板：契约已定，ctx 由部署填 */
     g_grep_impl.ctx = &g_fs;
     g_grep_impl.out_hint = FS_GREP_OUT_HINT;
     g_basic_fs = (BasicFsCfg){ r->read, &g_policy };
     g_read_impl = basic_impl_read; g_read_impl.ctx = &g_basic_fs;
+    if (g_read_worker_socket) g_read_impl.exec = ctl_worker_read;
     g_list_impl = basic_impl_list; g_list_impl.ctx = &g_basic_fs;
+    if (g_node_tools) {
+        g_read_impl.ctx = "R";
+        g_list_impl.exec = ctl_worker_read;
+        g_list_impl.ctx = "L";
+    }
 
     g_step_impl = (CapImpl){
         .capability = CAPNAME_STEP,
@@ -869,22 +1379,24 @@ static void ctl_setup(const CtlRoots *r,
     if (cxf_type_register_bundle(&g_world, &cxf_types_agent_types) != CXF_OK) die("types");
     /* Demo capabilities remain in test_agent's bundle, not in a real deployment. */
     if (cxf_service_register(&g_world, "iface/task.text", 1, &g_task_iface) != CXF_OK) die("task iface");
-    if (cxf_service_register_bundle(&g_world, &cxf_services_agent_fs) != CXF_OK) die("fs svc");
     g_public_tool_count = 0;
-    g_public_tools[g_public_tool_count++] = &fs_capdef_grep; /* registered by fs bundle */
 
     /*
      * 类型 + 契约 + 实现必须在**同一次** sync 之前到齐（§10.6 不变式 7）：
      * agent.action 是 INT，必须有人产出它，否则 store_init 内部的 registry_sync
      * 直接返回 RANGE（目录项悬空）。这条已经拦下过一次设计错误，不是理论。
      */
-    if (ctl_register_impl("impl/fs.grep.fs", &g_grep_impl) != CXF_OK)
-        die("impl/fs.grep");
+    if (!g_read_worker_socket) {
+        if (cxf_service_register_bundle(&g_world, &cxf_services_agent_fs) != CXF_OK) die("fs svc");
+        g_public_tools[g_public_tool_count++] = &fs_capdef_grep;
+        if (ctl_register_impl("impl/fs.grep.fs", &g_grep_impl) != CXF_OK) die("impl/fs.grep");
+    }
     if (cxf_service_register(&g_world, "iface/fs.view", 1, &basic_iface_view) != CXF_OK ||
-        ctl_register_tool("cap/fs.read", &basic_capdef_read) != CXF_OK ||
-        ctl_register_impl("impl/fs.read.fs", &g_read_impl) != CXF_OK ||
-        ctl_register_tool("cap/fs.list", &basic_capdef_list) != CXF_OK ||
-        ctl_register_impl("impl/fs.list.fs", &g_list_impl) != CXF_OK) die("basic fs");
+        ctl_register_tool("cap/fs.read", g_node_tools ? &node_read_def : &basic_capdef_read) != CXF_OK ||
+        ctl_register_impl("impl/fs.read.fs", &g_read_impl) != CXF_OK) die("basic fs");
+    if ((!g_read_worker_socket || g_node_tools) && (
+        ctl_register_tool("cap/fs.list", g_node_tools ? &node_list_def : &basic_capdef_list) != CXF_OK ||
+        ctl_register_impl("impl/fs.list.fs", &g_list_impl) != CXF_OK)) die("basic fs list");
     if (want_apply) {
         g_edit_fs = (BasicFsCfg){ r->write, &g_policy };
         g_edit_impl = basic_impl_edit; g_edit_impl.ctx = &g_edit_fs;
@@ -895,10 +1407,16 @@ static void ctl_setup(const CtlRoots *r,
         if(ctl_register_tool("cap/fs.edit",&basic_capdef_patch)!=CXF_OK ||
            ctl_register_impl("impl/fs.edit.fs",&g_patch_impl)!=CXF_OK)die("versioned edit tool");
     }
-    if (g_local_enabled) {
+    static CapImpl node_local;
+    if (g_local_enabled || g_node_tools) {
+        if (g_node_tools) {
+            node_local = g_local_impl;
+            node_local.exec = ctl_worker_read;
+            node_local.ctx = "A";
+        }
         if (cxf_service_register(&g_world, "iface/llm.text", 1, &g_local_iface) != CXF_OK ||
-            ctl_register_tool("cap/llm.local", &g_local_def) != CXF_OK ||
-            ctl_register_impl("impl/llm.local.local", &g_local_impl) != CXF_OK)
+            ctl_register_tool("cap/llm.local", g_node_tools ? &node_analysis_def : &g_local_def) != CXF_OK ||
+            ctl_register_impl("impl/llm.local.local", g_node_tools ? &node_local : &g_local_impl) != CXF_OK)
             die("local helper tool");
     }
     if (r->test_command) {
@@ -1011,6 +1529,12 @@ static void ctl_setup(const CtlRoots *r,
         if (ctl_register_impl("impl/http.post.net", &g_net_impl) != CXF_OK)
             die("impl/http.post");
     }
+    if(g_segments) {
+        g_segment_impl=segment_impl;g_segment_impl.ctx=&g_segment;g_segment_impl.exec=ctl_segment_exec;
+        if(cxf_service_register(&g_world,"iface/task.receipt",1,&segment_iface)!=CXF_OK||
+           ctl_register_tool("cap/task.segment",&segment_capdef)!=CXF_OK||
+           cxf_service_register(&g_world,"impl/task.segment.serial",1,&g_segment_impl)!=CXF_OK)die("segment tool");
+    }
     if (cxf_service_register(&g_world, "iface/agent.action", 1, &iface_action) != CXF_OK)
         die("iface/agent.action");
     if (cxf_service_register(&g_world, "cap/agent.step", 1, &capdef_step) != CXF_OK)
@@ -1067,6 +1591,7 @@ static void ctl_setup(const CtlRoots *r,
         cxf_llama_params p = cxf_llama_default_params();
         p.model_path = g_native_model; p.backend_path = g_native_backend;
         p.context_tokens = g_native_context; p.batch_tokens = g_native_batch; p.gpu_layers = g_native_gpu; p.threads = g_native_threads;
+        p.load_mode = g_native_load_mode;
         cxf_result rc = g_tool_prepare_enabled
             ? agent_tool_prepare_open(&p, g_native_max, "/tmp", UINT64_C(1073741824), g_prepare_options, &g_tool_prepare)
             : agent_native_open(&p, g_native_max, &g_native);
@@ -1195,6 +1720,10 @@ typedef struct CtlRun {
 } CtlRun;
 
 static CtlRun ctl_run(const char *text, uint32_t len) {
+#ifdef CXF_SEGMENT_TEST
+    g_segment_receipt_dropped=false;
+#endif
+    if(g_segments)agent_segment_reset(&g_segment,++g_segment_epoch,ctl_segment_allow,ctl_segment_dispatch,NULL);
 #ifdef CXF_NATIVE_LLAMA
     char output_input[AGENT_INPUT_MAX+1u];
     if(g_tool_output_profile&&len&&text[len-1]!='\n'){
@@ -1330,8 +1859,642 @@ static void ctl_repl_context(void) {
     fputs("[context] end\n", stdout);
 }
 
+static bool ctl_parse_u32(const char *s, uint32_t *out);
+
+#ifdef CXF_NATIVE_LLAMA
+static cxf_result ctl_native_threads_owner(AgentNative *native, void *ctx) {
+    return agent_native_set_threads(native, *(const int32_t *)ctx);
+}
+static cxf_result ctl_native_max_owner(AgentNative *native, void *ctx) {
+    return agent_native_set_max_generate(native, *(const uint32_t *)ctx);
+}
+#endif
+
+static void ctl_repl_native(void) {
+#ifdef CXF_NATIVE_LLAMA
+    if (!g_native && !g_tool_prepare) {
+        fputs("agentctl: /native 只在 llama.cpp 原生模式可用\n", stderr);
+        return;
+    }
+    printf("backend     libllama (Qwen3)\n");
+    printf("model       %s（重启生效）\n", g_native_model);
+    printf("context     %u tokens（重启生效）\n", g_native_context);
+    printf("batch       %u tokens（重启生效）\n", g_native_batch);
+    printf("gpu layers  %d（重启生效）\n", g_native_gpu);
+    printf("weight load %s（请求的加载方式，重启生效）\n", native_load_names[g_native_load_mode]);
+    printf("threads     %d（任务边界生效）\n", g_native_threads);
+    printf("max tokens  %u（下一任务生效）\n", g_native_max);
+    printf("sampling    greedy\n");
+#else
+    fputs("agentctl: 此构建没有 llama.cpp 原生支持\n", stderr);
+#endif
+}
+
+static void ctl_native_control(const char *cmd, const char *arg) {
+#ifdef CXF_NATIVE_LLAMA
+    uint32_t v;
+    cxf_result rc;
+
+    if (!g_native && !g_tool_prepare) {
+        fprintf(stderr, "agentctl: /%s 只在 llama.cpp 原生模式可用\n", cmd);
+        return;
+    }
+    if (arg == NULL) {
+        if (!strcmp(cmd, "threads")) printf("threads %d\n", g_native_threads);
+        else printf("max tokens %u\n", g_native_max);
+        return;
+    }
+    if (!ctl_parse_u32(arg, &v) || v == 0u ||
+        (!strcmp(cmd, "threads") && v > INT32_MAX)) {
+        fprintf(stderr, "agentctl: /%s 需要正整数\n", cmd);
+        return;
+    }
+    if (!ctl_idle()) {
+        fputs("agentctl: 上一任务未收敛，不能修改原生运行时参数\n", stderr);
+        return;
+    }
+    if (!strcmp(cmd, "threads")) {
+        int32_t threads = (int32_t)v;
+        rc = g_tool_prepare ? agent_tool_prepare_run(g_tool_prepare, ctl_native_threads_owner, &threads)
+                            : agent_native_set_threads(g_native, threads);
+        if (rc == CXF_OK) g_native_threads = threads;
+    } else {
+        rc = g_tool_prepare ? agent_tool_prepare_run(g_tool_prepare, ctl_native_max_owner, &v)
+                            : agent_native_set_max_generate(g_native, v);
+        if (rc == CXF_OK) g_native_max = v;
+    }
+    if (rc != CXF_OK) {
+        fprintf(stderr, "agentctl: /%s 修改失败：%s；保留旧值\n", cmd, cxf_result_str(rc));
+        return;
+    }
+    if (!strcmp(cmd, "threads")) printf("threads = %d（任务边界生效）\n", g_native_threads);
+    else printf("max tokens = %u（下一任务生效）\n", g_native_max);
+#else
+    (void)arg;
+    fprintf(stderr, "agentctl: /%s 需要 llama.cpp 原生构建\n", cmd);
+#endif
+}
+
+static void ctl_sleep_ms(unsigned ms) {
+    struct timespec ts = { (time_t)(ms / 1000u), (long)(ms % 1000u) * 1000000L };
+    while (nanosleep(&ts, &ts) != 0 && errno == EINTR) {}
+}
+
+static bool ctl_loopback_port(uint16_t *port) {
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in address;
+    socklen_t length = (socklen_t)sizeof(address);
+    if (fd < 0 || !port) return false;
+    memset(&address, 0, sizeof(address));
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    address.sin_port = 0;
+    bool ok = bind(fd, (struct sockaddr *)&address, sizeof(address)) == 0 &&
+              getsockname(fd, (struct sockaddr *)&address, &length) == 0 &&
+              address.sin_port != 0;
+    if (ok) *port = ntohs(address.sin_port);
+    close(fd);
+    return ok;
+}
+
+/* One bounded numeric-health probe; it never reads a model response or a secret. */
+static bool ctl_health_once(const char *host, uint16_t port) {
+    struct addrinfo hints, *addresses = NULL;
+    char service[8];
+    int fd = -1;
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    snprintf(service, sizeof(service), "%u", (unsigned)port);
+    if (getaddrinfo(host, service, &hints, &addresses) != 0) return false;
+    for (struct addrinfo *it = addresses; it; it = it->ai_next) {
+        fd = socket(it->ai_family, it->ai_socktype, it->ai_protocol);
+        if (fd < 0) continue;
+        int flags = fcntl(fd, F_GETFL, 0);
+        if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) != 0) {
+            close(fd); fd = -1; continue;
+        }
+        int rc = connect(fd, it->ai_addr, it->ai_addrlen);
+        if (rc != 0 && errno == EINPROGRESS) {
+            struct pollfd pfd = { fd, POLLOUT, 0 };
+            do { rc = poll(&pfd, 1, 250); } while (rc < 0 && errno == EINTR);
+            int error = 0;
+            socklen_t error_len = (socklen_t)sizeof(error);
+            if (rc > 0 && getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, &error_len) == 0 && !error)
+                rc = 0;
+            else
+                rc = -1;
+        }
+        if (rc != 0) { close(fd); fd = -1; continue; }
+        (void)fcntl(fd, F_SETFL, flags);
+        break;
+    }
+    freeaddrinfo(addresses);
+    if (fd < 0) return false;
+    struct timeval tv = { 0, 250000 };
+    (void)setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, (socklen_t)sizeof(tv));
+    (void)setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, (socklen_t)sizeof(tv));
+#ifdef SO_NOSIGPIPE
+    int one = 1;
+    (void)setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, (socklen_t)sizeof(one));
+#endif
+    static const char request[] = "GET /health HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+    size_t offset = 0;
+    int send_flags = 0;
+#ifdef MSG_NOSIGNAL
+    send_flags = MSG_NOSIGNAL;
+#endif
+    while (offset < sizeof(request) - 1u) {
+        ssize_t n = send(fd, request + offset, sizeof(request) - 1u - offset, send_flags);
+        if (n > 0) { offset += (size_t)n; continue; }
+        if (n < 0 && errno == EINTR) continue;
+        close(fd); return false;
+    }
+    char response[32];
+    size_t used = 0;
+    while (used < sizeof(response) - 1u) {
+        ssize_t n = recv(fd, response + used, sizeof(response) - 1u - used, 0);
+        if (n > 0) { used += (size_t)n; break; }
+        if (n < 0 && errno == EINTR) continue;
+        break;
+    }
+    close(fd);
+    response[used] = '\0';
+    unsigned status = 0;
+    return used >= 12u && !memcmp(response, "HTTP/", 5u) &&
+           sscanf(response, "HTTP/%*s %u", &status) == 1 && status == 200u;
+}
+
+static cxf_result ctl_wait_health(CxfChildProcess *child, const char *host,
+                                  uint16_t port, unsigned timeout_ms) {
+    uint64_t start = ctl_observe_ns() / 1000000u;
+    for (;;) {
+        if (ctl_health_once(host, port)) return CXF_OK;
+        if (child && child->owned) {
+            int status = 0;
+            cxf_result rc = cxf_process_poll(child, &status);
+            if (rc == CXF_OK) {
+                fprintf(stderr, "agentctl: llama-server 在健康检查前退出，wait status=%d\n", status);
+                return CXF_ERR_IO;
+            }
+            if (rc != CXF_ERR_EMPTY) return rc;
+        }
+        uint64_t now = ctl_observe_ns() / 1000000u;
+        if ((now && start && now - start >= timeout_ms) || (!now && !start)) return CXF_ERR_IO;
+        ctl_sleep_ms(100u);
+    }
+}
+
+static const char *ctl_llama_backend(void) {
+    const char *backend = NULL;
+#ifdef CXF_NATIVE_LLAMA
+    backend = g_native_backend;
+#endif
+    if (!backend || !*backend) backend = getenv("CXF_LLAMA_RUNTIME");
+    if (!backend || !*backend) {
+        for (uint32_t i = 0; i < g_runtime_profile_count; ++i)
+            if (!strcmp(g_runtime_profiles[i].type, "native") &&
+                g_runtime_profiles[i].backend_path[0]) {
+                backend = g_runtime_profiles[i].backend_path;
+                break;
+            }
+    }
+    return backend && *backend ? backend : NULL;
+}
+
+static void ctl_runtime_start(const char *name) {
+    if (!ctl_idle()) {
+        fputs("agentctl: 上一任务未收敛，不能启动 runtime\n", stderr); return;
+    }
+    if (!ctl_models_refresh()) return;
+    const CxfModelEntry *model = cxf_model_catalog_find(&g_models, name);
+    if (!model) {
+        fprintf(stderr, "agentctl: 未发现唯一可用 MODEL_ID '%s'；请先 /models\n", name); return;
+    }
+    char runtime_name[CXF_RUNTIME_NAME_CAP];
+    if (snprintf(runtime_name, sizeof(runtime_name), "server-%s", model->id) >=
+        (int)sizeof(runtime_name)) {
+        fputs("agentctl: MODEL_ID 加上 server- 前缀后超过名称上限\n", stderr); return;
+    }
+    if (cxf_runtime_find(&g_runtimes, runtime_name) || ctl_runtime_profile(runtime_name)) {
+        fprintf(stderr, "agentctl: runtime '%s' 已存在；不覆盖已有配置或进程\n", runtime_name); return;
+    }
+    if (g_runtimes.count == CXF_RUNTIME_REGISTRY_CAP ||
+        g_runtime_profile_count == CTL_CFG_RUNTIMES_CAP) {
+        fputs("agentctl: runtime 容量已满；未启动进程\n", stderr); return;
+    }
+    CtlOwnedRuntime *owned = NULL;
+    for (uint32_t i = 0; i < CXF_RUNTIME_REGISTRY_CAP; ++i)
+        if (!g_owned[i].used) { owned = &g_owned[i]; break; }
+    if (!owned) { fputs("agentctl: owned runtime 容量已满；未启动进程\n", stderr); return; }
+    const char *backend = ctl_llama_backend();
+    if (!backend) {
+        fputs("agentctl: 未配置 llama.cpp 后端；请设置 CXF_LLAMA_RUNTIME 或 Native backend_path\n", stderr); return;
+    }
+    char executable[CTL_CFG_PATH_CAP + 32u];
+    if (snprintf(executable, sizeof(executable), "%s/llama-server", backend) >=
+        (int)sizeof(executable) || access(executable, X_OK) != 0) {
+        fprintf(stderr, "agentctl: 不可执行的后端服务 '%s/llama-server'\n", backend); return;
+    }
+    uint16_t port;
+    if (!ctl_loopback_port(&port)) {
+        fputs("agentctl: 无法分配 127.0.0.1 回环端口\n", stderr); return;
+    }
+    uint32_t context = 4096u, batch = 512u;
+    int32_t threads = 4, gpu_layers = 99;
+#ifdef CXF_NATIVE_LLAMA
+    context = g_native_context; batch = g_native_batch;
+    threads = g_native_threads; gpu_layers = g_native_gpu;
+#endif
+    char port_text[8], context_text[16], batch_text[16], threads_text[16], gpu_text[16];
+    snprintf(port_text, sizeof(port_text), "%u", (unsigned)port);
+    snprintf(context_text, sizeof(context_text), "%u", context);
+    snprintf(batch_text, sizeof(batch_text), "%u", batch);
+    snprintf(threads_text, sizeof(threads_text), "%d", threads);
+    snprintf(gpu_text, sizeof(gpu_text), "%d", gpu_layers);
+    char *const arguments[] = {
+        executable, "--model", (char *)model->path,
+        "--host", "127.0.0.1", "--port", port_text,
+        "--ctx-size", context_text, "--batch-size", batch_text,
+        "--threads", threads_text, "--n-gpu-layers", gpu_text, NULL
+    };
+    if (++g_process_serial == 0u) ++g_process_serial;
+    char log_path[CXF_PROCESS_LOG_CAP];
+    if (snprintf(log_path, sizeof(log_path), "/tmp/cxf-agentctl-%ld-%u.log",
+                 (long)getpid(), g_process_serial) >= (int)sizeof(log_path)) return;
+    CxfChildProcess process;
+    cxf_result rc = cxf_process_start(&process, arguments, log_path);
+    if (rc != CXF_OK) {
+        fprintf(stderr, "agentctl: 启动 llama-server 失败：%s\n", cxf_result_str(rc)); return;
+    }
+    printf("[runtime] starting %s | endpoint http://127.0.0.1:%u | log %s\n",
+           runtime_name, (unsigned)port, log_path);
+    fflush(stdout);
+    rc = ctl_wait_health(&process, "127.0.0.1", port, 30000u);
+    if (rc != CXF_OK) {
+        if (process.owned && cxf_process_stop(&process, 2000u) != CXF_OK)
+            fputs("agentctl: 健康检查失败后的进程回收也失败\n", stderr);
+        fprintf(stderr, "agentctl: '%s' 健康检查失败；候选未注册，日志见 %s\n",
+                runtime_name, log_path);
+        fputs("agentctl: 回环端口在分配与 exec 之间存在竞争；如日志显示端口占用，请重试\n", stderr);
+        return;
+    }
+    CtlRuntimeFileConfig candidate;
+    memset(&candidate, 0, sizeof(candidate));
+    snprintf(candidate.name, sizeof(candidate.name), "%s", runtime_name);
+    snprintf(candidate.type, sizeof(candidate.type), "http");
+    snprintf(candidate.url, sizeof(candidate.url),
+             "http://127.0.0.1:%u/v1/chat/completions", (unsigned)port);
+    snprintf(candidate.model, sizeof(candidate.model), "%s", model->id);
+    candidate.timeout_ms = 30000u;
+    CxfRuntimeDescriptor descriptor;
+    memset(&descriptor, 0, sizeof(descriptor));
+    descriptor.kind = CXF_RUNTIME_KIND_SERVICE;
+    descriptor.state = CXF_RUNTIME_READY;
+    descriptor.ownership = CXF_RUNTIME_OWNED;
+    descriptor.capabilities = CXF_RUNTIME_CAP_TOOLS | CXF_RUNTIME_CAP_FALLBACK_HTTP;
+    descriptor.config_revision = 1;
+    snprintf(descriptor.name, sizeof(descriptor.name), "%s", runtime_name);
+    snprintf(descriptor.model, sizeof(descriptor.model), "%s", model->id);
+    snprintf(descriptor.target, sizeof(descriptor.target), "%s", candidate.url);
+    uint32_t profile_slot = g_runtime_profile_count;
+    g_runtime_profiles[profile_slot] = candidate;
+    g_runtime_profile_count++;
+    rc = cxf_runtime_register(&g_runtimes, &descriptor);
+    if (rc != CXF_OK) {
+        g_runtime_profile_count--;
+        memset(&g_runtime_profiles[profile_slot], 0, sizeof(g_runtime_profiles[profile_slot]));
+        (void)cxf_process_stop(&process, 2000u);
+        fprintf(stderr, "agentctl: runtime 注册失败：%s；进程已回收，旧 runtime 保持不变\n",
+                cxf_result_str(rc));
+        return;
+    }
+    memset(owned, 0, sizeof(*owned));
+    owned->used = true;
+    owned->process = process;
+    snprintf(owned->name, sizeof(owned->name), "%s", runtime_name);
+    printf("[runtime] ready %s | own pid %ld | endpoint %s\n",
+           runtime_name, (long)process.pid, candidate.url);
+    printf("[runtime] log %s\n[runtime] 使用 /runtime use %s；当前 runtime 未改变\n",
+           log_path, runtime_name);
+}
+
+static void ctl_runtime_stop(const char *name) {
+    const CxfRuntimeDescriptor *active = cxf_runtime_active(&g_runtimes);
+    const CxfRuntimeDescriptor *descriptor = cxf_runtime_find(&g_runtimes, name);
+    CtlOwnedRuntime *owned = ctl_owned_find(name);
+    if (active && !strcmp(active->name, name)) {
+        fputs("agentctl: 不能停止当前 runtime；请先 /runtime use 切换到其他项\n", stderr); return;
+    }
+    if (!descriptor || !owned) {
+        fputs("agentctl: stop 只允许停止本会话拥有的服务；attach 项不会被停止\n", stderr); return;
+    }
+    if (owned->process.owned) {
+        cxf_result rc = cxf_process_stop(&owned->process, 2000u);
+        if (rc != CXF_OK) {
+            fprintf(stderr, "agentctl: 停止 '%s' 失败：%s\n", name, cxf_result_str(rc)); return;
+        }
+    }
+    if (cxf_runtime_set_state(&g_runtimes, name, CXF_RUNTIME_STOPPED) != CXF_OK) {
+        fputs("agentctl: 进程已停止，但状态登记失败；请查看 /runtime\n", stderr); return;
+    }
+    printf("[runtime] stopped %s | log %s\n", name, owned->process.log_path);
+}
+
+static void ctl_runtime_attach(const char *name) {
+    if (!ctl_idle()) {
+        fputs("agentctl: 上一任务未收敛，不能 attach runtime\n", stderr); return;
+    }
+    CxfRuntimeDescriptor *descriptor = cxf_runtime_find_mut(&g_runtimes, name);
+    if (!descriptor) {
+        fprintf(stderr, "agentctl: 未配置 runtime '%s'；attach 不猜测地址\n", name); return;
+    }
+    if (descriptor->kind != CXF_RUNTIME_KIND_HTTP &&
+        descriptor->kind != CXF_RUNTIME_KIND_SERVICE) {
+        fputs("agentctl: attach 目前只支持已配置的 HTTP 服务，Native 请直接 use\n", stderr); return;
+    }
+    if (ctl_owned_find(name)) {
+        fputs("agentctl: own 服务不能改成 attach；请使用 start 创建的状态或 stop\n", stderr); return;
+    }
+    AgentLlmCfg endpoint;
+    memset(&endpoint, 0, sizeof(endpoint));
+    if (agent_llm_cfg_set_url(&endpoint, descriptor->target) != CXF_OK) {
+        fputs("agentctl: runtime target 不是合法 HTTP URL；旧 runtime 保持不变\n", stderr); return;
+    }
+    if (ctl_wait_health(NULL, endpoint.host, endpoint.port, 5000u) != CXF_OK) {
+        const CxfRuntimeDescriptor *active = cxf_runtime_active(&g_runtimes);
+        if (active != descriptor) (void)cxf_runtime_set_state(&g_runtimes, name, CXF_RUNTIME_STOPPED);
+        fprintf(stderr, "agentctl: '%s' 的 /health 未返回 HTTP 200；旧 runtime 保持不变\n", name);
+        return;
+    }
+    (void)cxf_runtime_set_state(&g_runtimes, name, CXF_RUNTIME_READY);
+    printf("[runtime] attached %s | endpoint %s\n", name, descriptor->target);
+    puts("[runtime] 外部服务不归 TUI 所有，/quit 不会停止它");
+}
+
+static void ctl_runtime_use(const char *arg);
+static void ctl_repl_runtime(void);
+static void ctl_runtime_command(const char *arg) {
+    static const char usage[] =
+        "agentctl: 用法 /runtime [use NAME|start MODEL_ID|stop NAME|attach NAME]\n";
+    if (!arg) { ctl_repl_runtime(); return; }
+    const char *name = NULL;
+    if (!strncmp(arg, "use ", 4u)) { ctl_runtime_use(arg); return; }
+    if (!strncmp(arg, "start ", 6u)) name = arg + 6;
+    else if (!strncmp(arg, "stop ", 5u)) name = arg + 5;
+    else if (!strncmp(arg, "attach ", 7u)) name = arg + 7;
+    else { fputs(usage, stderr); return; }
+    if (!*name || strpbrk(name, " \t")) {
+        fputs("agentctl: runtime 子命令只需要一个名称\n", stderr); return;
+    }
+    if (!strncmp(arg, "start ", 6u)) ctl_runtime_start(name);
+    else if (!strncmp(arg, "stop ", 5u)) ctl_runtime_stop(name);
+    else ctl_runtime_attach(name);
+}
+
+static bool ctl_runtime_use_model(const char *name) {
+    if (!ctl_models_refresh()) return false;
+    const CxfModelEntry *model = cxf_model_catalog_find(&g_models, name);
+    if (!model) return false;
+#ifdef CXF_NATIVE_LLAMA
+    if (g_runtime_profile_count == CTL_CFG_RUNTIMES_CAP ||
+        g_runtimes.count == CXF_RUNTIME_REGISTRY_CAP) {
+        fputs("agentctl: runtime 容量已满；旧 runtime 保持不变\n", stderr);
+        return true;
+    }
+    CtlRuntimeFileConfig candidate;
+    memset(&candidate, 0, sizeof(candidate));
+    snprintf(candidate.name, sizeof(candidate.name), "%s", model->id);
+    snprintf(candidate.type, sizeof(candidate.type), "native");
+    memcpy(candidate.model_path, model->path, strlen(model->path) + 1u);
+    const char *backend = g_native_backend;
+    if (!backend || !*backend) backend = getenv("CXF_LLAMA_RUNTIME");
+    if ((!backend || !*backend) && g_runtime_profile_count) {
+        for (uint32_t i = 0; i < g_runtime_profile_count; ++i)
+            if (!strcmp(g_runtime_profiles[i].type, "native") && g_runtime_profiles[i].backend_path[0]) {
+                backend = g_runtime_profiles[i].backend_path;
+                break;
+            }
+    }
+    if (backend) snprintf(candidate.backend_path, sizeof(candidate.backend_path), "%s", backend);
+    cxf_llama_params params = cxf_llama_default_params();
+    params.model_path = candidate.model_path;
+    params.backend_path = candidate.backend_path[0] ? candidate.backend_path : NULL;
+    params.context_tokens = g_native_context;
+    params.batch_tokens = g_native_batch;
+    params.gpu_layers = g_native_gpu;
+    params.load_mode = g_native_load_mode;
+    params.threads = g_native_threads;
+    AgentNative *new_native = NULL;
+    AgentToolPrepare *new_prepare = NULL;
+    cxf_result rc = g_tool_prepare_enabled
+        ? agent_tool_prepare_open(&params, g_native_max, "/tmp", UINT64_C(1073741824), g_prepare_options, &new_prepare)
+        : agent_native_open(&params, g_native_max, &new_native);
+    if (rc != CXF_OK) {
+        fprintf(stderr, "agentctl: 模型 '%s' 打开失败：%s；旧 runtime 保持不变\n",
+                name, cxf_result_str(rc));
+        return true;
+    }
+    CxfRuntimeDescriptor descriptor;
+    memset(&descriptor, 0, sizeof(descriptor));
+    descriptor.kind = CXF_RUNTIME_KIND_NATIVE;
+    descriptor.state = CXF_RUNTIME_STOPPED;
+    descriptor.ownership = CXF_RUNTIME_ATTACHED;
+    descriptor.capabilities = CXF_RUNTIME_CAP_TOOLS | CXF_RUNTIME_CAP_DIRECT_KV |
+                              CXF_RUNTIME_CAP_INC_PREFILL;
+    descriptor.config_revision = 1;
+    memcpy(descriptor.name, candidate.name, strlen(candidate.name) + 1u);
+    snprintf(descriptor.model, sizeof(descriptor.model), "native-qwen3");
+    memcpy(descriptor.target, candidate.model_path, strlen(candidate.model_path) + 1u);
+    uint32_t slot = g_runtime_profile_count;
+    g_runtime_profiles[slot] = candidate;
+    g_runtime_profile_count++;
+    if (cxf_runtime_register(&g_runtimes, &descriptor) != CXF_OK ||
+        cxf_runtime_set_state(&g_runtimes, name, CXF_RUNTIME_READY) != CXF_OK ||
+        cxf_runtime_select(&g_runtimes, name) != CXF_OK) {
+        if (new_prepare) agent_tool_prepare_close(new_prepare);
+        if (new_native) agent_native_close(new_native);
+        g_runtime_profile_count--;
+        memset(&g_runtime_profiles[slot], 0, sizeof(g_runtime_profiles[slot]));
+        fputs("agentctl: 模型 runtime 注册失败；旧 runtime 保持不变\n", stderr);
+        return true;
+    }
+    ctl_native_close();
+    g_native = new_native;
+    g_tool_prepare = new_prepare;
+    g_native_model = g_runtime_profiles[slot].model_path;
+    g_native_backend = g_runtime_profiles[slot].backend_path;
+    g_llm = g_runtime_base;
+    g_llm.scope = AGENT_SCOPE_LOCAL;
+    snprintf(g_llm.model, sizeof(g_llm.model), "native-qwen3");
+    printf("[runtime] active %s | model native-qwen3 | target %s\n", name, g_native_model);
+    puts("[runtime] 模型由本地目录发现；普通输入仍是独立任务，未迁移 KV");
+#else
+    fprintf(stderr, "agentctl: 发现模型 '%s'，但此构建没有 llama.cpp Native 支持\n", name);
+#endif
+    return true;
+}
+
+static void ctl_runtime_use(const char *arg) {
+    const char *name;
+    const CtlRuntimeFileConfig *p = NULL;
+    const CxfRuntimeDescriptor *active = cxf_runtime_active(&g_runtimes);
+    AgentLlmCfg next;
+    AgentPolicy updated;
+    bool want_native = false;
+#ifdef CXF_NATIVE_LLAMA
+    AgentNative *candidate_native = NULL;
+    AgentToolPrepare *candidate_prepare = NULL;
+#endif
+    if (!arg || strncmp(arg, "use ", 4u)) {
+        fputs("agentctl: 用法 /runtime use NAME\n", stderr);
+        return;
+    }
+    name = arg + 4;
+    if (!*name || strpbrk(name, " \t")) {
+        fputs("agentctl: /runtime use 只需要一个名称\n", stderr);
+        return;
+    }
+    if (!ctl_idle()) {
+        fputs("agentctl: 上一任务未收敛，不能切换 runtime\n", stderr);
+        return;
+    }
+    if (active && !strcmp(active->name, name)) {
+        printf("[runtime] active %s（未重建引擎或会话）\n", name);
+        return;
+    }
+    if (strcmp(name, "http") && strcmp(name, "native")) {
+        p = ctl_runtime_profile(name);
+        if (!p) {
+            if (ctl_runtime_use_model(name)) return;
+            fprintf(stderr, "agentctl: 未配置 runtime '%s'；旧 runtime 保持不变\n", name);
+            return;
+        }
+        want_native = !strcmp(p->type, "native");
+    } else if (!strcmp(name, "native")) {
+        want_native = true;
+    }
+    next = g_runtime_base;
+    if (!want_native) {
+        if (p) {
+            if (agent_llm_cfg_set_url(&next, p->url) != CXF_OK || !p->model[0]) {
+                fputs("agentctl: 候选 runtime 配置非法；旧 runtime 保持不变\n", stderr);
+                return;
+            }
+            memcpy(next.model, p->model, sizeof(next.model));
+            memcpy(next.api_key, p->key, sizeof(next.api_key));
+            next.timeout_ms = p->timeout_ms ? p->timeout_ms : 30000u;
+        } else if (!next.host[0] || !next.model[0]) {
+            fputs("agentctl: 原 HTTP runtime 没有完整配置；旧 runtime 保持不变\n", stderr);
+            return;
+        }
+        next.policy = &g_policy;
+        next.scope = g_model_scope;
+        next.last_status = 0;
+        next.last_rc = CXF_OK;
+        updated = g_policy;
+        if (!agent_policy_secret(&updated, next.api_key) ||
+            !agent_policy_text(&updated, next.model, (uint32_t)strlen(next.model)) ||
+            !agent_policy_text(&updated, next.path, (uint32_t)strlen(next.path))) {
+            fputs("agentctl: 候选 runtime 未通过策略检查；旧 runtime 保持不变\n", stderr);
+            return;
+        }
+    }
+#ifdef CXF_NATIVE_LLAMA
+    if (want_native) {
+        cxf_llama_params params = cxf_llama_default_params();
+        const char *model = p ? p->model_path : g_native_model;
+        const char *backend = p ? p->backend_path : g_native_backend;
+        if (!model || !model[0]) { fputs("agentctl: Native 候选缺 model_path\n", stderr); return; }
+        params.model_path = model;
+        params.backend_path = backend && backend[0] ? backend : NULL;
+        params.context_tokens = p && p->context_tokens ? p->context_tokens : g_native_context;
+        params.batch_tokens = p && p->batch_tokens ? p->batch_tokens : g_native_batch;
+        params.gpu_layers = p ? (int32_t)p->gpu_layers : g_native_gpu;
+        params.load_mode = g_native_load_mode;
+        params.threads = p && p->threads ? (int32_t)p->threads : g_native_threads;
+        uint32_t max_tokens = p && p->max_tokens ? p->max_tokens : g_native_max;
+        cxf_result rc = g_tool_prepare_enabled
+            ? agent_tool_prepare_open(&params, max_tokens, "/tmp", UINT64_C(1073741824), g_prepare_options, &candidate_prepare)
+            : agent_native_open(&params, max_tokens, &candidate_native);
+        if (rc != CXF_OK) {
+            fprintf(stderr, "agentctl: Native 候选打开失败：%s；旧 runtime 保持不变\n", cxf_result_str(rc));
+            return;
+        }
+    }
+#else
+    if (want_native) { fputs("agentctl: 此构建没有 llama.cpp 原生支持\n", stderr); return; }
+#endif
+#ifdef CXF_NATIVE_LLAMA
+    if (want_native && cxf_runtime_set_state(&g_runtimes, name, CXF_RUNTIME_READY) != CXF_OK) {
+        if (candidate_prepare) agent_tool_prepare_close(candidate_prepare);
+        if (candidate_native) agent_native_close(candidate_native);
+        fputs("agentctl: Native 状态登记失败；旧 runtime 保持不变\n", stderr);
+        return;
+    }
+#endif
+    if (cxf_runtime_select(&g_runtimes, name) != CXF_OK) {
+#ifdef CXF_NATIVE_LLAMA
+        if (candidate_prepare) agent_tool_prepare_close(candidate_prepare);
+        if (candidate_native) agent_native_close(candidate_native);
+#endif
+        fputs("agentctl: runtime 状态拒绝切换；旧 runtime 保持不变\n", stderr);
+        return;
+    }
+#ifdef CXF_NATIVE_LLAMA
+    if (g_native || g_tool_prepare) ctl_native_close();
+    if (want_native) {
+        g_native = candidate_native;
+        g_tool_prepare = candidate_prepare;
+        if (p) {
+            g_native_model = g_runtime_profiles[p - g_runtime_profiles].model_path;
+            g_native_backend = g_runtime_profiles[p - g_runtime_profiles].backend_path;
+            g_native_context = p->context_tokens ? p->context_tokens : 4096u;
+            g_native_batch = p->batch_tokens ? p->batch_tokens : 512u;
+            g_native_max = p->max_tokens ? p->max_tokens : 512u;
+            g_native_gpu = (int32_t)p->gpu_layers;
+            g_native_threads = p->threads ? (int32_t)p->threads : 4;
+        }
+        next.scope = AGENT_SCOPE_LOCAL;
+        snprintf(next.model, sizeof(next.model), "native-qwen3");
+    } else {
+        g_native_model = NULL;
+        g_native_backend = NULL;
+    }
+#endif
+    if (!want_native) g_policy = updated;
+    g_llm = next;
+    active = cxf_runtime_active(&g_runtimes);
+    printf("[runtime] active %s | model %s | target %s\n", name, active->model, active->target);
+    puts("[runtime] 普通输入仍是独立任务；未迁移会话或 KV");
+}
+
+static void ctl_repl_runtime(void) {
+    const CxfRuntimeDescriptor *active = cxf_runtime_active(&g_runtimes);
+    puts("[runtime] current  name                 type    state    own     model");
+    for (uint32_t i = 0; i < g_runtimes.count; ++i) {
+        const CxfRuntimeDescriptor *d = &g_runtimes.entries[i];
+        printf("[runtime] %s %-20s %-7s %-8s %-7s %s\n",
+               active == d ? "*" : " ", d->name, cxf_runtime_kind_str(d->kind),
+               cxf_runtime_state_str(d->state), cxf_runtime_ownership_str(d->ownership), d->model);
+        printf("[runtime]   target %s\n[runtime]   caps%s%s%s%s\n", d->target,
+               d->capabilities & CXF_RUNTIME_CAP_TOOLS ? " tools" : "",
+               d->capabilities & CXF_RUNTIME_CAP_DIRECT_KV ? " direct_kv" : "",
+               d->capabilities & CXF_RUNTIME_CAP_INC_PREFILL ? " incremental_prefill" : "",
+               d->capabilities & CXF_RUNTIME_CAP_FALLBACK_HTTP ? " fallback_http" : "");
+    }
+    puts("[runtime] end");
+}
+
 static void ctl_repl_help(void) {
     fputs("/help                 显示本帮助\n"
+          "/models               扫描授权目录中的可用 GGUF 模型\n"
+          "/engines              查看当前构建可用推理引擎与后端\n"
+          "/runtime              查看已注册推理运行时与实际数据面能力\n"
+          "/runtime use NAME     任务边界切换已配置 HTTP／Native runtime\n"
+          "/runtime start MODEL_ID 按发现模型名启动 own llama-server（不自动切换）\n"
+          "/runtime stop NAME    停止本会话拥有且非当前的服务\n"
+          "/runtime attach NAME  检查已配置 HTTP 服务；退出时不停止外部进程\n"
           "/status               查看当前部署与运行配置\n"
           "/stats                查看累计执行统计\n"
           "/tools                查看实际发给模型的工具清单\n"
@@ -1343,12 +2506,15 @@ static void ctl_repl_help(void) {
           "/conc [N]             查询或设置并发声明\n"
           "/rpm [N]              查询或设置每分钟请求上限\n"
           "/trace [FILE|off]     查询、切换或关闭 trace\n"
+          "/native               查看 llama.cpp 固定与可调参数\n"
+          "/threads [N]          查询或设置原生线程数\n"
+          "/max-tokens [N]       查询或设置原生生成上限\n"
           "/quit                 退出会话\n"
           "普通文本 = 提交独立任务；当前不会自动携带上一任务对话。\n", stdout);
 }
 
 static void ctl_repl_status(const CtlRoots *roots, uint32_t tasks) {
-    printf("root     %s\n", roots->read);
+    printf("root     %s\n", g_read_worker_socket ? "(Linux worker)" : roots->read);
     printf("test     %s (timeout %u ms)\n", roots->test_command ? roots->test_command : "off",
            roots->test_timeout_ms);
 #ifdef CXF_NATIVE_LLAMA
@@ -1442,6 +2608,14 @@ static bool ctl_repl_command(char *line, const CtlRoots *roots, uint32_t tasks) 
     } else if (!strcmp(cmd, "help")) {
         CTL_NOARG();
         ctl_repl_help();
+    } else if (!strcmp(cmd, "models")) {
+        CTL_NOARG();
+        ctl_repl_models();
+    } else if (!strcmp(cmd, "engines")) {
+        CTL_NOARG();
+        ctl_repl_engines();
+    } else if (!strcmp(cmd, "runtime")) {
+        ctl_runtime_command(arg);
     } else if (!strcmp(cmd, "status")) {
         CTL_NOARG();
         ctl_repl_status(roots, tasks);
@@ -1455,6 +2629,11 @@ static bool ctl_repl_command(char *line, const CtlRoots *roots, uint32_t tasks) 
     } else if (!strcmp(cmd, "context")) {
         CTL_NOARG();
         ctl_repl_context();
+    } else if (!strcmp(cmd, "native")) {
+        CTL_NOARG();
+        ctl_repl_native();
+    } else if (!strcmp(cmd, "threads") || !strcmp(cmd, "max-tokens")) {
+        ctl_native_control(cmd, arg);
     } else if (!strcmp(cmd, "reload")) {
         CTL_NOARG();
 #ifdef CXF_NATIVE_LLAMA
@@ -1540,8 +2719,70 @@ static bool ctl_repl_command(char *line, const CtlRoots *roots, uint32_t tasks) 
     return false;
 }
 
-static void ctl_repl(const CtlRoots *roots) {
-    char q[AGENT_INPUT_MAX + 8u];
+/* Host input on a notified REPL, never an agent capability. The document owns
+ * decoded strings until the synchronous backend call has returned. */
+static void ctl_chat_messages(const char *json, bool check_only) {
+    yyjson_doc *doc = yyjson_read(json, strlen(json), 0);
+    yyjson_val *array = doc ? yyjson_doc_get_root(doc) : NULL;
+    AgentTextMessage messages[128];
+    AgentLlmCfg cfg = g_llm;
+    cxf_result rc = CXF_ERR_FORMAT;
+    const char *error = "需要以 user 结尾的消息数组";
+    uint32_t written = 0;
+    static char raw[AGENT_LLM_RAW_CAP], reply[AGENT_LLM_REQ_CAP];
+    size_t i, count; yyjson_val *item;
+    if (!yyjson_is_arr(array) || !yyjson_arr_size(array) || yyjson_arr_size(array) > 128) goto fail;
+    yyjson_arr_foreach(array, i, count, item) {
+        yyjson_val *role = yyjson_obj_get(item,"role"), *content = yyjson_obj_get(item,"content");
+        if (yyjson_obj_size(item) != 2 || !yyjson_is_str(role) || !yyjson_is_str(content)) goto fail;
+        const char *r = yyjson_get_str(role), *s = yyjson_get_str(content);
+        uint32_t n = (uint32_t)yyjson_get_len(content);
+        if (strlen(r) != yyjson_get_len(role) || memchr(s,0,n) ||
+            (strcmp(r,"user") && strcmp(r,"assistant") && (i || strcmp(r,"system")))) goto fail;
+        messages[i] = (AgentTextMessage){r,s,n};
+    }
+    if (strcmp(messages[count-1].role,"user")) goto fail;
+    cfg.system[0] = 0; cfg.tools = NULL; cfg.tools_len = 0; cfg.tool_names = NULL;
+    cfg.messages = messages; cfg.message_count = (uint32_t)count; cfg.last_status = 0;
+    if (!agent_llm_messages_allowed(&cfg)) { rc = CXF_ERR_RANGE; error = "消息未通过数据策略"; goto fail; }
+    if (check_only) {
+        uint32_t n = agent_llm_build_request(&cfg,"",0,raw,sizeof raw);
+        if (!n || n >= sizeof raw || !agent_policy_egress(cfg.policy,cfg.scope,AGENT_DATA_TASK,raw,n)) {
+            rc = CXF_ERR_RANGE; error = "请求未通过数据策略"; goto fail;
+        }
+        puts("{\"allowed\":true}");
+        yyjson_doc_free(doc);
+        return;
+    }
+#ifdef CXF_NATIVE_LLAMA
+    if (g_native_model) rc = agent_native_chat_messages(g_native,&cfg,raw,sizeof raw,reply,sizeof reply,&written);
+    else
+#endif
+    rc = agent_llm_chat_text(&cfg,"",0,raw,sizeof raw,reply,sizeof reply,&written);
+    if (rc != CXF_OK) { error = "推理失败，请检查上下文长度和后端状态"; goto fail; }
+    {
+        static char escaped[6 * sizeof(reply) + 1];
+        uint32_t n = agent_llm_json_esc(reply,written,escaped,sizeof escaped);
+        fputs("{\"reply\":\"",stdout); fwrite(escaped,1,n,stdout); putchar('"');
+#ifdef CXF_NATIVE_LLAMA
+        if (g_native_model) {
+            AgentNativeStats s;
+            agent_native_stats(g_native,&s);
+            printf(",\"prefill\":{\"retained\":%u,\"evaluated\":%u}",
+                   s.last_prompt_tokens-s.last_prefilled_tokens,s.last_prefilled_tokens);
+        }
+#endif
+        puts("}");
+    }
+    yyjson_doc_free(doc);
+    return;
+fail:
+    printf("{\"error\":\"%s\",\"code\":%d,\"status\":%u}\n",error,rc,(unsigned)cfg.last_status);
+    yyjson_doc_free(doc);
+}
+
+static void ctl_repl(const CtlRoots *roots, int notify_fd) {
+    char q[AGENT_LLM_REQ_CAP + 16u];
     uint32_t tasks = 0u;
     bool interactive = isatty(STDIN_FILENO) != 0;
     bool blocked = false;
@@ -1550,6 +2791,11 @@ static void ctl_repl(const CtlRoots *roots) {
     for (;;) {
         size_t qlen;
 
+        if (notify_fd >= 0) {
+            fflush(stdout);
+            fflush(stderr);
+            if (write(notify_fd, "R", 1) != 1) return;
+        }
         if (interactive) {
             fputs("cxf> ", stdout);
             fflush(stdout);
@@ -1567,6 +2813,24 @@ static void ctl_repl(const CtlRoots *roots) {
         qlen = strlen(q);
         while (qlen > 0u && (q[qlen - 1u] == '\n' || q[qlen - 1u] == '\r')) q[--qlen] = '\0';
         if (qlen == 0u) continue;
+        if (window_history.enabled && !strcmp(q,"/reset")) {
+            window_reset();
+            puts("已清空本窗口的工具历史");
+            continue;
+        }
+        if (notify_fd >= 0 && (!strncmp(q,"/chat-json ",11) ||
+                               (g_node_tools && !strncmp(q,"/check-chat-json ",17)))) {
+            if (blocked) puts("{\"error\":\"上一任务仍在运行\"}");
+            else {
+                bool check_only = !strncmp(q,"/check-chat-json ",17);
+                ctl_chat_messages(q+(check_only ? 17 : 11),check_only);
+            }
+            continue;
+        }
+        if (qlen >= AGENT_INPUT_MAX + 7u) {
+            fputs("agentctl: 输入超过 AGENT_INPUT_MAX；本行未提交\n", stderr);
+            continue;
+        }
         if (q[0] == '/') {
             if (ctl_repl_command(q, roots, tasks)) return;
             continue;
@@ -1585,9 +2849,34 @@ static void ctl_repl(const CtlRoots *roots) {
             continue;
         }
 
+        if (window_history.enabled) {
+            if (g_context.valid && (strcmp(g_context.model,g_llm.model) || strcmp(g_context.host,g_llm.host) ||
+                                    strcmp(g_context.path,g_llm.path) || g_context.port != g_llm.port))
+                window_reset();
+            if (window_history.full || window_history.uncertain) {
+                fputs("agentctl: 工具历史已满或操作结果待核对，核实后用 /reset 开始新会话\n",stderr);
+                continue;
+            }
+            if (!agent_policy_text(&g_policy,q,(uint32_t)qlen)) {
+                fputs("[policy] blocked input\n",stderr);
+                continue;
+            }
+            g_llm.history = window_history.views;
+            g_llm.history_count = window_history.count;
+            window_add((AgentConvoView){.kind=AGENT_CONVO_USER,.text=q,.text_len=(uint32_t)qlen});
+        }
         tasks++;
         {
             CtlRun r = ctl_run(q, (uint32_t)qlen);
+            if (window_history.enabled) {
+                /* append_final adds one framing newline to the model's answer. */
+                if (r.final.len) window_add((AgentConvoView){.kind=AGENT_CONVO_ASSISTANT,
+                                            .text=r.final.p,.text_len=r.final.len-1});
+                g_llm.history = NULL;
+                g_llm.history_count = 0;
+                if (window_history.full || window_history.uncertain)
+                    fputs("[task] 续接暂停：历史容量不足或写入结果待核对\n",stderr);
+            }
             ctl_print_final(r.final);
             fprintf(stderr,
                     "[task] #%u ticks %u final %uB | llm calls %u executed %u failed %u capped %u"
@@ -1619,6 +2908,7 @@ static uint32_t ctl_egress(const char *s) {
     die("cloud egress requires deny/task/workspace");return 0;
 }
 int main(int argc, char **argv) {
+    ownership_init();
     const char *trace = NULL;
     const char *config = "agentctl.json";
     CtlRoots roots = { .test_timeout_ms = 30000u, .test_env_mode = 1 };
@@ -1628,10 +2918,13 @@ int main(int argc, char **argv) {
     size_t qlen;
     uint32_t ticks = 0u;
     cxf_str fin;
+    int notify_fd = -1;
     bool repl = false;
+    bool check_messages = false;
     bool config_explicit = false;
 #ifdef CXF_NATIVE_LLAMA
     bool native_options = false;
+    const char *load_mode = getenv("CXF_LLAMA_LOAD_MODE");
 #endif
 
     g_model_scope=ctl_scope(getenv("CXF_MODEL_SCOPE"));g_net_scope=ctl_scope(getenv("CXF_NET_SCOPE"));
@@ -1664,6 +2957,7 @@ int main(int argc, char **argv) {
             continue;
         }
         if (!strcmp(argv[i], "--llama-model") && i + 1 < argc) { g_native_model = argv[++i]; native_options = true; continue; }
+        if (!strcmp(argv[i], "--llama-load-mode") && i + 1 < argc) { load_mode = argv[++i]; native_options = true; continue; }
         if (!strcmp(argv[i], "--llama-backend") && i + 1 < argc) { g_native_backend = argv[++i]; native_options = true; continue; }
         if ((!strcmp(argv[i], "--llama-context") || !strcmp(argv[i], "--llama-max-tokens") ||
              !strcmp(argv[i], "--llama-gpu-layers") || !strcmp(argv[i], "--llama-batch") || !strcmp(argv[i], "--llama-threads")) && i + 1 < argc) {
@@ -1681,8 +2975,15 @@ int main(int argc, char **argv) {
         if (!strcmp(argv[i],"--model-scope")&&i+1<argc) g_model_scope=ctl_scope(argv[++i]);
         else if(!strcmp(argv[i],"--net-scope")&&i+1<argc)g_net_scope=ctl_scope(argv[++i]);
         else if(!strcmp(argv[i],"--cloud-egress")&&i+1<argc)g_policy.cloud_egress=ctl_egress(argv[++i]);
+        else if (!strcmp(argv[i], "--agent-history")) window_history.enabled = true;
+        else if (!strcmp(argv[i], "--check-summary-messages")) check_messages = true;
         else if (!strcmp(argv[i], "--repl"))                            repl = true;
         else if (!strcmp(argv[i], "--root") && i + 1 < argc)       roots.read   = argv[++i];
+        else if ((!strcmp(argv[i], "--read-worker-socket") || !strcmp(argv[i], "--node-worker-socket")) && i + 1 < argc) {
+            if (g_read_worker_socket) die("only one worker socket may be selected");
+            g_node_tools = !strcmp(argv[i], "--node-worker-socket");
+            g_read_worker_socket = argv[++i];
+        }
         else if (!strcmp(argv[i], "--diff") && i + 1 < argc)       roots.diff   = argv[++i];
         else if (!strcmp(argv[i], "--create") && i + 1 < argc)     roots.create = argv[++i];
         else if (!strcmp(argv[i], "--write") && i + 1 < argc)      roots.write  = argv[++i];
@@ -1695,6 +2996,8 @@ int main(int argc, char **argv) {
         } else if(!strcmp(argv[i],"--test-net")&&i+1<argc) {
             const char *v=argv[++i];if(!strcmp(v,"deny"))g_test_sandbox.net=TEST_NET_DENY;
             else if(!strcmp(v,"allow"))g_test_sandbox.net=TEST_NET_ALLOW;else die("--test-net requires deny/allow");
+        } else if (!strcmp(argv[i],"--test-cgroup")&&i+1<argc) {
+            g_test_sandbox.cgroup_root=argv[++i];
         } else if(!strcmp(argv[i],"--test-toolchain")&&i+1<argc) {
             g_test_sandbox.toolchain_bin=argv[++i];
         } else if(!strcmp(argv[i],"--test-sdk")&&i+1<argc) {
@@ -1715,25 +3018,32 @@ int main(int argc, char **argv) {
             if (!ctl_parse_u32(argv[++i], &roots.test_timeout_ms) || !roots.test_timeout_ms)
                 die("--test-timeout-ms requires a positive integer");
         }
+        else if (!strcmp(argv[i], "--segments")) g_segments=true;
         else if (!strcmp(argv[i], "--budget") && i + 1 < argc)    budget = (uint32_t)strtoul(argv[++i], NULL, 10);
         else if (!strcmp(argv[i], "--rounds") && i + 1 < argc)    rounds = (uint32_t)strtoul(argv[++i], NULL, 10);
         else if (!strcmp(argv[i], "--conc") && i + 1 < argc)      conc   = (uint32_t)strtoul(argv[++i], NULL, 10);
         else if (!strcmp(argv[i], "--rpm") && i + 1 < argc)       rpm    = (uint32_t)strtoul(argv[++i], NULL, 10);
         else if (!strcmp(argv[i], "--trace") && i + 1 < argc)     trace  = argv[++i];
-        else if (!strcmp(argv[i], "--config") && i + 1 < argc) {
+        else if (!strcmp(argv[i], "--repl-notify-fd") && i + 1 < argc) {
+            uint32_t fd;
+            if (!ctl_parse_u32(argv[++i], &fd) || fd < 3 || fd > INT_MAX ||
+                fcntl((int)fd, F_SETFD, FD_CLOEXEC) < 0) die("invalid REPL notify fd");
+            notify_fd = (int)fd;
+        } else if (!strcmp(argv[i], "--config") && i + 1 < argc) {
             config = argv[++i]; config_explicit = true;
         } else {
             fprintf(stderr,
-                    "用法: agentctl [--repl] --root DIR [--config FILE=agentctl.json]"
+                    "用法: agentctl [--repl] (--root DIR | --read-worker-socket PATH | --node-worker-socket PATH) [--config FILE=agentctl.json]"
                     " [--diff DIR=只看] [--create DIR=只建]"
                     " [--write DIR=能改(含 diff)] [--append DIR=能追] [--net HOST:PORT=能发]"
-                    " [--test-command COMMAND] [--test-timeout-ms N=30000] [--test-env clean|inherit] [--test-isolation on|off] [--test-read DIR] [--test-write DIR] [--test-net deny|allow] [--test-toolchain BIN_DIR --test-sdk SDK_DIR]"
+                    " [--test-command COMMAND] [--test-timeout-ms N=30000] [--test-env clean|inherit] [--test-isolation on|off] [--test-read DIR] [--test-write DIR] [--test-net deny|allow] [--test-toolchain BIN_DIR --test-sdk SDK_DIR] [--test-cgroup DIR (Linux)]"
                     " [--local-config FILE] [--model-scope local|cloud] [--net-scope local|cloud] [--cloud-egress deny|task|workspace]"
                     " [--budget B=不限] [--rounds N=%u]"
                     " [--conc N=不限] [--rpm N=不限] [--trace FILE] < 问题\n"
 #ifdef CXF_NATIVE_LLAMA
                     "原生: --llama-model FILE [--llama-backend DIR] [--llama-context N=4096]"
                     " [--llama-batch N=512] [--llama-max-tokens N=512] [--llama-gpu-layers N=99] [--llama-threads N=4]\n"
+                    " [--llama-load-mode auto|mmap|none]\n"
                     "工具准备: --tool-prepare late|immediate|timed|progress [--tool-kv resident|recompute|restore] [--tool-snapshot-release early|return]（需 --test-command）\n"
                     "工具输出: --tool-output-prefill off|on（Native/resident；同一种正文优先收据，默认不启用）\n"
 #endif
@@ -1746,13 +3056,34 @@ int main(int argc, char **argv) {
     if (g_tool_prepare_enabled && !roots.test_command) die("--tool-prepare requires --test-command");
     if(g_tool_output_profile&&g_prepare_options.kv_mode!=TOOL_KV_RESIDENT)die("--tool-output-prefill requires resident KV");
     if (native_options && !g_native_model) die("原生参数必须与 --llama-model 一起使用");
+    if (load_mode) {
+        if (!strcmp(load_mode, "auto")) g_native_load_mode = CXF_LLAMA_LOAD_AUTO;
+        else if (!strcmp(load_mode, "mmap")) g_native_load_mode = CXF_LLAMA_LOAD_MMAP;
+        else if (!strcmp(load_mode, "none")) g_native_load_mode = CXF_LLAMA_LOAD_NONE;
+        else die("权重加载方式须为 auto、mmap 或 none");
+    }
 #endif
-    if (roots.read == NULL) {
+    if (g_read_worker_socket) {
+        if (roots.read || roots.diff || roots.create || roots.write || roots.append ||
+            roots.net || roots.test_command || g_local_path || g_segments)
+            die("--read-worker-socket requires a standalone read-only deployment");
+        if (!ctl_worker_init()) die("--read-worker-socket requires an absolute path in a private owned directory");
+    } else if (roots.read == NULL && !check_messages) {
         fprintf(stderr, "agentctl: 缺 --root（这个进程能看哪片盘是部署事实，不给默认值）\n");
         return 2;
     }
     if((g_test_sandbox.toolchain_bin!=NULL)!=(g_test_sandbox.sdkroot!=NULL))
         die("--test-toolchain and --test-sdk must be provided together");
+
+#ifdef __linux__
+    if (roots.test_command && g_test_sandbox.mode == TEST_SANDBOX_ON) {
+        if (!g_test_sandbox.cgroup_root) die("Linux test.run requires --test-cgroup DIR; isolation refused");
+        if (g_test_sandbox.net != TEST_NET_DENY || roots.test_env_mode != 1 ||
+            g_test_sandbox.reads || g_test_sandbox.writes || g_test_sandbox.toolchain_bin)
+            die("Linux test.run requires clean env, denied network, and the built-in filesystem policy");
+    } else
+#endif
+    if (g_test_sandbox.cgroup_root) die("--test-cgroup requires Linux test.run isolation");
 
     if(roots.test_command&&g_test_sandbox.mode==TEST_SANDBOX_ON && agent_sandbox_host_protect()!=CXF_OK)
         die("test.run host environment protection unavailable; isolation refused");
@@ -1761,18 +3092,39 @@ int main(int argc, char **argv) {
         const char *v=getenv(credential_env[k]);
         if(v&&!agent_policy_secret(&g_policy,v))die("credential policy capacity exceeded");
     }
+    ctl_model_dirs_init();
     ctl_config_init(config, config_explicit);
+    if (!ctl_runtime_register_current()) die("runtime registry initialization failed");
+    if (atexit(ctl_owned_cleanup) != 0) die("owned runtime cleanup registration failed");
     if(!agent_policy_protect(&g_policy,config)||!agent_policy_secret(&g_policy,g_llm.api_key))die("model data policy registration failed");
     g_llm.policy=&g_policy;g_llm.scope=g_model_scope;
 #ifdef CXF_NATIVE_LLAMA
     if(g_native_model)g_llm.scope=AGENT_SCOPE_LOCAL;
 #endif
+    if (g_node_tools && ctl_task_only()) die("node tools require an explicit workspace grant");
+    if (check_messages) {
+        char input[AGENT_LLM_REQ_CAP + 1u];
+        size_t size = fread(input, 1, sizeof(input), stdin);
+        if (size == sizeof(input) || ferror(stdin) || memchr(input, 0, size)) return 2;
+        input[size] = '\0';
+        ctl_chat_messages(input, true);
+        return 0;
+    }
+    if (g_read_worker_socket && !g_node_tools && g_llm.scope != AGENT_SCOPE_LOCAL)
+        die("--read-worker-socket requires a local model");
     ctl_local_init();
     if (trace != NULL && !ctl_trace_set(trace)) die("开不了 trace 文件");
     if (repl) {
         ctl_setup(&roots, budget, rounds, conc, rpm);
-        ctl_repl(&roots);
+        if (window_history.enabled) {
+            g_store->tool_receipt=window_receipt;
+        }
+        ctl_repl(&roots, notify_fd);
         ctl_trace_off();
+        ctl_owned_cleanup(); /* atexit 仍会执行一次；已回收项必须保持无害。 */
+#ifdef CXF_NATIVE_LLAMA
+        ctl_native_close();
+#endif
         cxf_world_stop(&g_world);
         cxf_world_release(&g_world);
         return 0;

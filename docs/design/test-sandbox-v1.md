@@ -1,6 +1,76 @@
 # test.run 进程文件与网络隔离 v1
 
-契约ID：D-EXEC。2026-11-01实施前冻结；当前新增E57可选私有PCH配方，生产进程实现仍为E55与E53安全边界；E52初版数据和缺口保留为历史。D-DATA继续定义敏感名称与凭据规则，本契约负责把限制施加到命令及其后代的系统调用，不能用输出扫描替代。
+契约ID：D-EXEC。2026-11-01首次冻结；E70完成启动隔离、分组候选未采纳，默认普通非tail退出回收仍为E68事件等待，安全边界仍为E55／E53，E57配方仍可选，E52为历史。D-DATA继续定义敏感名称与凭据规则，本契约负责把限制施加到命令及其后代的系统调用，不能用输出扫描替代。
+
+## Linux 轻量后端（2026-11-19）
+
+Linux 的首版目标、资源预算、清理语义和验收由[跨平台执行隔离契约的 Linux 节](test-sandbox-portability.md#linux-轻量后端)规定。此页以下 E52–E70 的平台事实和计时均属 macOS。
+
+## E70 main前45.989ms隔离（2026-11-13，实施前冻结）
+
+目标：细分E69 baseline/scan/thread/event/block2的工具49.458ms，其中spawn调用0.179ms、到payload main 45.989ms、正文0.192ms、EOF回收1.140ms。旧样本无法补造签名／dyld／内核事件；新同负载隔离只证明可重复机制，不追认该次OS事件。
+
+默认运行时保持E68/E69精确源码与权限。新增仅实验的可信C探针：payload的constructor／main记录RAW时钟、CPU、自己PID的rusage／runnable（API拒绝则记失败或null，不开放process-info）；在已准许TMPDIR写纯数值，父进程回收前读取。fixture输入、结果、一次执行和状态保持，页缓存不清、不删除系统签名／dyld缓存、不读全局日志或无关进程。签名仅核验／对自己合成产物做ad-hoc副本干预，不能关闭AMFI/SIP、去签名或改变用户文件。
+
+诊断分三层：原sandbox-exec链；同一现行profile的实验sandbox_init启动器（只比较自身入口／施加策略／exec后，不称为原system工具的精确内部时间）；原沙箱内可信driver再执行同一payload或经同一/bin/sh，隔离额外shell／加载。启动器只在受限工具子进程中运行，完整profile先成功应用再exec，失败退出，禁止修改父进程或降级无沙箱；不做生产替换。比较constructor与main、同inode热执行／全新副本首次执行、受限内DYLD_PRINT_STATISTICS观察（无输出也保留），CPU/runnable观测不当成精确调度全分解。观察器本身及新launcher的额外exec开销单列。
+
+待诊断后才冻结候选。可尝试部署者明确的简单命令`exec ./payload MODE`配方减少shell残留；只适用于该固定命令，不自动重写任意shell、trap或流水线，不更改退出／超时／杀组、环境／fd、敏感文件／网络／外发约束。若无稳定收益保持默认并保存负结果。换未测输入，两轮各2预热＋9评价配对；先普通／SAN的正确性与文件／网络／敏感／失败关闭门禁，再串行测性能。所有失败／冷行／负对留存，E70新证据、图、CSV、源码及发布清单独立追加，旧70证据／48图不改。无真实模型／Native／Windows性能声明。
+
+### E70诊断后候选冻结
+
+66次诊断已见：普通简单命令的payload与被回收PID一致，shell已exec，不能宣称额外加exec节省一个进程。热启动main前约16.5ms；实验同profile启动器策略应用中位9.860ms／CPU9.288ms，目标constructor到main约0.03ms。DYLD统计变量在payload可见但本机未输出统计，不补造dyld分项。runnable累计可小于同段CPU，属于不可直接相减的负对，不能发布精确run-queue／阻塞分解。
+
+候选改为复测E57有界regex并集表示：沿用原变换（旧1765路径结果属E57，本轮另建当前460路径语料），仍逐条复核公共前后缀与容量，不减少任意deny，不改扫描、allow、日志或临时目录。只在私有编译副本替换sandbox实现，默认不改。先补当前普通／SAN C门禁、真实15组OS及敏感策略，确认等价后比较同profile语义的施加成本，再用733行hash／577行scan新任务两轮轮换原A／原B同二进制与grouped。冷文件签名核验／重签名试验与热完整任务分开；采纳须同时通过安全门禁及新任务端到端验收，否则保留默认和负结果。E57旧C++回退不能改写或据此自动升级。
+
+### E70完成结果与裁决
+
+132正式诊断（原／分组各66）、42新inode冷控制、6初版smoke及7诊断门禁分开。热普通main前中位16.508ms／CPU14.146ms；显式exec 16.564ms／CPU14.254ms，二者payload都与被回收PID一致，不自动重写命令。沙箱内driver的直接子启动与再经/bin/sh中位分别1.518／5.115ms，包含内核、加载和初始化，不能全称dyld。constructor到main约0.03ms只覆盖末段；DYLD统计变量确实到达payload，但未输出统计，缺失分项不填0。
+
+实验同profile启动器应用墙钟／CPU中位9.860／9.288ms；沿用E57有界并集候选后5.242／4.712ms。所有原deny与allow、扫描和日志保持，当前460路径差分0差异、普通／完整SAN各561 C、各15组实际OS门禁通过。诊断启动器最初误接显式OFF负对照，修正为仅替换原sandbox-exec作业后独立15组OS通过；它不进入默认执行链。短runnable delta小于CPU的负对及100ms busy/sleep校准保留；不以它发布精确run-queue／阻塞分解。
+
+冷控制copy／pre-verified／ad-hoc-resigned首次main中位320.861／323.421／323.439ms，重复21.104／23.516／23.050ms；核验与重签没有消除冷启动。签名验证成本与内核执行评估不是同一观测，不能据此认定全部是AMFI或全部不是签名；未清OS缓存、未关闭AMFI/SIP、未改用户产物。编译／签名准备成本与执行时钟分列，不能免费抵扣。
+
+198无插桩新任务：两轮733行hash、577行scan、613行C++，每格2预热＋9评价、原A／原B相同二进制与分组轮换。hash／scan完整中位差−6.150／−4.518／−5.025／−3.277ms，3/36回退、最差+10.720ms；C++显式同Xcode／SDK／C++17／O2／macOS26目标，两轮完整反慢17.234／1.287ms，11/18回退、最差+194.853ms，宽幅正负不能全归到regex表示。因此**不采纳到默认**，同E57旧负结果一起保留，179份原运行时源码hash全同。候选仅由`--grouped`实验builder生成，无默认配置／运行时开关。普通默认完整回归是相同源码的E69验收，本轮不冒充新推理／模型成绩。
+
+首次C++对照完成4条后，run0/block1/grouped工具exit0、结果78464和两次provider均正确，但服务进程的最后一条post-close日志落盘前被收尾，误报仅一个请求；原日志／4条样本保留。E70在完整CLI结束时先停计时，再有界等待最多200ms确认两条fixture日志后退出，整轮在新目录重测66次全部通过。该等待不加入或扣除完整任务时间，不选择性删除性能负对。
+
+旧45.989ms样本无法事后补足内部边界；新原实现热普通最大23.920ms，未完整重现该尾部。当前只能确认稳定策略应用成本、冷inode效应及简单命令的进程结构，不能精确排除签名／VM／loader／调度。原始资料是[Apple dyld观测](https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/DynamicLibraries/100-Articles/LoggingDynamicLoaderEvents.html)、[XNU task计数](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/kern/task.c)和[exec安全路径](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_exec.c)；上游main不是本机内核计时证据，没有复制上游实现。
+
+[E70证据](../evidence/launch-stages-20261113.json)包含实际构建源／二进制／生成副本hash、当前复现helper版本及负结果；[成果入口](../benchmarks/README.zh-CN.md#e70--main前沙箱应用冷文件与启动链隔离)列CSV与新图。旧70证据／48图不改，源码包与成果包白名单重建，无实际端点／key／配置／私有日志／二进制纳入，无推送。
+
+### E70复现
+
+仅macOS；新目录、串行构建→正确性→性能，不清缓存。从`build_json_default.py`得到当前安全默认base；`--grouped`只在私有副本合并表示，默认源文件不改。完整SAN先另建`--sanitize` base再对builder加`--sanitize --grouped`，不能混用未完成构建。OS权限测试需要能真正运行Seatbelt的宿主环境。
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 tools/build_json_default.py --out build/e70-base
+PYTHONDONTWRITEBYTECODE=1 python3 tools/build_launch_stages.py --base build/e70-base --out build/e70-original
+PYTHONDONTWRITEBYTECODE=1 python3 tools/build_launch_stages.py --base build/e70-base --out build/e70-grouped --grouped
+PYTHONDONTWRITEBYTECODE=1 python3 tools/check_launch_equivalence.py --before build/e70-original/patterns --after build/e70-grouped/patterns --out build/e70-equivalence.json
+PYTHONDONTWRITEBYTECODE=1 python3 tools/qualify_launch_stages.py --build build/e70-original --out build/e70-qualify
+PYTHONDONTWRITEBYTECODE=1 python3 tests/test_agent_sandbox.py --binary build/e70-grouped/agentctl-grouped --report build/e70-os.json
+PYTHONDONTWRITEBYTECODE=1 python3 tools/bench_launch_stages.py --build build/e70-original --mode diagnose --out build/e70-diagnose
+PYTHONDONTWRITEBYTECODE=1 python3 tools/bench_launch_stages.py --build build/e70-grouped --mode diagnose --out build/e70-grouped-diagnose
+PYTHONDONTWRITEBYTECODE=1 python3 tools/bench_launch_stages.py --build build/e70-original --mode cold --out build/e70-cold
+PYTHONDONTWRITEBYTECODE=1 python3 tools/bench_launch_stages.py --build build/e70-original --binary build/e70-base/current-agentctl --after build/e70-grouped/agentctl-grouped --mode fresh --out build/e70-fresh
+PYTHONDONTWRITEBYTECODE=1 python3 tools/bench_launch_stages.py --build build/e70-original --binary build/e70-base/current-agentctl --after build/e70-grouped/agentctl-grouped --mode fresh --cpp-only --out build/e70-cpp
+```
+
+## E69归因边界（2026-11-13，实施前冻结）
+
+继续隔离E68最差+40.914ms。默认保持E68事件回收及全部E55／E53权限、环境、超时与一次执行保证；只用实验构建增加CLI入口／工具阶段数值观测。同负载poll/event、无进程只读控制、fixture线程／独立进程控制区分provider、宿主启动和工具波动。子程序沿用已授权TMPDIR写数值见证，不增加文件或IPC能力；所有clock域与相交跨度按[D-JSON E69](json-backends-v1.md#e69剩余40914ms实施前冻结2026-11-13)分列。找不到稳定因果改进时不修改默认进程实现，不删负对。
+
+E69已完成：默认进程实现逐字节保持E68。新任务event−poll四格中位快11.556／8.278／11.128／12.350ms，但9/36回退保留。A/A工具跨度也有15.362ms差；诊断event工具main前45.989ms／body0.192ms，未精确归因内核／签名／loader／IPC。未通过端到端门槛的数字回环候选未进默认；最终完整回归通过。全部时序与负对见D-JSON E69，不将时间边界观察升级为OS因果证明。
+
+## E68退出回收候选（2026-11-13，实施前冻结）
+
+E67的+101.195ms中旧工具跨度增加76.633ms，原数据不足以还原该次启动／分配／调度。E68同负载诊断的heap/pool均有约11ms EOF后poll等待；已有退出事件＋竞态1ms回退将中位降至0–1.1ms。候选仅让普通非tail的test_run_exec_observed（及其默认／traced包装）复用test_run_exec_full已有event_reap=2；显式output/prefill策略不变。不修改沙箱profile、宿主环境保护、目录／文件、网络／IPC、命令、超时／输出或执行次数，不减少任何准入检查。
+
+退出事件不等于回收成功：仍只在waitpid确实返回该pid后置finished。EOF后才注册EVFILT_PROC／NOTE_EXIT，FD_CLOEXEC；注册期间退出时立即重试waitpid，ESRCH／退出通知后可用1ms有界重试；其它失败回退原10ms poll。所有队列在完成／取消／超时关闭，超时仍杀进程组并完成回收、最后清理私有沙箱目录。无全局信号handler、后台线程或丢弃子进程。非macOS保留原poll回退与现有失败关闭平台边界。
+
+已按该单行策略验收：普通非tail默认／observed／traced均复用event_reap=2，显式output模式不改；JSON仍为原heap。EOF等待中位11.004→1.129ms；新hash／scan四格完整任务配对中位快9.780／6.282／0.148／7.315ms，9/36回退、最差+40.914ms也保留。正常／SAN各40CLI和JSON50/50／181断言通过，新增默认EOF早于退出／非零退出／一次执行／小容量拒绝／超时杀后代／30退出循环在SAN和完整默认回归通过。冷应用启动另列，未触碰签名、沙箱、环境或网络检查，也不声称原101ms完全解决。
+
+换新文件hash与行扫描任务，以未插桩secure poll／event普通构建比较两整轮各2预热＋9评价对；精确结果、字节／请求／工具次数一致。保留负对、观察器开销、初测编译／诊断链接失误和原101ms，不称全部尾延迟已解决。验证默认／SAN的退出码、超时、无限输出、fd／后代、文件／网络、敏感数据与原段／编辑／JSON恢复；Native模型与Windows未实测，历史推理性能不升级。JSON归因及证据唯一入口为[D-JSON E68](json-backends-v1.md#e68延迟归因实施前冻结)。
 
 ## E56／E57目标（2026-11-02，实施前冻结，现已验收）
 
@@ -42,7 +112,7 @@ E57另比较pch_on／pch_off，完整计入每次全新PCH的生成、全部翻�
 
 ## 默认与授权
 
-TestRunCfg追加借用的TestSandbox指针，NULL也表示默认受限。CLI test.run默认开启隔离：工作区只读；独立0700临时目录可读写并设置TMPDIR；网络（含回环及Unix socket）默认拒绝。元数据可读（敏感路径仍拒绝），不把stat等同正文读取；系统编译器／运行库目录有限只读授权，不授予用户home或任意临时目录读取。保持固定启动命令、空模型参数、最小环境、有界输出、超时和不重跑语义。
+TestRunCfg追加借用的TestSandbox指针，NULL也表示默认受限。CLI 各平台默认开启隔离，并保留固定命令、空模型参数、最小环境、有界输出、超时和不重跑语义。以下描述 macOS 默认权限。工作区只读，私有临时目录通过 TMPDIR 提供，网络默认拒绝，系统编译器与运行库目录有限只读授权。Linux 的部署参数、工作区副本和资源边界见[Linux 契约](test-sandbox-portability.md#linux-轻量后端)。
 
 部署者可重复指定`--test-read DIR`、`--test-write DIR`（各最多4个存在的规范目录），显式扩展读取／写入；写入授权同时授予该目录读取。`--test-net deny|allow`独立决定命令网络范围。`--test-isolation off`是显式关闭OS隔离的兼容／诊断逃生口，仍保留宿主结果检查和最小环境；不可由模型参数、JSON热加载或工具输出修改。`--test-env inherit`仍是另一个显式放宽，网络与环境同时放宽会允许命令使用继承凭据出网，不能称通过云HTTP数据策略授权。
 
@@ -50,7 +120,7 @@ TestRunCfg追加借用的TestSandbox指针，NULL也表示默认受限。CLI tes
 
 ## 后端与生命周期
 
-首个后端为macOS系统Seatbelt，通过绝对路径sandbox-exec在执行shell前加载deny-default profile，规则由父进程构造，无shell拼接profile或参数。进程／后代继承限制；Mach服务、AppleEvents等默认不授予，以免通过未隔离代理联网。只加入实际工具链所需的窄系统权限。系统工具／语言已被Apple弃用，必须做目标版本验收；不可用、嵌套环境拒绝、规则解析／加载失败时拒绝命令，不自动降级。Linux／Windows后端本轮不冒充已支持；这些平台默认失败关闭，只有启动者显式off可运行旧流程。
+macOS Seatbelt 后端通过绝对路径 sandbox-exec 在执行 shell 前加载 deny-default profile，规则由父进程构造。进程及后代继承限制，默认无 Mach 服务和 AppleEvents 权限。只加入实际工具链所需的系统权限。系统工具／语言已被 Apple 弃用，必须做目标版本验收。后端不可用、嵌套环境拒绝或规则加载失败时拒绝命令。Linux 生命周期由[独立监护进程和任务 cgroup](test-sandbox-portability.md#linux-轻量后端)管理。
 
 父进程建立独立临时目录并准备argv/env/profile，随后沿既有spawn／fork路径启动。标准输入为dev/null，输出管道继承；其余父进程fd关闭，不能靠已打开的配置／socket绕过。profile和临时环境生命周期覆盖执行与回收，不写入公开日志；配置／policy指针只借用，任务／worker排空之前不变。完成／失败后父进程清理临时目录，不跟随符号链接。清理失败明确记录，不以重跑命令补救。
 
@@ -64,9 +134,13 @@ TestRunCfg追加借用的TestSandbox指针，NULL也表示默认受限。CLI tes
 
 ## 边界与参考
 
+2026-11-19 源码复核：固定命令仍会执行它消费的工作区代码与构建规则。Seatbelt 约束执行过程中发起的系统操作，退出码只代表命令自己的结论。现行 profile 允许派生与执行进程，尚无可执行文件白名单。超时路径按进程组发送终止信号，正常完成路径以直接子进程已退出和输出结束为准，因此这些路径都不足以证明所有后代已被回收。脱离进程组的生命周期和内核 CPU、内存、进程数配额尚未专项验收。宿主只负责本地工具回执过滤，显式允许测试进程联网后，命令流量不经宿主 HTTP 准入。
+
 这是本机实测的OS文件／网络策略，不是虚拟机，也不承诺抵抗内核漏洞、恶意同权限外部进程竞态、无限资源消耗或所有IPC侧信道。敏感值已被启动者显式放进环境／命令或普通授权数据中的情况仍须按D-DATA处理。外部工具链与包管理器可能需要显式目录／网络授权，默认拒绝造成的兼容性负结果保留。
 
 依据本机Apple SDK sandbox.h和系统公开profile；Apple将旧API标为deprecated。SBPL语义及子进程继承参考[Chromium自身Seatbelt实现说明](https://chromium.googlesource.com/chromium/src/sandbox/+/refs/heads/main/mac/)。本轮不承诺未验证macOS版本、Linux或Windows。
+
+Linux 后端行为与 WSL2、原生 Windows 候选方案见[跨平台执行隔离](test-sandbox-portability.md)。
 
 ## 实施期负结果：撤下loopback候选
 

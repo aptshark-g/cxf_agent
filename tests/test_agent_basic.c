@@ -130,12 +130,17 @@ static void test_process_trace(const char *root) {
     assert(test_run_exec_observed(&cfg,"",0,out,sizeof out,&n,&trace,(TestRunBackend)9,NULL,NULL)==CXF_ERR_RANGE && !trace.spawn_begin_ns);
 }
 
-static void test_exit_event(const char *root, bool race) {
+static cxf_result default_exit_adapter(const void *ctx,const char *args,uint32_t len,char *output,uint32_t cap,uint32_t *written,TestRunTrace *trace,TestRunOutputFn observe,void *opaque) {
+    assert(!observe&&!opaque);
+    return test_run_exec_traced(ctx,args,len,output,cap,written,trace);
+}
+static void test_exit_event(const char *root, unsigned strategy) {
     TestSandbox sandbox={.writes=1,.write={root}};
-    cxf_result (*execute)(const void *,const char *,uint32_t,char *,uint32_t,uint32_t *,TestRunTrace *,TestRunOutputFn,void *)=race?test_run_exec_output_race:test_run_exec_output_event;
+    cxf_result (*execute)(const void *,const char *,uint32_t,char *,uint32_t,uint32_t *,TestRunTrace *,TestRunOutputFn,void *)=strategy==2?default_exit_adapter:strategy?test_run_exec_output_race:test_run_exec_output_event;
     TestRunTrace trace;TestRunCfg cfg={root,"printf x >> event-once; printf EVENT; exec 1>&- 2>&-; sleep 0.03; exit 7",1000,0, &sandbox};
     assert(execute(&cfg,"",0,out,sizeof out,&n,&trace,NULL,NULL)==CXF_OK);
     out[n]=0;assert(strstr(out,"EVENT") && strstr(out,"exit=7") && strstr(out,"timeout=0"));
+    if(strategy==2)assert(!strncmp(out,"#test ",6)); /* Preserve non-tail receipt. */
     assert(trace.eof_ns<trace.reaped_ns && trace.eof_polls>0);
     char path[1024];snprintf(path,sizeof path,"%s/event-once",root);FILE *f=fopen(path,"r");assert(f);
     assert(fgetc(f)=='x' && fgetc(f)==EOF);fclose(f);assert(!unlink(path));
@@ -234,6 +239,7 @@ int main(void) {
     test_process_trace(root);
     test_exit_event(root,false);
     test_exit_event(root,true);
+    test_exit_event(root,2);
     assert(!rmdir(root));
     puts("all basic tool tests passed");
     return 0;

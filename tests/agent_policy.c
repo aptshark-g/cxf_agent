@@ -16,7 +16,7 @@ static unsigned char lower(unsigned char c){return c>='A'&&c<='Z'?c+32:c;}
 static bool equal(const char *a,const char *b){while(*a&&*b&&lower(*a)==lower(*b)){a++;b++;}return !*a&&!*b;}
 static bool prefix_equal(const char *s,const char *p){while(*p){if(lower(*s++)!=lower(*p++))return false;}return true;}
 static bool suffix(const char *s,const char *end){size_t a=strlen(s),b=strlen(end);return a>=b&&equal(s+a-b,end);}
-static const char *names[]={".git",".ssh",".aws",".gnupg",".kube",".azure",".docker",".workbuddy",".codex",".agents",".netrc",".npmrc",".pypirc",".git-credentials","agentctl.json","agentctl.local.json","key","keys","secret","secrets","credentials",NULL};
+static const char *names[]={".git",".cxf-ownership",".ssh",".aws",".gnupg",".kube",".azure",".docker",".workbuddy",".codex",".agents",".netrc",".npmrc",".pypirc",".git-credentials","agentctl.json","agentctl.local.json","key","keys","secret","secrets","credentials",NULL};
 static const char *ends[]={".pem",".key",".p12",".pfx",".jks",".local.json",".local.yaml",".local.yml",".local.toml",".local.ini",".local.conf",NULL};
 static const char *ids[]={"id_rsa","id_dsa","id_ecdsa","id_ed25519",NULL};
 static const char *stems[]={"key","keys","secret","secrets","credentials",NULL};
@@ -78,18 +78,22 @@ bool agent_policy_secret(AgentPolicy *p,const char *value){
     for(unsigned i=0;i<p->secrets;i++)if(!strcmp(p->secret[i],value))return true;
     if(p->secrets==AGENT_POLICY_SECRETS)return false;strcpy(p->secret[p->secrets++],value);return true;
 }
-bool agent_policy_path(const AgentPolicy *p,const char *root,const char *path,uint32_t n,bool dir){
-    char rel[512],real[AGENT_POLICY_PATH_CAP],full[AGENT_POLICY_PATH_CAP];
-    if(!root||!path||!n||n>=sizeof rel||path[0]=='/'||memchr(path,0,n))return false;
+bool agent_policy_path_canonical(const AgentPolicy *p,const char *real,const char *path,uint32_t n,bool dir){
+    char rel[512],full[AGENT_POLICY_PATH_CAP];
+    if(!real||real[0]!='/'||!path||!n||n>=sizeof rel||path[0]=='/'||memchr(path,0,n))return false;
     memcpy(rel,path,n);rel[n]=0;
-    if(!components(rel,false,dir)||!canonical(root,real,sizeof real)||!components(real,true,false))return false;
-    int size=snprintf(full,sizeof full,"%s%s%s",real,equal(rel,".")?"":"/",equal(rel,".")?"":rel);
+    if(!components(rel,false,dir)||!components(real,true,false))return false;
+    int size=snprintf(full,sizeof full,"%s%s%s",real,equal(rel,".")||equal(real,"/")?"":"/",equal(rel,".")?"":rel);
     if(size<0||size>=(int)sizeof full)return false;
     if(p)for(unsigned i=0;i<p->files;i++){
         size_t len=strlen(p->file[i].path);
         if(!strncmp(full,p->file[i].path,len)&&(full[len]==0||full[len]=='/'))return false;
     }
     return true;
+}
+bool agent_policy_path(const AgentPolicy *p,const char *root,const char *path,uint32_t n,bool dir){
+    char real[AGENT_POLICY_PATH_CAP];
+    return root&&canonical(root,real,sizeof real)&&agent_policy_path_canonical(p,real,path,n,dir);
 }
 bool agent_policy_stat(const AgentPolicy *p,const struct stat *st){
     if(S_ISREG(st->st_mode)&&st->st_nlink!=1)return false;

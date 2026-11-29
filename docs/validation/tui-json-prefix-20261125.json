@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-25",
+  "kind": "functional",
+  "contracts": [
+    "D-TUI",
+    "D-CHAT"
+  ],
+  "host": "Apple M5, macOS arm64, Metal",
+  "model": "Qwen3-0.6B-Q8_0.gguf",
+  "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+  "llama_cpp": "b10938",
+  "context_tokens": 4096,
+  "threads": 4,
+  "native": [
+    {
+      "case": "same",
+      "retained": 38,
+      "prefilled": 7,
+      "cold": 45,
+      "generated": 2
+    },
+    {
+      "case": "append",
+      "retained": 38,
+      "prefilled": 26,
+      "cold": 64,
+      "generated": 1
+    },
+    {
+      "case": "system",
+      "retained": 3,
+      "prefilled": 42,
+      "cold": 45,
+      "generated": 3
+    },
+    {
+      "case": "middle",
+      "retained": 16,
+      "prefilled": 29,
+      "cold": 45,
+      "generated": 2
+    },
+    {
+      "case": "tail",
+      "retained": 34,
+      "prefilled": 11,
+      "cold": 45,
+      "generated": 9
+    },
+    {
+      "case": "shorten",
+      "retained": 20,
+      "prefilled": 7,
+      "cold": 27,
+      "generated": 8
+    }
+  ],
+  "method": "Six independently seeded real Native conversations. Compared every committed prompt and generated ID with a fresh session on the same engine and model. Verified retained tokens against the bounded common prefix of the recorded old and cold token arrays. Counts include the generation header as part of the prompt and exclude the generated answer.",
+  "ui": "Validated malformed JSON repair in the same terminal buffer, role/content and embedded newline in the actual HTTP request, and zero calls before preview confirmation. Real Native launcher accepted a JSON reformat with reversed object keys and escaped Unicode, reported all messages equal and reused KV on the repeat request.",
+  "limits": "Functional tests with short inputs, one model and one machine. No latency comparison, no cache claim for gateways and HTTP services, no speculative prefill while editing.",
+  "replay": [
+    "make test-repl test-inference-gateway",
+    "python3 -B tests/test_launch_native.py --sdk \"$CXF_LLAMA_SDK\" --runtime \"$CXF_LLAMA_RUNTIME\" --model \"$CXF_LLAMA_MODEL\"",
+    "python3 -B tools/build_agent_native.py --test --sdk \"$CXF_LLAMA_SDK\" --runtime \"$CXF_LLAMA_RUNTIME\" --model \"$CXF_LLAMA_MODEL\" --out \"$FRESH_BUILD_DIR\""
+  ],
+  "native_test_sha256": "f884467cf2db3494392bacc33fd23e6a333b616d64874e51ff6bfa8e40932d12",
+  "sources_sha256": {
+    "tests/agent_native.cpp": "e6a009effc3e2be2faf340b086956cb50915f91c43e91c34cc26c12ce5f6d89c",
+    "tests/agent_native.h": "3ac2dc0c523baaf31ce97a92b6aa46a9b60a4717ac5c59a14cbc8d664ebb60c6",
+    "tests/agentctl.c": "f4ee3e17c617a31046e1c6677c19b2e6da2364b50187a86885f9ad14b4f6017e",
+    "tests/test_native_chat.c": "2f8869b8765cdc9b0675d2acfd1867e23bb8900012201139bd48063611e4e0a8",
+    "tests/test_launch_native.py": "65aab92fed7d5625bd06f284577399ced0c5f8972de88e19926198591a357950",
+    "tests/test_launch_tui.py": "12935417ea43faf00c199824b8de78902b307d4c258e812265583291a51499d5",
+    "tools/context_editor.py": "68b3a5631362e7a74427b05f1e3635a349db73341ed72e8a3a50cd7265ed1fe2",
+    "tools/launcher_context.py": "43b9d5bd9fb8ef1ae412e80931bece2e1632f1b1f0364ee5efbc1a88bf3f7681",
+    "tools/launch_tui.py": "effb7795e01b6429fd81c93c5936091eeff4b04196f81c5dd15969cff6bcb327"
+  }
+}

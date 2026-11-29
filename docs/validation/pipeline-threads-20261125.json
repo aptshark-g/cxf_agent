@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "machine": {
+    "system": "Darwin",
+    "arch": "arm64",
+    "release": "25.5.0",
+    "chip": "Apple M5",
+    "physical_cores": 10,
+    "memory_bytes": 17179869184,
+    "macos": "26.5.1"
+  },
+  "backend": "llama.cpp b10938",
+  "model": "Qwen3-0.6B-Q8_0",
+  "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+  "binary_sha256": "cd810887c4459f6e762da508eef8d998b4fccaff967339ee6018a7a362297827",
+  "e81_evidence_sha256": "ff17e6027a31604a8a7226eee6c2752b0b6df565949dde3384165af769f6752b",
+  "evidence_sha256": "106d68ffd2ca893a7a3b453dafb8e34b91a457a2d9dd4197a102208ed40629e7",
+  "matches_including_warmup": 468,
+  "measured_trials": 432,
+  "warmup_trials": 36,
+  "measured_trace_pairs": 216,
+  "matched_measured": 432,
+  "traced_intertoken_decodes": 6696,
+  "identity_checks": [
+    "A canonical input hash",
+    "A output token IDs hash",
+    "A text SHA-256",
+    "B canonical input token IDs hash",
+    "all 32 B output token IDs against the frozen E81 reference"
+  ],
+  "benchmark_checks": [
+    "native A and B ready settings",
+    "all six thread permutations twice per condition",
+    "six trace-first and six trace-last pairs per arm",
+    "observer and native time partitions"
+  ],
+  "unit_checks": {
+    "passed": 3,
+    "runner": "tests/test_pipeline_threads.py",
+    "cases": [
+      "only reviewer thread argument changes",
+      "balanced ordering and probe pairs",
+      "warmup exclusion, native peak and paired difference calculation"
+    ]
+  },
+  "native_checks": {
+    "runner": "tests/test_pipeline_token_tail.py",
+    "passed_threads": [
+      1,
+      2,
+      4
+    ],
+    "gpu_layers": 0,
+    "trace_policy_pairs_per_thread": 3,
+    "malformed_streams_per_thread": 2,
+    "checks": [
+      "normal event ordering and token equality",
+      "CLI trace scope",
+      "no output generation on missing terminal or non-stop finish",
+      "first token exclusion and bounded stage partition"
+    ]
+  },
+  "sources_sha256": {
+    "tests/test_pipeline_threads.py": "1aaf289ac4f855bf224efcc4319b8cbf54c7c1dd1e63e97f9058dc8efd43a514",
+    "tests/test_pipeline_token_tail.py": "afea54851ec7ed7e8f081f3fa5537d9400466a500577264d2bcacc81d03ffbb6",
+    "tests/bench_pipeline_threads.py": "f3783bbb894847d345dbf345a8a654669cf08fdbf85034bfd6195125f2c42711",
+    "tests/bench_agent_pipeline.py": "bbaf1c8dd5a3115517c6199c990d96ebf612b4fa11b9935f8512beb990f9a950",
+    "tools/analyze_pipeline_threads.py": "b9b7bc7d8dc2906b9e117102b9b01ffaa1b829711c606c6a83b859d47c644751",
+    "tools/analyze_pipeline_tokens.py": "6178d957e7d79029bbd364e68d914bb2b63fba3a8d186b205caa468d0a7d8a97"
+  },
+  "limits": [
+    "Same-host review pipeline. One model, prompt and output budget; uncontrolled background load.",
+    "E81 records the native source hashes for the identical binary. E82 records the benchmark driver and loaded backend library hashes.",
+    "Performance excludes initialization and TLS handshake. The native functional rechecks add no latency samples."
+  ]
+}

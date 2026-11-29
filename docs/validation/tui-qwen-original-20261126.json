@@ -1,0 +1,14 @@
+{
+  "entry": "cxf.command",
+  "input": "scripted TUI commands",
+  "window": "qwen-1.7b",
+  "model": "Qwen3-1.7B-Q3_K_M.gguf",
+  "model_sha256": "8070f21b9763ef653289e20252592d0aab6680948f36eb5b4362d403fef09170",
+  "native_window_opened": true,
+  "agent_task_returned": true,
+  "switched_back": true,
+  "expected": "ELM_5814",
+  "answer": "我无法直接访问您的文件系统或获取文件内容，因此无法提供 `.txt` 文件中 `ANSWER` 的值。请提供文件内容或更多信息，以便我帮助您。",
+  "status": "[task] #1 ticks 2 final 178B | llm calls 1 executed 1 failed 0 capped 0（/stats 查看累计值）",
+  "scope": "Real Native inference with two registered profiles in a temporary launcher state and synthetic workspace. Single-process memory is measured separately."
+}

@@ -1,0 +1,21 @@
+{
+  "verified_on": "2026-11-26",
+  "platform": "macOS arm64",
+  "command": "make test",
+  "exit": 0,
+  "log_sha256": "b1466720cb4f8182cd24efcf70e147ea7913fe94280ef81e325773f0db339fd7",
+  "agentctl_sha256": "32e05e7d0e09916e912d04d066a6f6fcade558f746fe1bf594d76565bdb83cb9",
+  "selected_suite_summaries": [
+    "test_runtime: 63 checks passed",
+    "test_catalog: 21 checks passed",
+    "test_process: 11 checks passed",
+    "test_agentctl_repl: all tests passed",
+    "agent foundation: 8 suites passed",
+    "versioned-edit CLI: 4 suites passed",
+    "segment CLI: 12 mechanism/security cases passed",
+    "public tool dispatch: 10 CLI cases passed",
+    "test.run sandbox: 15 suites passed",
+    "private PCH recipe: 6 suites passed"
+  ],
+  "scope": "Standard local build and functional regression target. Model capability is scored separately in E96."
+}

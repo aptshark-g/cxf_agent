@@ -1,0 +1,11 @@
+{
+  "renderer": "ReportLab 4.4.9",
+  "renderer_source_sha256": "6753d97d6d2b1609cabb10ef90372a24c97e9123794361502e786186c7caa11c",
+  "evidence_sha256": {
+    "json-backends-20261113.json": "4d0707b9e1ecc8f08b511f054a7cf6cd5831dbeea220fe4dcc1f32e7b39ad184"
+  },
+  "figures": {
+    "json-backends.svg": "a9bb9170290ccaff0610173529f76c9882667c1eab9472e5e3f5f2f20a243a24",
+    "json-backends.png": "197d366203030b34086335525d4fb26203d7c4a9d542700fe2cc190181ba2bbe"
+  }
+}

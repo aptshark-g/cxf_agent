@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-24",
+  "platform": {
+    "windows": "Windows 10 22H2, build 19045.6466, x86_64",
+    "wsl_version": "2.2.4.0",
+    "wsl_mode": 2,
+    "kernel": "5.15.153.1-microsoft-standard-WSL2",
+    "distribution": "Ubuntu Base 24.04.5 LTS, imported separately from Docker Desktop",
+    "python": "3.12.3",
+    "execution": "Windows OpenSSH over existing LAN; ordinary user in the distro's Linux filesystem"
+  },
+  "source_sha256": {
+    "cxf.sh": "cf7ab81880f27d33bb9f8973e8bf553a137e4c9927ed624174398f7c977cf4c9",
+    "tools/run_inference_gateway.py": "7573c5e582cb7b0d3cbd314fada27af44c83e84e75888572dd710df8acb5eb3c",
+    "tools/inference_gateway.py": "45b475c6deabd229fdff37b73f6eebd7ff5870efeb38b95c19882f296f279ca2",
+    "tests/test_inference_gateway.py": "db18c671a34ac9de994dd6f210014d872422fb1b749bc94b085b100203dfdc44"
+  },
+  "local_validation": {
+    "fresh_agentctl_build": true,
+    "windows_powershell_one_command_and_mock_response": true,
+    "normal_exit_and_sigterm_cleaned": true,
+    "existing_gateway_and_socks5_regression": true
+  },
+  "tailnet_validation": {
+    "status": "PASS",
+    "transport": "WSL2 loopback TCP relay through Windows interop, existing OpenSSH reverse forward on Windows loopback, Mac Tailnet to hosted Ubuntu Linux",
+    "upstream": "gateway-local simulated provider with a fixture-only credential",
+    "authorized_upstream_calls": 1,
+    "unauthorized_upstream_calls": 0,
+    "rejected_client_certificates": 1,
+    "wrong_server_name_rejected": true,
+    "mtls_endpoints": "WSL2 client bridge and Linux gateway",
+    "linux_tailnet_forward_removed": true,
+    "windows_ssh_forward_removed": true,
+    "wsl_userspace_test_session_closed": true,
+    "windows_and_wsl_dns_baselines_matched": true,
+    "linux_dns_baseline_matched": true,
+    "relay_test_note": "The disposable test relay emitted a closed-pipe diagnostic during teardown, after the gateway outcomes and DNS checks were recorded.",
+    "direct_wsl_tailnet": {
+      "status": "PENDING",
+      "fixture": "WSL2 user-mode Tailscale 1.104.7 and loopback SOCKS5 without accepting DNS or routes",
+      "setup_note": "Keep the Windows SSH launch session open because leaving the initial session also stopped the userspace daemon.",
+      "blocked_on": "Signing the WSL2 node into the existing Tailnet"
+    }
+  },
+  "limits": [
+    "No vendor credential was supplied to Windows and no real vendor request was made.",
+    "Security groups, Windows networking settings and system DNS were left unchanged.",
+    "Native Windows builds, WSL2 test.run isolation, GPU inference and WSL2 worker operation are outside this record."
+  ]
+}

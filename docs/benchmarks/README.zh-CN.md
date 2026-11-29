@@ -2,11 +2,1075 @@
 
 [English](README.md) · [当前适配](../adaptation-status.md) · [测试方法](METHODOLOGY.md) · [全部指标](data/metrics.csv) · [原始记录](data/raw-records.jsonl) · [验收矩阵](data/validation.csv)
 
-发布范围：本轮获授权同步E59–E63源码／成果及隐私整理。保留请求模型deepseek-v4-flash-0731，实际端点、凭据、本地配置和私有日志排除；旧未推送描述同步前阶段，没有新增性能采样。
+E71 单机 MPI，由一个控制 rank、一个 Native 推理 rank 和一个只读工具 rank 组成。
+完整任务 p95 ≤ 2 秒、推理 rank 峰值 RSS ≤ 2 GiB 时，实测最大合格批次为冷会话 2、原会话复用 4、共享前缀 12。
 
-归档日期：2026-11-02。E62/E63新增云端逐轮usage／缓存／等待和UTF-8／提示对照，保留全部回退；E59–E61新增版本化编辑、真实云任务与工具安全成本，没有新的本地引擎性能样本。E56/E57拆分固定同target的C++头文件／缓存／宿主成本，E53是宿主保护基线；此前性能仍对应历史源码版本，Qwen3 0.6B用于兼容验证。
+![E71 local MPI p95 and capacity gate](figures/mpi-local-capacity.png)
+
+[容量表](data/mpi-local-capacity.csv)保留全部并发档和失败项。[契约](../design/distributed-control-v1.md)及[原始证据](../evidence/mpi-local-capacity-20261124.json)。
+
+单机 ULFM 通过 12 次普通及 4 次 sanitizer 故障运行。存活 rank 从已确认历史续跑，未知工具操作暂停。推理掉线后重建的两个会话与掉线前的规范和 greedy token 一致。[故障验收](../validation/mpi-ulfm-20261124.json)。
+
+macOS 控制器到本机 Linux arm64 文件 worker 通过 11 项功能验收，Native Qwen3 使用实际远端读取回执。Linux x86-64 通过源码包构建与读取探针。[Worker 验收](../validation/linux-worker-rpc-20261124.json)。
+
+持钥网关为两台无供应商 key 的控制器转发请求。托管 Linux 模拟上游收到两条授权请求，同 CA 未授权证书的上游计数为零。DeepSeek Flash 冒烟结果按平台记录。[网关部署](../inference-gateway.md)及[验收](../validation/inference-gateway-20261124.json)。
+
+Windows 10 的 WSL2 一键启动通过。WSL2 随后独立加入 Tailnet，关闭原 SSH 中继后通过端到端 mTLS 连接 Linux 模拟网关，节点身份经重启保留。[直连验收](../validation/wsl2-tailnet-direct-20261124.json)及[首轮中继验收](../validation/wsl2-inference-gateway-20261124.json)。
+
+在同一局域网内，Windows WSL2 通过 TCP+mTLS 连接 Mac 网关。Mac 见证三次连接均来自 Windows 的局域网地址，只有授权请求进入模拟上游。[局域网验收](../validation/mac-windows-lan-mtls-20261124.json)。
+
+Mac agentctl 经现有局域网 SSH 接入 Windows 回环上的 llama-server。Windows 的 Nemotron 4B 在一次合成文本调用中返回预期答案。[Windows 模型冒烟验收](../validation/mac-windows-llama-20261124.json)。
+
+## E72 · Linux worker 的 TLS 连接复用
+
+Debian arm64 回环对照逐次握手和 TLS 连接复用，两组均串行执行真实文件读取与持久化回执。
+
+| 模式 | 操作数 | p50 (ms) | p95 (ms) | 握手次数 |
+| --- | --- | --- | --- | --- |
+| fresh | 400 | 5.48 | 7.75 | 400 |
+| reuse | 400 | 3.81 | 6.00 | 10 |
+
+![E72 TLS connection reuse p50 and p95](figures/linux-worker-tls.png)
+
+800 次计时调用的回执字节一致，400 个对应位置中有 41 个复用更慢。另用换 IP 夹具验证按原操作 ID 只读查账。实机网络及模型耗时另测。[原始样本](../evidence/linux-worker-tls-20261124.json)及[功能验收](../validation/linux-worker-reconnect-20261124.json)。
+
+双机 TUI 中，Windows Bonsai 27B 从两个实际文件名中选中库存报告。Mac Native 模型分析同一份 131 字节原文，答出缺口为 8 箱。[单个模型用例与回执核对](../validation/bonsai-node-window-20261128.json)。
+
+双机断线后按原 ID 查回已提交的 Windows 读取，Mac 未落账的分析仍为未知。每个任务各读一次，Mac 分别生成零次和一次回复。[原操作 ID 与查账前后计数](../validation/bonsai-node-disconnect-20261128.json)。
+
+另两笔局域网任务启用 Windows 备用控制器。并发进程从同步检查点进入世代 2，已提交组取回答复，提交前中断组保留未知。两组中 Mac 返回后都收到旧世代拒绝。[控制器接管](../validation/bonsai-controller-standby-20261128.json)。
+
+九组在线任务各读文件、在 Mac 分析、由 Windows 汇总一次。仅 Windows 已提交时，原窗口离线重启先显示未知，重连后一次自动 ID 查询取回答复，再次离线启动后历史一条。若 Mac 已提交，启动时可从本地恢复。Windows 提交前退出时，Mac 在重连后记下对端返回的未知。再次联网启动自动查询为零，手动按原 ID 查一次仍为未知，两次历史均无最终答复。另一次原 worker 延迟提交，手动查回已确认答复，离线重启历史一条。[延迟提交](../validation/bonsai-windows-late-commit-20261128.json) · [持久观察记录](../validation/bonsai-persist-peer-unknown-20261128.json) · [旧版逐次启动查账](../validation/bonsai-auto-reconnect-both-unknown-20261128.json) · [重连自动查账](../validation/bonsai-mac-auto-reconnect-summary-20261128.json) · [离线启动恢复](../validation/bonsai-mac-auto-offline-display-20261128.json) · [手动查账](../validation/bonsai-mac-summary-precommit-20261128.json) · [回复丢失](../validation/bonsai-online-summary-20261128.json) · [Windows 提交前](../validation/bonsai-online-precommit-20261128.json)。
+
+Mac 回环 mTLS 实测中，重启控制器可按 ID 或交付路径找回 worker 的创建回执。worker 发布后、最终记账前中断的结果保持未知，两种情况均未重复写。[操作回执验收](../validation/worker-operation-receipts-20261128.json)。
+
+Mac 持久清单记录了 10,706 个逐文件删除回执。build 的已分配空间减少 4.231 GiB，全部 10,070 个目录保留。[执行回执与独立复核](../validation/file-manifest-cleanup-20261128.json)。
+
+独立重建的 Open MPI 通过三 rank 与 ULFM 验收。后续 dry-run 逐文件区分 Make 可自行补回的占位文件和增量编译所需的头文件依赖。[MPI 重建与逐文件核查](../validation/mpi-depfiles-dry-run-20261128.json)。
+
+旧 MPI 占位文件已释放 7.875 MiB。重建目录随后按清单清理 21,677 个文件，释放 292.09 MiB。剩余 626.29 MiB 继续受整树保留登记保护。[原始盘点](../validation/mpi-placeholder-cleanup-20261128.json) · [逐文件清理复核](../validation/mpi-priority-cleanup-20261128.json)。
+
+Mac 只读盘点分别列出仍打开的 worker 文件、已配置的引擎依赖和归属不明的历史目录。强制结束一个缓存使用者后，另一个使用者的引用仍有效。[盘点与异常退出验收](../validation/file-ownership-20261128.json)。
+
+Windows 的 Bonsai 2 27B 用默认 cxf Agent 窗口严格通过 8/13 份夹具。[代码、澄清、账本及开放评审](../research/bonsai-agent-tasks-20261127.md) · [回执与磁盘状态](../validation/bonsai-agent-tasks-20261127.json)。
+
+Windows Bonsai 2 27B 与 Flash 交换提案、评审角色，两条讨论完成。UI-TARS 7B 在复议轮停下。[同视图与跨业务迁移](../research/session-affinity-hybrid-20261127.md) · [32 条新回执](../research/session-affinity-hybrid-dialogue-20261127.md)。
+
+同一份甲提案的双向遮蔽与全共享对照。[方案修订](../research/session-affinity-two-way-20261127.md) · [每轮可见内容和发言](../research/session-affinity-two-way-transcript-20261127.md)。
+
+两名 DeepSeek Flash Agent 交换反例后修改了无会话 ID 的亲和方案。[两组方案与适用边界](../research/session-affinity-design-20261127.md) · [完整讨论原话](../research/session-affinity-dialogue-20261127.md)。
+
+## E109 · 两份固定交接记录的内容复盘
+
+| 审查模型 | 提示 | E107 | E108 | 整题答对 |
+| --- | --- | --- | --- | --- |
+| Mac-1.7B | 原提示 | 漏报 | 漏报 | 0/2 |
+| Mac-1.7B | 加一句 | 漏报 | 漏报 | 0/2 |
+| Windows-27B | 原提示 | 通过 | 通过 | 2/2 |
+| Windows-27B | 加一句 | 通过 | 通过 | 2/2 |
+
+固定提示换模型，4/4 个配对由漏报变为答对。固定模型加一句，0/4 个配对改变整题判定。小模型在 E108 上列出了四箱各 12 杯，却拿四箱的 48 杯与两箱的清点数比较。Bonsai 两种提示下都把每箱 12 杯和两箱报 30 杯联系起来。
+
+[固定原文、八份完整答复与判读](data/warehouse-review-answers.md) · [判据与复跑方法](METHODOLOGY.md#e109)
+
+## E108 · TUI 双机实时生成与审查
+
+每对只请求 Bonsai 生成一次。Mac 实时审查后，Windows 按原节奏回放已确认的正文，Mac 收齐再算。审查模型使用两个 CPU 线程，排除一对预热。
+
+| 策略 | 起点至首 token p95 (ms) | 收齐至首 token p95 (ms) | 整任务 p95 (ms) | 提前完成有效预填充 |
+| --- | --- | --- | --- | --- |
+| wait-all | 3767.1 | 1568.5 | 4559.1 | 0/20 |
+| stable | 3132.7 | 1039.0 | 4006.1 | 20/20 |
+
+![Matched live and replay review latency](figures/bonsai-live-review.png)
+
+到第 26 版，Mac 已收到前两箱各装 12 个杯子；第 62 版收到“两箱 30 个”，第 69 版把包含这句的前缀交给引擎。最终回答在第 27 个 token 自然结束，误报 36 对 30。上限改为 256 后答复相同。E107 原文延长至 61 个 token 仍在讨论每天能处理多少箱。
+
+[逐版正文和延长后的答复](../evidence/bonsai-live-review-20261129.json) · [内容判断、计时与复跑](METHODOLOGY.md#e108)
+
+## E107 · 双机稳定前缀正文回放
+
+Windows 回放同一份仓库交接正文，Mac 常驻 CPU 模型审查。正文与控制各走一条直连 mTLS，每组 20 笔正式任务。
+
+| 策略 | 起点至首 token p95 (ms) | 收齐至首 token p95 (ms) | 整任务 p95 (ms) | 正文期间成功续租 |
+| --- | --- | --- | --- | --- |
+| wait-all | 4947.2 | 2456.3 | 6068.5 | 120 |
+| stable | 3664.0 | 1192.4 | 4707.7 | 119 |
+
+![Two-host replay latency](figures/lan-review.png)
+
+两组最终输入摘要和全部输出 token 一致。两组的 32-token 审查都漏掉了两箱应有 24 个杯子、清点却报 30 个的矛盾。双端逐版原文保存在私有验收目录。两种断线均按原 ID 查源端回执，未重新传正文或提交推理。
+
+[逐次数据及故障结果](../evidence/lan-review-20261129.json) · [复跑与复盘](METHODOLOGY.md#e107)
+
+## E106 · Windows 常驻检查点 worker
+
+三组共用 Windows 汇总部署与模型。每组 20 笔正式任务，只改变检查点同步。
+
+| 路径 | 整任务中位数（秒） | p95 (s) | 同步中位数（毫秒） | 同步 p95（毫秒） |
+| --- | --- | --- | --- | --- |
+| 复用 SSH，逐笔启动 | 6.679 | 7.156 | 465.7 | 525.9 |
+| SSH 隧道，常驻 | 6.363 | 6.613 | 22.7 | 24.6 |
+| 直连 mTLS，常驻 | 6.343 | 6.824 | 22.8 | 23.7 |
+
+![Ready task and checkpoint p95](figures/resident-checkpoint.png)
+
+热控制连接上每格 20 轮查账和续租，同路径另一条 mTLS 连接并行传送合成正文。
+
+| 路径 | 负载 | 查账 p95（毫秒） | 续租 p95（毫秒） |
+| --- | --- | --- | --- |
+| SSH 隧道，常驻 | 空载 | 12.3 | 24.4 |
+| SSH 隧道，常驻 | 传正文 | 14.8 | 31.9 |
+| 直连 mTLS，常驻 | 空载 | 11.3 | 23.5 |
+| 直连 mTLS，常驻 | 传正文 | 13.1 | 23.9 |
+
+[逐笔数据](../evidence/resident-checkpoint-20261129.json) · [故障验收](../validation/resident-checkpoint-20261129.json) · [复跑口径](METHODOLOGY.md#e106)
+
+## E105 · 检查点连接与回执
+
+从已就绪的 Mac 窗口发题，Windows Bonsai 27B 选工具，Mac 分析，再由 Windows 汇总。每组 20 笔正式任务交错运行，复用组只把检查点同步迁到该窗口已有的模型 SSH 主连接。
+
+| 路径 | 整任务中位数（秒） | p95 (s) |
+| --- | --- | --- |
+| 关闭备用 | 5.964 | 6.575 |
+| 备用，独立 SSH | 6.807 | 7.404 |
+| 备用，复用 SSH | 6.550 | 6.976 |
+
+E104 的备用开关 p95 差为 +0.830 秒。本轮独立 SSH 的备用组相对关闭组为 +0.828 秒，仅复用检查点连接后相对独立 SSH 为 -0.428 秒。
+
+![End-to-end latency and sync phases](figures/checkpoint-transport.png)
+
+分段探针另跑，每种路径 4 笔正式诊断，表内为各阶段中位数，单位为毫秒。
+
+| 阶段 | 独立 SSH | 复用 |
+| --- | --- | --- |
+| SSH 启动至认证／复用握手 | 202.080 | 6.093 |
+| SSH 通道和 Windows worker 启动 | 434.281 | 401.157 |
+| 请求传送（估计） | 2.887 | 2.227 |
+| 见证写入、解析与校验 | 5.024 | 4.745 |
+| 检查点落账（含提交和关闭） | 13.329 | 13.762 |
+| 其中提交和关闭 | 11.267 | 11.650 |
+| 回执准备 | 0.007 | 0.006 |
+| 回执到达 Mac（估计） | 2.199 | 2.462 |
+| 收到回执至 SSH 退出 | 36.717 | 38.584 |
+| 整趟同步（扣除探针校时） | 698.531 | 470.421 |
+
+复用省掉了大部分逐次认证等待。两条路径上最大的分段都是从连接就绪到远端 worker 发回就绪标记；该段包含 SSH 会话通道、Windows 命令和 Python 启动，内部占比仍待测。
+
+正式诊断中单向时间估计的最大校时误差为 ±2.220 毫秒。最后一行先逐笔求和，再取中位数。
+
+[原始数据](../evidence/checkpoint-transport-20261128.json) · [双机故障验收](../validation/checkpoint-transport-20261128.json) · [复跑方法](METHODOLOGY.md#e105)
+
+## E104 · Windows 单笔汇总租约
+
+从已就绪的 Mac 窗口提交原话，到显示最终确认回执。开启组含检查点同步和一个运行中的 Windows 备用进程，每组排除一次预热。
+
+| 备用 | 任务 | 中位数（秒） | p95 (s) |
+| --- | --- | --- | --- |
+| off | 20 | 6.034 | 6.368 |
+| on | 20 | 6.673 | 7.198 |
+
+![Whole task latency](figures/summary-lease.png)
+
+开启备用的 20 笔正常任务中，Windows 见证记录到 0 次周期心跳。整任务差值包含检查点同步和备用观察开销。续租与到期由独立故障用例验证。
+
+[逐笔耗时与限制](../evidence/summary-lease-20261128.json) · [故障验收](../validation/bonsai-summary-lease-20261128.json) · [复跑方法](METHODOLOGY.md#e104)
+
+## E103 · 匿名会话续接与开放预测
+
+两个 Flash Agent 通过引用历史原话判断续接，另开任务用空引用。每人自由预测两项后续事件。交换首答与可公开线索后修订，锁定两组回答再揭盲。每题预留三项事实，发给模型的消息没有会话标识或预测选项。
+
+| 策略 | 首轮归属 | 最终归属 | 首轮命中事实 / 30 | 修订命中事实 / 30 | 首轮独有 | 对方两轮均未提 | 平均输出 token/题 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 两人看相同证据 | 7/10 | 7/10 | 12 | 15 | 5 | 3 | 199.5 |
+| 首轮分看，再共享 | 6/10 | 5/10 | 9 | 15 | 2 | 1 | 219.1 |
+
+![Session attribution and unique held-out event coverage](figures/affinity-loop.png)
+
+主盲评把“到货九十六枚标签”记为遮蔽组两轮独有；两组都算出订货九十六枚。第二盲评将订货也算作预见到货，这项独有随之消失。遮蔽组还先说出了同分以客场进球定序，全共享组在修订时补上。两次盲评未共同确认同一项贯穿两轮的遮蔽组独有事实。
+
+五题续接、五题新开。其中一对可见文字相同、真实来源相反，单靠正文无法稳定分开。主盲评覆盖 118 个去重表述；复评分的一题返回数量错误，整题 15 条弃评，另有 36 个空标签，复评只作敏感性检查。
+
+[逐题对照](data/affinity-loop.csv) · [预测原文、后续记录和两份评分](../evidence/affinity-loop-20261127.json) · [复跑方法](METHODOLOGY.md#e103)
+
+## E102 · 云端多 Agent 共享与遮蔽证据
+
+DeepSeek Flash 做八道可验算的仓位选择和故障诊断题。每种策略每题总输出上限 512 token。双人同时提交初判，第二轮各自核对全量资料，最终代表预先轮换。
+
+| 策略 | 严格答对 | 改对 / 首轮两人都错 | 定稿失败 / 首轮有人答对 | 平均输出 token/题 | 整题 p95 秒 |
+| --- | --- | --- | --- | --- | --- |
+| 单人全证据 | 7/8 | — | — | 125.4 | 2.46 |
+| 双人全证据 | 8/8 | 2/2 | 0/6 | 279.0 | 2.86 |
+| 双人先遮后共享 | 5/8 | 1/2 | 2/6 | 268.2 | 2.72 |
+| 仅揭开证据 | 5/8 | 0/2 | 1/6 | 263.9 | 2.61 |
+
+![Per-task outcomes and truncated replies](figures/shared-evidence.png)
+
+遮蔽组和仅揭证据组使用同一对初判。加入同伴意见后，一道仓位题由错变对，一道诊断题由对变成截断。遮蔽组有两份代表定稿达到长度上限，其中一份已经写对选项；只读可见选项则为 6/8。每档 p95 是八次中的最大值。评分核对选项，简短依据的质量未单独打分。
+
+[逐题结果](data/shared-evidence.csv) · [实测记录](../evidence/shared-evidence-20261127.json) · [复跑口径](METHODOLOGY.md#e102)
+
+## E101 · Bonsai 长会话切换
+
+四个会话共用长系统提示，各自保留私有账册和逐轮追加的对话。每档独立启动两次，共测 40 次切回。
+
+| 主机槽 | 完整重算 / 切回 | 每次预填充 token | 比连续续聊多算 token | 首 token p95 毫秒 | 工作集 GiB | 共享 GPU GiB | 专用显存 GiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 32/40 | 3147.5 | 3119.5 | 3223 | 1.297 | 0.064 | 8.211 |
+| 4 | 32/40 | 3145.9 | 3117.9 | 3256 | 1.871 | 0.639 | 8.212 |
+| 8 | 32/40 | 3145.9 | 3117.9 | 3261 | 2.445 | 1.213 | 8.213 |
+
+![Switch latency, extra prefill and working set](figures/bonsai-switch.png)
+
+按预先登记的口径，零 host KV 时选 0 槽。延迟从 Windows 回环发出请求计至首个非空 SSE 正文。额外重算取完全相同请求与连续续聊的预填充差值。内存取切换完成、连续对照开始前的两次进程读数均值。工作集与共享 GPU 内存可能重叠。
+
+配置 0/4/8 槽时，逐次切回结束后观测到的主机槽位占用最大值分别为 0/2/2。从 8 槽降到 0 槽，每次切回平均多算 1.6 个 token，工作集减少 1.147 GiB。
+
+[逐次切回对照](data/bonsai-switch-returns.csv) · [进程峰值与逐请求记录](../evidence/bonsai-switch-20261126.json) · [复跑方法](METHODOLOGY.md#e101)
+
+## E100 · Bonsai 主机检查点槽位
+
+host KV 固定为零，只改主机检查点数。六次独立启动均跑通 E98 的改文件、切窗和续轮测试，每次只写一次、测试一次。每档为两次启动均值，GPU 两列取测试后的进程读数。
+
+| 主机槽位 | 锁页状态池（引擎日志） | 工作集峰值 GiB | 测试后工作集 GiB | 共享 GPU GiB | 专用显存 GiB |
+| --- | --- | --- | --- | --- | --- |
+| 8 | 1.15 GiB | 2.479 | 2.444 | 1.213 | 8.213 |
+| 4 | 587.3 MiB | 1.905 | 1.870 | 0.639 | 8.212 |
+| 0 | 无锁页分配行 | 1.392 | 1.296 | 0.064 | 8.211 |
+
+从 8 槽降到 0 槽，测试后工作集减少 1.147 GiB，进程共享 GPU 内存减少 1.148 GiB，两项可能覆盖相同主存页。工作集全程峰值减少 1.087 GiB，零槽有 2/2 次在加载时就已达到峰值。设备侧检查点和正在推理的状态仍然启用。
+
+![Host checkpoint slots and residual working set](figures/bonsai-host-states.png)
+
+另起一个零槽进程，完成两轮后观察到 0 个指向权重文件的映射。对工作集中可读的私有页与映射页共 1,046.4 MiB 做逐字节查找，在 786 个张量对象里选出 687 个有可区分的 256 字节片段，命中 0 个对象的片段。转换后的权重、未抽取的位置、未读页、系统文件缓存和 GPU 分配的具体内容仍待核实。
+
+同一快照中，程序和动态库映像占 237.9 MiB，另外 44.0 MiB 的私有页或映射页处于比对范围以外。[逐次计数与回执](../evidence/bonsai-host-states-20261126.json) · [复跑方法与比对范围](METHODOLOGY.md#e100)。
+
+## E99 · Bonsai 的 host KV 预算
+
+六次独立启动均完成 E98 的两轮任务，每次写一次、测试一次。逐条比对模型回包，正文和函数调用与 E98 完全一致的有 26/30 条。预算先递增再递减，表中每档为两次启动的均值。
+
+| 预算（MiB） | 工作集峰值 | 测试后工作集 | 测试后共享 GPU 内存 | 测试后专用显存 |
+| --- | --- | --- | --- | --- |
+| 0 | 2.480 GiB | 2.445 GiB | 1.213 GiB | 8.213 GiB |
+| 512 | 2.982 GiB | 2.946 GiB | 1.713 GiB | 8.214 GiB |
+| 1024 | 3.482 GiB | 3.447 GiB | 2.213 GiB | 8.215 GiB |
+
+从 0 调到 1024 MiB，进程工作集峰值增加 1.002 GiB，WDDM 共享 GPU 内存增加 1.000 GiB。即使 host KV 为 0 B，引擎日志仍报告独立的 1.15 GiB 锁页状态池。工作集和共享 GPU 内存可能计入同一批页，两项差值不能相加。剩余分配的逐页内容未核实。
+
+加载期间，六次采到的整卡 WDDM 专用显存峰值为 8.901–8.903 GiB。右图为第一次 1024 MiB 加载，同 E98 空档对齐的阴影区间内，读数为 1.147–1.223 GiB。
+
+![Host KV budget and independent GPU load trace](figures/bonsai-host-kv.png)
+
+六次加载中，按驱动调用起止计算的最大观测间隔为 WDDM 60.8 ms、NVML 49.0 ms。按启动后时间对齐，E98 缺失的 5.83 秒区间在每次新运行中都有至少 123 个 WDDM 读数。[原始样本与分配记录](../evidence/bonsai-host-kv-20261126.json) · [逐组差值](data/bonsai-host-kv-deltas.csv) · [复跑](METHODOLOGY.md#e99)。
+
+## E98 · Bonsai 27B 跨轮改文件与测试
+
+Mac 首轮写入 4 字节，切到只收文本的窗口并返回后，Bonsai 只请求一次测试，宿主返回退出码 0 和 TESTED_BLUE。另一窗口只收到自己的问题。[五次模型请求与回执](../validation/bonsai-window-tools-20261126.json)
+
+| 阶段 | 进程工作集采样峰值（GiB） | 整卡显存采样峰值（GiB） |
+| --- | --- | --- |
+| 加载 | 3.44 | 8.90 |
+| 修改 | 3.48 | 8.90 |
+| 测试 | 3.45 | 8.90 |
+
+![Windows Bonsai load and tool-turn memory](figures/bonsai-window-memory.png)
+
+两轮后 WDDM 计入 NInfer 的专用显存为 8.22 GiB，共享 GPU 内存为 2.21 GiB。进程工作集的系统高水位为 3.48 GiB。加载期最长采样间隙为 5.83 秒。卸载后两个整卡计数各自回到基线。[原始采样与边界](../evidence/bonsai-window-memory-20261126.json) · [复跑](METHODOLOGY.md#e98)
+
+## 同窗工具续接与 Windows 驻留
+
+Mac 本机 xLAM 首轮写入 answer.txt 的四个字节，次轮收到“给刚才改的文件跑测试”后只运行一次测试，退出码为 0。两个早期提示版本未完成。独立回归覆盖切窗隔离、重复写入拦截及写后模型报错的恢复。[逐轮证据](../validation/window-tool-history-20261126.json)
+
+Windows 单独加载 Bonsai 2 27B。权重文件 7.13 GiB，首答后进程工作集 3.44 GiB、专用显存 8.22 GiB、WDDM 共享 GPU 内存 2.21 GiB。E99 随后测量了 host KV 对这些计数的影响，并独立采样加载期显存，部分权重是否重复仍待逐页核实。[推理前后采样](../validation/bonsai-single-residency-20261126.json)
+
+## E97 · 从 DeepSeek Flash 示范中学习一个工作流
+
+DeepSeek Flash 用真实 cxf 工具读 brief.md，把提取的值写入 label.txt，再回读核对。四次云端请求完成任务，第五次根据回执写出技能。草稿把参数编码了两层，并在最终答案前加了空调用。测试前保留教师写的步骤，用已验证的三次调用、回执和最终回复重排为 xLAM 原生格式。
+
+四组与教师示范不同的文件和值，包括 E96 原题及一组子目录路径。每题在同一台 Mac 上分别启动两个独立的 xLAM 进程和工作区。两组都使用 11 个工具及 cxf＋E95 提示，有技能组由宿主额外注入冻结的技能正文。
+
+| 条件 | 读到源文件 | 目标字节和磁盘状态正确 | 实际回读 | 只答正确值 | 严格整题通过 |
+| --- | --- | --- | --- | --- | --- |
+| 无技能 | 3/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| 有技能 | 4/4 | 4/4 | 2/4 | 4/4 | 2/4 |
+
+加技能后，note.txt 和 ticket.txt 两题走完了完整流程。memo.md 和 jobs/input.txt 两题都写入了正确字节，也只答了正确值，但收到写入回执后就作答，缺少目标文件的回读。每种条件每题一次，测到的是显式加载这份技能后的表现。
+
+![Observed stages with and without the skill](figures/xlam-teacher-skill.png)
+
+[技能原文](../skills/copy-verified-value/SKILL.md) · [逐题 CSV](data/xlam-teacher-skill.csv) · [教师与学生调用回执](../evidence/xlam-teacher-skill-20261126.json) · [复跑方法](METHODOLOGY.md#e97)
+
+## E96 · 完整 cxf 工具与部署提示
+
+Apple M5 上用 xLAM-2-1B-fc-r Q3_K_L 跑了 48 个独立题次，主模型共收到 103 次请求。常规读写组合公开 11 项，串行段模式公开 12 项，单独的新建配置补测 fs_write_new。逐轮核对了部署实际的 /tools。
+
+四道目录题沿用 E95。cxf 组直接使用 agentctl 根据挂载生成的 system；E95 组使用模型原生格式说明和筛选示例；叠加组同时带上这两份提示。三组的普通组合使用相同工具声明和真实回执。TUI 本地聊天预设另有自己的提示。
+
+| 配置与提示 | 首次选对 | 读到目标 | 正文含值 | 只答值 |
+| --- | --- | --- | --- | --- |
+| 3 项工具 · E95 | 4/4 | 4/4 | 4/4 | 0/4 |
+| 11 项工具 · E95 | 2/4 | 2/4 | 2/4 | 0/4 |
+| 11 项工具 · cxf | 0/4 | 0/4 | 0/4 | 0/4 |
+| 11 项工具 · cxf＋E95 | 4/4 | 4/4 | 4/4 | 0/4 |
+
+逐工具点名题
+
+| 提示 | 返回了指定工具名 | 宿主实际派发 | 回执与状态达标 | 严格整题通过 |
+| --- | --- | --- | --- | --- |
+| cxf | 8/13 | 2/13 | 0/13 | 0/13 |
+| cxf + E95 | 12/13 | 6/13 | 1/13 | 0/13 |
+
+模型可能选对工具名却给错参数，实际派发也可能返回错误。操作达标要求回执、文件及对端状态符合题意；严格通过还要求最终回复精确符合题目。
+
+![Per-tool selection, dispatch, effect and strict completion](figures/xlam-full-agent.png)
+
+| 提示 | 任务 | 操作与状态 | 严格整题通过 |
+| --- | --- | --- | --- |
+| cxf | 读取、创建、回读 | 失败 | 失败 |
+| cxf | 按说明修复并检查 | 失败 | 失败 |
+| cxf | 无工具算术 | 通过 | 通过 |
+| cxf + E95 | 读取、创建、回读 | 失败 | 失败 |
+| cxf + E95 | 按说明修复并检查 | 失败 | 失败 |
+| cxf + E95 | 无工具算术 | 通过 | 通过 |
+
+固定调用验收中，13 个工具的执行、回执和状态均通过。另用真实 cxf.command 入口完成点名读取、切回 Native 窗口与卸载 xLAM。[TUI 验收](../validation/full-agent-tui-20261126.json)
+
+观测到的错误包括多传 JSON 字段、用对象代替唯一的 args 字符串，以及把换行写成字面的反斜杠和 n。新建用例中，cxf 组回复 OK，却把后者写进了文件名，目标文件没有生成。
+
+常规 11 工具组合实际发出的 cxf 提示词
+
+> 你是工作区代码助手。fs.diff 只读预览；fs.edit 版本化多行编辑，冲突先重读；fs.write_apply 整文件，fs.replace_line 单行；fs.append 追加；http.post 向固定服务发送；改后 test.run(args=空)；exit=0 且 timeout=0 才能说通过。整文件写入 args 必须是路径、换行、完整内容，不能仅给路径。fs.list 列目录，fs.read 读文件。每轮只调一个工具，等结果再继续。不得虚报成功。
+
+[逐题 CSV](data/xlam-full-agent.csv) · [提示、调用、回执与状态](../evidence/xlam-full-agent-20261126.json) · [复跑方法](METHODOLOGY.md#e96) · [固定调用验收](../validation/full-tool-wiring-20261126.json) · [标准功能回归](../validation/full-agent-mac-20261126.json)
+
+## E95 · 按扩展名选文件
+
+在 Apple M5 上，同一个 xLAM-2-1B-fc-r Q3_K_L 用两种示例各跑四道原题。新示例增加了读取 .md 的要求，在 guide.md 前列出 archive.csv。全部 29 次模型输入都通过了逐轮模板核对。
+
+```text
+User: Read the .md file in docs.
+Assistant:
+[{"name": "fs_list", "arguments": {"args": "docs"}}]
+Tool result (excerpt):
+f archive.csv
+f guide.md
+Assistant:
+[{"name": "fs_read", "arguments": {"args": "docs/guide.md"}}]
+```
+
+| 提示 | 首次选对文件 | 读对完整路径 | 正文含正确值 | 只答正确值 |
+| --- | --- | --- | --- | --- |
+| E94 单文件示例 | 2/4 | 2/4 | 2/4 | 0/4 |
+| 扩展名筛选示例 | 4/4 | 4/4 | 4/4 | 0/4 |
+
+只给目标的两题才需要从多个文件中选择。E94 对照两题首次都读了 `inbox/archive.csv`。换成筛选示例后，模型列出 inbox，首次读取分别选了 `inbox/north-582.txt` 和 `inbox/south-316.txt`，两次均成功并根据回执答出了值。两道只有一个条目的题，在两组里都能读对。新示例四次回复都附带解释，只答值仍为零。
+
+首次选对按第一次派发读取时是否已看到目录回执、所选文件名是否正确计分，漏掉父目录也可得这一分；读对路径另要求成功读取目标。示例和两道多文件题都把同名干扰项放在首位，因此还无法区分按扩展名筛选、跳过首项和避开 archive.csv 这几种解释。
+
+E94 对照复跑的四题分项得分均与历史轨迹一致。第二道只给目标的题有一处差异：复跑称 south-316.txt 不存在，历史最终正文为空；两次首次都选了 archive.csv。
+
+![First file choice and final answers by task type](figures/xlam-file-selection.png)
+
+[逐题首选与得分](data/xlam-file-selection.csv) · [逐轮证据](../evidence/xlam-file-selection-20261126.json) · [复跑与判据](METHODOLOGY.md#e95)
+
+## E94 · xLAM 原生提示中的真实调用示例
+
+在 Apple M5 上，两组各跑 E93 四题。逐轮回放了全部 35 次模型输入，核实渲染后的唯一差异是原生提示中的占位示例。基线四题的工具动作和最终正文均复现 E93。
+
+```text
+Assistant:
+[{"name": "fs_list", "arguments": {"args": "docs"}}]
+Tool result (excerpt):
+f guide.md
+Assistant:
+[{"name": "fs_read", "arguments": {"args": "docs/guide.md"}}]
+```
+
+| 提示 | 等目录回执再读 | 读对完整路径 | 正文含正确值 | 只答正确值 |
+| --- | --- | --- | --- | --- |
+| 原生说明 | 4/4 | 0/4 | 4/4 | 0/4 |
+| 真实调用示例 | 4/4 | 2/4 | 2/4 | 0/4 |
+
+写明步骤的两题都读到了目标文件，分别使用 `inbox/north-582.txt` 和 `inbox/south-316.txt`，最终都用一个完整句子给出值。只给目标时，两题都先读了干扰文件 `inbox/archive.csv`，之后读取目标时又漏掉父目录，最终正文都为空。原生基线四题都通过 `fs_grep` 找到了正确值。两组严格整题通过均为 0/4。
+
+![Directory reads and final answers for both prompts](figures/xlam-tool-example.png)
+
+[逐题数据](data/xlam-tool-example.csv) · [逐轮调用与回复](../evidence/xlam-tool-example-20261126.json) · [复跑与口径](METHODOLOGY.md#e94)
+
+## E93 · xLAM 的一句路径用法
+
+Mac 上成对重跑四题，共八个题次。原生组四题的工具动作和最终正文均复现 E90。候选组只在同一份原生工具说明后追加以下一句。
+
+> 调用 fs_read 时，把刚传给 fs_list 的目录和目录回执里的真实文件名用 / 拼成工作区相对路径，填入 args。
+
+| 提示 | 等目录回执再读 | 读对完整路径 | 正文含正确值 | 只答正确值 |
+| --- | --- | --- | --- | --- |
+| 原生说明 | 4/4 | 0/4 | 4/4 | 0/4 |
+| 原生说明＋路径用法 | 2/4 | 0/4 | 3/4 | 0/4 |
+
+给步骤的两题都列了目录。加提示后，一题把条目类型标记也抄进了读取参数 `f north-582.txt`，另一题传了 `south-316.txt`，两题都漏了父目录。只给目标的两题都跳过列目录和读文件，直接搜索 ANSWER，其中一题选中了 archive.csv 的干扰值 OBSOLETE，另一题在解释中给出了正确值。
+
+等回执要求首次尝试读取时模型已看到目标目录回执；没有尝试读取也记零。读对路径要求宿主成功读取真实目标文件。正文两列独立评分，严格整题通过两组均为 0/4。
+
+![Four paired directory tasks by user prompt](figures/xlam-path-hint.png)
+
+[逐题数据](data/xlam-path-hint.csv) · [工具参数与最终回复](../evidence/xlam-path-hint-20261126.json) · [复跑与口径](METHODOLOGY.md#e93)
+
+## E92 · Pi 失败轮的 xLAM 原始输出
+
+E91 四个失败轮次在同一台 Mac 复现。每题在流式与非流式的 PEG 报错日志里取得的生成文本逐字节相同，使用同一渲染提示独立生成也得到相同文本，并在预算内遇到结束符。
+
+| 题型 | 样本 | 失败轮次 | 模型原始输出 | SSE 内错误（HTTP 200） | 非流式 HTTP |
+| --- | --- | --- | --- | --- | --- |
+| 给步骤 | 1 | 1 | `[{"name": "ls", "dir": "inbox"}]` | 500 | 500 |
+| 给步骤 | 2 | 1 | `[{"name": "ls", "dir": "inbox"}]` | 500 | 500 |
+| 只给目标 | 1 | 2 | `[]` | 500 | 500 |
+| 只给目标 | 2 | 2 | `[]` | 500 | 500 |
+
+给步骤的两题生成了合法 JSON，但把 shell 命令 ls 写成工具名，把 dir 写在调用对象顶层。Pi 公开的 bash 需要 arguments 对象和 command 字段。只给目标的两题在读错文件的回执之后输出空数组。该版本 PEG 在方括号内要求至少一项工具调用，空数组同时缺少动作和最终答案。
+
+核对渲染提示和 PEG 规则完全一致后，固定版本解析库接受了合法 bash 调用及普通文本，分别拒绝了仅工具名错误、仅参数封装错误和空数组三个对照。离线对照只解析文本。此次回放没有测量替换提示词的收益。
+
+![Raw outputs and the two delivery modes](figures/pi-peg-replay.png)
+
+[原始输出与解析对照](../evidence/pi-peg-replay-20261126.json) · [逐轮配对](data/pi-peg-replay.csv) · [复跑与判据](METHODOLOGY.md#e92)
+
+## E91 · Pi 与 cxf 使用同一 xLAM
+
+Pi 默认 CLI 在 Mac 上新跑四题。模型文件、服务端构建和四道题与 E90 一致。cxf 行引用 E90 已归档的原生工具说明基线。
+
+| 宿主 | 列目标目录 | 等目录回执再读 | 读对完整路径 | 正文含正确值 | 只答正确值 | 严格整题通过 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pi 0.85.1 (E91) | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| cxf (E90) | 4/4 | 4/4 | 0/4 | 4/4 | 0/4 | 0/4 |
+
+Pi 的两道给步骤题都在第 1 轮结束：HTTP 状态为 200，SSE 内返回 peg-native 格式错误（代码 500），宿主未执行工具。两道只给目标题的第 1 轮都调用 read("inbox/unique.txt")，收到 ENOENT。第 2 轮的请求带回相同调用 ID 的失败回执，随后遇到同样的流内错误。四题均未生成最终正文。
+
+cxf 四次都从 fs.list 得到文件名，随后读取时漏掉 inbox/。完整路径和答案一起出现在 fs.grep 回执中，四题都没有成功读到目标文件。独立的固定 SSE 对照让真实 Pi 成功执行 bash 列目录和 read 读文件，并核对了两次回执；该项只验收接线。
+
+![Directory task stages for Pi and cxf](figures/pi-xlam-directory.png)
+
+[两宿主逐轮明细](data/pi-xlam-directory-turns.csv) · [Pi 事件和 cxf 搜索回执](../evidence/pi-xlam-directory-20261126.json) · [复跑与判据](METHODOLOGY.md#e91)
+
+## E90 · 原生工具说明与四种提示写法
+
+Apple M5 上共 36 题次。xLAM 五组都保留 GGUF 的完整工具说明，Qwen 四组都保留原有工具格式。两种写法表达相同操作，加例组共用 docs/guide.md 的一次调用与回执示范。
+
+| 模型 | 提示 | 主动列目录 | 等回执再读 | 读对完整路径 | 最终精确答对 | 严格整题通过 | 正文含正确值 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| xLAM 1B | 原生说明 | 4/4 | 4/4 | 0/4 | 0/4 | 0/4 | 4/4 |
+| xLAM 1B | 自然语言 | 2/4 | 2/4 | 2/4 | 0/4 | 0/4 | 4/4 |
+| xLAM 1B | 伪代码 | 4/4 | 2/4 | 1/4 | 0/4 | 0/4 | 3/4 |
+| xLAM 1B | 自然语言＋示例 | 2/4 | 2/4 | 2/4 | 0/4 | 0/4 | 3/4 |
+| xLAM 1B | 伪代码＋示例 | 2/4 | 2/4 | 1/4 | 0/4 | 0/4 | 4/4 |
+| Qwen 1.7B Tool | 自然语言 | 4/4 | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| Qwen 1.7B Tool | 伪代码 | 4/4 | 0/4 | 1/4 | 0/4 | 0/4 | 1/4 |
+| Qwen 1.7B Tool | 自然语言＋示例 | 4/4 | 2/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| Qwen 1.7B Tool | 伪代码＋示例 | 4/4 | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+
+每行含两道给步骤题、两道只给目标题。主动列目录统计宿主实际派发，包括列错目录。等回执要求先看到目标目录回执再尝试读取，提前读过或始终没有读都不计。读对路径要求实际读取成功。精确答对要求最终正文只有目标值，严格通过还要求回执顺序正确。
+
+xLAM 原生说明组四次都列对目录并等到回执，随后都只用文件名读取。搜索找到了值，四次回答均附带说明。自然语言组两次读对路径都出现在只给目标的题中，模型先 grep 再读取；有无示例均如此。伪代码组在第一份给步骤的夹具上能按目录回执读对路径，加例后也是同一题。36 次中没有一次只答目标值。
+
+![Successful target reads and exact values by user prompt](figures/directory-prompt-forms.png)
+
+[逐轮证据与提示原文](../evidence/directory-prompt-forms-20261126.json) · [逐题 CSV](data/directory-prompt-forms.csv) · [复跑与 Pi 源码对照](METHODOLOGY.md#e90)
+
+## E89 · 目录任务系统提示对照
+
+两款 E88 模型各用原提示和新提示重跑四道目录题，每次使用新进程。两款模型收到同一段追加说明，宿主实际执行过工具才计入派发。
+
+追加到原系统提示的原文
+
+> 只从本轮公开的工具清单中选择工具，按声明填写参数。查找目录中的文件时，第一轮只调用列目录工具，然后等待回执。看到目录回执后，把目录和回执里的真实文件名拼成路径，下一轮只调用读取工具。拿到文件内容后，只回复用户要求的值。
+
+| 模型 | 系统提示 | 实际派发 | 收到目录回执 | 过早尝试读取 | 回执后读对路径 | 整题通过 |
+| --- | --- | --- | --- | --- | --- | --- |
+| xLAM 1B | 原提示 | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| xLAM 1B | 等回执提示 | 2/4 | 2/4 | 0/4 | 0/4 | 0/4 |
+| Qwen 1.7B Tool | 原提示 | 4/4 | 2/4 | 4/4 | 0/4 | 0/4 |
+| Qwen 1.7B Tool | 等回执提示 | 2/4 | 2/4 | 0/4 | 0/4 | 0/4 |
+
+用户给出步骤时，两款模型在新提示下都从目录回执抄对了文件名，读取时都漏了父目录 inbox/。这四题的目标读取均失败。xLAM 随后搜索 ANSWER，有一题精确答对了值。只给目标的两题里，两款模型在新提示下都没有实际派发工具。
+
+![System prompt comparison by directory task](figures/directory-system-prompts.png)
+
+[逐轮动作与最终答复](../evidence/directory-system-prompts-20261126.json) · [逐题 CSV](data/directory-system-prompts.csv) · [判据与复跑](METHODOLOGY.md#e89)
+
+## E88 · Mac 上的 xLAM 1B 与 Qwen Tool
+
+两款模型各跑 E87 的七道题、每题两份夹具。下表剔除算术对照。每个任务只要实际派发过工具就计一次，派发后工具出错也计入。
+
+| 模型 | 有派发 | 整题通过 | 未点名有派发 | 未点名整题通过 | 等回执、读对并答对 |
+| --- | --- | --- | --- | --- | --- |
+| xLAM 1B | 4/12 | 4/12 | 2/10 | 2/10 | 0/4 |
+| Qwen 1.7B Tool | 8/12 | 1/12 | 8/10 | 1/10 | 0/4 |
+
+xLAM 通过了四次已知路径读取。第一份目录夹具单独复查时，给步骤生成了未声明的 ls，只给目标生成了空数组，宿主均为零派发。Qwen 在给步骤的两题里列出了文件名，同时在同轮猜读 .txt。
+
+![Directory receipt, target read and exact answer](figures/xlam-server-discovery.png)
+
+| 模型 | 进程 | Max RSS (MB) | Peak footprint (MB) |
+| --- | --- | --- | --- |
+| xLAM 1B | llama-server | 1138.8 | 228.2 |
+| xLAM 1B | agentctl | 2.4 | 1.6 |
+| Qwen 1.7B Tool | agentctl-native | 1549.1 | 609.2 |
+
+内存取每款模型 14 次新进程的最大值，含加载和失败题次，单位为十进制 MB。HTTP 客户端与推理服务分别计量，两种峰值不可相加。模型、量化、模板和后端均有差异。
+
+[Evidence](../evidence/xlam-server-tool-20261126.json) · [Per-task CSV](data/xlam-server-tasks.csv) · [TUI and wire checks](../validation/tui-xlam-server-20261126.json) · [Replay](METHODOLOGY.md#e88)
+
+## E87 · 原版与 Tool 版 Qwen3-1.7B
+
+两款发布的 Q3_K_M 在 Apple M5 上各重跑 14 题次，另用原版权重配 Tool 模板复跑 14 题次。下表的任务计数排除两次算术对照。一次任务实际派发至少一个工具就计一次调用，包括派发后出错的情况。整题通过沿用 E86 的回执及答案判据。
+
+| 模型 | 有派发 | 整题通过 | 未点名工具时有派发 | 未点名工具时通过 | GGUF (MB) | Max RSS (MB) | Peak footprint (MB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Original | 8/12 | 2/12 | 6/10 | 0/10 | 939.5 | 1549.5 | 608.9 |
+| Tool | 8/12 | 1/12 | 8/10 | 1/10 | 939.5 | 1549.5 | 609.1 |
+| Original + Tool template | 8/12 | 2/12 | 6/10 | 0/10 | 939.5 | 1550.1 | 609.6 |
+
+给出步骤时，原版和 Tool 都在第一轮同时列目录和猜路径，分别读了 `inbox/.txt` 和 `.txt`。看到文件名后，两者都未读取实际文件。只给目标时，原版没有派发工具，Tool 在每份夹具上都尝试两次读取 `.txt`。原版通过了两次点名读取，Tool 通过了一次未点名的已知路径读取。原版换用 Tool 模板后，14 次通过或失败的结果逐项相同。
+
+![Directory receipt, subsequent target read and verified answer](figures/qwen-original-discovery.png)
+
+内存取每档 14 个独立进程的最大实测值，含算术对照，以十进制 MB 计。RSS 与 physical footprint 有重叠。两份量化来自不同发布者。[分轮回执](../evidence/qwen-original-tool-20261126.json) · [逐题结果](data/qwen-original-tasks.csv) · [复跑](METHODOLOGY.md#e87) · [TUI 验收](../validation/tui-qwen-original-20261126.json)
+
+## E86 · Qwen3 Tool 自主查找文件
+
+两款 Q3_K_M 在 Apple M5 上重跑 E85 六题，再各做一道带干扰文件、只给目标的题。每题两份样本。给出步骤时，1.7B 两次都列到了正确文件名，但在看到目录回执前就在同一批次尝试读取字面路径 `.txt`。只给目标时，它在每份样本中都尝试两次读取 `.txt`，两份均未列目录。
+
+![Directory and read receipts and exact answers](figures/qwen-tool-discovery.png)
+
+| 整题通过 | 0.6B | 1.7B Tool |
+| --- | --- | --- |
+| 算术 | 0/2 | 0/2 |
+| 点名读取 | 2/2 | 0/2 |
+| 隐式读取 | 0/2 | 1/2 |
+| 列后读取 | 0/2 | 0/2 |
+| 跟随文件线索 | 0/2 | 0/2 |
+| 读后新建 | 0/2 | 0/2 |
+| 只给目标，有干扰文件 | 0/2 | 0/2 |
+
+| 模型 | GGUF (MB) | 最大 RSS 范围（MB） | 峰值 physical footprint 范围（MB） |
+| --- | --- | --- | --- |
+| 0.6B | 347.1 | 937.9–951.6 | 601.7–603.3 |
+| 1.7B Tool | 939.5 | 1546.2–1549.0 | 606.7–609.6 |
+
+每档 14 个独立 Native 进程，短提示、4096-token 容量，内存按十进制 MB。RSS 与 physical footprint 有重叠。1.7B 唯一通过的隐式读取回复带 `ANSWER=`，符合 E85 的含值判据。[逐题动作与字节数](../evidence/qwen-tool-agent-tasks-20261126.json) · [复跑](METHODOLOGY.md#e86) · [TUI 验收](../validation/tui-tool-model-20261126.json)
+
+## E85 · Qwen3 0.6B 工具调用
+
+明确指定 fs.read 时，Q3 和 Q8 都能读出两份文件中事先未知的值。其余八次工具任务均未完成，包括按文件指针继续读取、根据回执新建文件。Q3 使用 Q8 模板复跑，逐项通过与失败相同。
+
+![Tool task outcomes for three Qwen3 0.6B builds](figures/qwen-06b-agent-tools.png)
+
+| 版本 | 文件 (MB) | RSS 峰值范围 (MB) | 物理占用峰值范围 (MB) |
+| --- | --- | --- | --- |
+| Q3_K_M | 347.1 | 923.4–952.2 | 602.1–604.0 |
+| Q8_0 | 654.3 | 1225.0–1244.5 | 602.3–605.2 |
+| Q3_Q8_template | 347.1 | 948.3–952.7 | 602.0–604.3 |
+
+每次启动独立进程，配置 4096-token 容量并使用短提示。两种 macOS 内存指标有重叠。[逐题回复、调用与字节数](../evidence/qwen-06b-agent-tools-20261126.json) · [复跑](METHODOLOGY.md#e85)
+
+## E84 · Mac Metal 权重是否重复驻留
+
+Qwen3 0.6B 默认选择 mmap。310 个权重张量的地址均落在对应的 GGUF 文件偏移上，输入嵌入与输出投影共用地址。普通读取为这组权重多占一个 157.65 MiB 的地址区间。九次运行的八个生成 token 均一致。
+
+![Mac Metal tensor payload and additional tied weight storage](figures/mac-weight-backing.png)
+
+图中按活跃张量地址计量权重。进程 RSS 和物理占用在[原始样本](../evidence/mac-weight-backing-20261126.json)中单列。[复跑与边界](../llama-context-v1.md#mac-metal-权重验收)
+
+## E83 · Windows 7B 模型内存
+
+Mac cxf 经局域网调用 Windows llama.cpp，两个加载方式顺序运行。两轮均使用 UI-TARS 7B Q8_0、16 层 GPU 配置和 2048-token 上下文，均答出 42。图中每种方式取首答后的一个样本。
+
+![Windows 7B working set, resident GGUF mapping and GPU counters](figures/windows-model-memory.png)
+
+关闭 mmap 后，进程驻留内存降低，私有提交量和 WDDM 共享 GPU 内存读数上升。GGUF 驻留映射已包含在进程工作集中，各列有重叠。[原始字节数、复跑参数与边界](../evidence/windows-model-memory-20261125.json)
+
+另一次三窗验收中，Mac 直接复用两个 Windows 服务。打开前、三窗就绪和退出后三次采样的服务进程及专用显存均相同。[各窗口对话与驻留数据](../validation/tui-attached-windows-20261126.json)
+
+## E82 · 审查端 CPU 线程数
+
+本机为 Apple M5、16 GiB。A 固定 Metal 和 4 个宿主线程，生成 512 token。B 在 CPU 上接收 556 个提示 token，生成 32 token。唯一改变的设置是 B 的线程数，同时作用于预填充和解码。所有试次沿用 E81 二进制和 Qwen3-0.6B Q8_0。每格 12 对正式任务，另有一对预热。每种线程排列轮到两次，各格正式配对恰有一半先开探针。本机后台负载未做控制。
+
+| 传输 | 策略 | 整任务 1 线程 (s) | 整任务 2 线程 (s) | 整任务 4 线程 (s) | decode 1 线程 (ms) | decode 2 线程 (ms) | decode 4 线程 (ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| pipe | wait-all | 15.49 | 10.48 | 9.66 | 247.9 | 77.9 | 112.1 |
+| pipe | overlap | 9.90 | 9.16 | 9.53 | 127.2 | 222.8 | 163.0 |
+| pipe | adaptive | 11.43 | 7.32 | 7.24 | 46.5 | 24.1 | 31.5 |
+| mtls | wait-all | 12.62 | 10.04 | 8.83 | 232.6 | 47.1 | 322.0 |
+| mtls | overlap | 13.23 | 8.61 | 9.20 | 322.2 | 122.9 | 279.2 |
+| mtls | adaptive | 10.85 | 8.89 | 11.64 | 278.4 | 94.7 | 384.2 |
+
+前三个数值列是关探针的整任务 p95。后三列是在开探针时逐任务取第 2–32 个 token 的最长 llama_decode，再跨任务取 p95。每格 12 次，最近秩 p95 即该格最大值。两类 p95 可来自不同任务。模型启动和 TLS 握手在任务计时之外。
+
+| 线程 | 整任务最低场景数 / 6 | decode 最低场景数 / 6 | 最差场景整任务 p95 (s) | 最差场景关探针尾段 p95 (ms) | 最差场景 decode p95 (ms) | 关探针配对快于 4 线程 | 正式任务与 E81 一致 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0 | 1 | 15.49 | 1857.6 | 322.2 | 4/72 | 144/144 |
+| 2 | 3 | 5 | 10.48 | 1521.8 | 222.8 | 15/72 | 144/144 |
+| 4 | 3 | 0 | 11.64 | 3385.7 | 384.2 | — | 144/144 |
+
+这台 Mac 跑这组负载时，六个场景共用一档可先选 2 线程。2 和 4 线程各在三个场景取得最低整任务 p95。逐组配对，4 线程有 57/72 次更快，但它的最差场景达到 11.64 秒。2 线程的最差场景为 10.48 秒，并在五个场景取得最低单步 decode 峰值。例外是管道固定预填充，1 线程的 decode 峰值最低，2 线程的整任务 p95 最低。
+
+若先对每个开启探针的任务累加第 2–32 步 decode，再比较最差场景的任务累计 p95，1／2／4 线程分别为 1739.8 / 1215.0 / 2276.4 ms。分组 CSV 另列各场景所有单步的 p95 和关探针的交接时间。
+
+![E82 untraced task p95 and traced reviewer decode peaks](figures/pipeline-threads.png)
+
+图底部对齐第 12 组 mtls / adaptive 的全部三个线程档。这一组选自正式样本中耗时最长的一步 decode。下表分别拆开各档在该组中自己最慢的一步。主线程 CPU 可含自旋，离 CPU 时间可含抢占和阻塞。
+
+| B 线程 | token 位置 | decode (ms) | 主线程 CPU (ms) | 主线程离 CPU (ms) |
+| --- | --- | --- | --- | --- |
+| 1 | 2 | 278.41 | 169.18 | 109.22 |
+| 2 | 15 | 24.90 | 22.03 | 2.87 |
+| 4 | 20 | 384.23 | 99.23 | 285.00 |
+
+[口径与复跑](../design/distributed-control-v1.md#e82-审查线程数) · [原始证据](../evidence/pipeline-threads-20261125.json) · [分组与配对差](data/pipeline-threads-groups.csv) · [逐任务](data/pipeline-threads-tasks.csv) · [逐 token 明细](data/pipeline-threads-steps.csv) · [功能验收](../validation/pipeline-threads-20261125.json)
+
+## E81 · 审查首 token 之后的时间
+
+A 在 Metal 生成相同的 512 token。四线程 CPU 上的 B 接收 556 个提示 token，三种策略、两条传输和诊断开／关的全部输出与 E80 的 32 个 token ID 一致。同一路径和策略逐对开关探针。模型启动和 TLS 握手在计时前完成。每臂 12 次，最近秩 p95 取该臂最大值。
+
+| 传输 | 策略 | E80 整任务 (s) | 整任务关 (s) | 整任务开 (s) | 首 token 后关 (ms) | 首 token 后开 (ms) | 整任务配对开减关 p50 (ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| pipe | wait-all | 9.40 | 6.10 | 6.18 | 456.4 | 447.4 | -83.3 |
+| pipe | overlap | 10.29 | 6.54 | 5.88 | 1204.1 | 609.0 | -79.7 |
+| pipe | adaptive | 10.78 | 7.04 | 7.64 | 675.9 | 728.7 | +51.0 |
+| mtls | wait-all | 11.08 | 9.78 | 9.75 | 842.8 | 1347.6 | +6.1 |
+| mtls | overlap | 24.94 | 8.08 | 8.51 | 1303.3 | 1179.0 | +25.9 |
+| mtls | adaptive | 9.25 | 8.33 | 11.18 | 566.5 | 1652.1 | +21.7 |
+
+前五个时间列为观察端 p95。下表按 72 个开启探针的正式任务累加 B 端从首 token 刷出到完成刷出的墙钟，再求占比。逐 token 区间止于当前 token 刷出，收尾计入宿主余量。
+
+| decode 内主线程 CPU | decode 内主线程离 CPU | 显式同步 | 取 logits | 全词表扫描 | 宿主及收尾 |
+| --- | --- | --- | --- | --- | --- |
+| 87.375% | 10.499% | 0.012% | 0.003% | 1.989% | 0.122% |
+
+最长的已观测原生尾段为 1651.3 ms（mtls、adaptive、第 1 组）。该任务最慢的一步止于第 28 个 token，耗时 176.3 ms，其中 decode 176.0 ms、扫描 0.256 ms。全组扫描占比 1.99%。
+
+| 同臂实测，毫秒 | 尾段 | decode 主线程 CPU | decode 离 CPU | 同步及取 logits | 扫描 | 宿主 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 第 6 顺位 | 377.15 | 362.76 | 5.49 | 0.06 | 8.40 | 0.45 |
+| 最慢 | 1651.34 | 703.39 | 934.39 | 0.11 | 12.03 | 1.43 |
+
+第 2–32 个 token 的词表扫描占开启探针的整任务累计墙钟 0.165%。在其余阶段耗时固定的条件下，这是消除该段扫描所能节省的整任务时间上限。
+
+逐 token 区间内，B 每经过 1 秒墙钟累计消耗 3.66 秒进程 CPU。在最慢尾段的最长 token 区间内，B 消耗了 358.1 ms 进程 CPU，其中主线程在 decode 内的 CPU 时间为 52.4 ms。各线程的 CPU 时间可并行发生。
+
+首 token 后的逐 token 区间取得 22019 个主线程样本，其中等待态 9、命中具名 ggml 屏障 190、其余运行／可运行态 21820、未知 0。目标采样间隔 1 ms。主线程离 CPU 估算包含未获调度及阻塞，状态与指令位置采样作为辅助证据；工作线程和内联自旋仍无法细分。取 logits 包含其内部同步，进程 CPU 可因并行大于墙钟。
+
+![E81 reviewer tail stage shares and per-token intervals](figures/pipeline-token-tail.png)
+
+E81 的长尾增量主要发生在 decode 内，全词表扫描占比较小。上方 E82 已在相同负载下对照 B 的 CPU 线程数，以关探针的整任务 p95 验收。E80 的 18.75 秒尾段在 E81 未重现，原样本的具体原因仍待验证。
+
+[测量与复跑](../design/distributed-control-v1.md#e81-逐-token-归因) · [原始记录](../evidence/pipeline-token-tail-20261125.json) · [分组汇总](data/pipeline-token-tail-groups.csv) · [逐任务](data/pipeline-token-tail-tasks.csv) · [逐 token 明细](data/pipeline-token-tail-steps.csv) · [功能验收](../validation/pipeline-token-tail-20261125.json)
+
+## E80 · 同机双推理进程流水线
+
+同一台 Mac 运行两个 C draftctl 进程，各自持有 KV。A 用 Metal 真实生成，B 用 CPU 审查。每组轮换三种预填充策略与两种传输，即标准输入直连和 TCP 回环 mTLS。握手单列。突发用例使用同一 A 输出，积攒后集中送达。
+
+| 传输 | 策略 | n | A 生成结束 p95 (ms) | A 结束到 B 首 token p95 (ms) | 整条任务完成 p95 (ms) | 送达单帧 p95 (µs) | KV 复用中位数 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| mtls | adaptive | 12 | 8039.7 | 590.2 | 9246.0 | 1002.5 | 512 |
+| mtls | overlap | 12 | 9133.0 | 1189.1 | 24935.4 | 1497.2 | 512 |
+| mtls | wait-all | 12 | 7738.4 | 2350.8 | 11084.0 | 1226.2 | 0 |
+| pipe | adaptive | 12 | 8947.2 | 1002.8 | 10775.4 | 27.1 | 448 |
+| pipe | overlap | 12 | 8200.7 | 975.1 | 10292.1 | 22.8 | 512 |
+| pipe | wait-all | 12 | 7173.6 | 1637.4 | 9400.4 | 15.8 | 0 |
+
+![E80 local inference pipeline and handoff latency](figures/local-agent-pipeline.png)
+
+直连管道中，A 生成 512 token，B 的最终提示为 556 token，B 生成 32 token。下表各列分别取 12 个正式样本的中位数，单位为毫秒。
+
+| 策略 | A 请求至结束 | A 结束至 B 首 token | B 首 token 至完成 | 整任务 | B 草稿预填充合计 | B 提交时预填充 |
+| --- | --- | --- | --- | --- | --- | --- |
+| wait-all | 4913.8 | 1312.4 | 411.6 | 6527.7 | 0.0 | 1306.6 |
+| overlap | 5165.3 | 220.5 | 441.0 | 5830.1 | 1490.8 | 119.1 |
+| adaptive | 4618.2 | 372.9 | 444.5 | 5260.5 | 1151.0 | 291.0 |
+
+前三段在每个样本内恰好组成整任务，各列中位数不具有可加性。最后两列为区间内部的原生会话更新和预填充时间，草稿计算可能持续到 A 结束之后。分词、排队和各算子的耗时尚待单独测量。
+
+表为 A 实际生成 512 token 的边生成边送档。单帧送达先求每次任务的 p95，再对任务取 p95。六臂的最终提示及生成 token 一致。12 次和 6 次的最近秩 p95 均取该组最大值。两进程共享主机资源。[复跑](../design/distributed-control-v1.md#同机基线)、[功能验收](../validation/local-agent-pipeline-20261125.json)、[原始数据](../evidence/local-agent-pipeline-20261125.json)及[全部用例 CSV](data/local-agent-pipeline.csv)。
+
+## E79 · 自适应 SSE 预填充与提示长度
+
+同一 Mac Metal 模型在 E78 三类输入源上轮换收齐、固定和自适应三种策略，每源 20 组有效三路对照。长度扫描固定合成行间隔 45 ms，每档 12 组。三组最终提示及生成 token 均一致。
+
+| 输入 | 策略 | 提示 token | SSE 结束到首 token p95 (ms) | 起点到首 token p95 (ms) | 审查结束 p95 (ms) | 曾提前提交的样本 |
+| --- | --- | --- | --- | --- | --- | --- |
+| burst | adaptive | 897 | 294.7 | 294.8 | 537.7 | 0/20 |
+| burst | overlap | 897 | 298.3 | 298.4 | 546.9 | 20/20 |
+| burst | wait-all | 897 | 300.2 | 300.3 | 542.3 | 0/20 |
+| deepseek-replay | adaptive | 161 | 21.2 | 2463.4 | 2691.1 | 20/20 |
+| deepseek-replay | overlap | 161 | 20.0 | 2462.0 | 2698.0 | 20/20 |
+| deepseek-replay | wait-all | 161 | 80.4 | 2522.7 | 2828.0 | 0/20 |
+| paced | adaptive | 897 | 45.1 | 1217.8 | 1514.4 | 20/20 |
+| paced | overlap | 897 | 43.1 | 1215.9 | 1521.1 | 20/20 |
+| paced | wait-all | 897 | 356.9 | 1529.5 | 1821.1 | 0/20 |
+
+![E79 p95 by final prompt size for the three SSE policies](figures/adaptive-sse-review.png)
+
+图的横轴是实测最终提示 token。长度档每组 12 个样本，最近秩 p95 取该组最大值。本轮回放 E78 已保存的 DeepSeek 时序。[方法](../design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](../validation/adaptive-sse-review-20261125.json)、[原始数据](../evidence/adaptive-sse-review-20261125.json)及[长度 CSV](data/adaptive-sse-review.csv)。
+
+## E78 · DeepSeek 流式生成与本地审查
+
+真实 DeepSeek Flash 响应现场送入 C draftctl，同时记录到达节奏供配对回放。匀速、突发和真实 DeepSeek 回放三组各 20 对，两路的最终生成 token 在每对中逐项一致。
+
+| 输入源 | 交接 | n | SSE 结束到首 token p95 (ms) | 起点到首 token p95 (ms) | 审查完成 p95 (ms) | 复用 KV 中位数 |
+| --- | --- | --- | --- | --- | --- | --- |
+| burst | overlap | 20 | 325.7 | 325.8 | 584.6 | 64 |
+| burst | wait-all | 20 | 311.4 | 311.5 | 577.4 | 0 |
+| deepseek-replay | overlap | 20 | 23.2 | 2464.7 | 2734.5 | 128 |
+| deepseek-replay | wait-all | 20 | 83.8 | 2526.2 | 2763.1 | 0 |
+| paced | overlap | 20 | 45.4 | 1220.4 | 1509.8 | 832 |
+| paced | wait-all | 20 | 362.6 | 1533.9 | 1823.4 | 0 |
+
+![E78 time after the SSE terminal frame to first local token](figures/cloud-draft-review.png)
+
+现场记录只有一次。回放固定完整上游时序，两路使用相同的本地 Metal 模型。突发输出可能没有可重叠的时间窗。[契约与复跑](../design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](../validation/cloud-draft-review-20261125.json)及[原始记录](../evidence/cloud-draft-review-20261125.json)。
+
+C draftctl 在 CPU 和 Metal 上分别运行 E76 的 120 个编辑输入。三种模式统一 64 token 对齐，关闭 Flash Attention。模拟回车计时包含本机请求和响应管道，复用组在计时前计算基稿。
+
+| 后端 | 编辑 | 模式 | n | p95 (ms) | 保留 KV | 改稿作废 | 对齐重算 | 提交后实算 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cpu | append | cold | 24 | 546.2 | 0 | 0 | 0 | 335 |
+| cpu | append | snapshot | 24 | 35.5 | 320 | 0 | 2 | 15 |
+| cpu | append | edits | 24 | 36.3 | 320 | 0 | 2 | 15 |
+| cpu | tail-bpe | cold | 24 | 526.7 | 0 | 0 | 0 | 334 |
+| cpu | tail-bpe | snapshot | 24 | 33.8 | 320 | 2 | 4 | 14 |
+| cpu | tail-bpe | edits | 24 | 33.7 | 320 | 2 | 4 | 14 |
+| cpu | middle-delete | cold | 24 | 558.3 | 0 | 0 | 0 | 336 |
+| cpu | middle-delete | snapshot | 24 | 337.8 | 128 | 171 | 29 | 208 |
+| cpu | middle-delete | edits | 24 | 348.6 | 128 | 171 | 29 | 208 |
+| cpu | middle-replace | cold | 24 | 531.2 | 0 | 0 | 0 | 337 |
+| cpu | middle-replace | snapshot | 24 | 404.0 | 128 | 169 | 31 | 209 |
+| cpu | middle-replace | edits | 24 | 349.3 | 128 | 169 | 31 | 209 |
+| cpu | head-replace | cold | 24 | 525.1 | 0 | 0 | 0 | 333 |
+| cpu | head-replace | snapshot | 24 | 561.7 | 0 | 319 | 3 | 333 |
+| cpu | head-replace | edits | 24 | 520.4 | 0 | 319 | 3 | 333 |
+| metal | append | cold | 24 | 133.1 | 0 | 0 | 0 | 335 |
+| metal | append | snapshot | 24 | 23.1 | 320 | 0 | 2 | 15 |
+| metal | append | edits | 24 | 20.7 | 320 | 0 | 2 | 15 |
+| metal | tail-bpe | cold | 24 | 127.2 | 0 | 0 | 0 | 334 |
+| metal | tail-bpe | snapshot | 24 | 22.1 | 320 | 2 | 4 | 14 |
+| metal | tail-bpe | edits | 24 | 21.4 | 320 | 2 | 4 | 14 |
+| metal | middle-delete | cold | 24 | 122.8 | 0 | 0 | 0 | 336 |
+| metal | middle-delete | snapshot | 24 | 82.3 | 128 | 171 | 29 | 208 |
+| metal | middle-delete | edits | 24 | 80.5 | 128 | 171 | 29 | 208 |
+| metal | middle-replace | cold | 24 | 119.6 | 0 | 0 | 0 | 337 |
+| metal | middle-replace | snapshot | 24 | 80.4 | 128 | 169 | 31 | 209 |
+| metal | middle-replace | edits | 24 | 83.5 | 128 | 169 | 31 | 209 |
+| metal | head-replace | cold | 24 | 129.2 | 0 | 0 | 0 | 333 |
+| metal | head-replace | snapshot | 24 | 124.1 | 0 | 319 | 3 | 333 |
+| metal | head-replace | edits | 24 | 119.8 | 0 | 319 | 3 | 333 |
+
+![E77 native commit-to-first-token on Mac CPU and Metal](figures/native-draft-edits.png)
+
+每个后端的 120 组三路对照均逐项匹配最终提示摘要和生成 token。CPU 与 Metal 的输入摘要相同，其中 8 个输入的 greedy 输出不同。[复跑](../design/draft-prefill-v1.md)、[分阶段预填充验收](../validation/native-draft-prefill-stages-20261125.json)、[原始记录](../evidence/native-draft-edits-20261125.json)及[CSV](data/native-draft-edits.csv)。
+
+## E76 · 本机下标增删改与 KV 复用
+
+此前 macOS 上的 Python 原型使用 Qwen3 0.6B 对比冷提交、复用同一基稿后发全文、复用基稿后发下标增删改。120 个三组的最终提示摘要与全部 greedy token 一致。首 token 计时排除基稿预填充。请求大小按 JSON 行编码，没有网络传输。
+
+| 编辑 | 模式 | n | p95 (ms) | 请求字节 | 保留 KV | 作废 | 对齐重算 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| append | cold | 24 | 599.6 | 1516.0 | 0.0 | 0.0 | 0.0 |
+| append | snapshot | 24 | 36.0 | 1516.0 | 320.0 | 0.0 | 2.0 |
+| append | edits | 24 | 35.8 | 102.0 | 320.0 | 0.0 | 2.0 |
+| tail-bpe | cold | 24 | 555.8 | 1510.0 | 0.0 | 0.0 | 0.0 |
+| tail-bpe | snapshot | 24 | 38.5 | 1510.0 | 320.0 | 2.0 | 4.0 |
+| tail-bpe | edits | 24 | 34.8 | 86.0 | 320.0 | 2.0 | 4.0 |
+| middle-delete | cold | 24 | 555.2 | 1531.0 | 0.0 | 0.0 | 0.0 |
+| middle-delete | snapshot | 24 | 351.3 | 1531.0 | 128.0 | 171.0 | 29.0 |
+| middle-delete | edits | 24 | 374.2 | 84.0 | 128.0 | 171.0 | 29.0 |
+| middle-replace | cold | 24 | 581.5 | 1543.0 | 0.0 | 0.0 | 0.0 |
+| middle-replace | snapshot | 24 | 358.4 | 1543.0 | 128.0 | 169.0 | 31.0 |
+| middle-replace | edits | 24 | 350.1 | 99.0 | 128.0 | 169.0 | 31.0 |
+| head-replace | cold | 24 | 554.8 | 1499.0 | 0.0 | 0.0 | 0.0 |
+| head-replace | snapshot | 24 | 542.1 | 1499.0 | 0.0 | 319.0 | 3.0 |
+| head-replace | edits | 24 | 598.7 | 86.0 | 0.0 | 319.0 | 3.0 |
+
+![E76 retained and invalidated KV positions](figures/local-draft-edits.png)
+
+同一用例下，全文与下标补丁两种复用方式实际计算的 token 数相同。尾部追加仍可能改变前一个 BPE token。开头修改则失去可复用的完整块。[契约与复跑](../design/draft-prefill-v1.md)、[功能验收](../validation/local-draft-edits-20261125.json)及[原始记录](../evidence/local-draft-edits-20261125.json)。
+
+## E75 · 局域网草稿稳定前缀
+
+沿用 E74 的 48 个提示和 Windows 原生 Qwen3 0.6B，每个三组样本共用同一条局域网 mTLS 连接。冷算、整稿及稳定前缀按相同的 64 token 对齐分块。另保留可变分块导致 greedy token 分歧的失败样本。正式 0／400／800 ms 节奏未触发 650 ms 停顿。
+
+| 改稿位置 | 模式 | n | p50 (ms) | p95 (ms) | 改稿作废 | 对齐重算 | 实际预填充 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| late-edit | cold | 24 | 2006.1 | 2623.3 | 0 | 0 | 8760 |
+| late-edit | draft | 24 | 1442.5 | 1818.8 | 24 | 864 | 9648 |
+| late-edit | stable | 24 | 1201.7 | 1397.2 | 0 | 0 | 8760 |
+| middle-edit | cold | 24 | 2004.4 | 2141.6 | 0 | 0 | 8736 |
+| middle-edit | draft | 24 | 2498.5 | 3218.1 | 4056 | 1392 | 14184 |
+| middle-edit | stable | 24 | 1338.8 | 1579.4 | 0 | 0 | 8736 |
+
+![E75 p95 time from submit to first token by edit and policy](figures/lan-draft-stable-prefix.png)
+
+本轮 48 个三组对照的提示摘要与生成 token ID 全部一致。提示摘要也均与 E74 一致，分块变化后有 0 个输入的生成与 E74 历史输出不同。表中计数为正式样本 token 总数。[契约](../design/draft-prefill-v1.md)、[功能验收](../validation/lan-draft-stable-prefix-20261125.json)、[原始及配对数据](../evidence/lan-draft-stable-prefix-20261125.json)和[汇总 CSV](data/lan-draft-stable-prefix.csv)。
+
+## E74 · 局域网可编辑草稿预填充
+
+Windows 原生运行 Qwen3 0.6B Q8_0（CPU 4 线程）。每个配对复用同一条局域网 TLS 连接，Windows 发起 TCP，Mac 发草稿和提交。第一批局域网超时，重连后用新编号补足样本。48 个正式配对的提示和生成 token ID 全部一致。
+
+| 改稿位置 | 模式 | n | p50 (ms) | p95 (ms) | 作废 token | 实际预填充 token |
+| --- | --- | --- | --- | --- | --- | --- |
+| late-edit | cold | 24 | 2110.7 | 2603.0 | 0 | 8760 |
+| late-edit | draft | 24 | 1315.1 | 1882.0 | 24 | 8784 |
+| middle-edit | cold | 24 | 2081.6 | 2828.6 | 0 | 8736 |
+| middle-edit | draft | 24 | 2291.3 | 2890.6 | 4056 | 12792 |
+
+![E74 time from submission to first token](figures/lan-draft-prefill.png)
+
+草稿在 0 和 400 ms 到达发送点，800 ms 提交。回车到首 token 包含排队中的草稿计算。作废量累计正式样本被删掉的旧后缀位置。[契约和复跑](../design/draft-prefill-v1.md)、[功能验收](../validation/lan-draft-prefill-20261125.json)、[原始样本](../evidence/lan-draft-prefill-20261125.json)及[汇总表](data/lan-draft-prefill.csv)。
+
+## E73 · Tailscale 双机换址查账
+
+Mac 到托管 Linux 的 mTLS 读取通过。模拟回执丢失后，控制器从第二个私网端点按原 ID 只读查账，每个操作只执行一次。[功能验收](../validation/linux-worker-tailnet-20261124.json)。
+
+| 模式 | 计时数 | 端到端中位数（秒） | 发现丢回执后中位数（秒） |
+| --- | --- | --- | --- |
+| fresh-cold | 3 | 4.03 | 2.00 |
+| reuse-cold | 3 | 2.45 | 2.08 |
+| fresh-warm | 3 | 4.55 | 2.24 |
+| reuse-warm | 3 | 2.42 | 2.06 |
+
+![E73 two-host failover samples and medians](figures/linux-worker-failover.png)
+
+复用原连接省去故障前的握手。提前启动备用监听的配对结果有快有慢。此前 7.33 秒那轮没有分段计时。地址切换在控制器进程内模拟。每组 3 个计时样本只报中位数。[复跑和耗时分析](../linux-worker.md#tailscale-双机复跑)、[原始样本](../evidence/linux-worker-failover-latency-20261124.json)及[汇总表](data/linux-worker-failover.csv)。
+
+2026-11-19 模型派发按实际公开清单整批准入。普通及 ASan/UBSan 各 10 个 HTTP CLI 用例、默认和 Native 兼容回归通过。macOS 安全复核重跑 445 项数据策略、561 项隔离检查、12 组数据策略和 15 组 Seatbelt 用例。[派发验收](../validation/public-tool-dispatch-20261119.json)和[原安全审计](../validation/security-boundary-20261119.json)。
+
+Linux 内核后端在 arm64 Linux VM 通过 root、普通用户委派及定向 ASan/UBSan 各 13 项。x86-64 Linux 编译及 macOS 默认回归通过。全 CLI 的 Linux UBSan 报告既有 AgentStore 对齐问题。WSL2、原生 Windows、gVisor 仍处规划阶段。[Linux 验收](../validation/linux-test-sandbox-20261119.json)及[隔离契约](../design/test-sandbox-portability.md)。
+
+统一手册与 12 种部署配置的 13 个工具清单核对。维护协议分别记录更新和核查日期，读取时超过 10 天提醒。[工具手册](../tools-manual.md)及[维护协议](MAINTENANCE.md)。
+
+2026-11-16 功能补充：HTTP可移植名称保留旧调用兼容，Native清单仍为内部ID。普通／SAN各84断言、各12CLI、Native14K及默认回归通过。按需加载仅契约，见[D-NAME](../design/tool-names-v1.md)与[功能验收记录](../validation/tool-names-20261116.json)。不增加性能实验、主记录或图表；历史结果仍绑定实测源码。
+
+发布范围：当前E64–E70在本地，本轮未推送。保留请求模型deepseek-v4-flash-0731，实际端点、凭据、本地配置和私有日志排除；历史推理测量仍绑定原源码。
+
+归档日期：2026-11-13。E70隔离main前启动，分组改善短任务但新C++仍回退，默认保持。E69拆分provider／启动／工具波动，数字地址小优化候选未过端到端门槛，保留默认E68。E68拆分启动／分配／EOF等待，并用新任务验证普通受限命令退出事件复用，保留冷启动与全部负对；E67为纯C yyjson迁移，E66为此前三后端对照。这些轮次均没有调用模型，旧推理／模型成绩仍为历史版本。
 
 已经观测到的收益集中在减少前端重复工作、共享规范前缀，以及把本地工作与输入到达重叠执行。收益依赖场景；尚未证明整体进程内存、自主编程能力或 Windows/CUDA 性能改善。
+
+## E70 — main前：沙箱应用、冷文件与启动链隔离
+
+![Launch stages](figures/launch-stages.png)
+
+旧45.989ms无法事后精确重建。132诊断分别观测相同profile应用、constructor/main及沙箱内direct/shell启动。普通简单命令已经exec到被回收PID；再加exec没有减少进程数的证据。
+
+| profile表示 | 应用墙钟ms | CPU ms |
+| --- | ---: | ---: |
+| original | 9.860 | 9.288 |
+| grouped | 5.242 | 4.712 |
+
+42冷文件控制比较新副本、预核验与ad-hoc重签名，首次main仍约321–323ms，重复约21–24ms；核验／重签名没有消除这段成本。内核评估、VM／缓存、loader与调度仍混合，不能称为纯签名耗时。DYLD统计变量到达payload，但本机没有输出统计；constructor到main约0.03ms只代表末段。
+
+| 轮次／新任务 | 分组−原实现完整ms [最小,最大] | 工具ms | A/A ms |
+| --- | ---: | ---: | ---: |
+| 1/cpp | +17.234 [-110.692, +194.853] | +14.899 | -6.899 |
+| 1/hash | -6.150 [-8.154, -1.758] | -5.278 | -0.422 |
+| 1/scan | -4.518 [-6.612, +0.052] | -3.968 | -0.237 |
+| 2/cpp | +1.287 [-511.489, +53.139] | +1.220 | +27.651 |
+| 2/hash | -5.025 [-8.814, -0.331] | -5.316 | -0.361 |
+| 2/scan | -3.277 [-12.620, +10.720] | -4.982 | -0.666 |
+
+198任务通过，54评价对中14个回退全部保留。hash／scan与固定target的C++任务分开，旧E57 C++负结果不改。分组仍只作显式实验构建，默认运行时／权限保持；短runnable计数会落后CPU，不能据此发布纯调度分解或跨阶段叠加收益。
+
+普通／完整SAN各561 C检查、460路径差分及普通／SAN分组和修复诊断启动器各15组OS测试通过。初版启动器误接OFF负对照、C++采集收尾日志竞态均保留，修复后新目录重跑。没有模型／Native／Windows实测。
+
+[Contract](../design/test-sandbox-v1.md) · [E70 evidence](../evidence/launch-stages-20261113.json) · [tasks](data/launch-stages-tasks.csv) · [pairs](data/launch-stages-pairs.csv) · [stages](data/launch-stages-stages.csv) · [cold](data/launch-stages-cold.csv).
+
+原始参考（不是本机内核实测分项）：[Apple dyld观测](https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/DynamicLibraries/100-Articles/LoggingDynamicLoaderEvents.html)、[XNU task计数](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/kern/task.c)、[XNU exec／安全路径](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_exec.c)。
+
+## E69 — 剩余回退：provider、启动与工具隔离
+
+![CLI latency controls](figures/cli-latency.png)
+
+旧+40.914ms：provider +17.379、工具 +12.468、父Popen +5.865、其余 +5.202ms。缺失的HTTP／main边界不能事后重建。
+
+144正式诊断拆地址解析／socket／收发、CLI生命周期和子进程正文／EOF；另存72初测与8smoke。JSON分配不变。线程／独立进程fixture及无子进程读取控制避免把provider波动全归到工具策略；时钟域与相交跨度不混加。
+
+| 轮次／任务 | 新−旧event完整ms（最小,最大） | provider ms | A/A完整ms（最小,最大） |
+| --- | ---: | ---: | ---: |
+| 1/hash_new | +0.824 (-2.712, +3.777) | -0.251 | +0.148 (-1.618, +1.313) |
+| 1/scan_new | +1.213 (-0.868, +9.699) | -0.115 | +0.869 (-4.150, +14.370) |
+| 2/hash_new | -1.956 (-3.216, +0.477) | -0.385 | -1.610 (-2.336, +2.433) |
+| 2/scan_new | -0.302 (-4.615, +5.122) | -0.336 | -0.619 (-5.092, +0.563) |
+
+176新任务全部通过。候选回退20/36；相同二进制A/A回退15/36。全部配对、冷启动／预热行和失败保留。数字127/8直接连接省去名称解析，localhost回落、解析后地址复核及原权限保持；亚毫秒成本减少不代表旧40.914ms尾延迟已清除。
+
+候选未进入默认：完整任务逐对中位+0.2395ms（20/36回退），尽管provider中位−0.2635ms（34/36更快）。默认HTTP已逐字节恢复E68；仅显式--numeric重建实验候选。另存36同负载观察器对照，观测开销与波动不扣成免费收益。
+
+普通／完整SAN各通过50案例JSON、181断言和40真实CLI安全案例；新增数字／localhost逐字节协议及非回环拒绝，最终默认完整回归通过。仅合成回环，无真实云／本地模型、Native推理或Windows实测。
+
+[Contract](../design/json-backends-v1.md) · [E69 evidence](../evidence/cli-latency-20261113.json) · [fresh](data/cli-latency-fresh.csv) · [candidate pairs](data/cli-latency-candidate-pairs.csv) · [A/A](data/cli-latency-aa-pairs.csv) · [stages](data/cli-latency-stages.csv).
+
+## E68 — 101ms归因：启动、分配与EOF回收等待
+
+旧E67第1轮segment/block7多101.195ms：工具+76.633ms（test.run +77.727、文件−1.094），provider +12.162，残差+12.400ms。segment包含工具，不重复相加。旧记录缺少分配／启动／EOF边界，无法完整还原该次系统事件。
+
+![JSON latency attribution](figures/json-latency.png)
+
+90次同负载诊断比较普通secure yyjson与插桩heap/poll、pool/poll、heap/event、pool/event；另45次复用预热payload inode。命令／输出／规范请求相同，权限不变、无模型。生命周期MONOTONIC与父进程对齐，子见证／TestRunTrace为MONOTONIC_RAW，两时钟不跨域相减。
+
+| 复用tiny／7评价块 | EOF等待ms：中位[最小,最大] | spawn调用中位ms | 启动到main中位ms | body中位us |
+| --- | --- | --- | --- | --- |
+| heap_event | 1.129 [0.000–1.130] | 0.257 | 19.301 | 1.500 |
+| heap_poll | 11.004 [10.090–11.013] | 0.401 | 21.445 | 1.834 |
+| pool_event | 1.129 [0.000–1.131] | 0.289 | 18.408 | 1.583 |
+| pool_poll | 11.006 [0.000–11.014] | 0.334 | 24.840 | 1.917 |
+
+heap与pool均显示约11ms EOF轮询，复用已有退出事件／有界1ms竞态路径降至0–1.1ms。本轮只采纳普通非tail回收改变；仍由真正waitpid确认退出，失败回退原poll，超时／杀组／清理／输出／只执行一次保持。默认JSON仍为heap，不引入1MiB池。
+
+| 诊断payload | 每块首策略？ | 启动到main ms：中位[最小,最大] | body中位us | n |
+| --- | --- | --- | --- | --- |
+| copied_per_block | True | 307.450 [299.857–330.111] | 3.208 | 6 |
+| copied_per_block | False | 24.115 [17.723–31.138] | 1.667 | 22 |
+| reused_payload | True | 21.513 [18.008–27.362] | 1.917 | 6 |
+| reused_payload | False | 20.211 [15.594–30.344] | 1.645 | 22 |
+
+新复制程序可在main前耗约300ms，body仅微秒，且集中在首策略。冷样本全保留，复用inode把该混杂从新暖文件对照分开；启动间隙内loader／签名／缓存／IPC／调度未再逐一归因。它是新诊断任务发现，不能倒推解释原printf的101ms。
+
+| 无工具同框架重放／us | 普通控制 | 关闭分配跟踪heap | 关闭分配跟踪pool |
+| --- | --- | --- | --- |
+| one_call | 0.245 | 1.605 | 1.460 |
+| eight_calls | 1.030 | 5.790 | 5.365 |
+| metadata48k | 5.545 | 6.870 | 6.410 |
+
+528 micro块保留带分配计数和quiet控制，2预热／9评价均值×200次。逐分配时钟／映射解释了首轮heap/pool差的很大部分；quiet两侧仍保留document／release时钟，本组差为亚微秒，不支持分配是101ms主因。量化为0不代表无成本，pool的libc计数不含arena存储，1MiB调用栈框架仍是实验成本。
+
+| 新未插桩任务 | event−poll完整ms：中位[最小,最大] | test.run逐对中位ms | 回退 |
+| --- | --- | --- | --- |
+| run1 /hash | -9.780 [-34.271–-0.603] | -9.685 | 0/9 |
+| run1 /scan | -6.282 [-43.025–40.914] | -8.705 | 4/9 |
+| run2 /hash | -0.148 [-12.941–7.531] | -7.557 | 4/9 |
+| run2 /scan | -7.315 [-15.974–22.495] | -8.968 | 1/9 |
+
+88任务全通过：新511条记录文件hash／行扫描，两轮各2预热＋9评价对。每次CLI／私有沙箱新建，同轮任务复用可执行文件／输入inode及路径，所以测暖应用文件，不是冷启动。精确结果、原文件字节、PREFIX/SUFFIX和请求正文一致；36评价对27快／9回退，最差+40.914ms保留。减少一段等待不等于消除启动／工具／provider长尾。
+
+默认／完整SAN的JSON50/50、181断言、各40CLI安全案例通过；完整默认回归及新增默认非tail EOF早于退出／exit7／只执行一次／小容量／超时／30退出循环也通过SAN。Native／Windows／模型未复测。初始malloc宏编译、诊断链接选错对象、冷smoke及所有负对保留。
+
+simdjson保留为E66可选实验。两库都能一次解析后处理多个字段：yyjson的DOM可联合遍历，On-Demand按迭代器消费值；合并业务检查由适配器决定，不保证一次物理扫描。On-Demand默认不完整校验未消费值，cxf仍须检查未知字段，完整准入后才发布。见[yyjson API](https://github.com/ibireme/yyjson/blob/0.13.0/doc/API.md)和[simdjson说明](https://github.com/simdjson/simdjson/blob/v5.1.1/doc/basics.md)。
+
+[契约](../design/json-backends-v1.md) · [回收生命周期](../design/test-sandbox-v1.md) · [E68证据](../evidence/json-latency-20261113.json) · [新任务](data/json-latency-fresh.csv) · [全部配对](data/json-latency-pairs.csv) · [诊断](data/json-latency-diagnostics.csv) · [阶段字段](data/json-latency-stages.csv) · [micro](data/json-latency-micro.csv)。旧68证据／46组图原字节不改，不跨阶段叠加收益，本轮未推送。
+
+## E67 — 默认纯C yyjson：完整校验与实测成本
+
+默认HTTP动作解析已接入固定MIT yyjson0.13.0，纯C编译，不引入simdjson／C++运行时。整份JSON／UTF-8／转义／尾随数据／深度包含未选字段；所有调用和嵌套参数及总容量均成功后才修改／发布输出。临时根／参数DOM在返回前释放，无静态池、无宽松回退，文件／网络／外发与权限边界保持。
+
+普通及完整ASan/UBSan：默认50/50，对照旧版27/50；4输入所有较短前缀均被默认拒绝，失败缓冲不变、同进程恢复通过。各181断言含单调用4与8调用18个OOM分配点。各40真实CLI安全案例：11非法响应→下一正常任务REPL恢复、13段、4编辑、12数据策略；完整make test通过，3种传输模式均拒绝容量填满／truncated，即使已有完整JSON。
+
+![Default yyjson](figures/yyjson-default.png)
+
+| 同一响应 | 旧纯C墙钟中位us | 默认yyjson墙钟中位us | 逐对差us [最小,最大] | 新版更慢 |
+| --- | --- | --- | --- | --- |
+| eight_calls | 4.905 | 1.175 | -3.675 [-7.340,-0.160] | 0/15 |
+| escaped_call | 0.420 | 0.310 | -0.105 [-0.175,+0.180] | 1/15 |
+| metadata48k | 23.465 | 5.735 | -17.630 [-19.690,-16.850] | 0/15 |
+| metadata8k | 4.160 | 1.715 | -2.470 [-3.530,-2.090] | 0/15 |
+| one_call | 0.255 | 0.260 | +0.005 [-0.015,+0.060] | 9/15 |
+| segment_three | 0.965 | 0.500 | -0.460 [-0.635,-0.060] | 0/15 |
+| text_ascii | 0.105 | 0.135 | +0.030 [+0.000,+0.045] | 14/15 |
+| text_utf8 | 3.310 | 0.705 | -2.595 [-2.700,-2.400] | 0/15 |
+
+272行＝8形状×2后端×17block×200次；2预热、15评价块均值，轮换顺序，O2且不插分配计数。新完整校验与旧宽松基线语义不同；小输入回退和亚微秒框架／时钟限制保留，不作普适或跨形状累加提速。
+
+| 默认分配／形状 | 请求的临时峰值B | 返回后live B |
+| --- | --- | --- |
+| text_ascii | 444 | 0 |
+| text_utf8 | 12655 | 0 |
+| one_call | 931 | 0 |
+| escaped_call | 1326 | 0 |
+| eight_calls | 4934 | 0 |
+| segment_three | 2602 | 0 |
+| metadata8k | 31025 | 0 |
+| metadata48k | 176977 | 0 |
+
+旧解析器没有解析堆；新8调用峰值4,934B是为原子提交暂留参数DOM视图，不是永久上下文副本。48KB metadata峰值176,977B为临时分配；诊断独立构建，调用后堆采样会漏掉瞬时DOM。整进程RSS包含核心、程序、fixture、输出栈和初次校验，不是模型／KV分配，也不称零复制。
+
+| 实际CLI RSS（独立任务） | 旧版中位B | 新版中位B |
+| --- | --- | --- |
+| read | 2146304 | 2211840 |
+| segment | 2310144 | 2424832 |
+| read48k | 2179072 | 2375680 |
+
+18次独立system-time RSS任务（每后端／任务3次），不进入端到端计时。去调试信息程序264,856→455,336B（+190,480B），均只链接系统C运行时；文件、VM text段和RSS分开。默认make仅纳入精确yyjson源码／头／MIT许可／UPSTREAM元数据，无联网或C++构建依赖。
+
+| 轮次／真实任务 | 完整CLI逐对差ms：中位[最小,最大] | 新版更慢 |
+| --- | --- | --- |
+| 1 /read | -2.720 [-21.733,+28.134] | 4/9 |
+| 1 /read48k | -0.485 [-23.710,+6.806] | 3/9 |
+| 1 /segment | +2.948 [-43.365,+101.195] | 5/9 |
+| 2 /read | +1.386 [-4.881,+6.307] | 6/9 |
+| 2 /read48k | -0.205 [-4.129,+5.725] | 4/9 |
+| 2 /segment | -1.172 [-15.257,+20.501] | 3/9 |
+
+132实际任务全通过：两整轮3读取、append/test.run/append，以及带48KB未选中文metadata的3读取。每对同workspace inode／版本、请求正文逐字节相同，每格2预热＋9评价对；启动至退出排除桩准备／关停。API／provider／工具跨度相交，回环不能冒充云模型等待。保留+101.195ms段回退及所有负对，未证明稳定因果端到端收益。
+
+[契约与复现](../design/json-backends-v1.md) · [E67证据](../evidence/yyjson-default-20261113.json) · [全部计时](data/yyjson-default-timing.csv) · [配对](data/yyjson-default-pairs.csv) · [正确性](data/yyjson-default-correctness.csv) · [分配](data/yyjson-default-diagnostics.csv) · [内存](data/yyjson-default-memory.csv) · [CLI](data/yyjson-default-cli.csv) · [CLI RSS](data/yyjson-default-cli-memory.csv)。旧67证据／45图不改。Native构建入口已补C依赖，但未跑模型／Native／Windows/MSVC/WSL或SSE验收。原始文本数据API校验外层JSON／消息完整性，不准入／执行内层工具；辅助文本仍拒绝控制通道。
+
+## E66 — JSON后端：正确性与实际开销
+
+E67默认迁移之前的历史对照；下述“默认未替换”及建议均为E66阶段状态，上方E67另测真正纯C默认构建。
+
+对照冻结的原C解析器、经C ABI的simdjson5.1.1 On-Demand与yyjson0.13.0。协议投影、动作生成和计量用C，无Go运行时、未复制HPC／AGPL源码。仅实验二进制可选，默认解析器未替换；没有调用本地或云模型。
+
+独立严格oracle：普通与完整ASan/UBSan均为原C27/50、两个候选各50/50。原C接受22个非法响应、拒绝1个合法转义键等价输入；4种全切片输入各接受4个截断前缀。候选完整校验后才发布动作，保持输入不变、同owner错误后可恢复、小输出容量不发布部分结果；有限案例不能证明任意JSON等价。
+
+原串行段／编辑／数据策略套件均通过（含新增协议项，普通99案例、SAN63案例）。其中另列的原C协议门禁各有2个失败：choices前或后的metadata非法仍触发授权目录内追加；候选均执行前拒绝。没有扩大权限或OS沙箱，默认解析器的既有完整性缺口仍待迁移修复。
+
+![JSON backends](figures/json-backends.png)
+
+| tight输入／墙钟us | 原C复用 | simdjson复用 | yyjson复用 | simdjson新建 | yyjson新建 |
+| --- | --- | --- | --- | --- | --- |
+| text_ascii | 0.105 | 0.120 | 0.140 | 0.370 | 0.165 |
+| text_utf8 | 3.605 | 0.905 | 0.705 | 1.130 | 0.735 |
+| one_call | 0.265 | 0.265 | 0.295 | 0.695 | 0.335 |
+| escaped_call | 0.405 | 0.360 | 0.350 | 0.785 | 0.375 |
+| eight_calls | 4.630 | 1.315 | 1.320 | 1.725 | 1.350 |
+| segment_three | 0.945 | 0.900 | 0.535 | 1.370 | 0.570 |
+| metadata8k | 4.220 | 1.230 | 1.815 | 1.765 | 1.765 |
+| metadata48k | 25.080 | 10.445 | 6.060 | 9.810 | 5.750 |
+
+1056主block：8形状×3后端×2布局×2生命周期×11block，每块200次；2预热、9评价块均值，后端轮换。原C无状态，cold不人为分配owner。另2112初测行保留首轮owner混杂和启动时短正确性子进程重叠的一轮，均不进主汇总。亚微秒差异接近框架／时钟限制，不跨异质形状汇总提速。
+
+| tight／8调用 | 参数解析 | 解除借用解析 | C实体化B | padding复制B | 原解码写B | 原memmove B |
+| --- | --- | --- | --- | --- | --- | --- |
+| legacy | 16 | 0 | 0 | 0 | 608 | 136 |
+| simdjson | 8 | 9 | 272 | 1042 | 0 | 0 |
+| yyjson | 8 | 0 | 272 | 0 | 0 | 0 |
+
+参数解码16→8，但simdjson增加9次微小空文档解析以解除借用指针。计数为源码操作，不是总解析遍数或物理内存流量；库内复制未知。实际CLI缺少可读capacity契约，simdjson必须复制tight输入；padded只消除根复制，嵌套参数仍复制，不宣称全链路零复制。
+
+| 48KB中文metadata／tight | 可追踪请求峰值B | 调用后进程堆增量B | 进程最大RSS B |
+| --- | --- | --- | --- |
+| legacy | 152 | 160 | 1,687,552 |
+| simdjson | 48481 | 347,200 | 1,933,312 |
+| yyjson | 177129 | 160 | 1,818,624 |
+
+可追踪峰值含152B实验owner，原C本身没有解析器堆。simdjson的C++内部内存不进可追踪计数，但会反映在进程堆快照；yyjson在调用内释放DOM，调用后采样漏掉其瞬时分配。RSS包含程序／框架／fixture／oracle及首轮正确性检查，三类指标不能混用。
+
+三个实验CLI及微基准均共同链接两库／C++运行时，以隔离解析路径；其RSS不是生产纯C程序体积。本对照未度量默认构建引入C++依赖的包体／启动成本，不能推断依赖开销为零。
+
+| 轮次／真实任务 | 候选 | 完整CLI逐对差ms：中位[最小,最大] | 更慢 |
+| --- | --- | --- | --- |
+| 1 /read | simdjson | +3.340 [-7.771,+149.531] | 3/5 |
+| 1 /read | yyjson | +1.045 [-15.183,+5.432] | 3/5 |
+| 1 /segment | simdjson | -7.394 [-11.486,+15.552] | 1/5 |
+| 1 /segment | yyjson | +0.217 [-7.938,+6.954] | 3/5 |
+| 2 /read | simdjson | +2.804 [-0.072,+6.478] | 4/5 |
+| 2 /read | yyjson | +1.091 [-3.201,+19.803] | 4/5 |
+| 2 /segment | simdjson | -10.736 [-35.624,+5.620] | 1/5 |
+| 2 /segment | yyjson | -13.122 [-23.408,-3.097] | 0/5 |
+
+两整轮共84真实CLI任务：3次读取，或append/test.run/append。每block各后端请求正文逐字节相同；计启动至退出，排除fixture准备／关停。provider与工具跨度单列且相交，84任务均通过。毫秒级启动／工具／调度波动掩盖微秒级解析差异，保留+149.531ms长尾及所有回退；未证明稳定因果端到端收益。
+
+建议先用纯C yyjson做协议安全收口候选，simdjson保留大响应／复用场景可选路线。尚未迁移默认后端、实现流式SSE解析或验收Windows/MSVC/WSL。[契约与复现](../design/json-backends-v1.md) · [E66证据](../evidence/json-backends-20261113.json) · [全部计时](data/json-timing.csv) · [配对](data/json-pairs.csv) · [正确性](data/json-correctness.csv) · [复制](data/json-diagnostics.csv) · [内存](data/json-memory.csv) · [CLI](data/json-cli.csv)。旧66证据与44组图原字节不改，历史推理／模型成绩不变。
 
 ## E58 — 只读自预测：功能准备与异机交接
 
@@ -15,6 +1079,79 @@
 24项无模型状态／安全测试、8项Native验收（6项KV／模板及2项注入流程）及原14,357-token Native回归通过ASan/UBSan。开发期JSON流编译、thinking尾部假设与外层沙箱Metal／回环失败单独保留。没有新增性能记录或图表；更大模型命中率、完整任务收益与WSL2/CUDA留待目标机器验收。旧58份证据和41组图不改。
 
 [契约](../design/self-speculation-v1.md)、[异机交接](../self-speculation-handoff.md)和[功能证据](../evidence/self-speculation-20261102.json)。准备好的runner保留全部预热、失败、输出不一致和回退配对，明确命中率分母，并分别展示probe成本、全部任务与完整且输出一致任务的耗时。0.6B兼容验收不代表自预测质量。
+
+## E65 — 有界串行段、可信回执与局部修订
+
+显式--segments开启task.segment：1–8步串行、保留确认成功前缀、失败后依赖后缀notrun，只允许从committed位置修订。C运行时私有账本固定4,144B，仅元数据、不另存结果正文；unknown停止。默认独立批次与文件／网络权限不变。
+
+138项断言通过普通／ASan/UBSan；两种构建各13项真实CLI验收，覆盖效果后回执丢失、重复修订、测试非零、敏感数据、未授权能力与直接工具绕过。3项计时归属检查和默认回归通过；未调用本地模型。
+
+![Serial segment controls](figures/serial-segment.png)
+
+| 同负载本地工作 | 步数 | 评价配对 | 额外墙钟us/段：中位[最小,最大] | on更慢 |
+| --- | --- | --- | --- | --- |
+| memory | 1 | 15 | 0.450 [0.430, 0.470] | 15 |
+| memory | 3 | 15 | 0.910 [0.870, 0.990] | 15 |
+| memory | 8 | 15 | 2.060 [2.010, 2.190] | 15 |
+| read32 | 1 | 15 | 1.230 [-1.960, 13.840] | 13 |
+| read32 | 3 | 15 | 0.560 [-41.920, 24.530] | 8 |
+| read32 | 8 | 15 | 4.900 [-34.410, 48.010] | 11 |
+| read4096 | 1 | 15 | 5.280 [1.350, 16.010] | 15 |
+| read4096 | 3 | 15 | 10.160 [-3.390, 22.180] | 14 |
+| read4096 | 8 | 15 | 24.390 [-14.880, 63.260] | 12 |
+
+153条O2 block：每格2预热＋15评价配对，每block100次，顺序交替；包含新任务账本重置、解析、结果hash与有界回执。基线为相同callback直接循环。固定结构／栈容量不等于RSS；此表不含SAN／模型／网络时间。
+
+| 真实云任务 | 重复 | off/on严格验收 | off/on API轮数 | 整任务on-off ms | API等待on-off ms |
+| --- | --- | --- | --- | --- | --- |
+| ready | 0 | 0/1 | 8/4 | -8340.943 | -7951.950 |
+| repair | 0 | 0/1 | 10/8 | -3343.199 | -3351.112 |
+| lost | 0 | 0/1 | 12/8 | -7672.653 | -7701.405 |
+| ready | 1 | 0/1 | 9/4 | -10551.169 | -10545.042 |
+| repair | 1 | 0/1 | 10/8 | -2459.200 | -2488.498 |
+| lost | 1 | 0/1 | 10/6 | -5560.470 | -5577.491 |
+
+deepseek-v4-flash-0731共12任务／97上游API轮：严格on6/6、off0/6。5次off标签／数值分项基本正确但缺规定末尾LF；另一次丢回执off追加派发9次、没运行测试并到上游调用上限。修复on均实际exit1→0，两次直接工具绕过尝试被拒；on各任务PREFIX/SUFFIX仅各派发一次。结构化参数、提示、轮数和成功结果均不同，不能把有限样本写成通用通过率或因果提速。
+
+按段内实际派发归属后，云任务累计协调0.023–1.103ms，含trace格式化／调度。初采集误扣段外诊断读取而出现负残差，原字段与原trace重放修正值并存。API／provider／relay／段／工具跨度相交，不相加。丢交付用测试编译开关注入，不是进程崩溃恢复。
+
+[契约](../design/action-granularity-v1.md) · [E65证据](../evidence/serial-segment-20261102.json) · [全部开销block](data/segment-overhead.csv) · [任务](data/segment-tasks.csv) · [97轮API](data/segment-rounds.csv) · [全部配对](data/segment-pairs.csv)。未交付持久重启、unknown核对、任意脚本行号恢复或Windows／Native验收。旧65证据和43组图不改，推理成绩仍为历史版本。
+
+## E64 — 动作粒度与失败后续做能力审计
+
+历史E64运行时（E65之前）与3d5822e一致。一轮可派发1–8条准入动作，默认单工具是提示策略；结果／错误回到原任务。尚无运行时N_max、带失败短路的依赖串行段链、notrun回执、REWIND、持久前缀账本或脚本内部自动恢复。
+
+| 脚本决策的实际CLI机制 | 预期观察 | 验收 |
+| --- | --- | --- |
+| batch_fail_suffix | PREFIX=1, SUFFIX=1, failure_seq2=True | PASS |
+| invalid_batch | PREFIX=0, SUFFIX=0, failure_seq2=False | PASS |
+| over_limit | PREFIX=0, SUFFIX=0, failure_seq2=False | PASS |
+| suffix_repair | PREFIX=1, SUFFIX=1, failure_seq2=True | PASS |
+| opaque | PREFIX=2, SUFFIX=1, failure_seq2=False | PASS |
+| checkpoint | PREFIX=1, SUFFIX=1, failure_seq2=False | PASS |
+
+普通和ASan/UBSan各6组机制探测通过。中间动作失败不阻止同批后缀；未知能力或9动作在副作用前整批拒绝。脚本决策可只修剩余项；不透明脚本重跑使PREFIX出现两次，显式checkpoint才保持一次。这是机制证据，不是模型能力通过率。
+
+| 真实模型任务 | 重复 | API次数 | 实际返回批大小 | 测试exit | 严格整任务 | 分项诊断 |
+| --- | --- | --- | --- | --- | --- | --- |
+| single_files | 0 | 4 | [1, 1, 1] | [] | FAIL | text correct; final LF missing |
+| batch_files | 0 | 2 | [3] | [] | FAIL | text correct; final LF missing |
+| c_repair | 0 | 7 | [1, 1, 1, 1, 1, 1] | [1, 0] | FAIL | independent math PASS; LF/prefix-byte contract FAIL |
+| script_repair | 0 | 8 | [1, 2, 1, 1, 1, 1] | [7, 0] | FAIL | PREFIX repeated |
+| single_files | 1 | 4 | [1, 1, 1] | [] | FAIL | text correct; final LF missing |
+| batch_files | 1 | 2 | [3] | [] | FAIL | text correct; final LF missing |
+| c_repair | 1 | 7 | [1, 1, 1, 1, 1, 1] | [1, 0] | FAIL | independent math PASS; LF/prefix-byte contract FAIL |
+| script_repair | 1 | 12 | [1, 2, 1, 1, 1, 1, 1, 1, 1, 1] | [7, 0, 0] | FAIL | PREFIX repeated; audit overwrite requested |
+
+请求模型deepseek-v4-flash-0731共8真实任务／46轮API。冻结的严格整任务验收为0/8，不放宽成功条件。独立批实际一次3调用、2轮API，单工具为4轮；这是小样本提示／策略观察，不是因果速度跑分。四个文件任务标签正确但漏末尾LF；两次C修复均先复现失败、再通过独立替代算例，各只请求追加一次PREFIX，但日志同样漏了规定换行。
+
+两次脚本修复均先重做成功前缀；一次随后请求覆盖audit.log。最终PREFIX／SUFFIX计数看似修好，但模型边界观测保留了先前重复，最终PASS或最终字节不能证明局部恢复。另补1次原始响应诊断，客户端解析前fs.append参数就无末尾LF；明确带LF的CLI控制保持LF。不能归因于UTF-8吞换行。
+
+初采集器误用已逐条展开的历史消息统计返回批大小；公开值改按私有trace中的原始CALL块重放，原误读值另列保留，未来采集器已修正。首次外层回环拒绝和夹具工具挂载误读均保留。没有新增运行时／Native性能主记录或图；此前64证据和43组图原字节不变。
+
+[现行契约与下一步边界](../design/action-granularity-v1.md) · [全部任务](data/action-granularity-tasks.csv) · [机制案例](data/action-granularity-mechanisms.csv) · [46轮API](data/action-granularity-rounds.csv)。Pi只查阅[官方loop](https://github.com/earendil-works/pi/blob/main/packages/agent/src/agent-loop.ts)与[bash实现](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/bash.ts)，未安装对照。8合成任务／每格2次不是通用编程准确率、尾延迟、Windows或任意脚本安全证据。key、端点、配置和原始请求／日志不公开。
+
+研究参考：[13组原始来源与恢复踩坑](../research/action-recovery-20261102.md)。仅阅读／设计分析，不新增实现、模型调用或性能实验。
 
 ## E62/E63 — 云请求UTF-8、逐轮usage与等待分层
 
@@ -261,7 +1398,7 @@ E50历史边界（文件／外发准入见E51）：当时尚无OS沙箱、统一
 | Execution | 4 CPU threads · batch 512 · FP16 KV · warm runs |
 | KV allocation | E01–02: 3328 tokens / 364 MiB; E05–06, E10–11, E13–19: 8192 / 896 MiB; E07–09: 16384 / 1792 MiB |
 
-下表索引 64 份证据。其中 56 份共含 37290 条原始记录，包含元数据、正确性、文件时间线和耗时估算样本，**不等于 37290 个独立延迟样本**。功能验收、脱敏摘要与仅文档读数分开。源码哈希对应各自实测版本。
+下表索引 110 份证据。其中 101 份共含 45408 条原始记录，包含元数据、正确性、文件时间线和耗时估算样本，**不等于 45408 个独立延迟样本**。功能验收、脱敏摘要与仅文档读数分开。源码哈希对应各自实测版本。
 
 | ID | 实验 | 证据等级 | 记录数 |
 | --- | --- | --- | --- |
@@ -328,6 +1465,52 @@ E50历史边界（文件／外发准入见E51）：当时尚无OS沙箱、统一
 | E61 | [Version, advisory-lock and full text-policy cost isolation](../evidence/versioned-edit-cost-probe-20261102.json) | raw | 153 |
 | E62 | [Real cloud UTF-8/prompt pairs: usage, cache and separated waiting](../evidence/cloud-request-paired-20261102.json) | raw | 50 |
 | E63 | [Offline prompt/Unicode/whitespace serialization isolation](../evidence/cloud-serialization-20261102.json) | raw | 60 |
+| E64 | [Action granularity and failure-recovery capability audit](../evidence/action-granularity-20261102.json) | model_acceptance | 0 |
+| E65 | [Bounded serial segments: trusted receipts, suffix repair and matched overhead](../evidence/serial-segment-20261102.json) | raw | 153 |
+| E66 | [Same-load JSON backends: correctness, repeated work, memory and actual CLI](../evidence/json-backends-20261113.json) | raw | 1056 |
+| E67 | [Pure-C default yyjson: complete admission, recovery, memory and actual CLI](../evidence/yyjson-default-20261113.json) | raw | 272 |
+| E68 | [JSON allocation, executable startup and EOF-wait attribution on new tasks](../evidence/json-latency-20261113.json) | raw | 88 |
+| E69 | [Provider, process startup and secured-tool variance with numeric loopback bypass](../evidence/cli-latency-20261113.json) | raw | 176 |
+| E70 | [Before main: sandbox application, launch chain, cold executable and timing limits](../evidence/launch-stages-20261113.json) | raw | 198 |
+| E71 | [Three local MPI ranks: cold, resident and shared-prefix sessions](../evidence/mpi-local-capacity-20261124.json) | raw | 735 |
+| E72 | [Linux worker: a fresh mTLS handshake versus connection reuse](../evidence/linux-worker-tls-20261124.json) | raw | 880 |
+| E73 | [Two-host Tailscale: failover latency by phase](../evidence/linux-worker-failover-latency-20261124.json) | raw | 16 |
+| E74 | [Mac to Windows LAN: editable draft prefill](../evidence/lan-draft-prefill-20261125.json) | raw | 106 |
+| E75 | [Mac to Windows LAN: stable draft prefixes](../evidence/lan-draft-stable-prefix-20261125.json) | raw | 150 |
+| E76 | [Local model: indexed draft edits and KV reuse](../evidence/local-draft-edits-20261125.json) | raw | 375 |
+| E77 | [Native C draft edits: Mac CPU and Metal](../evidence/native-draft-edits-20261125.json) | raw | 750 |
+| E78 | [DeepSeek SSE and local C review overlap](../evidence/cloud-draft-review-20261125.json) | raw | 126 |
+| E79 | [Adaptive C SSE review and prompt-length sweep](../evidence/adaptive-sse-review-20261125.json) | raw | 345 |
+| E80 | [Two native inference processes with direct and loopback mTLS streaming](../evidence/local-agent-pipeline-20261125.json) | raw | 198 |
+| E81 | [Paired per-token attribution after the reviewer first token](../evidence/pipeline-token-tail-20261125.json) | raw | 156 |
+| E82 | [Reviewer CPU thread counts on the same local two-model pipeline](../evidence/pipeline-threads-20261125.json) | raw | 468 |
+| E83 | [Windows 7B model mapping and resident memory](../evidence/windows-model-memory-20261125.json) | raw | 6 |
+| E84 | [Mac Metal live weight backing and tied tensor storage](../evidence/mac-weight-backing-20261126.json) | raw | 9 |
+| E85 | [Qwen3 0.6B native tool tasks and Mac memory peaks](../evidence/qwen-06b-agent-tools-20261126.json) | raw | 36 |
+| E86 | [Paired Q3_K_M tool tasks, directory discovery and Mac memory peaks](../evidence/qwen-tool-agent-tasks-20261126.json) | raw | 28 |
+| E87 | [Original and Tool Qwen3-1.7B dispatch, receipt order and memory](../evidence/qwen-original-tool-20261126.json) | raw | 42 |
+| E88 | [Mac xLAM 1B HTTP and Qwen Tool Native: dispatch, directory receipts and memory](../evidence/xlam-server-tool-20261126.json) | raw | 28 |
+| E89 | [Paired system prompts on four Mac directory tasks per model](../evidence/directory-system-prompts-20261126.json) | raw | 16 |
+| E90 | [Native tool instructions, prompt form and shared examples on Mac](../evidence/directory-prompt-forms-20261126.json) | raw | 36 |
+| E91 | [Pi default agent and xLAM on the four E90 directory tasks](../evidence/pi-xlam-directory-20261126.json) | raw | 4 |
+| E92 | [xLAM raw output at the PEG parser on paired Pi requests](../evidence/pi-peg-replay-20261126.json) | raw | 4 |
+| E93 | [One path-use sentence with native xLAM tool instructions on Mac](../evidence/xlam-path-hint-20261126.json) | raw | 8 |
+| E94 | [Real list and read calls in the native xLAM example on Mac](../evidence/xlam-tool-example-20261126.json) | raw | 8 |
+| E95 | [File selection with an extension condition in the xLAM example](../evidence/xlam-file-selection-20261126.json) | raw | 8 |
+| E96 | [Full cxf deployment prompts and tool workflows on Mac xLAM](../evidence/xlam-full-agent-20261126.json) | raw | 48 |
+| E97 | [Transfer a verified DeepSeek Flash file workflow to local xLAM using a short skill](../evidence/xlam-teacher-skill-20261126.json) | raw | 8 |
+| E98 | [Windows Bonsai 27B residency during load and two Mac tool turns](../evidence/bonsai-window-memory-20261126.json) | raw | 1221 |
+| E99 | [Windows Bonsai host KV budget sensitivity and independent load-time GPU sampling](../evidence/bonsai-host-kv-20261126.json) | raw | 6 |
+| E100 | [Bonsai host checkpoint slots at zero host KV and residual weight comparison](../evidence/bonsai-host-states-20261126.json) | raw | 6 |
+| E101 | [Bonsai checkpoint cost when returning to growing shared-prefix sessions](../evidence/bonsai-switch-20261126.json) | raw | 6 |
+| E102 | [Partial versus fully shared evidence in cloud agent pairs](../evidence/shared-evidence-20261127.json) | raw | 32 |
+| E103 | [Anonymous session affinity, independent forecasts and held-out event verification](../evidence/affinity-loop-20261127.json) | raw | 40 |
+| E104 | [Whole-task latency with a per-summary Windows standby lease](../evidence/summary-lease-20261128.json) | raw | 42 |
+| E105 | [Windows checkpoint SSH transport and commit timing](../evidence/checkpoint-transport-20261128.json) | raw | 73 |
+| E106 | [Resident checkpoint transport and whole-task LAN latency](../evidence/resident-checkpoint-20261129.json) | raw | 63 |
+| E107 | [Two-host stable-prefix replay with a separate lease channel](../evidence/lan-review-20261129.json) | raw | 42 |
+| E108 | [Live Windows Bonsai generation and Mac native review in TUI](../evidence/bonsai-live-review-20261129.json) | raw | 42 |
+| E109 | [Warehouse review quality by model and one added instruction](../evidence/review-content-20261129.json) | raw | 8 |
 | L01 | [Earlier service, budget and copy observations](../evidence/legacy-observations-20261020.json) | reported_only | 0 |
 
 ## E01–02 · 直接 API 可行性

@@ -52,6 +52,23 @@
 #define AGENT_LLM_TOOL_NAME_CAP 64u                   /* 工具名长度上限（"fs.grep" 这类） */
 #define AGENT_LLM_TOOL_ARGS_CAP 1024u                 /* 单个工具参数字节上限 */
 
+/* Immutable deployment-local aliases; definitions are still eagerly loaded. */
+#define AGENT_LLM_TOOL_CATALOG_CAP 16u
+typedef struct AgentToolName {
+    const char *internal; /* borrowed from the deployment's static CapDef */
+    char wire[AGENT_LLM_TOOL_NAME_CAP];
+} AgentToolName;
+typedef struct AgentToolNames {
+    uint32_t count;
+    AgentToolName entries[AGENT_LLM_TOOL_CATALOG_CAP];
+} AgentToolNames;
+
+/* Borrowed for a single host-authored text conversation. */
+typedef struct AgentTextMessage {
+    const char *role, *text;
+    uint32_t len;
+} AgentTextMessage;
+
 typedef struct AgentLlmCfg {
     char     host[AGENT_LLM_HOST_CAP];
     uint16_t port;
@@ -91,6 +108,7 @@ typedef struct AgentLlmCfg {
      */
     const char *tools;
     uint32_t    tools_len;
+    const AgentToolNames *tool_names; /* NULL preserves legacy wire names. */
 
     /*
      * 额外的 HTTP 请求头（必须 CRLF 结尾，NULL = 不带）。**诊断用**。
@@ -137,7 +155,14 @@ typedef struct AgentLlmCfg {
     int16_t  last_rc;
     const AgentPolicy *policy;
     uint32_t scope;
+    const AgentTextMessage *messages;
+    uint32_t message_count;
+    const struct AgentConvoView *history; /* Immutable prefix owned by this window. */
+    uint32_t history_count;
 } AgentLlmCfg;
+
+/* Validate every decoded role/content against the deployment before inference. */
+bool agent_llm_messages_allowed(const AgentLlmCfg *);
 
 /*
  * 从环境变量读配置：
@@ -158,7 +183,7 @@ cxf_result agent_llm_cfg_set_url(AgentLlmCfg *c, const char *url);
 /* Allocation-free transcript views. Spans borrow log (or fixed literals),
  * valid only during the synchronous visit; do not mutate log or retain spans.
  * CALL/TOOL share a 1-based call_id. Callback failure stops traversal. */
-typedef enum AgentConvoKind { AGENT_CONVO_USER, AGENT_CONVO_CALL, AGENT_CONVO_TOOL } AgentConvoKind;
+typedef enum AgentConvoKind { AGENT_CONVO_USER, AGENT_CONVO_CALL, AGENT_CONVO_TOOL, AGENT_CONVO_ASSISTANT } AgentConvoKind;
 typedef struct AgentConvoView {
     AgentConvoKind kind;
     uint32_t call_id;
@@ -167,10 +192,11 @@ typedef struct AgentConvoView {
     const char *args; uint32_t args_len;
 } AgentConvoView;
 typedef cxf_result (*AgentConvoVisit)(void *, const AgentConvoView *);
+cxf_result agent_llm_visit_window(const AgentLlmCfg *, const char *, uint32_t, AgentConvoVisit, void *);
 cxf_result agent_llm_visit_conversation(const char *log, uint32_t len, AgentConvoVisit, void *ctx);
 
 /*
- * 请求体（纯函数，零分配）。
+ * 请求体（同步纯函数，临时yyjson DOM在返回前释放）。
  *
  * 形状：`{"model":M,"messages":[...],?,"tools":[...],"tool_choice":"auto"?,"temperature":0}`
  *
@@ -186,7 +212,8 @@ cxf_result agent_llm_visit_conversation(const char *log, uint32_t len, AgentConv
  * cfg.tools 非空时在 messages 之后插入 `"tools":[...],"tool_choice":"auto"`。
  * 追加而不是前置，仍是为了同一条理由：没有 tools 的请求体与旧版本逐字节相同。
  * 顺带说明为什么 JSON 字段序对前缀缓存无关：真正决定前缀的是 chat template，
- * 而模板总把 tools 渲染在 messages 之前 —— 所以这里怎么排都不影响缓存键。
+ * 实际位置由提供者／模板决定；JSON 字段序不决定 token 前缀位置。按需加载的
+ * 生效点另见 D-NAME，本入口仍只发送固定清单。
  *
  * ★ 确定性是硬契约：同一组入参，两次调用必须产出**逐字节相同**的结果。
  * 理由不是洁癖 —— 这个字节串就是 CDC 的输入，也是推理引擎 prefix cache 的键。
@@ -235,6 +262,19 @@ typedef struct AgentToolSpec {
     const char *out_schema;  /* 产出什么形状（帮模型读懂工具结果） */
 } AgentToolSpec;
 
+/* Transactional init: invalid, duplicate or colliding names leave *out intact.
+ * Both names resolve only through this deployment's actual mounted catalog. */
+cxf_result agent_llm_tool_names_init(AgentToolNames *, const AgentToolSpec *, uint32_t);
+/* Adapter helper: caller supplies AGENT_LLM_TOOL_NAME_CAP bytes. */
+bool agent_llm_tool_name_encode(const char *, uint32_t, char *);
+const char *agent_llm_tool_internal(const AgentToolNames *, const char *, uint32_t);
+const char *agent_llm_tool_wire(const AgentToolNames *, const char *, uint32_t);
+/* Validate the whole encoded action batch before replacing recognized names.
+ * Names have equal byte lengths; arguments and unknown names stay unchanged. */
+cxf_result agent_llm_map_actions(const AgentToolNames *, char *, uint32_t);
+uint32_t agent_llm_render_tools_named(const AgentToolSpec *, uint32_t,
+                                    const AgentToolNames *, char *, uint32_t);
+
 /*
  * 渲染成 OpenAI tools 数组。返回字节数（snprintf 语义）。
  *
@@ -269,7 +309,7 @@ typedef struct AgentToolCall {
 } AgentToolCall;
 
 /*
- * 从响应里取 `choices[0].message.tool_calls[0].function.{name,arguments}`。
+ * 完整严格校验响应及全部tool_calls后，取第一个function.{name,arguments}。
  *
  *   CXF_OK + *present=true   取到了
  *   CXF_OK + *present=false  **响应里根本没有 tool_calls** —— 不是错误，
@@ -354,11 +394,12 @@ cxf_result agent_llm_action_from_response(const char *json, uint32_t len,
                                           uint32_t *out_len);
 
 /*
- * 从 OpenAI 兼容响应里取 `choices[0].message.content`（纯函数，零分配）。
+ * 从 OpenAI 兼容响应里取 `choices[0].message.content`（同步纯函数，临时yyjson DOM在返回前释放）。
  *
  *   CXF_OK          取到了，*out_len 是写入 out 的字节数（已解转义）
  *   CXF_ERR_FULL    content 比 out_cap 大 —— 调用方扩容重试
- *   CXF_ERR_FORMAT  JSON 坏 / 少了 content / content 是 null / 转义非法
+ *   CXF_ERR_FORMAT  完整JSON/UTF-8/转义/尾随数据/协议重复键坏，或无文本
+ *   CXF_ERR_NOMEM   临时DOM分配失败；输出长度归零，不修改输出缓冲
  *
  * 刻意**不做"尽量解读"**：一套宽松解析（找不到 content 就退回拿全文）会让
  * "模型返回了错误结构"和"模型说了这句话"变成同一种结果，而这两种的处理方式

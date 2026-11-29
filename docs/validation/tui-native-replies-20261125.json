@@ -1,0 +1,38 @@
+{
+  "contract": "D-TUI",
+  "date": "2026-11-25",
+  "kind": "model_capability",
+  "setup": "Mac, Qwen3-0.6B-Q8_0.gguf, libllama b10938. Same model and production binary as tui-launch-20261125.json.",
+  "method": "Replayed the Finder inputs through the production Native worker in an empty root. For the paired control, linked a temporary agentctl with one switch that sets g_llm.tools_len to zero before rendering. Both arms used the same diagnostic executable, system prompt, generation settings and input order. The declarations-on arm reproduced the production observations below.",
+  "declarations": ["fs.grep", "fs.list", "fs.read"],
+  "paired": [
+    {
+      "input": "输出10个数字",
+      "with_tools": "没有足够的信息来输出10个数字。请提供具体的数字或上下文。",
+      "without_tools": "10"
+    },
+    {
+      "input": "随便输出10个数字",
+      "with_tools": "请提供一个数字列表，以便我为您生成10个数字。",
+      "without_tools": "请提供具体的数字范围或要求，以便我为您生成10个数字。"
+    },
+    {
+      "input": "0-100随机输出10个数",
+      "with_tools": "None",
+      "without_tools": "0-100之间的随机数是：23, 45, 78, 91, 12, 56, 89, 100, 34, 67。"
+    }
+  ],
+  "follow_up_snapshot": {
+    "previous_user_input": "随便输出10个数字",
+    "next_user_input": "在0-100",
+    "retained_task_prompt": "在0-100",
+    "bytes_kept": 8,
+    "bytes_lost": 0
+  },
+  "production_control": {
+    "input": "请列出 10 个 0 到 100 之间的整数，只写数字，用逗号分隔。",
+    "output": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
+    "acceptance": "Ten comma-separated integers in [0, 100]. No test of randomness."
+  },
+  "limits": "Single model and prompts. A more explicit general system instruction with the three tools still produced None on the ranged request. The no-tools arm is diagnostic. Task counters measure execution, not answer quality."
+}

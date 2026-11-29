@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "kind": "functional",
+  "contract": "D-DRAFT",
+  "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+  "scope": "Local C worker staged stable-prefill checks with the E76 edit fixtures",
+  "test_source_sha256": "23c7c611ce350425fe7e5e4e3923574b43ef4f818dd07b247711561e24fadb96",
+  "backends": {
+    "cpu": {
+      "tail_enter": {
+        "first_draft": {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 322,
+          "cached_tokens": 256,
+          "reused": 0,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 256
+        },
+        "edited_draft": {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 326,
+          "cached_tokens": 256,
+          "reused": 256,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 0
+        },
+        "commit": {
+          "event": "done",
+          "input_sha256": "7f06841c0b275b7ac8296ffe28f661a579ae375118c994d31697eb600d5d0ef0",
+          "output_sha256": "5814b562c97d3f3fa20fea6990f515ae9213c2c6d0d02166745fb5356fdbeffd",
+          "revision": 2,
+          "prompt_tokens": 335,
+          "cached_tokens": 335,
+          "reused": 256,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 79
+        },
+        "cold_match": true
+      },
+      "middle_pause": {
+        "first_draft": {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 328,
+          "cached_tokens": 128,
+          "reused": 0,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 128
+        },
+        "edited_draft": {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 328,
+          "cached_tokens": 128,
+          "reused": 128,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 0
+        },
+        "pause": {
+          "event": "paused",
+          "revision": 2,
+          "prompt_tokens": 328,
+          "cached_tokens": 328,
+          "reused": 128,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 200
+        },
+        "commit": {
+          "event": "done",
+          "input_sha256": "8007816b067f3447a6fb7936d7cb028500645236c5a50a6fe54cca346f2186bb",
+          "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+          "revision": 2,
+          "prompt_tokens": 337,
+          "cached_tokens": 337,
+          "reused": 320,
+          "discarded": 0,
+          "replayed": 8,
+          "evaluated": 17
+        },
+        "cold_match": true
+      },
+      "unexpected_middle": {
+        "first_draft": {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 328,
+          "cached_tokens": 320,
+          "reused": 0,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 320
+        },
+        "edited_draft": {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 328,
+          "cached_tokens": 159,
+          "reused": 159,
+          "discarded": 161,
+          "replayed": 0,
+          "evaluated": 0
+        },
+        "commit": {
+          "event": "done",
+          "input_sha256": "8007816b067f3447a6fb7936d7cb028500645236c5a50a6fe54cca346f2186bb",
+          "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+          "revision": 2,
+          "prompt_tokens": 337,
+          "cached_tokens": 337,
+          "reused": 128,
+          "discarded": 0,
+          "replayed": 31,
+          "evaluated": 209
+        },
+        "cold_match": true
+      }
+    },
+    "metal": {
+      "tail_enter": {
+        "first_draft": {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 322,
+          "cached_tokens": 256,
+          "reused": 0,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 256
+        },
+        "edited_draft": {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 326,
+          "cached_tokens": 256,
+          "reused": 256,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 0
+        },
+        "commit": {
+          "event": "done",
+          "input_sha256": "7f06841c0b275b7ac8296ffe28f661a579ae375118c994d31697eb600d5d0ef0",
+          "output_sha256": "5814b562c97d3f3fa20fea6990f515ae9213c2c6d0d02166745fb5356fdbeffd",
+          "revision": 2,
+          "prompt_tokens": 335,
+          "cached_tokens": 335,
+          "reused": 256,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 79
+        },
+        "cold_match": true
+      },
+      "middle_pause": {
+        "first_draft": {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 328,
+          "cached_tokens": 128,
+          "reused": 0,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 128
+        },
+        "edited_draft": {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 328,
+          "cached_tokens": 128,
+          "reused": 128,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 0
+        },
+        "pause": {
+          "event": "paused",
+          "revision": 2,
+          "prompt_tokens": 328,
+          "cached_tokens": 328,
+          "reused": 128,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 200
+        },
+        "commit": {
+          "event": "done",
+          "input_sha256": "8007816b067f3447a6fb7936d7cb028500645236c5a50a6fe54cca346f2186bb",
+          "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+          "revision": 2,
+          "prompt_tokens": 337,
+          "cached_tokens": 337,
+          "reused": 320,
+          "discarded": 0,
+          "replayed": 8,
+          "evaluated": 17
+        },
+        "cold_match": true
+      },
+      "unexpected_middle": {
+        "first_draft": {
+          "event": "drafted",
+          "revision": 1,
+          "prompt_tokens": 328,
+          "cached_tokens": 320,
+          "reused": 0,
+          "discarded": 0,
+          "replayed": 0,
+          "evaluated": 320
+        },
+        "edited_draft": {
+          "event": "drafted",
+          "revision": 2,
+          "prompt_tokens": 328,
+          "cached_tokens": 159,
+          "reused": 159,
+          "discarded": 161,
+          "replayed": 0,
+          "evaluated": 0
+        },
+        "commit": {
+          "event": "done",
+          "input_sha256": "8007816b067f3447a6fb7936d7cb028500645236c5a50a6fe54cca346f2186bb",
+          "output_sha256": "3c0c4865c29c71a513dea636c394c84b06bf3c18a22291ac8ed8d41b749c4913",
+          "revision": 2,
+          "prompt_tokens": 337,
+          "cached_tokens": 337,
+          "reused": 128,
+          "discarded": 0,
+          "replayed": 31,
+          "evaluated": 209
+        },
+        "cold_match": true
+      }
+    }
+  },
+  "engine": {
+    "cpu": {
+      "binding": "cxf-libllama-b10938",
+      "architecture": "qwen3",
+      "flash_attention": "disabled",
+      "threads": 4,
+      "gpu_layers": 0,
+      "batch": 64
+    },
+    "metal": {
+      "binding": "cxf-libllama-b10938",
+      "architecture": "qwen3",
+      "flash_attention": "disabled",
+      "threads": 4,
+      "gpu_layers": 99,
+      "batch": 64
+    }
+  }
+}

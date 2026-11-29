@@ -1,0 +1,9 @@
+fixture,source,destination,arm,source_read,disk_ok,readback,exact_answer,passed,model_calls,answer
+1,note.txt,copy.txt,no_skill,True,False,False,False,False,7,
+1,note.txt,copy.txt,skill,True,True,True,True,True,4,IRIS_617
+2,ticket.txt,result.txt,skill,True,True,True,True,True,4,OAK_384
+2,ticket.txt,result.txt,no_skill,True,False,False,False,False,2,
+3,memo.md,answer.txt,no_skill,False,False,False,False,False,5,
+3,memo.md,answer.txt,skill,True,True,False,True,False,3,LIME_923
+4,jobs/input.txt,jobs/output.txt,skill,True,True,False,True,False,3,PINE_756
+4,jobs/input.txt,jobs/output.txt,no_skill,True,False,False,False,False,2,

@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "case": "mac-auto-offline-display",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "window": "win-27b",
+  "task": "865cd1b1e4c17393d9e5398f46e68376-1",
+  "read_op": "8b80394bbceb46f1825c6168e1579cbc637d41301ab92a023c27ff9fa991c128",
+  "analysis_op": "aff963f601467549ace025e97035bbc8e93711d77b9bdace82e71fd6882bf20e",
+  "summary_op": "89b301a59227b743b31738f9175e38dcfdcaa7269efef0339a25acbec275b60f",
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "states_before_crash": {
+    "mac": "confirmed",
+    "windows": "confirmed"
+  },
+  "mac_exit_signal": 9,
+  "mac_after_restart": "confirmed",
+  "answer": "仓库现存32箱，低于安全库存40箱，缺口8箱，建议补货。",
+  "mac_received_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+  "mac_committed_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+  "windows_events": [
+    {
+      "event": "request",
+      "action": "run",
+      "op": "89b301a59227b743b31738f9175e38dcfdcaa7269efef0339a25acbec275b60f"
+    },
+    {
+      "event": "model_request",
+      "op": "89b301a59227b743b31738f9175e38dcfdcaa7269efef0339a25acbec275b60f",
+      "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f"
+    },
+    {
+      "event": "model_reply",
+      "op": "89b301a59227b743b31738f9175e38dcfdcaa7269efef0339a25acbec275b60f",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    },
+    {
+      "event": "before_output",
+      "op": "89b301a59227b743b31738f9175e38dcfdcaa7269efef0339a25acbec275b60f",
+      "status": "confirmed",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    }
+  ],
+  "stages": {
+    "before_crash": {
+      "windows_lists": 1,
+      "windows_reads": 1,
+      "snapshot_fetches": 1,
+      "mac_native_requests": 1,
+      "mac_native_replies": 1
+    },
+    "after_recovery": {
+      "windows_lists": 1,
+      "windows_reads": 1,
+      "snapshot_fetches": 1,
+      "mac_native_requests": 1,
+      "mac_native_replies": 1
+    }
+  },
+  "primary_selection_calls": 3,
+  "explicit_summary_lookups": 0,
+  "windows_id_queries": 0,
+  "history_entries": 1,
+  "file_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+  "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+  "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b",
+  "boundary": "before_mac_display",
+  "answer_visible_before_crash": false,
+  "network_denial_errno": 1,
+  "offline_activity": [
+    {
+      "event": "start"
+    },
+    {
+      "event": "end"
+    },
+    {
+      "event": "start"
+    },
+    {
+      "event": "end"
+    }
+  ],
+  "mac_receipts_unchanged": true,
+  "origin_window": "win-27b",
+  "offline_restarts": [
+    {
+      "startup_op": "89b301a59227b743b31738f9175e38dcfdcaa7269efef0339a25acbec275b60f",
+      "startup_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+      "history_entries": 1,
+      "commands": [
+        "/history win-27b",
+        "/quit"
+      ],
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "windows_id_queries": 0,
+      "transcript_sha256": "63e7b700a54ffa8bcc7e7e34a7d5c38e180df61bfe3733521f238a954378a9fa"
+    },
+    {
+      "startup_op": "89b301a59227b743b31738f9175e38dcfdcaa7269efef0339a25acbec275b60f",
+      "startup_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+      "history_entries": 1,
+      "commands": [
+        "/history win-27b",
+        "/quit"
+      ],
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "windows_id_queries": 0,
+      "transcript_sha256": "63e7b700a54ffa8bcc7e7e34a7d5c38e180df61bfe3733521f238a954378a9fa"
+    }
+  ],
+  "analysis_online": true,
+  "mac_predisplay_witness": {
+    "event": "before_mac_display",
+    "op": "89b301a59227b743b31738f9175e38dcfdcaa7269efef0339a25acbec275b60f",
+    "mac_status": "confirmed",
+    "parent_op": "aff963f601467549ace025e97035bbc8e93711d77b9bdace82e71fd6882bf20e",
+    "received_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+    "receipt_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+  },
+  "method": [
+    "One natural-language task submitted to Windows Bonsai on a physical LAN. WSL2 listed and read the file. Mac Native analyzed the snapshot while connected. The Mac confirmed the Windows summary and both nodes independently read their receipts before the isolated controller was killed at its first display call.",
+    "Each restarted TUI and its children ran under macOS Seatbelt with network operations denied. A connection to the live Windows file forward under that policy returned EPERM. Windows remained running for independent journal inspection.",
+    "Neither restart received an operation ID. The transcript before its first input prompt contained the original answer and ID. The only commands were /history win-27b and /quit. Each history showed one answer and ID. Read-only checks after each restart compared the file and model witnesses and the Mac ledger to the pre-crash state."
+  ],
+  "limits": [
+    "One process crash with intact Mac storage and original credentials. Automatic startup uses the origin window on the local analysis receipt; older receipts remain available by explicit ID. This validates UI recovery without power-cycling either host."
+  ],
+  "source_sha256": {
+    "tools/launch_tui.py": "7fe394fbee1cca596f52b8c27e97f7c6943a30a446fb5fd0f1e922f5a3f9cc1c",
+    "tools/node_window.py": "30946c75799d69be4adfdddeb8120427f41f9b7df036a8bc32367911c6427100",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tools/windows_summary.py": "bc8c8dd7fa03a17c94f11421a85b4a802463581035cecebe16c796bf01133e3a",
+    "tests/agentctl.c": "670242dedb9317ef6b682a5073b51da8c44a016e2264665cdb94b89302314f40",
+    "tests/test_node_window_disconnect.py": "d8dcb84e968afc7f9cdfde2427eb13358b581aba3c9a8f00d4767289a03bb7a3",
+    "tests/windows_summary_witness.py": "5088ccf8ff098b101c126400d71d7535ce4cb2939e698a4759038680b39c35ef",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/node_windows_receipt_live.py": "29911704c5dc47552b5552f00eb10eb411dda661902206f9cb15ad2e97d51c39"
+  },
+  "mac_controller_binary_sha256": "ab827588ee003077497b6a1d90babf0362b2219d6a436b4ece5775483fbf87dc",
+  "mac_native_binary_sha256": "fd8cf4eae46e6003ab83077b776f5a76436cc9597150073379f72c726a18940b"
+}

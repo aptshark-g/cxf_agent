@@ -1,0 +1,427 @@
+{
+  "experiment": "E104",
+  "measured_on": "2026-11-28",
+  "scope": "Mac win-27b TUI to Windows Bonsai 2 27B, real authorized file and Mac Native 1.7B analysis, single operation per window.",
+  "limits": [
+    "One LAN, serial tasks, already-available services, 20 evaluation samples per setting. Nearest-rank p95 is order statistic 19.",
+    "Combined treatment: standby sync, lease handling, and one Windows candidate. It does not isolate the cost of a heartbeat or measure aggregate throughput.",
+    "The short fault is staged after checkpoint sync and before admission. The long fault is staged after the Windows commit."
+  ],
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "protocol": {
+    "ttl_seconds": 12,
+    "nominal_heartbeat_interval_seconds": 4,
+    "timer": "Mac monotonic clock, ready TUI prompt write through first observed confirmed receipt; poll 10 ms",
+    "candidate": "Independent Windows process ready before prompt, polls local checkpoints and invokes the production election transaction until original receipt is confirmed",
+    "order": "even pair off then on; odd pair on then off",
+    "fresh_operations": 42,
+    "warmup_pairs": 1,
+    "evaluation_pairs": 20,
+    "all_four_receipts_confirmed": true,
+    "windows_final_requests_per_operation": 1
+  },
+  "source_sha256": {
+    "tools/windows_summary.py": "d87923d7b4e55ae9fa13088475ff6d337307caff76202b760aab10204159dd10",
+    "tools/node_window.py": "f0feed37d9b0a0985fe0d277a18bdb72d2b1fd14ce1f46dd9eb94ec3de92b8e6",
+    "tests/test_node_window_disconnect.py": "9efdf3e973cf5b91dfa9b4f4673c8e16aae5de8f5e2c9200f745b49dbbeb892a",
+    "tests/node_windows_receipt_live.py": "43d7eb70daf7309e2244cc454f7f6bfcb68b8d201f38a083a3a69b21088365d3",
+    "tests/windows_summary_witness.py": "222dd5ec1ea543c8192d0b2c819ca393110dc9de598e5d7641393e45187c5bd0"
+  },
+  "preliminary": {
+    "excluded": true,
+    "completed": 18,
+    "description": "No independent standby observer in pilot. After the Mac began requiring a TTL echo, its older pilot deployment could not confirm the TTL. The original ID remained unknown on Mac; Windows returned not_found. Two ID queries, zero run admissions or inferences. No resubmission.",
+    "completed_samples": [
+      {
+        "pair": 0,
+        "mode": "off",
+        "ms": 8178.859
+      },
+      {
+        "pair": 0,
+        "mode": "on",
+        "ms": 6993.361
+      },
+      {
+        "pair": 1,
+        "mode": "on",
+        "ms": 7625.615
+      },
+      {
+        "pair": 1,
+        "mode": "off",
+        "ms": 6397.959
+      },
+      {
+        "pair": 2,
+        "mode": "off",
+        "ms": 5657.963
+      },
+      {
+        "pair": 2,
+        "mode": "on",
+        "ms": 6600.123
+      },
+      {
+        "pair": 3,
+        "mode": "on",
+        "ms": 7248.319
+      },
+      {
+        "pair": 3,
+        "mode": "off",
+        "ms": 6419.295
+      },
+      {
+        "pair": 4,
+        "mode": "off",
+        "ms": 6129.86
+      },
+      {
+        "pair": 4,
+        "mode": "on",
+        "ms": 6745.869
+      },
+      {
+        "pair": 5,
+        "mode": "on",
+        "ms": 6832.1
+      },
+      {
+        "pair": 5,
+        "mode": "off",
+        "ms": 6087.242
+      },
+      {
+        "pair": 6,
+        "mode": "off",
+        "ms": 6068.398
+      },
+      {
+        "pair": 6,
+        "mode": "on",
+        "ms": 6977.396
+      },
+      {
+        "pair": 7,
+        "mode": "on",
+        "ms": 6933.928
+      },
+      {
+        "pair": 7,
+        "mode": "off",
+        "ms": 6250.612
+      },
+      {
+        "pair": 8,
+        "mode": "off",
+        "ms": 6117.192
+      },
+      {
+        "pair": 8,
+        "mode": "on",
+        "ms": 7144.637
+      }
+    ]
+  },
+  "rows": [
+    {
+      "pair": 0,
+      "phase": "warmup",
+      "mode": "off",
+      "task_ms": 7959.975,
+      "heartbeats": 0
+    },
+    {
+      "pair": 0,
+      "phase": "warmup",
+      "mode": "on",
+      "task_ms": 6622.876,
+      "heartbeats": 0
+    },
+    {
+      "pair": 1,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6492.078,
+      "heartbeats": 0
+    },
+    {
+      "pair": 1,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 5986.032,
+      "heartbeats": 0
+    },
+    {
+      "pair": 2,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 5840.382,
+      "heartbeats": 0
+    },
+    {
+      "pair": 2,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6487.463,
+      "heartbeats": 0
+    },
+    {
+      "pair": 3,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6638.411,
+      "heartbeats": 0
+    },
+    {
+      "pair": 3,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 5752.411,
+      "heartbeats": 0
+    },
+    {
+      "pair": 4,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 5825.475,
+      "heartbeats": 0
+    },
+    {
+      "pair": 4,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6718.056,
+      "heartbeats": 0
+    },
+    {
+      "pair": 5,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6743.063,
+      "heartbeats": 0
+    },
+    {
+      "pair": 5,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6056.658,
+      "heartbeats": 0
+    },
+    {
+      "pair": 6,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6087.822,
+      "heartbeats": 0
+    },
+    {
+      "pair": 6,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6559.758,
+      "heartbeats": 0
+    },
+    {
+      "pair": 7,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6611.303,
+      "heartbeats": 0
+    },
+    {
+      "pair": 7,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 5935.378,
+      "heartbeats": 0
+    },
+    {
+      "pair": 8,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 5881.964,
+      "heartbeats": 0
+    },
+    {
+      "pair": 8,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6656.034,
+      "heartbeats": 0
+    },
+    {
+      "pair": 9,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6440.609,
+      "heartbeats": 0
+    },
+    {
+      "pair": 9,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 5787.131,
+      "heartbeats": 0
+    },
+    {
+      "pair": 10,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 5819.993,
+      "heartbeats": 0
+    },
+    {
+      "pair": 10,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6690.872,
+      "heartbeats": 0
+    },
+    {
+      "pair": 11,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6771.945,
+      "heartbeats": 0
+    },
+    {
+      "pair": 11,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 5865.301,
+      "heartbeats": 0
+    },
+    {
+      "pair": 12,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6011.53,
+      "heartbeats": 0
+    },
+    {
+      "pair": 12,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6638.46,
+      "heartbeats": 0
+    },
+    {
+      "pair": 13,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 7197.797,
+      "heartbeats": 0
+    },
+    {
+      "pair": 13,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6337.275,
+      "heartbeats": 0
+    },
+    {
+      "pair": 14,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6367.716,
+      "heartbeats": 0
+    },
+    {
+      "pair": 14,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6867.307,
+      "heartbeats": 0
+    },
+    {
+      "pair": 15,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6849.271,
+      "heartbeats": 0
+    },
+    {
+      "pair": 15,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6233.112,
+      "heartbeats": 0
+    },
+    {
+      "pair": 16,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6286.233,
+      "heartbeats": 0
+    },
+    {
+      "pair": 16,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 7058.663,
+      "heartbeats": 0
+    },
+    {
+      "pair": 17,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 7030.115,
+      "heartbeats": 0
+    },
+    {
+      "pair": 17,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6254.389,
+      "heartbeats": 0
+    },
+    {
+      "pair": 18,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6163.644,
+      "heartbeats": 0
+    },
+    {
+      "pair": 18,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6271.524,
+      "heartbeats": 0
+    },
+    {
+      "pair": 19,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 6537.111,
+      "heartbeats": 0
+    },
+    {
+      "pair": 19,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6132.924,
+      "heartbeats": 0
+    },
+    {
+      "pair": 20,
+      "phase": "evaluation",
+      "mode": "off",
+      "task_ms": 6589.306,
+      "heartbeats": 0
+    },
+    {
+      "pair": 20,
+      "phase": "evaluation",
+      "mode": "on",
+      "task_ms": 7412.951,
+      "heartbeats": 0
+    }
+  ],
+  "post_run_cli_guard": {
+    "scope": "watch now rejects older deployments without a lease before polling. Legacy takeover and lease-enabled dispatch, election and receipt code unchanged; live measurements identify their original sources.",
+    "windows_summary_sha256": "965f1e9276db5de6348896dd61becb678b5119d1b68a37cbd9874aa995e72202"
+  }
+}

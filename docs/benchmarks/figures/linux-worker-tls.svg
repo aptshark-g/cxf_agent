@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="900" height="455" preserveAspectRatio="xMinYMin meet" viewBox="0 0 900 455" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="900" height="455"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-455)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="900" height="455" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="44" y="409" style="font-family: Helvetica-Bold; font-size: 26px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,818) scale(1,-1)">TLS connection reuse lowers worker latency</text>
+			<text x="44" y="381" style="font-family: Helvetica; font-size: 14px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,762) scale(1,-1)">E72  |  Debian arm64 loopback  |  Serial reads with durable receipts</text>
+			<text x="56" y="347" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,694) scale(1,-1)">ms</text>
+			<path d="M 102,106 L 840,106 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="82.772" y="102.0" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,204) scale(1,-1)">0</text>
+			<path d="M 102,162.25 L 840,162.25 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="82.772" y="158.25" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,316) scale(1,-1)">2</text>
+			<path d="M 102,218.5 L 840,218.5 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="82.772" y="214.5" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,429) scale(1,-1)">4</text>
+			<path d="M 102,274.75 L 840,274.75 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="82.772" y="270.75" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,541) scale(1,-1)">6</text>
+			<path d="M 102,331 L 840,331 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="82.772" y="327.0" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,654) scale(1,-1)">8</text>
+			<rect x="214" y="106" width="80" height="154.1982375" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(21%,37%,53%); fill-rule: evenodd;"/>
+			<text x="239.405" y="268.1982375" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(21%,37%,53%); stroke:none;" transform="translate(0,536) scale(1,-1)">5.48</text>
+			<rect x="310" y="106" width="80" height="107.01679218750002" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="335.405" y="221.01679218750002" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(3%,49%,46%); stroke:none;" transform="translate(0,442) scale(1,-1)">3.81</text>
+			<text x="289.49" y="82" style="font-family: Helvetica; font-size: 15px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,164) scale(1,-1)">p50</text>
+			<rect x="548" y="106" width="80" height="217.846884375" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(21%,37%,53%); fill-rule: evenodd;"/>
+			<text x="573.405" y="331.846884375" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(21%,37%,53%); stroke:none;" transform="translate(0,663) scale(1,-1)">7.75</text>
+			<rect x="644" y="106" width="80" height="168.70896562500002" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="669.405" y="282.708965625" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(3%,49%,46%); stroke:none;" transform="translate(0,565) scale(1,-1)">6.00</text>
+			<text x="623.49" y="82" style="font-family: Helvetica; font-size: 15px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,164) scale(1,-1)">p95</text>
+			<rect x="205" y="46" width="12" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(21%,37%,53%); fill-rule: evenodd;"/>
+			<text x="227" y="46" style="font-family: Helvetica; font-size: 14px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,92) scale(1,-1)">Fresh connection (400 handshakes)</text>
+			<rect x="520" y="46" width="12" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="542" y="46" style="font-family: Helvetica; font-size: 14px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,92) scale(1,-1)">Reused connection (10 handshakes)</text>
+			<text x="44" y="18" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,36) scale(1,-1)">400 measured operations per mode. Timing covers the request through its receipt.</text>
+		</g>
+	</g>
+</svg>

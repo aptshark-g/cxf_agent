@@ -1,0 +1,11 @@
+{
+  "renderer": "ReportLab 4.4.9",
+  "renderer_source_sha256": "af9c1e6f1f35d6129b03f9afb157b91f76dc03d3479f3d9aadfc511ce70e87de",
+  "evidence_sha256": {
+    "json-latency-20261113.json": "2afa89aac590de39dd5c347291b7258707336985f3467e576361de76f2a0b9f7"
+  },
+  "figures": {
+    "json-latency.svg": "a084d269577df0a905d0d2857b49155ffe35f6ffb568ecefb643dfb607918736",
+    "json-latency.png": "5dbbd99814ff8f9333d5e5e2c267561f86f9489f10063cd4e4b94a746d56781e"
+  }
+}

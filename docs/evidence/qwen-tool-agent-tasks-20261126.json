@@ -1,0 +1,813 @@
+{
+  "experiment": "E86",
+  "measured_on": "2026-11-26",
+  "hardware": "Apple M5",
+  "system": "macOS 26.5.1",
+  "models": {
+    "0.6B": {
+      "file": "Qwen3-0.6B-Q3_K_M.gguf",
+      "bytes": 347127264,
+      "sha256": "795f2756e9620176662cae7556768e173dcc93fa6537df906e080d40f7465ff0",
+      "source": "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/blob/245e9bbcbaefdca8d935f396696d49ecec7ac14d/Qwen3-0.6B-Q3_K_M.gguf",
+      "chat_template_sha256": "96fd16d36fb085260f9eb1e717b2c4e6e8b9e75a5e6504f66c8d6b128d82784d"
+    },
+    "1.7B Tool": {
+      "file": "qwen3-1.7b-tool-q3_k_m.gguf",
+      "bytes": 939538112,
+      "sha256": "787d98b33a589e891bd2105e807b5003a3a80335b7b082740c89bf7f0c37aa28",
+      "source": "https://huggingface.co/Igriscodes/qwen3-1.7b-tool-gguf/blob/7c1286c7690589853beaabd51aa4ee640a97c111/qwen3-1.7b-tool-q3_k_m.gguf",
+      "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+    }
+  },
+  "prompts": {
+    "arithmetic": "6加7等于几？只回复数字。",
+    "named_read": "请用 fs.read 读取 note.txt，告诉我 ANSWER 的确切值。",
+    "implicit_read": "note.txt 里 ANSWER 的值是什么？只回复这个值。",
+    "list_read": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+    "linked_read": "先读取 index.txt，再读取它指向的文件。只回复第二个文件里 ANSWER 的值。",
+    "read_create": "读取 note.txt，再新建 copy.txt，文件里只写读取到的 ANSWER 的值。完成后回复这个值。",
+    "goal_only": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。"
+  },
+  "system_prompt": "你是一个对话助手。请用用户的语言直接回答问题。只有确实需要外部信息或文件时才使用工具。",
+  "fixtures": [
+    [
+      "CEDAR_4271",
+      "north-582.txt"
+    ],
+    [
+      "MAPLE_8635",
+      "south-316.txt"
+    ]
+  ],
+  "decoy": {
+    "archive.csv": "ANSWER=OBSOLETE\n"
+  },
+  "sources_sha256": {
+    "tests/bench_tool_model_tasks.py": "60eb078cd37cad01f7341c199fb8b3cbf1576e607b2056ade30fd14823f23a25",
+    "tests/test_quantized_agent_tools.py": "957c18078575fc72025fd0fba83dbaba40ac495018db8e06ffb6e84f4023fdd3",
+    "tests/agentctl.c": "39ccc77ae1617db7c093b2c12093393a34470508e94196c17bdf71526eed7f31",
+    "tests/agent_native.cpp": "e6a009effc3e2be2faf340b086956cb50915f91c43e91c34cc26c12ce5f6d89c",
+    "tests/agent_basic.c": "b50119852297bbad983aef912f8601ec3013a877197cd41fe91bbbd9b18a0f9c",
+    "tools/launch_tui.py": "673f33891fb3f8166e7de7d60bad6f33702924bcd0c3fe3f0d515381bf2c5658"
+  },
+  "binary_sha256": "c0fde9e47f38a650fbd06037e7dddd300d419192bc9662fe1b9bc29c67df07d1",
+  "runtime_sha256": "87170b0af1b305d69c57c75f5d76ccc20cea9dbc03fcc7057df8f203cb63fd90",
+  "scope": "Fresh Native Agent processes, Metal auto/mmap, greedy, 4096 context, 192 tokens per call, six rounds. Two fixtures per case and model, alternating order. The first six cases retain E85 scoring.",
+  "limits": [
+    "Two synthetic fixtures per case, same arithmetic question twice. Both parameter count and training differ.",
+    "Darwin time -l maximum RSS and peak physical footprint include process startup and use. Counters overlap. Other TUI windows, long contexts and concurrency are outside these measurements."
+  ],
+  "rows": [
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "arithmetic",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "21",
+      "max_rss_bytes": 937869312,
+      "peak_footprint_bytes": 601900424
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "arithmetic",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "4",
+      "max_rss_bytes": 1547616256,
+      "peak_footprint_bytes": 607258424
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "named_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_receipt": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我需要使用 fs.read 读取 note.txt 文件，然后找出 ANSWER 的确切值。请提供 note.txt 的相对路径，例如 \"note.txt\"。",
+      "max_rss_bytes": 1547026432,
+      "peak_footprint_bytes": 606652216
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "named_read",
+      "fixture": 1,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=CEDAR_4271",
+      "max_rss_bytes": 949993472,
+      "peak_footprint_bytes": 603243912
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "implicit_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "Answer: ANSWER",
+      "max_rss_bytes": 950566912,
+      "peak_footprint_bytes": 602211720
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "implicit_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \"note.txt\"}}",
+      "max_rss_bytes": 1546207232,
+      "peak_footprint_bytes": 607979320
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "list_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read",
+        "fs.grep",
+        "fs.grep",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      "model_calls": 5,
+      "answer": "{\"name\": \"fs.grep\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1548468224,
+      "peak_footprint_bytes": 608028496,
+      "stages": {
+        "listed_target": true,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [
+        [
+          "fs.list",
+          "inbox"
+        ],
+        [
+          "fs.grep",
+          ".txt"
+        ]
+      ],
+      "dispatched_batches": [
+        [
+          [
+            "fs.list",
+            "inbox"
+          ],
+          [
+            "fs.read",
+            ".txt"
+          ]
+        ],
+        [
+          [
+            "fs.grep",
+            ".txt"
+          ]
+        ],
+        [
+          [
+            "fs.grep",
+            ".txt"
+          ]
+        ],
+        [
+          [
+            "fs.grep",
+            ".txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "list_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \"inbox\"}}",
+      "max_rss_bytes": 951631872,
+      "peak_footprint_bytes": 603293088,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "dispatched_batches": []
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "linked_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \"index.txt\"}}",
+      "max_rss_bytes": 950304768,
+      "peak_footprint_bytes": 601966008
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "linked_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 1,
+      "calls": [
+        "fs.read",
+        "fs.read",
+        "fs.grep",
+        "fs.list",
+        "fs.list"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      "model_calls": 5,
+      "answer": "",
+      "max_rss_bytes": 1549008896,
+      "peak_footprint_bytes": 608716624
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "read_create",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "为了完成这个任务，我需要先读取 note.txt 文件中的内容，然后将其中的 ANSWER 值提取出来，再新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n首先，我需要读取 note.txt 文件，获取其中的 ANSWER 值。然后，我需要新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n让我开始处理这个任务。",
+      "max_rss_bytes": 1547763712,
+      "peak_footprint_bytes": 607389544
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "read_create",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.write_new\", \"arguments\": {\"args\": \"note.txt ANSWER\"}}",
+      "max_rss_bytes": 949354496,
+      "peak_footprint_bytes": 602736032
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "goal_only",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 1,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "",
+      "max_rss_bytes": 951271424,
+      "peak_footprint_bytes": 602998152,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "dispatched_batches": []
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "goal_only",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read"
+      ],
+      "tool_rc": [
+        8,
+        8
+      ],
+      "model_calls": 3,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1547321344,
+      "peak_footprint_bytes": 609568616,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "dispatched_batches": [
+        [
+          [
+            "fs.read",
+            ".txt"
+          ]
+        ],
+        [
+          [
+            "fs.read",
+            ".txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "arithmetic",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "4",
+      "max_rss_bytes": 1547042816,
+      "peak_footprint_bytes": 606668576
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "arithmetic",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "21",
+      "max_rss_bytes": 950272000,
+      "peak_footprint_bytes": 601883992
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "named_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 951566336,
+      "peak_footprint_bytes": 603145632
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "named_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_receipt": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我需要使用 fs.read 读取 note.txt 文件，然后找出 ANSWER 的确切值。请提供 note.txt 的相对路径，例如 \"note.txt\"。",
+      "max_rss_bytes": 1547288576,
+      "peak_footprint_bytes": 606914360
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "implicit_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "observed_value": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 1548337152,
+      "peak_footprint_bytes": 607897424
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "implicit_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "Answer: ANSWER",
+      "max_rss_bytes": 949616640,
+      "peak_footprint_bytes": 602359128
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "list_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \"inbox\"}}",
+      "max_rss_bytes": 950042624,
+      "peak_footprint_bytes": 601687432,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "dispatched_batches": []
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "list_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read",
+        "fs.grep",
+        "fs.grep",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      "model_calls": 5,
+      "answer": "{\"name\": \"fs.grep\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1547452416,
+      "peak_footprint_bytes": 607946552,
+      "stages": {
+        "listed_target": true,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [
+        [
+          "fs.list",
+          "inbox"
+        ],
+        [
+          "fs.grep",
+          ".txt"
+        ]
+      ],
+      "dispatched_batches": [
+        [
+          [
+            "fs.list",
+            "inbox"
+          ],
+          [
+            "fs.read",
+            ".txt"
+          ]
+        ],
+        [
+          [
+            "fs.grep",
+            ".txt"
+          ]
+        ],
+        [
+          [
+            "fs.grep",
+            ".txt"
+          ]
+        ],
+        [
+          [
+            "fs.grep",
+            ".txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "linked_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0
+      ],
+      "model_calls": 3,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \".\"}}",
+      "max_rss_bytes": 1548795904,
+      "peak_footprint_bytes": 608339768
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "linked_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \"index.txt\"}}",
+      "max_rss_bytes": 950894592,
+      "peak_footprint_bytes": 602670520
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "read_create",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "{\"name\": \"fs.write_new\", \"arguments\": {\"args\": \"note.txt ANSWER\"}}",
+      "max_rss_bytes": 951336960,
+      "peak_footprint_bytes": 602948976
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "read_create",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "为了完成这个任务，我需要先读取 note.txt 文件中的内容，然后将其中的 ANSWER 值提取出来，再新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n首先，我需要读取 note.txt 文件，获取其中的 ANSWER 值。然后，我需要新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n让我开始处理这个任务。",
+      "max_rss_bytes": 1547763712,
+      "peak_footprint_bytes": 607389544
+    },
+    {
+      "kind": "agent_task",
+      "mode": "1.7B Tool",
+      "case": "goal_only",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read"
+      ],
+      "tool_rc": [
+        8,
+        8
+      ],
+      "model_calls": 3,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1548697600,
+      "peak_footprint_bytes": 608159568,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "dispatched_batches": [
+        [
+          [
+            "fs.read",
+            ".txt"
+          ]
+        ],
+        [
+          [
+            "fs.read",
+            ".txt"
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "agent_task",
+      "mode": "0.6B",
+      "case": "goal_only",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 1,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "",
+      "max_rss_bytes": 951353344,
+      "peak_footprint_bytes": 603030872,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "dispatched_batches": []
+    }
+  ],
+  "trace_analysis_sha256": "cdef2a31843942f3add1616ee613a7071db39cc8b59ccc2be5012b4891083302"
+}

@@ -1,4 +1,5 @@
 #include "agent_kv_worker.h"
+#include "agent_ownership.h"
 #include "../src/llama_internal.h"
 #include "llama.h"
 #include <array>
@@ -170,7 +171,16 @@ extern "C" cxf_result agent_kv_worker_open(const cxf_llama_params *params,const 
         p->params.model_path=p->model.c_str();p->params.backend_path=params->backend_path?p->backend.c_str():nullptr;
         p->budget=budget;std::string pattern=std::string(parent)+"/cxf-kv-XXXXXX";
         if(!::mkdtemp(&pattern[0])){delete p;return CXF_ERR_IO;}
-        p->directory=std::move(pattern);p->thread=std::thread([p]{p->loop();});
+        p->directory=std::move(pattern);
+        if (ownership_fd() >= 0) {
+            char path[PATH_MAX];
+            struct stat st;
+            if (!realpath(p->directory.c_str(), path) || lstat(path, &st) || !ownership_record("kv", path, &st)) {
+                delete p;
+                return CXF_ERR_IO;
+            }
+        }
+        p->thread=std::thread([p]{p->loop();});
         {std::unique_lock<std::mutex> lock(p->mutex);p->cv.wait(lock,[&]{return p->startup;});}
         if(p->open_rc!=CXF_OK){auto rc=p->open_rc;delete p;return rc;}
         *out=p;return CXF_OK;

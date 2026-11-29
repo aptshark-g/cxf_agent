@@ -1,0 +1,697 @@
+{
+  "experiment": "E105",
+  "measured_on": "2026-11-28",
+  "scope": "Same LAN win-27b task as E104. Only checkpoint transport changes between the two standby arms.",
+  "limits": [
+    "20 evaluation operations per clean arm and one warm-up each. Standby off still uses the worker receipt ledger.",
+    "Four evaluation probes per transport and one warm-up. Diagnostic tasks are separate. Authentication includes Mac process launch; worker startup includes SSH channel and Windows Python startup.",
+    "Return is estimated from five ping exchanges on the same channel. The offset interval assumes negligible clock drift over the probed sync. Return includes framing and buffering. Individual medians and p95 differences are not additive.",
+    "All windows start with the same pre-authenticated model connection. This measures latency after the prompt becomes available."
+  ],
+  "input": "去 Windows 找一份文件，交给 Mac 分析",
+  "acceptance": "Every clean and diagnostic task confirmed list/read/analyze/summary; file executor and native analysis each once. The live harness separately required exactly one Windows final generation per original operation ID.",
+  "planner": "bonsai2-27b",
+  "analyst": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "clean_per_arm": 20,
+  "diagnostic_per_arm": 4,
+  "lease_seconds": 12,
+  "runtime_sha256": {
+    "tools/launch_tui.py": "ceb3304da542ee575bfe5e9dfb7ab67e0e845ef0308dedc64255cf3ae2fa846a",
+    "tools/node_window.py": "54782e2bf197bef35085b540365f528a74cbab7dbdf8de5bf432f5b94f1a6d0a",
+    "tools/windows_summary.py": "eb4707b799f1a77638d8aabe659e6ed8adc8caa3a3522ce3d6a5d769d7c623a4",
+    "tools/ssh_service.py": "124f78da7de0845efd0f6a72ee90a12e32e1791761880a97fac655e03f82b3a2"
+  },
+  "rows": [
+    {
+      "kind": "timing",
+      "pair": 0,
+      "mode": "off",
+      "warmup": true,
+      "task_ms": 7575.105
+    },
+    {
+      "kind": "timing",
+      "pair": 0,
+      "mode": "on",
+      "warmup": true,
+      "task_ms": 6315.609
+    },
+    {
+      "kind": "timing",
+      "pair": 0,
+      "mode": "reuse",
+      "warmup": true,
+      "task_ms": 6073.937
+    },
+    {
+      "kind": "timing",
+      "pair": 1,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 5911.672
+    },
+    {
+      "kind": "timing",
+      "pair": 1,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 5974.614
+    },
+    {
+      "kind": "timing",
+      "pair": 1,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6313.312
+    },
+    {
+      "kind": "timing",
+      "pair": 2,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6290.529
+    },
+    {
+      "kind": "timing",
+      "pair": 2,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 5637.561
+    },
+    {
+      "kind": "timing",
+      "pair": 2,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6258.378
+    },
+    {
+      "kind": "timing",
+      "pair": 3,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6280.492
+    },
+    {
+      "kind": "timing",
+      "pair": 3,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6139.156
+    },
+    {
+      "kind": "timing",
+      "pair": 3,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 5740.925
+    },
+    {
+      "kind": "timing",
+      "pair": 4,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6374.554
+    },
+    {
+      "kind": "timing",
+      "pair": 4,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 5628.303
+    },
+    {
+      "kind": "timing",
+      "pair": 4,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6463.694
+    },
+    {
+      "kind": "timing",
+      "pair": 5,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6061.197
+    },
+    {
+      "kind": "timing",
+      "pair": 5,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6451.016
+    },
+    {
+      "kind": "timing",
+      "pair": 5,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 5792.919
+    },
+    {
+      "kind": "timing",
+      "pair": 6,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 5671.209
+    },
+    {
+      "kind": "timing",
+      "pair": 6,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6814.148
+    },
+    {
+      "kind": "timing",
+      "pair": 6,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6759.763
+    },
+    {
+      "kind": "timing",
+      "pair": 7,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 6107.749
+    },
+    {
+      "kind": "timing",
+      "pair": 7,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6803.085
+    },
+    {
+      "kind": "timing",
+      "pair": 7,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 7403.691
+    },
+    {
+      "kind": "timing",
+      "pair": 8,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6832.736
+    },
+    {
+      "kind": "timing",
+      "pair": 8,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 6165.72
+    },
+    {
+      "kind": "timing",
+      "pair": 8,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6761.492
+    },
+    {
+      "kind": "timing",
+      "pair": 9,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6973.378
+    },
+    {
+      "kind": "timing",
+      "pair": 9,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6611.851
+    },
+    {
+      "kind": "timing",
+      "pair": 9,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 6197.459
+    },
+    {
+      "kind": "timing",
+      "pair": 10,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6847.87
+    },
+    {
+      "kind": "timing",
+      "pair": 10,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 6156.973
+    },
+    {
+      "kind": "timing",
+      "pair": 10,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 7073.521
+    },
+    {
+      "kind": "timing",
+      "pair": 11,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6630.498
+    },
+    {
+      "kind": "timing",
+      "pair": 11,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6881.262
+    },
+    {
+      "kind": "timing",
+      "pair": 11,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 6285.571
+    },
+    {
+      "kind": "timing",
+      "pair": 12,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 6473.543
+    },
+    {
+      "kind": "timing",
+      "pair": 12,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6998.386
+    },
+    {
+      "kind": "timing",
+      "pair": 12,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 7051.173
+    },
+    {
+      "kind": "timing",
+      "pair": 13,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 6001.233
+    },
+    {
+      "kind": "timing",
+      "pair": 13,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6508.679
+    },
+    {
+      "kind": "timing",
+      "pair": 13,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6687.978
+    },
+    {
+      "kind": "timing",
+      "pair": 14,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 7412.108
+    },
+    {
+      "kind": "timing",
+      "pair": 14,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 6575.293
+    },
+    {
+      "kind": "timing",
+      "pair": 14,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6490.808
+    },
+    {
+      "kind": "timing",
+      "pair": 15,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 7047.538
+    },
+    {
+      "kind": "timing",
+      "pair": 15,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6693.187
+    },
+    {
+      "kind": "timing",
+      "pair": 15,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 6201.35
+    },
+    {
+      "kind": "timing",
+      "pair": 16,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6591.299
+    },
+    {
+      "kind": "timing",
+      "pair": 16,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 5615.893
+    },
+    {
+      "kind": "timing",
+      "pair": 16,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6704.937
+    },
+    {
+      "kind": "timing",
+      "pair": 17,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6429.397
+    },
+    {
+      "kind": "timing",
+      "pair": 17,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6534.191
+    },
+    {
+      "kind": "timing",
+      "pair": 17,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 5801.285
+    },
+    {
+      "kind": "timing",
+      "pair": 18,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 5753.699
+    },
+    {
+      "kind": "timing",
+      "pair": 18,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6835.784
+    },
+    {
+      "kind": "timing",
+      "pair": 18,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6330.108
+    },
+    {
+      "kind": "timing",
+      "pair": 19,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 5927.362
+    },
+    {
+      "kind": "timing",
+      "pair": 19,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6496.011
+    },
+    {
+      "kind": "timing",
+      "pair": 19,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6705.59
+    },
+    {
+      "kind": "timing",
+      "pair": 20,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6800.664
+    },
+    {
+      "kind": "timing",
+      "pair": 20,
+      "mode": "off",
+      "warmup": false,
+      "task_ms": 6602.121
+    },
+    {
+      "kind": "timing",
+      "pair": 20,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6975.813
+    },
+    {
+      "kind": "diagnostic",
+      "pair": 0,
+      "mode": "on",
+      "warmup": true,
+      "task_ms": 7573.569,
+      "segments_ns": {
+        "ssh_ready": 209436125,
+        "worker_startup": 449872208,
+        "calibration": 22080209,
+        "outbound_est": 2186025,
+        "witness": 7303500,
+        "validate": 616000,
+        "db_open": 1433300,
+        "db_update": 850200,
+        "commit_close": 11154900,
+        "ack_prepare": 6600,
+        "return_est": 1652600,
+        "exit": 35093333
+      },
+      "total_ns": 741685000,
+      "clock_error_ns": 2121134
+    },
+    {
+      "kind": "diagnostic",
+      "pair": 0,
+      "mode": "reuse",
+      "warmup": true,
+      "task_ms": 7225.768,
+      "segments_ns": {
+        "ssh_ready": 4750750,
+        "worker_startup": 412125209,
+        "calibration": 22183750,
+        "outbound_est": 1877971,
+        "witness": 8143300,
+        "validate": 638400,
+        "db_open": 1406700,
+        "db_update": 758600,
+        "commit_close": 11046700,
+        "ack_prepare": 4700,
+        "return_est": 2700587,
+        "exit": 37903167
+      },
+      "total_ns": 503539834,
+      "clock_error_ns": 1881038
+    },
+    {
+      "kind": "diagnostic",
+      "pair": 1,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6355.341,
+      "segments_ns": {
+        "ssh_ready": 5639708,
+        "worker_startup": 397312625,
+        "calibration": 22572917,
+        "outbound_est": 2233713,
+        "witness": 4027000,
+        "validate": 488400,
+        "db_open": 1211800,
+        "db_update": 760900,
+        "commit_close": 12063900,
+        "ack_prepare": 5400,
+        "return_est": 2464429,
+        "exit": 38932041
+      },
+      "total_ns": 487712833,
+      "clock_error_ns": 2042946
+    },
+    {
+      "kind": "diagnostic",
+      "pair": 1,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6818.812,
+      "segments_ns": {
+        "ssh_ready": 215855875,
+        "worker_startup": 428516125,
+        "calibration": 23428583,
+        "outbound_est": 3068292,
+        "witness": 4123900,
+        "validate": 530900,
+        "db_open": 1293100,
+        "db_update": 804500,
+        "commit_close": 9843000,
+        "ack_prepare": 5700,
+        "return_est": 2134317,
+        "exit": 34907875
+      },
+      "total_ns": 724512167,
+      "clock_error_ns": 2219917
+    },
+    {
+      "kind": "diagnostic",
+      "pair": 2,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6798.756,
+      "segments_ns": {
+        "ssh_ready": 195297125,
+        "worker_startup": 439411583,
+        "calibration": 21134000,
+        "outbound_est": 2704905,
+        "witness": 4259700,
+        "validate": 757700,
+        "db_open": 1320700,
+        "db_update": 751400,
+        "commit_close": 10871100,
+        "ack_prepare": 6700,
+        "return_est": 1173920,
+        "exit": 36242792
+      },
+      "total_ns": 713931625,
+      "clock_error_ns": 1579438
+    },
+    {
+      "kind": "diagnostic",
+      "pair": 2,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6611.138,
+      "segments_ns": {
+        "ssh_ready": 6451583,
+        "worker_startup": 410911917,
+        "calibration": 23414666,
+        "outbound_est": 2392330,
+        "witness": 4481900,
+        "validate": 483100,
+        "db_open": 1187200,
+        "db_update": 796300,
+        "commit_close": 11946700,
+        "ack_prepare": 6500,
+        "return_est": 2460304,
+        "exit": 38443291
+      },
+      "total_ns": 502975791,
+      "clock_error_ns": 2081813
+    },
+    {
+      "kind": "diagnostic",
+      "pair": 3,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6865.808,
+      "segments_ns": {
+        "ssh_ready": 5733625,
+        "worker_startup": 393206375,
+        "calibration": 23091667,
+        "outbound_est": 2105808,
+        "witness": 4066600,
+        "validate": 582200,
+        "db_open": 1375400,
+        "db_update": 853100,
+        "commit_close": 11309100,
+        "ack_prepare": 7700,
+        "return_est": 2580050,
+        "exit": 34532542
+      },
+      "total_ns": 479444167,
+      "clock_error_ns": 2152100
+    },
+    {
+      "kind": "diagnostic",
+      "pair": 3,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 6816.388,
+      "segments_ns": {
+        "ssh_ready": 198479000,
+        "worker_startup": 441015250,
+        "calibration": 22623333,
+        "outbound_est": 3441230,
+        "witness": 4426000,
+        "validate": 604800,
+        "db_open": 1256100,
+        "db_update": 795800,
+        "commit_close": 11663500,
+        "ack_prepare": 7500,
+        "return_est": 2262779,
+        "exit": 37855791
+      },
+      "total_ns": 724431083,
+      "clock_error_ns": 2144763
+    },
+    {
+      "kind": "diagnostic",
+      "pair": 4,
+      "mode": "on",
+      "warmup": false,
+      "task_ms": 7064.219,
+      "segments_ns": {
+        "ssh_ready": 205680250,
+        "worker_startup": 429151083,
+        "calibration": 56961667,
+        "outbound_est": 2566137,
+        "witness": 4706500,
+        "validate": 543200,
+        "db_open": 1274500,
+        "db_update": 846100,
+        "commit_close": 11677000,
+        "ack_prepare": 8100,
+        "return_est": 2334213,
+        "exit": 37190583
+      },
+      "total_ns": 752939333,
+      "clock_error_ns": 2108229
+    },
+    {
+      "kind": "diagnostic",
+      "pair": 4,
+      "mode": "reuse",
+      "warmup": false,
+      "task_ms": 6364.965,
+      "segments_ns": {
+        "ssh_ready": 8854084,
+        "worker_startup": 405001583,
+        "calibration": 23044833,
+        "outbound_est": 2220697,
+        "witness": 4308900,
+        "validate": 532700,
+        "db_open": 1458000,
+        "db_update": 782700,
+        "commit_close": 11353300,
+        "ack_prepare": 5400,
+        "return_est": 2460095,
+        "exit": 38724000
+      },
+      "total_ns": 498746292,
+      "clock_error_ns": 2143313
+    }
+  ]
+}

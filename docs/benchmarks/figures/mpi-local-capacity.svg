@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1200" height="680" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1200 680" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1200" height="680"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-680)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1200" height="680" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="42" y="634" style="font-family: Helvetica-Bold; font-size: 26px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,1268) scale(1,-1)">Local MPI session capacity</text>
+			<text x="42" y="604" style="font-family: Helvetica; font-size: 15px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,1208) scale(1,-1)">E71   |   3 ranks   |   4096 KV slots   |   2 GiB inference RSS gate</text>
+			<text x="42" y="25" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,50) scale(1,-1)">cxf x llama.cpp | Apple M5 / Metal | Qwen3 0.6B Q8_0 | 2026-11-24</text>
+			<path d="M 104,144 L 1120,144 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="84.772" y="140.0" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,280) scale(1,-1)">0</text>
+			<path d="M 104,225.5 L 1120,225.5 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="84.772" y="221.5" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,443) scale(1,-1)">2</text>
+			<path d="M 104,307 L 1120,307 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="84.772" y="303.0" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,606) scale(1,-1)">4</text>
+			<path d="M 104,388.5 L 1120,388.5 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="84.772" y="384.5" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,769) scale(1,-1)">6</text>
+			<path d="M 104,470 L 1120,470 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="84.772" y="466.0" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,932) scale(1,-1)">8</text>
+			<text x="100.386" y="121" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,242) scale(1,-1)">1</text>
+			<text x="168.11933333333334" y="121" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,242) scale(1,-1)">2</text>
+			<text x="303.586" y="121" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,242) scale(1,-1)">4</text>
+			<text x="574.5193333333333" y="121" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,242) scale(1,-1)">8</text>
+			<text x="841.8386666666668" y="121" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,242) scale(1,-1)">12</text>
+			<text x="1112.772" y="121" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,242) scale(1,-1)">16</text>
+			<text x="104" y="485" style="font-family: Helvetica; font-size: 15px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,970) scale(1,-1)">Complete-task p95 (seconds)</text>
+			<text x="521.5425" y="68" style="font-family: Helvetica; font-size: 15px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,136) scale(1,-1)">Simultaneous tasks offered</text>
+			<path d="M 104,225.5 L 1120,225.5 Z" style="stroke: rgb(27%,33%,41%); stroke-linecap: butt; stroke-width: 1; stroke-dasharray: 5, 5;"/>
+			<text x="1129" y="229.5" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,459) scale(1,-1)">2 s</text>
+			<circle cx="104" cy="536" r="5" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 1; fill: rgb(39%,45%,54%); fill-rule: evenodd;"/>
+			<text x="116" y="531" style="font-family: Helvetica; font-size: 15px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,1062) scale(1,-1)">Cold session   |   2 qualify</text>
+			<circle cx="104.0" cy="164.65809876675002" r="5" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2; fill: rgb(39%,45%,54%); fill-rule: evenodd;"/>
+			<circle cx="171.73333333333335" cy="187.18819136775" r="5" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2; fill: rgb(39%,45%,54%); fill-rule: evenodd;"/>
+			<circle cx="307.2" cy="230.9438960865" r="5" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="578.1333333333333" cy="319.98778739175" r="5" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="849.0666666666667" cy="391.72106504575004" r="5" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="1120.0" cy="467.32318853125" r="5" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<polyline points="104 164.6581, 171.7333 187.1882, 307.2 230.9439, 578.1333 319.9878, 849.0667 391.7211, 1120 467.3232" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 1.5; fill: None; fill-rule: evenodd;"/>
+			<circle cx="439" cy="536" r="5" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="451" y="531" style="font-family: Helvetica; font-size: 15px;fill: rgb(3%,49%,54%); stroke:none;" transform="translate(0,1062) scale(1,-1)">Resident session   |   4 qualify</text>
+			<circle cx="104.0" cy="157.0974711105" r="5" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 2; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<circle cx="171.73333333333335" cy="170.2362083605" r="5" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 2; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<circle cx="307.2" cy="207.072805827" r="5" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 2; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<polyline points="104 157.0975, 171.7333 170.2362, 307.2 207.0728" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 1.5; fill: None; fill-rule: evenodd;"/>
+			<path d="M 574.133333,94 L 582.133333,102 Z" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 574.133333,102 L 582.133333,94 Z" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 845.066667,94 L 853.066667,102 Z" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 845.066667,102 L 853.066667,94 Z" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 1116,94 L 1124,102 Z" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 1116,102 L 1124,94 Z" style="stroke: rgb(3%,49%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="774" cy="536" r="5" style="stroke: rgb(70%,32%,3%); stroke-linecap: butt; stroke-width: 1; fill: rgb(70%,32%,3%); fill-rule: evenodd;"/>
+			<text x="786" y="531" style="font-family: Helvetica; font-size: 15px;fill: rgb(70%,32%,3%); stroke:none;" transform="translate(0,1062) scale(1,-1)">Shared prefix   |   12 qualify</text>
+			<circle cx="104.0" cy="160.50983531975" r="5" style="stroke: rgb(70%,32%,3%); stroke-linecap: butt; stroke-width: 2; fill: rgb(70%,32%,3%); fill-rule: evenodd;"/>
+			<circle cx="171.73333333333335" cy="163.17975665625" r="5" style="stroke: rgb(70%,32%,3%); stroke-linecap: butt; stroke-width: 2; fill: rgb(70%,32%,3%); fill-rule: evenodd;"/>
+			<circle cx="307.2" cy="172.0307126875" r="5" style="stroke: rgb(70%,32%,3%); stroke-linecap: butt; stroke-width: 2; fill: rgb(70%,32%,3%); fill-rule: evenodd;"/>
+			<circle cx="578.1333333333333" cy="189.28525425725002" r="5" style="stroke: rgb(70%,32%,3%); stroke-linecap: butt; stroke-width: 2; fill: rgb(70%,32%,3%); fill-rule: evenodd;"/>
+			<circle cx="849.0666666666667" cy="208.12990671149998" r="5" style="stroke: rgb(70%,32%,3%); stroke-linecap: butt; stroke-width: 2; fill: rgb(70%,32%,3%); fill-rule: evenodd;"/>
+			<circle cx="1120.0" cy="228.026972048" r="5" style="stroke: rgb(70%,32%,3%); stroke-linecap: butt; stroke-width: 2; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<polyline points="104 160.5098, 171.7333 163.1798, 307.2 172.0307, 578.1333 189.2853, 849.0667 208.1299, 1120 228.027" style="stroke: rgb(70%,32%,3%); stroke-linecap: butt; stroke-width: 1.5; fill: None; fill-rule: evenodd;"/>
+			<text x="104" y="50" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,100) scale(1,-1)">Filled: meets both gates. Hollow: p95 or RSS misses. Cross: incomplete, p95 omitted.</text>
+		</g>
+	</g>
+</svg>

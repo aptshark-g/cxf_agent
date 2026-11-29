@@ -1,0 +1,111 @@
+{
+  "verified_on": "2026-11-26",
+  "agentctl_sha256": "32e05e7d0e09916e912d04d066a6f6fcade558f746fe1bf594d76565bdb83cb9",
+  "scope": "Scripted primary and helper responses, real cxf tool execution and real loopback HTTP peer.",
+  "rows": [
+    {
+      "tool": "fs_list",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "fs_read",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "fs_grep",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "fs_diff",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "fs_write_new",
+      "profile": "create",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "fs_write_apply",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "fs_append",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "fs_replace_line",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "fs_edit",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "test_run",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "http_post",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "llm_local",
+      "profile": "combined",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    },
+    {
+      "tool": "task_segment",
+      "profile": "segments",
+      "dispatched": true,
+      "receipt_ok": true,
+      "state_ok": true,
+      "passed": true
+    }
+  ]
+}

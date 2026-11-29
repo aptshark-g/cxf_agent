@@ -1,0 +1,9 @@
+{
+  "renderer": "ReportLab 4.4.9",
+  "renderer_source_sha256": "390e670f7063b3770965ab7182764b4b41031a8aa481d4072fc2b2e781e68773",
+  "evidence_sha256": "52aed2fdb9e0817bbb3c4690d3c82570a9ca03534d724c4b522a4ecc8b165823",
+  "figures": {
+    "cloud-draft-review.svg": "2c159785187966d619968fcc6b72e0bf18d2dc85f1834f877595c8d0e60f03f7",
+    "cloud-draft-review.png": "2b0ae0cbf5d5c49a483f29abaa335aa7179ac15602dda7e0272688088f7235c8"
+  }
+}

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1240" height="1240" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1240 1240" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1240" height="1240"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-1240)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1240" height="1240" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="1198" style="font-family: Helvetica; font-size: 26px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,2396) scale(1,-1)">Default parser: complete validation with pure-C yyjson</text>
+			<text x="40" y="1168" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,2336) scale(1,-1)">E67 | same pure-C core / O2 / Apple arm64 | default migration completed | no model or KV change</text>
+			<text x="40" y="1122" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,2244) scale(1,-1)">A. Correctness / atomic admission / recovery</text>
+			<text x="60" y="1090" style="font-family: Helvetica; font-size: 14px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,2180) scale(1,-1)">Independent oracle: old27/50 -&gt; default50/50; normal and full ASan/UBSan builds.</text>
+			<text x="60" y="1061" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,2122) scale(1,-1)">181 assertions/build; all22 allocation-failure points release DOM; unchanged output on failure.</text>
+			<text x="60" y="1032" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,2064) scale(1,-1)">40 actual CLI security cases/build, including11 same-REPL malformed-response -&gt; good-task recoveries.</text>
+			<text x="60" y="1003" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,2006) scale(1,-1)">Full make test passes. Existing protected-file, egress and OS limits retained; no permissive fallback.</text>
+			<text x="40" y="956" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,1912) scale(1,-1)">B. Parse + complete canonical projection: wall microseconds</text>
+			<text x="40" y="929" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1858) scale(1,-1)">272 blocks;15 evaluation block means x200 operations/arm/shape; full validation differs from permissive old C</text>
+			<path d="M 242,622 L 242,898 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="238.942" y="603" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1206) scale(1,-1)">0</text>
+			<path d="M 372.357143,622 L 372.357143,898 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="369.2991428571429" y="603" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1206) scale(1,-1)">5</text>
+			<path d="M 502.714286,622 L 502.714286,898 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="496.59828571428574" y="603" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1206) scale(1,-1)">10</text>
+			<path d="M 633.071429,622 L 633.071429,898 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="626.9554285714286" y="603" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1206) scale(1,-1)">15</text>
+			<path d="M 763.428571,622 L 763.428571,898 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="757.3125714285715" y="603" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1206) scale(1,-1)">20</text>
+			<path d="M 893.785714,622 L 893.785714,898 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="887.6697142857143" y="603" style="font-family: Helvetica; font-size: 11px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1206) scale(1,-1)">25</text>
+			<text x="171.816" y="869" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1738) scale(1,-1)">text_ascii</text>
+			<path d="M 244.607143,881 L 245.258929,881 Z" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="244.7375" cy="881" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(39%,45%,54%); fill-rule: evenodd;"/>
+			<text x="1000" y="877" style="font-family: Helvetica; font-size: 12px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,1754) scale(1,-1)">before: 0.105</text>
+			<path d="M 245.258929,864 L 245.910714,864 Z" style="stroke: rgb(5%,46%,43%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="245.51964285714286" cy="864" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<text x="1000" y="860" style="font-family: Helvetica; font-size: 12px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,1720) scale(1,-1)">current: 0.135</text>
+			<text x="177.588" y="818" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1636) scale(1,-1)">one_call</text>
+			<path d="M 248.3875,830 L 248.908929,830 Z" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="248.6482142857143" cy="830" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(39%,45%,54%); fill-rule: evenodd;"/>
+			<text x="1000" y="826" style="font-family: Helvetica; font-size: 12px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,1652) scale(1,-1)">before: 0.255</text>
+			<path d="M 248.517857,813 L 250.342857,813 Z" style="stroke: rgb(5%,46%,43%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="248.77857142857144" cy="813" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<text x="1000" y="809" style="font-family: Helvetica; font-size: 12px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,1618) scale(1,-1)">current: 0.260</text>
+			<text x="164.588" y="767" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1534) scale(1,-1)">eight_calls</text>
+			<path d="M 345.373214,779 L 462.694643,779 Z" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="369.8803571428572" cy="779" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(39%,45%,54%); fill-rule: evenodd;"/>
+			<text x="1000" y="775" style="font-family: Helvetica; font-size: 12px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,1550) scale(1,-1)">before: 4.905</text>
+			<path d="M 271.330357,762 L 351.630357,762 Z" style="stroke: rgb(5%,46%,43%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="272.63392857142856" cy="762" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<text x="1000" y="758" style="font-family: Helvetica; font-size: 12px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,1516) scale(1,-1)">current: 1.175</text>
+			<text x="158.075" y="716" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1432) scale(1,-1)">metadata8k</text>
+			<path d="M 349.414286,728 L 378.353571,728 Z" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="350.45714285714286" cy="728" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(39%,45%,54%); fill-rule: evenodd;"/>
+			<text x="1000" y="724" style="font-family: Helvetica; font-size: 12px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,1448) scale(1,-1)">before: 4.160</text>
+			<path d="M 285.539286,711 L 295.316071,711 Z" style="stroke: rgb(5%,46%,43%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="286.7125" cy="711" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<text x="1000" y="707" style="font-family: Helvetica; font-size: 12px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,1414) scale(1,-1)">current: 1.715</text>
+			<text x="150.847" y="665" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1330) scale(1,-1)">metadata48k</text>
+			<path d="M 831.866071,677 L 917.25,677 Z" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="853.7660714285714" cy="677" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(39%,45%,54%); fill-rule: evenodd;"/>
+			<text x="1000" y="673" style="font-family: Helvetica; font-size: 12px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,1346) scale(1,-1)">before: 23.465</text>
+			<path d="M 382.785714,660 L 457.610714,660 Z" style="stroke: rgb(5%,46%,43%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="391.51964285714286" cy="660" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<text x="1000" y="656" style="font-family: Helvetica; font-size: 12px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,1312) scale(1,-1)">current: 5.735</text>
+			<text x="40" y="560" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,1120) scale(1,-1)">C. Costs retained: transient allocation and executable size</text>
+			<text x="60" y="529" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1058) scale(1,-1)">one_call: temporary requested peak 931 B; live after return0 B</text>
+			<text x="60" y="503" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1006) scale(1,-1)">eight_calls: temporary requested peak 4,934 B; live after return0 B</text>
+			<text x="60" y="477" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,954) scale(1,-1)">metadata48k: temporary requested peak 176,977 B; live after return0 B</text>
+			<text x="60" y="443" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,886) scale(1,-1)">Debug-stripped agentctl file: 264,856 -&gt; 455,336 B (+190,480 B); no C++ runtime linked.</text>
+			<text x="60" y="415" style="font-family: Helvetica; font-size: 12px;fill: rgb(57%,25%,5%); stroke:none;" transform="translate(0,830) scale(1,-1)">Heap snapshots miss short DOM allocations; RSS, requested peak and file/virtual-segment sizes are distinct.</text>
+			<text x="40" y="369" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,738) scale(1,-1)">D. Real CLI: paired current - before milliseconds (all negative pairs retained)</text>
+			<text x="60" y="335" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,670) scale(1,-1)">run1 /read: -2.720 [-21.733, +28.134] ms; slower 4/9</text>
+			<text x="60" y="308" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,616) scale(1,-1)">run1 /read48k: -0.485 [-23.710, +6.806] ms; slower 3/9</text>
+			<text x="60" y="281" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,562) scale(1,-1)">run1 /segment: +2.948 [-43.365, +101.195] ms; slower 5/9</text>
+			<text x="60" y="254" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,508) scale(1,-1)">run2 /read: +1.386 [-4.881, +6.307] ms; slower 6/9</text>
+			<text x="60" y="227" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,454) scale(1,-1)">run2 /read48k: -0.205 [-4.129, +5.725] ms; slower 4/9</text>
+			<text x="60" y="200" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,400) scale(1,-1)">run2 /segment: -1.172 [-15.257, +20.501] ms; slower 3/9</text>
+			<text x="40" y="139" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,278) scale(1,-1)">132 tasks pass, byte-identical requests within each pair. Provider/tool spans overlap;9 evaluation pairs/cell.</text>
+			<text x="40" y="110" style="font-family: Helvetica; font-size: 12px;fill: rgb(57%,25%,5%); stroke:none;" transform="translate(0,220) scale(1,-1)">+101.195ms segment regression remains. Launch/tool/scheduler noise prevents a stable causal E2E speed claim.</text>
+			<text x="40" y="81" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,162) scale(1,-1)">18 separate system-time CLI RSS tasks, normal/SAN gates and every warmup remain in evidence/CSV.</text>
+			<text x="40" y="52" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,104) scale(1,-1)">No model-quality, Native inference, Windows/MSVC/WSL or streaming-SSE acceptance this round.</text>
+		</g>
+	</g>
+</svg>

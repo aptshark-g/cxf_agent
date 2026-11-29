@@ -1,0 +1,9 @@
+{
+  "renderer": "ReportLab 4.4.9",
+  "renderer_source_sha256": "4df88792921d69608cf46cea8f2136bc13e767a6c0a826880e35d04aefb5d064",
+  "evidence_sha256": "684da6a7bd534999d5a77127d0303d207820c255650d6a7897c478a0563fe3a9",
+  "figures": {
+    "linux-worker-tls.svg": "78b9d52ad42493e69242afdd2ec62dac71a2dbf8a51e1f11c3b385f0426d8bd3",
+    "linux-worker-tls.png": "43b2f39778c59b4177192297692c90e801dacccc46f95938e5e0f954deff0228"
+  }
+}

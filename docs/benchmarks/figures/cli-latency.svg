@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1260" height="1120" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1260 1120" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1260" height="1120"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-1120)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1260" height="1120" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="1078" style="font-family: Helvetica; font-size: 24px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,2156) scale(1,-1)">Remaining tails: measure provider, process and tool separately</text>
+			<text x="40" y="1048" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,2096) scale(1,-1)">E69 | strict yyjson unchanged | secure exit events retained | synthetic loopback, no model</text>
+			<text x="40" y="1001" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,2002) scale(1,-1)">A. Historical +40.914ms is distributed across stages</text>
+			<rect x="60" y="958" width="467.2459304883414" height="25" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(48%,22%,92%); fill-rule: evenodd;"/>
+			<text x="251.5864652441707" y="966" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,1932) scale(1,-1)">Provider +17.379</text>
+			<rect x="527.2459304883414" y="958" width="335.21044141369725" height="25" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,45%,56%); fill-rule: evenodd;"/>
+			<text x="659.84365119519" y="966" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,1932) scale(1,-1)">Tools +12.468</text>
+			<rect x="862.4563719020387" y="958" width="157.68441120398893" height="25" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(27%,33%,41%); fill-rule: evenodd;"/>
+			<text x="906.8960775040331" y="966" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,1932) scale(1,-1)">Popen +5.865</text>
+			<rect x="1020.1407831060276" y="958" width="139.85921689397242" height="25" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(39%,45%,54%); fill-rule: evenodd;"/>
+			<text x="1057.812891553014" y="966" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,1932) scale(1,-1)">Other +5.202</text>
+			<text x="60" y="923" style="font-family: Helvetica; font-size: 12px;fill: rgb(57%,25%,5%); stroke:none;" transform="translate(0,1846) scale(1,-1)">Popen return is not the child main boundary. Missing historical HTTP/loader/scheduling probes stay unknown.</text>
+			<text x="40" y="877" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,1754) scale(1,-1)">B. Same-load diagnostics: address lookup vs actual send</text>
+			<text x="60" y="843" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1686) scale(1,-1)">baseline: two-request lookup/convert 0.3880ms; socket connect 0.1990ms; send 0.0220ms</text>
+			<text x="60" y="814" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1628) scale(1,-1)">candidate: two-request lookup/convert 0.0000ms; socket connect 0.1870ms; send 0.0190ms</text>
+			<text x="60" y="774" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1548) scale(1,-1)">Candidate converts already-allowed numeric IPv4 directly; localhost still resolves and checks every address.</text>
+			<text x="60" y="746" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1492) scale(1,-1)">144 diagnostics +72 preliminary +8 smoke retained. Receive wait includes server/OS handoff; no allocator observer.</text>
+			<text x="40" y="697" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,1394) scale(1,-1)">C. Fresh uninstrumented tasks: candidate - previous event</text>
+			<path d="M 285,398 L 285,643 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="276.385" y="378" style="font-family: Helvetica; font-size: 10px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,756) scale(1,-1)">-5.1</text>
+			<path d="M 456.25,398 L 456.25,643 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="447.635" y="378" style="font-family: Helvetica; font-size: 10px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,756) scale(1,-1)">-0.2</text>
+			<path d="M 627.5,398 L 627.5,643 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="620.55" y="378" style="font-family: Helvetica; font-size: 10px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,756) scale(1,-1)">4.6</text>
+			<path d="M 798.75,398 L 798.75,643 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="791.8" y="378" style="font-family: Helvetica; font-size: 10px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,756) scale(1,-1)">9.5</text>
+			<path d="M 970,398 L 970,643 Z" style="stroke: rgb(88%,90%,94%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="960.27" y="378" style="font-family: Helvetica; font-size: 10px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,756) scale(1,-1)">14.4</text>
+			<path d="M 464.222074,398 L 464.222074,643 Z" style="stroke: rgb(39%,45%,54%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="168.89100000000002" y="612.375" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1224) scale(1,-1)">run1 / hash_new</text>
+			<path d="M 368.768369,620.375 L 597.160364,620.375 Z" style="stroke: rgb(5%,46%,43%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="493.22423183639904" cy="620.375" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<path d="M 407.273661,604.375 L 510.435464,604.375 Z" style="stroke: rgb(58%,63%,72%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="469.43119926009655" cy="604.375" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(58%,63%,72%); fill-rule: evenodd;"/>
+			<text x="990" y="616.375" style="font-family: Helvetica; font-size: 12px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,1232) scale(1,-1)">new +0.824ms</text>
+			<text x="990" y="599.375" style="font-family: Helvetica; font-size: 12px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,1198) scale(1,-1)">A/A +0.148ms</text>
+			<text x="169.619" y="551.125" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,1102) scale(1,-1)">run1 / scan_new</text>
+			<path d="M 433.671257,559.125 L 805.595776,559.125 Z" style="stroke: rgb(5%,46%,43%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="506.9157846058987" cy="559.125" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<path d="M 318.15538,543.125 L 970,543.125 Z" style="stroke: rgb(58%,63%,72%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="494.80808755523583" cy="543.125" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(58%,63%,72%); fill-rule: evenodd;"/>
+			<text x="990" y="555.125" style="font-family: Helvetica; font-size: 12px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,1110) scale(1,-1)">new +1.213ms</text>
+			<text x="990" y="538.125" style="font-family: Helvetica; font-size: 12px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,1076) scale(1,-1)">A/A +0.869ms</text>
+			<text x="168.89100000000002" y="489.875" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,979) scale(1,-1)">run2 / hash_new</text>
+			<path d="M 351.029185,497.875 L 481.010944,497.875 Z" style="stroke: rgb(5%,46%,43%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="395.37714520604237" cy="497.875" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<path d="M 382.002364,481.875 L 549.855873,481.875 Z" style="stroke: rgb(58%,63%,72%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="407.5552358442092" cy="481.875" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(58%,63%,72%); fill-rule: evenodd;"/>
+			<text x="990" y="493.875" style="font-family: Helvetica; font-size: 12px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,987) scale(1,-1)">new -1.956ms</text>
+			<text x="990" y="476.875" style="font-family: Helvetica; font-size: 12px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,953) scale(1,-1)">A/A -1.610ms</text>
+			<text x="169.619" y="428.625" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,857) scale(1,-1)">run2 / scan_new</text>
+			<path d="M 301.788871,436.625 L 644.500051,436.625 Z" style="stroke: rgb(5%,46%,43%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="453.59264207172953" cy="436.625" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,43%); fill-rule: evenodd;"/>
+			<path d="M 285,420.625 L 484.037869,420.625 Z" style="stroke: rgb(58%,63%,72%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="442.43525845236866" cy="420.625" r="3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(58%,63%,72%); fill-rule: evenodd;"/>
+			<text x="990" y="432.625" style="font-family: Helvetica; font-size: 12px;fill: rgb(5%,46%,43%); stroke:none;" transform="translate(0,865) scale(1,-1)">new -0.302ms</text>
+			<text x="990" y="415.625" style="font-family: Helvetica; font-size: 12px;fill: rgb(39%,45%,54%); stroke:none;" transform="translate(0,831) scale(1,-1)">A/A -0.619ms</text>
+			<text x="40" y="348" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,696) scale(1,-1)">Green: candidate vs old event. Gray: two runs of the exact same old event binary. Dots=median, lines=all min/max.</text>
+			<text x="40" y="318" style="font-family: Helvetica; font-size: 13px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,636) scale(1,-1)">176 tasks pass;36 evaluation comparisons each. Candidate slower 20/36; A/A slower 15/36.</text>
+			<text x="40" y="288" style="font-family: Helvetica; font-size: 12px;fill: rgb(57%,25%,5%); stroke:none;" transform="translate(0,576) scale(1,-1)">A small lookup saving does not explain or eliminate all historical40.914ms tails. All negatives/warmup rows retained.</text>
+			<text x="40" y="245" style="font-family: Helvetica; font-size: 18px;fill: rgb(5%,9%,16%); stroke:none;" transform="translate(0,490) scale(1,-1)">D. Safety and measurement limits</text>
+			<text x="60" y="214" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,428) scale(1,-1)">Normal/full SAN:50 JSON cases,181 assertions and40 actual CLI safety cases each; full default regression passes.</text>
+			<text x="60" y="185" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,370) scale(1,-1)">Candidate rejected for default; frozen opt-in build only. Default HTTP and all security limits remain at E68.</text>
+			<text x="60" y="156" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,312) scale(1,-1)">MONOTONIC lifecycle/HTTP/fixture and RAW tool clocks stay separate. Nested spans/CPU cannot be added as stages.</text>
+			<text x="60" y="127" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,254) scale(1,-1)">Warm executable inode per task; each CLI and sandbox temp is new. No cold-start, real-cloud, Native or Windows claim.</text>
+			<text x="60" y="98" style="font-family: Helvetica; font-size: 12px;fill: rgb(20%,25%,33%); stroke:none;" transform="translate(0,196) scale(1,-1)">Source/binary hashes and numeric evidence archived; API addresses, keys, configs and private traces excluded.</text>
+		</g>
+	</g>
+</svg>

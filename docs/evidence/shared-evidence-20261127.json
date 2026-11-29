@@ -1,0 +1,4196 @@
+{
+  "experiment": "E102",
+  "measured_on": "2026-11-27",
+  "scope": "Cloud-only masked versus full initial evidence on eight synthetic tasks with a paired evidence-only reveal.",
+  "model": "deepseek-flash",
+  "returned_models": [
+    "deepseek-flash"
+  ],
+  "physical_calls": 96,
+  "physical_usage": {
+    "prompt_cache_miss_tokens": 26578,
+    "completion_tokens": 6547,
+    "prompt_tokens": 47954,
+    "prompt_cache_hit_tokens": 21376
+  },
+  "fixtures_sha256": "533b54c19bba9f48d6d645e9db37532632ad5d2eb1eaac95b4928a2f06c67510",
+  "runner_sha256": "f102a1ba7cd4de93a746152e67ab90326beaf551a31d71c9b291708c0f1d3907",
+  "fixtures": [
+    {
+      "family": "ledger",
+      "common": {
+        "options": [
+          "K",
+          "M",
+          "R",
+          "T"
+        ],
+        "rule": "选择总积分最高的仓位。按可见记录相加，每行是四个候选的有符号积分。",
+        "records": [
+          {
+            "id": "账1",
+            "points": [
+              -5,
+              7,
+              -2,
+              3
+            ]
+          }
+        ]
+      },
+      "panels": [
+        [
+          {
+            "id": "账2",
+            "points": [
+              7,
+              -5,
+              6,
+              -4
+            ]
+          },
+          {
+            "id": "账3",
+            "points": [
+              8,
+              7,
+              -5,
+              -6
+            ]
+          },
+          {
+            "id": "账4",
+            "points": [
+              -3,
+              -4,
+              1,
+              7
+            ]
+          },
+          {
+            "id": "账5",
+            "points": [
+              8,
+              2,
+              8,
+              -4
+            ]
+          }
+        ],
+        [
+          {
+            "id": "账6",
+            "points": [
+              0,
+              2,
+              4,
+              8
+            ]
+          },
+          {
+            "id": "账7",
+            "points": [
+              4,
+              -3,
+              1,
+              3
+            ]
+          },
+          {
+            "id": "账8",
+            "points": [
+              3,
+              -4,
+              8,
+              -3
+            ]
+          },
+          {
+            "id": "账9",
+            "points": [
+              -5,
+              6,
+              5,
+              8
+            ]
+          }
+        ]
+      ],
+      "gold": "R",
+      "local": [
+        "K",
+        "T"
+      ],
+      "case": "ledger-1"
+    },
+    {
+      "family": "diagnosis",
+      "common": {
+        "options": [
+          "K",
+          "M",
+          "R",
+          "T"
+        ],
+        "rule": "诊断一个故障部件。每个检测有四个候选的预测读数。对每条观测，读数完全匹配的候选加该条权重，选总分最高者。",
+        "predictions": {
+          "测1": [
+            "高",
+            "中",
+            "中",
+            "中"
+          ],
+          "测2": [
+            "中",
+            "低",
+            "中",
+            "高"
+          ],
+          "测3": [
+            "低",
+            "高",
+            "高",
+            "低"
+          ],
+          "测4": [
+            "低",
+            "高",
+            "中",
+            "低"
+          ],
+          "测5": [
+            "中",
+            "低",
+            "中",
+            "中"
+          ],
+          "测6": [
+            "高",
+            "中",
+            "低",
+            "中"
+          ],
+          "测7": [
+            "高",
+            "中",
+            "低",
+            "中"
+          ],
+          "测8": [
+            "低",
+            "中",
+            "低",
+            "低"
+          ],
+          "测9": [
+            "高",
+            "中",
+            "中",
+            "高"
+          ]
+        },
+        "records": [
+          {
+            "id": "测1",
+            "observed": "高",
+            "weight": 5
+          }
+        ]
+      },
+      "panels": [
+        [
+          {
+            "id": "测2",
+            "observed": "高",
+            "weight": 2
+          },
+          {
+            "id": "测3",
+            "observed": "高",
+            "weight": 5
+          },
+          {
+            "id": "测4",
+            "observed": "中",
+            "weight": 4
+          },
+          {
+            "id": "测5",
+            "observed": "低",
+            "weight": 2
+          }
+        ],
+        [
+          {
+            "id": "测6",
+            "observed": "中",
+            "weight": 5
+          },
+          {
+            "id": "测7",
+            "observed": "高",
+            "weight": 1
+          },
+          {
+            "id": "测8",
+            "observed": "中",
+            "weight": 3
+          },
+          {
+            "id": "测9",
+            "observed": "高",
+            "weight": 4
+          }
+        ]
+      ],
+      "gold": "M",
+      "local": [
+        "R",
+        "K"
+      ],
+      "case": "diagnosis-1"
+    },
+    {
+      "family": "ledger",
+      "common": {
+        "options": [
+          "K",
+          "M",
+          "R",
+          "T"
+        ],
+        "rule": "选择总积分最高的仓位。按可见记录相加，每行是四个候选的有符号积分。",
+        "records": [
+          {
+            "id": "账1",
+            "points": [
+              -5,
+              3,
+              1,
+              4
+            ]
+          }
+        ]
+      },
+      "panels": [
+        [
+          {
+            "id": "账2",
+            "points": [
+              2,
+              4,
+              6,
+              4
+            ]
+          },
+          {
+            "id": "账3",
+            "points": [
+              -4,
+              -1,
+              4,
+              -3
+            ]
+          },
+          {
+            "id": "账4",
+            "points": [
+              -1,
+              -5,
+              2,
+              -7
+            ]
+          },
+          {
+            "id": "账5",
+            "points": [
+              -1,
+              8,
+              2,
+              -5
+            ]
+          }
+        ],
+        [
+          {
+            "id": "账6",
+            "points": [
+              7,
+              5,
+              -6,
+              -2
+            ]
+          },
+          {
+            "id": "账7",
+            "points": [
+              -5,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "账8",
+            "points": [
+              -6,
+              -5,
+              -1,
+              -1
+            ]
+          },
+          {
+            "id": "账9",
+            "points": [
+              -5,
+              7,
+              -7,
+              -7
+            ]
+          }
+        ]
+      ],
+      "gold": "M",
+      "local": [
+        "R",
+        "M"
+      ],
+      "case": "ledger-2"
+    },
+    {
+      "family": "diagnosis",
+      "common": {
+        "options": [
+          "K",
+          "M",
+          "R",
+          "T"
+        ],
+        "rule": "诊断一个故障部件。每个检测有四个候选的预测读数。对每条观测，读数完全匹配的候选加该条权重，选总分最高者。",
+        "predictions": {
+          "测1": [
+            "中",
+            "低",
+            "中",
+            "高"
+          ],
+          "测2": [
+            "低",
+            "高",
+            "高",
+            "高"
+          ],
+          "测3": [
+            "高",
+            "高",
+            "中",
+            "中"
+          ],
+          "测4": [
+            "中",
+            "低",
+            "低",
+            "中"
+          ],
+          "测5": [
+            "低",
+            "中",
+            "低",
+            "中"
+          ],
+          "测6": [
+            "高",
+            "低",
+            "高",
+            "中"
+          ],
+          "测7": [
+            "低",
+            "高",
+            "高",
+            "中"
+          ],
+          "测8": [
+            "高",
+            "中",
+            "低",
+            "中"
+          ],
+          "测9": [
+            "高",
+            "低",
+            "低",
+            "低"
+          ]
+        },
+        "records": [
+          {
+            "id": "测1",
+            "observed": "中",
+            "weight": 1
+          }
+        ]
+      },
+      "panels": [
+        [
+          {
+            "id": "测2",
+            "observed": "中",
+            "weight": 1
+          },
+          {
+            "id": "测3",
+            "observed": "高",
+            "weight": 2
+          },
+          {
+            "id": "测4",
+            "observed": "低",
+            "weight": 2
+          },
+          {
+            "id": "测5",
+            "observed": "高",
+            "weight": 5
+          }
+        ],
+        [
+          {
+            "id": "测6",
+            "observed": "高",
+            "weight": 2
+          },
+          {
+            "id": "测7",
+            "observed": "中",
+            "weight": 1
+          },
+          {
+            "id": "测8",
+            "observed": "中",
+            "weight": 5
+          },
+          {
+            "id": "测9",
+            "observed": "高",
+            "weight": 5
+          }
+        ]
+      ],
+      "gold": "K",
+      "local": [
+        "M",
+        "K"
+      ],
+      "case": "diagnosis-2"
+    },
+    {
+      "family": "ledger",
+      "common": {
+        "options": [
+          "K",
+          "M",
+          "R",
+          "T"
+        ],
+        "rule": "选择总积分最高的仓位。按可见记录相加，每行是四个候选的有符号积分。",
+        "records": [
+          {
+            "id": "账1",
+            "points": [
+              -6,
+              6,
+              -6,
+              -2
+            ]
+          }
+        ]
+      },
+      "panels": [
+        [
+          {
+            "id": "账2",
+            "points": [
+              -4,
+              7,
+              -2,
+              4
+            ]
+          },
+          {
+            "id": "账3",
+            "points": [
+              -4,
+              4,
+              7,
+              0
+            ]
+          },
+          {
+            "id": "账4",
+            "points": [
+              -2,
+              5,
+              -3,
+              1
+            ]
+          },
+          {
+            "id": "账5",
+            "points": [
+              -2,
+              3,
+              -5,
+              -2
+            ]
+          }
+        ],
+        [
+          {
+            "id": "账6",
+            "points": [
+              0,
+              2,
+              -1,
+              -5
+            ]
+          },
+          {
+            "id": "账7",
+            "points": [
+              -6,
+              -4,
+              0,
+              -3
+            ]
+          },
+          {
+            "id": "账8",
+            "points": [
+              -3,
+              2,
+              -2,
+              3
+            ]
+          },
+          {
+            "id": "账9",
+            "points": [
+              0,
+              -6,
+              5,
+              -2
+            ]
+          }
+        ]
+      ],
+      "gold": "M",
+      "local": [
+        "M",
+        "M"
+      ],
+      "case": "ledger-3"
+    },
+    {
+      "family": "diagnosis",
+      "common": {
+        "options": [
+          "K",
+          "M",
+          "R",
+          "T"
+        ],
+        "rule": "诊断一个故障部件。每个检测有四个候选的预测读数。对每条观测，读数完全匹配的候选加该条权重，选总分最高者。",
+        "predictions": {
+          "测1": [
+            "高",
+            "中",
+            "高",
+            "中"
+          ],
+          "测2": [
+            "中",
+            "低",
+            "低",
+            "低"
+          ],
+          "测3": [
+            "中",
+            "低",
+            "中",
+            "低"
+          ],
+          "测4": [
+            "低",
+            "高",
+            "中",
+            "低"
+          ],
+          "测5": [
+            "中",
+            "高",
+            "低",
+            "低"
+          ],
+          "测6": [
+            "中",
+            "中",
+            "高",
+            "低"
+          ],
+          "测7": [
+            "低",
+            "低",
+            "低",
+            "低"
+          ],
+          "测8": [
+            "低",
+            "中",
+            "中",
+            "中"
+          ],
+          "测9": [
+            "中",
+            "低",
+            "低",
+            "高"
+          ]
+        },
+        "records": [
+          {
+            "id": "测1",
+            "observed": "高",
+            "weight": 1
+          }
+        ]
+      },
+      "panels": [
+        [
+          {
+            "id": "测2",
+            "observed": "低",
+            "weight": 4
+          },
+          {
+            "id": "测3",
+            "observed": "高",
+            "weight": 1
+          },
+          {
+            "id": "测4",
+            "observed": "中",
+            "weight": 3
+          },
+          {
+            "id": "测5",
+            "observed": "低",
+            "weight": 2
+          }
+        ],
+        [
+          {
+            "id": "测6",
+            "observed": "高",
+            "weight": 2
+          },
+          {
+            "id": "测7",
+            "observed": "高",
+            "weight": 5
+          },
+          {
+            "id": "测8",
+            "observed": "中",
+            "weight": 4
+          },
+          {
+            "id": "测9",
+            "observed": "中",
+            "weight": 2
+          }
+        ]
+      ],
+      "gold": "R",
+      "local": [
+        "R",
+        "R"
+      ],
+      "case": "diagnosis-3"
+    },
+    {
+      "family": "ledger",
+      "common": {
+        "options": [
+          "K",
+          "M",
+          "R",
+          "T"
+        ],
+        "rule": "选择总积分最高的仓位。按可见记录相加，每行是四个候选的有符号积分。",
+        "records": [
+          {
+            "id": "账1",
+            "points": [
+              4,
+              -6,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "panels": [
+        [
+          {
+            "id": "账2",
+            "points": [
+              -5,
+              -3,
+              -6,
+              2
+            ]
+          },
+          {
+            "id": "账3",
+            "points": [
+              3,
+              3,
+              4,
+              8
+            ]
+          },
+          {
+            "id": "账4",
+            "points": [
+              -5,
+              8,
+              -6,
+              2
+            ]
+          },
+          {
+            "id": "账5",
+            "points": [
+              0,
+              -3,
+              -7,
+              -1
+            ]
+          }
+        ],
+        [
+          {
+            "id": "账6",
+            "points": [
+              3,
+              3,
+              6,
+              -2
+            ]
+          },
+          {
+            "id": "账7",
+            "points": [
+              5,
+              2,
+              2,
+              -7
+            ]
+          },
+          {
+            "id": "账8",
+            "points": [
+              -4,
+              -2,
+              -4,
+              -1
+            ]
+          },
+          {
+            "id": "账9",
+            "points": [
+              7,
+              7,
+              -1,
+              -7
+            ]
+          }
+        ]
+      ],
+      "gold": "M",
+      "local": [
+        "T",
+        "K"
+      ],
+      "case": "ledger-4"
+    },
+    {
+      "family": "diagnosis",
+      "common": {
+        "options": [
+          "K",
+          "M",
+          "R",
+          "T"
+        ],
+        "rule": "诊断一个故障部件。每个检测有四个候选的预测读数。对每条观测，读数完全匹配的候选加该条权重，选总分最高者。",
+        "predictions": {
+          "测1": [
+            "低",
+            "低",
+            "低",
+            "低"
+          ],
+          "测2": [
+            "低",
+            "高",
+            "中",
+            "低"
+          ],
+          "测3": [
+            "高",
+            "中",
+            "高",
+            "低"
+          ],
+          "测4": [
+            "低",
+            "高",
+            "低",
+            "中"
+          ],
+          "测5": [
+            "低",
+            "低",
+            "低",
+            "中"
+          ],
+          "测6": [
+            "中",
+            "低",
+            "低",
+            "高"
+          ],
+          "测7": [
+            "高",
+            "高",
+            "中",
+            "低"
+          ],
+          "测8": [
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "测9": [
+            "中",
+            "高",
+            "中",
+            "高"
+          ]
+        },
+        "records": [
+          {
+            "id": "测1",
+            "observed": "中",
+            "weight": 3
+          }
+        ]
+      },
+      "panels": [
+        [
+          {
+            "id": "测2",
+            "observed": "中",
+            "weight": 3
+          },
+          {
+            "id": "测3",
+            "observed": "高",
+            "weight": 1
+          },
+          {
+            "id": "测4",
+            "observed": "高",
+            "weight": 5
+          },
+          {
+            "id": "测5",
+            "observed": "低",
+            "weight": 5
+          }
+        ],
+        [
+          {
+            "id": "测6",
+            "observed": "中",
+            "weight": 1
+          },
+          {
+            "id": "测7",
+            "observed": "高",
+            "weight": 1
+          },
+          {
+            "id": "测8",
+            "observed": "高",
+            "weight": 1
+          },
+          {
+            "id": "测9",
+            "observed": "中",
+            "weight": 2
+          }
+        ]
+      ],
+      "gold": "R",
+      "local": [
+        "M",
+        "K"
+      ],
+      "case": "diagnosis-4"
+    }
+  ],
+  "rows": [
+    {
+      "kind": "collaboration",
+      "case": "ledger-1",
+      "family": "ledger",
+      "arm": "solo",
+      "gold": "R",
+      "chair": "分析员甲",
+      "initial": [
+        "R"
+      ],
+      "final": [
+        "R"
+      ],
+      "answer": "R",
+      "correct": true,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.5248,
+      "out_cap": 512,
+      "prompt_tokens": 771,
+      "completion_tokens": 62,
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 515,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-1",
+      "family": "ledger",
+      "arm": "shared",
+      "gold": "R",
+      "chair": "分析员甲",
+      "initial": [
+        "R",
+        "R"
+      ],
+      "final": [
+        "R",
+        "R"
+      ],
+      "answer": "R",
+      "correct": true,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.3223,
+      "out_cap": 512,
+      "prompt_tokens": 1624,
+      "completion_tokens": 270,
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 856,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-1",
+      "family": "ledger",
+      "arm": "masked",
+      "gold": "R",
+      "chair": "分析员甲",
+      "initial": [
+        "K",
+        "T"
+      ],
+      "final": [
+        "R",
+        "R"
+      ],
+      "answer": "R",
+      "correct": true,
+      "initial_hits": 0,
+      "both_wrong": true,
+      "had_right": false,
+      "repaired": true,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.0851,
+      "out_cap": 512,
+      "prompt_tokens": 1362,
+      "completion_tokens": 124,
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 1106,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-1",
+      "family": "ledger",
+      "arm": "reveal_only",
+      "gold": "R",
+      "chair": "分析员甲",
+      "initial": [
+        "K",
+        "T"
+      ],
+      "final": [
+        "K",
+        "R"
+      ],
+      "answer": "K",
+      "correct": false,
+      "initial_hits": 0,
+      "both_wrong": true,
+      "had_right": false,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.2707,
+      "out_cap": 512,
+      "prompt_tokens": 1282,
+      "completion_tokens": 126,
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 770,
+      "choice_only_correct": false,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-1",
+      "family": "diagnosis",
+      "arm": "solo",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "K"
+      ],
+      "final": [
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 0,
+      "both_wrong": false,
+      "had_right": false,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.4078,
+      "out_cap": 512,
+      "prompt_tokens": 1156,
+      "completion_tokens": 208,
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 644,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-1",
+      "family": "diagnosis",
+      "arm": "shared",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "T",
+        "K"
+      ],
+      "final": [
+        "M",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 0,
+      "both_wrong": true,
+      "had_right": false,
+      "repaired": true,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.2159,
+      "out_cap": 512,
+      "prompt_tokens": 2572,
+      "completion_tokens": 433,
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 1804,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-1",
+      "family": "diagnosis",
+      "arm": "masked",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "M",
+        "K"
+      ],
+      "final": [
+        "K",
+        null
+      ],
+      "answer": null,
+      "correct": false,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": true,
+      "invalid": 1,
+      "total_s": 2.2022,
+      "out_cap": 512,
+      "prompt_tokens": 2212,
+      "completion_tokens": 370,
+      "prompt_cache_hit_tokens": 1536,
+      "prompt_cache_miss_tokens": 676,
+      "choice_only_correct": true,
+      "chair_invalid": true
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-1",
+      "family": "diagnosis",
+      "arm": "reveal_only",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "M",
+        "K"
+      ],
+      "final": [
+        "M",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.8132,
+      "out_cap": 512,
+      "prompt_tokens": 2045,
+      "completion_tokens": 357,
+      "prompt_cache_hit_tokens": 896,
+      "prompt_cache_miss_tokens": 1149,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-2",
+      "family": "ledger",
+      "arm": "solo",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "M"
+      ],
+      "final": [
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.4625,
+      "out_cap": 512,
+      "prompt_tokens": 783,
+      "completion_tokens": 62,
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 399,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-2",
+      "family": "ledger",
+      "arm": "shared",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "M",
+        "M"
+      ],
+      "final": [
+        "M",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.0116,
+      "out_cap": 512,
+      "prompt_tokens": 1646,
+      "completion_tokens": 134,
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 878,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-2",
+      "family": "ledger",
+      "arm": "masked",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "R",
+        "M"
+      ],
+      "final": [
+        "M",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.689,
+      "out_cap": 512,
+      "prompt_tokens": 1378,
+      "completion_tokens": 133,
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 1122,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-2",
+      "family": "ledger",
+      "arm": "reveal_only",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "R",
+        "M"
+      ],
+      "final": [
+        "R",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.5326,
+      "out_cap": 512,
+      "prompt_tokens": 1298,
+      "completion_tokens": 129,
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 786,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-2",
+      "family": "diagnosis",
+      "arm": "solo",
+      "gold": "K",
+      "chair": "分析员甲",
+      "initial": [
+        "T"
+      ],
+      "final": [
+        "K"
+      ],
+      "answer": "K",
+      "correct": true,
+      "initial_hits": 0,
+      "both_wrong": false,
+      "had_right": false,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.4646,
+      "out_cap": 512,
+      "prompt_tokens": 1173,
+      "completion_tokens": 225,
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 789,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-2",
+      "family": "diagnosis",
+      "arm": "shared",
+      "gold": "K",
+      "chair": "分析员甲",
+      "initial": [
+        "K",
+        "K"
+      ],
+      "final": [
+        "K",
+        "K"
+      ],
+      "answer": "K",
+      "correct": true,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.1312,
+      "out_cap": 512,
+      "prompt_tokens": 2538,
+      "completion_tokens": 370,
+      "prompt_cache_hit_tokens": 896,
+      "prompt_cache_miss_tokens": 1642,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-2",
+      "family": "diagnosis",
+      "arm": "masked",
+      "gold": "K",
+      "chair": "分析员甲",
+      "initial": [
+        "K",
+        "K"
+      ],
+      "final": [
+        null,
+        "M"
+      ],
+      "answer": null,
+      "correct": false,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": true,
+      "invalid": 1,
+      "total_s": 2.7193,
+      "out_cap": 512,
+      "prompt_tokens": 2292,
+      "completion_tokens": 421,
+      "prompt_cache_hit_tokens": 1536,
+      "prompt_cache_miss_tokens": 756,
+      "choice_only_correct": false,
+      "chair_invalid": true
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-2",
+      "family": "diagnosis",
+      "arm": "reveal_only",
+      "gold": "K",
+      "chair": "分析员甲",
+      "initial": [
+        "K",
+        "K"
+      ],
+      "final": [
+        "M",
+        "K"
+      ],
+      "answer": "M",
+      "correct": false,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": true,
+      "invalid": 0,
+      "total_s": 2.4114,
+      "out_cap": 512,
+      "prompt_tokens": 2085,
+      "completion_tokens": 409,
+      "prompt_cache_hit_tokens": 1024,
+      "prompt_cache_miss_tokens": 1061,
+      "choice_only_correct": false,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-3",
+      "family": "ledger",
+      "arm": "solo",
+      "gold": "M",
+      "chair": "分析员甲",
+      "initial": [
+        "M"
+      ],
+      "final": [
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.0644,
+      "out_cap": 512,
+      "prompt_tokens": 783,
+      "completion_tokens": 62,
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 399,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-3",
+      "family": "ledger",
+      "arm": "shared",
+      "gold": "M",
+      "chair": "分析员甲",
+      "initial": [
+        "M",
+        "M"
+      ],
+      "final": [
+        "M",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.7888,
+      "out_cap": 512,
+      "prompt_tokens": 1648,
+      "completion_tokens": 131,
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 1136,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-3",
+      "family": "ledger",
+      "arm": "masked",
+      "gold": "M",
+      "chair": "分析员甲",
+      "initial": [
+        "M",
+        "M"
+      ],
+      "final": [
+        "M",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.6037,
+      "out_cap": 512,
+      "prompt_tokens": 1378,
+      "completion_tokens": 124,
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 1122,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-3",
+      "family": "ledger",
+      "arm": "reveal_only",
+      "gold": "M",
+      "chair": "分析员甲",
+      "initial": [
+        "M",
+        "M"
+      ],
+      "final": [
+        "M",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.707,
+      "out_cap": 512,
+      "prompt_tokens": 1298,
+      "completion_tokens": 124,
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 786,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-3",
+      "family": "diagnosis",
+      "arm": "solo",
+      "gold": "R",
+      "chair": "分析员乙",
+      "initial": [
+        "K"
+      ],
+      "final": [
+        "M"
+      ],
+      "answer": "M",
+      "correct": false,
+      "initial_hits": 0,
+      "both_wrong": false,
+      "had_right": false,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.2028,
+      "out_cap": 512,
+      "prompt_tokens": 1154,
+      "completion_tokens": 204,
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 642,
+      "choice_only_correct": false,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-3",
+      "family": "diagnosis",
+      "arm": "shared",
+      "gold": "R",
+      "chair": "分析员乙",
+      "initial": [
+        "M",
+        "M"
+      ],
+      "final": [
+        "R",
+        "R"
+      ],
+      "answer": "R",
+      "correct": true,
+      "initial_hits": 0,
+      "both_wrong": true,
+      "had_right": false,
+      "repaired": true,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.0132,
+      "out_cap": 512,
+      "prompt_tokens": 2416,
+      "completion_tokens": 299,
+      "prompt_cache_hit_tokens": 1024,
+      "prompt_cache_miss_tokens": 1392,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-3",
+      "family": "diagnosis",
+      "arm": "masked",
+      "gold": "R",
+      "chair": "分析员乙",
+      "initial": [
+        "R",
+        "R"
+      ],
+      "final": [
+        "R",
+        "R"
+      ],
+      "answer": "R",
+      "correct": true,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.1488,
+      "out_cap": 512,
+      "prompt_tokens": 2214,
+      "completion_tokens": 348,
+      "prompt_cache_hit_tokens": 1280,
+      "prompt_cache_miss_tokens": 934,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-3",
+      "family": "diagnosis",
+      "arm": "reveal_only",
+      "gold": "R",
+      "chair": "分析员乙",
+      "initial": [
+        "R",
+        "R"
+      ],
+      "final": [
+        "R",
+        "R"
+      ],
+      "answer": "R",
+      "correct": true,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.6098,
+      "out_cap": 512,
+      "prompt_tokens": 2046,
+      "completion_tokens": 352,
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 1278,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-4",
+      "family": "ledger",
+      "arm": "solo",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "M"
+      ],
+      "final": [
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.4245,
+      "out_cap": 512,
+      "prompt_tokens": 771,
+      "completion_tokens": 62,
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 515,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-4",
+      "family": "ledger",
+      "arm": "shared",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "M",
+        "M"
+      ],
+      "final": [
+        "M",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.8592,
+      "out_cap": 512,
+      "prompt_tokens": 1622,
+      "completion_tokens": 268,
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 982,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-4",
+      "family": "ledger",
+      "arm": "masked",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "T",
+        "M"
+      ],
+      "final": [
+        "K",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.505,
+      "out_cap": 512,
+      "prompt_tokens": 1442,
+      "completion_tokens": 243,
+      "prompt_cache_hit_tokens": 384,
+      "prompt_cache_miss_tokens": 1058,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "ledger-4",
+      "family": "ledger",
+      "arm": "reveal_only",
+      "gold": "M",
+      "chair": "分析员乙",
+      "initial": [
+        "T",
+        "M"
+      ],
+      "final": [
+        "M",
+        "M"
+      ],
+      "answer": "M",
+      "correct": true,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 1.9016,
+      "out_cap": 512,
+      "prompt_tokens": 1321,
+      "completion_tokens": 238,
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 809,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-4",
+      "family": "diagnosis",
+      "arm": "solo",
+      "gold": "R",
+      "chair": "分析员甲",
+      "initial": [
+        "R"
+      ],
+      "final": [
+        "R"
+      ],
+      "answer": "R",
+      "correct": true,
+      "initial_hits": 1,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.3661,
+      "out_cap": 512,
+      "prompt_tokens": 1103,
+      "completion_tokens": 118,
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 591,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-4",
+      "family": "diagnosis",
+      "arm": "shared",
+      "gold": "R",
+      "chair": "分析员甲",
+      "initial": [
+        "R",
+        "R"
+      ],
+      "final": [
+        "R",
+        "R"
+      ],
+      "answer": "R",
+      "correct": true,
+      "initial_hits": 2,
+      "both_wrong": false,
+      "had_right": true,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.2363,
+      "out_cap": 512,
+      "prompt_tokens": 2434,
+      "completion_tokens": 327,
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 1666,
+      "choice_only_correct": true,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-4",
+      "family": "diagnosis",
+      "arm": "masked",
+      "gold": "R",
+      "chair": "分析员甲",
+      "initial": [
+        "M",
+        "K"
+      ],
+      "final": [
+        "M",
+        null
+      ],
+      "answer": "M",
+      "correct": false,
+      "initial_hits": 0,
+      "both_wrong": true,
+      "had_right": false,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 1,
+      "total_s": 2.356,
+      "out_cap": 512,
+      "prompt_tokens": 2250,
+      "completion_tokens": 383,
+      "prompt_cache_hit_tokens": 1536,
+      "prompt_cache_miss_tokens": 714,
+      "choice_only_correct": false,
+      "chair_invalid": false
+    },
+    {
+      "kind": "collaboration",
+      "case": "diagnosis-4",
+      "family": "diagnosis",
+      "arm": "reveal_only",
+      "gold": "R",
+      "chair": "分析员甲",
+      "initial": [
+        "M",
+        "K"
+      ],
+      "final": [
+        "M",
+        "R"
+      ],
+      "answer": "M",
+      "correct": false,
+      "initial_hits": 0,
+      "both_wrong": true,
+      "had_right": false,
+      "repaired": false,
+      "spoiled": false,
+      "invalid": 0,
+      "total_s": 2.1339,
+      "out_cap": 512,
+      "prompt_tokens": 2064,
+      "completion_tokens": 376,
+      "prompt_cache_hit_tokens": 1024,
+      "prompt_cache_miss_tokens": 1040,
+      "choice_only_correct": false,
+      "chair_invalid": false
+    }
+  ],
+  "summary": {
+    "solo": {
+      "n": 8,
+      "passed": 7,
+      "repaired": 0,
+      "both_wrong": 0,
+      "spoiled": 0,
+      "had_right": 5,
+      "invalid": 0,
+      "p95_s": 2.4646,
+      "output_mean": 125.375
+    },
+    "shared": {
+      "n": 8,
+      "passed": 8,
+      "repaired": 2,
+      "both_wrong": 2,
+      "spoiled": 0,
+      "had_right": 6,
+      "invalid": 0,
+      "p95_s": 2.8592,
+      "output_mean": 279
+    },
+    "masked": {
+      "n": 8,
+      "passed": 5,
+      "repaired": 1,
+      "both_wrong": 2,
+      "spoiled": 2,
+      "had_right": 6,
+      "invalid": 3,
+      "p95_s": 2.7193,
+      "output_mean": 268.25
+    },
+    "reveal_only": {
+      "n": 8,
+      "passed": 5,
+      "repaired": 0,
+      "both_wrong": 2,
+      "spoiled": 1,
+      "had_right": 6,
+      "invalid": 0,
+      "p95_s": 2.6098,
+      "output_mean": 263.875
+    }
+  },
+  "receipts": {
+    "ledger-1": {
+      "solo": {
+        "first": [
+          {
+            "request_sha256": "77f57198c21b2ff7ef01e298d214045122625a6c09db2c07d12f5c80e02c7688",
+            "reply_sha256": "4759e45d4d83ab1f16ca5adae42bbcca26e3aae1f937f301590178f047b4d701",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 0.9174,
+            "usage": {
+              "prompt_tokens": 269,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 269
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "f2697cb15e27d69d933bb87ffc9f1e116f8f7e6c97fe54184e823195974b61c6",
+            "reply_sha256": "f7d65c3159b579cd8b53de31e1826b501c0acb3e6ad2d5bc73c1a47dcdf75c32",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 0.5899,
+            "usage": {
+              "prompt_tokens": 502,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 246
+            }
+          }
+        ],
+        "first_s": 0.9269,
+        "final_s": 0.5979
+      },
+      "shared": {
+        "first": [
+          {
+            "request_sha256": "3bb0d28f830496cd1280932eeb78e976aac4c822ef9de498f9c42b09afe7280d",
+            "reply_sha256": "4759e45d4d83ab1f16ca5adae42bbcca26e3aae1f937f301590178f047b4d701",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0113,
+            "usage": {
+              "prompt_tokens": 269,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 141
+            }
+          },
+          {
+            "request_sha256": "db16f70673c25e23537776fdbf6b2ad4c658644170f25e22f25145029a78bf72",
+            "reply_sha256": "967e5b1bd2aa9b1335df24a43e1c659460fbcf675b6b929b024629284c03e79b",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.68,
+            "usage": {
+              "prompt_tokens": 269,
+              "completion_tokens": 32,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 269
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "501614e091b1d6f12ba936781e493e0759b7c4fbd894d9c8fbd8e1c3be45791e",
+            "reply_sha256": "b25bcbb131af1257c09699f2e5e3f97b852becdb5977480dc789831ef0f27c9b",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.2969,
+            "usage": {
+              "prompt_tokens": 543,
+              "completion_tokens": 103,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 159
+            }
+          },
+          {
+            "request_sha256": "f7a434ca8932d9ce0084a23e6c7ffbb409d9e7149c267ca5134e334f3d11c1e3",
+            "reply_sha256": "b1f39b80a368eeb13e9e1bdd8c8365df7778b75e97a4650f6b0e32d895d1b96f",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0998,
+            "usage": {
+              "prompt_tokens": 543,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 287
+            }
+          }
+        ],
+        "first_s": 1.0188,
+        "final_s": 1.3035
+      },
+      "masked": {
+        "first": [
+          {
+            "request_sha256": "5d2336b07830afa350606393649d7c17d889023a8e844dcba723c4293920517d",
+            "reply_sha256": "1d5f85a598a652fb2ec9d1b305a85cfc6f9f80fc7076c9abb84daae1599cde71",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7366,
+            "usage": {
+              "prompt_tokens": 204,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 204
+            }
+          },
+          {
+            "request_sha256": "1826e670d4e7b286402dd6e699c06a83d8ac0bcac6f181a57709d5ebf2b53781",
+            "reply_sha256": "a6ffac69a6f8b18b4feeb400b37130abb639f19cdd6401432de9dd5c5144644d",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "T",
+            "visible_choice": "T",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.5201,
+            "usage": {
+              "prompt_tokens": 204,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 204
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "c3656c5301ae7574579a2f6b99f809a0de1a6d8b45a5c8e13d5f7d55016875e4",
+            "reply_sha256": "aa640ae827044c757bb7424456696681824cf80e67a032d1baf2cf24c520b6bd",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.3298,
+            "usage": {
+              "prompt_tokens": 477,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 349
+            }
+          },
+          {
+            "request_sha256": "d29ee88d5c4f988d49c78e7633af0f1d8a2a41a5dc175ad764a1e99d6dbc3f4b",
+            "reply_sha256": "aa640ae827044c757bb7424456696681824cf80e67a032d1baf2cf24c520b6bd",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.5349,
+            "usage": {
+              "prompt_tokens": 477,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 349
+            }
+          }
+        ],
+        "first_s": 0.7442,
+        "final_s": 1.3409
+      },
+      "reveal_only": {
+        "first": [
+          {
+            "request_sha256": "5d2336b07830afa350606393649d7c17d889023a8e844dcba723c4293920517d",
+            "reply_sha256": "1d5f85a598a652fb2ec9d1b305a85cfc6f9f80fc7076c9abb84daae1599cde71",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7366,
+            "usage": {
+              "prompt_tokens": 204,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 204
+            }
+          },
+          {
+            "request_sha256": "1826e670d4e7b286402dd6e699c06a83d8ac0bcac6f181a57709d5ebf2b53781",
+            "reply_sha256": "a6ffac69a6f8b18b4feeb400b37130abb639f19cdd6401432de9dd5c5144644d",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "T",
+            "visible_choice": "T",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.5201,
+            "usage": {
+              "prompt_tokens": 204,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 204
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "58fe77906a1cc3ec69b55bd3ddb4185d57c80a90d405fa3806fce3b3e8d3871d",
+            "reply_sha256": "7334e9f97ee9c51a7ae4991b52d479a0988bffcd492102665139221a00765fbe",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.5167,
+            "usage": {
+              "prompt_tokens": 437,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 181
+            }
+          },
+          {
+            "request_sha256": "a32f7605108b909d3c5e087689dcc437e55ec6ecf3ea80fd4805b3592bed5900",
+            "reply_sha256": "e0874fffca1c86909b6f71149efeef9eae1452f118f194af3c3b475bf62d93ca",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.5047,
+            "usage": {
+              "prompt_tokens": 437,
+              "completion_tokens": 33,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 181
+            }
+          }
+        ],
+        "first_s": 0.7442,
+        "final_s": 0.5265
+      }
+    },
+    "diagnosis-1": {
+      "solo": {
+        "first": [
+          {
+            "request_sha256": "93ae92c8409c312424300040b9c1be0ddd4bb999de30c532c3260c13b39a7bd4",
+            "reply_sha256": "0531e190b51ca718ea5194f25e8607dc912f1deb909ac7985502f1af32a93057",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 1.2559,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 245
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "186bea2fa298ed6200d33477c4aaa09cb604c8f8281d0e6ab20cd63fbd70b935",
+            "reply_sha256": "f7837a8f680b46f01aae7b602277aec6a7fa01f3ece465f1c4fca036cb5ec150",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 1.1384,
+            "usage": {
+              "prompt_tokens": 783,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 399
+            }
+          }
+        ],
+        "first_s": 1.2616,
+        "final_s": 1.1462
+      },
+      "shared": {
+        "first": [
+          {
+            "request_sha256": "46daae7f0e373b4db4f307b1594b0064692af29996c61a5e1c60f649d6ee57be",
+            "reply_sha256": "1f7f47efc1492807dbae92a10d525e9b20bf4450bcdef2aff8b457d3b13c953a",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "T",
+            "visible_choice": "T",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0308,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 122,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 373
+            }
+          },
+          {
+            "request_sha256": "06b60bc5302ceb3e3abdfeb91d67be0b4e844b5ea2db93466bf4c86f66f120a6",
+            "reply_sha256": "9006f172ca763399d446c36167db722a79d49dde7fdba2eac0f5eb8aff194620",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1738,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 373
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "d12647d16652c9b5ee53f6ff866653f56e00a534e648a6c879e0dc4fa89a576d",
+            "reply_sha256": "15f0031be3b6a18384133cf2d5691cb1f8e254de82a7eb663cc3a0f0c73181d0",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0276,
+            "usage": {
+              "prompt_tokens": 913,
+              "completion_tokens": 103,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 529
+            }
+          },
+          {
+            "request_sha256": "623d88c6b42409696313a0bee3e2fcede5ff32205dee1ac7eccf4e91839313d9",
+            "reply_sha256": "39bf7ebfef58190e82f8d8e0632e8da33f521fe45fffc14a39c0ddbf452227b8",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7353,
+            "usage": {
+              "prompt_tokens": 913,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 529
+            }
+          }
+        ],
+        "first_s": 1.1835,
+        "final_s": 1.0324
+      },
+      "masked": {
+        "first": [
+          {
+            "request_sha256": "9557104e447a701f80f73e10deb4ed69a2c164d3930e8025e2670277488a7e9e",
+            "reply_sha256": "d3b1fc894cba3877416dda1fdd141a2db63f44717ef20b6d98a34d483b88e413",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.6466,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 62,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          },
+          {
+            "request_sha256": "9e2a00ca6e05e1f013fc9f3d1a0460e84cbc132323afb7a0d4fced712cfc4fa9",
+            "reply_sha256": "a0682faf69f01568c1a8c5f84beede5e32c98686e6fd4b53a957f831e70a07da",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.6507,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 87,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "b691ca7a1b850a5d2373cc211a325ac5073529e7376c0a46eb1fc7bf09ec2a12",
+            "reply_sha256": "4ae4abcff1ce15dc0d828e188416187f03a317fa5958428646b5fbd8d91ed76e",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1542,
+            "usage": {
+              "prompt_tokens": 785,
+              "completion_tokens": 93,
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 145
+            }
+          },
+          {
+            "request_sha256": "73b3967435d49af34d36cae14a5689ad04fec874e069fc5252b42045f2963134",
+            "reply_sha256": "7b8819ba0cb718c6471d39e2648127eb59b874c887df6328e276e560e9c93065",
+            "model": "deepseek-flash",
+            "valid": false,
+            "answer": null,
+            "visible_choice": "M",
+            "finish": "length",
+            "cap": 128,
+            "elapsed_s": 1.5301,
+            "usage": {
+              "prompt_tokens": 785,
+              "completion_tokens": 128,
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 145
+            }
+          }
+        ],
+        "first_s": 0.6607,
+        "final_s": 1.5415
+      },
+      "reveal_only": {
+        "first": [
+          {
+            "request_sha256": "9557104e447a701f80f73e10deb4ed69a2c164d3930e8025e2670277488a7e9e",
+            "reply_sha256": "d3b1fc894cba3877416dda1fdd141a2db63f44717ef20b6d98a34d483b88e413",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.6466,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 62,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          },
+          {
+            "request_sha256": "9e2a00ca6e05e1f013fc9f3d1a0460e84cbc132323afb7a0d4fced712cfc4fa9",
+            "reply_sha256": "a0682faf69f01568c1a8c5f84beede5e32c98686e6fd4b53a957f831e70a07da",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.6507,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 87,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "4e1cce2d2ed0e47bbde8ed81d03b66077e80824317f62794d0e90eaf796cfcd9",
+            "reply_sha256": "29d7e540fc7fd7a7fdd11c9ab6fba82015ae718c0d1994183a8002c2122dd582",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1482,
+            "usage": {
+              "prompt_tokens": 689,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 433
+            }
+          },
+          {
+            "request_sha256": "4f0eed2fe897021cc8d0961a0ae6fc443e9e67bbb8b9ecf5451e7eb45f5777a5",
+            "reply_sha256": "069d99744c8e598b61729315ad25257673f661deb1623332c492ce16a452d77d",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9066,
+            "usage": {
+              "prompt_tokens": 714,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 330
+            }
+          }
+        ],
+        "first_s": 0.6607,
+        "final_s": 1.1525
+      }
+    },
+    "ledger-2": {
+      "solo": {
+        "first": [
+          {
+            "request_sha256": "cf2e3863aec219fed0ef2ef07671e58f89816f89be224682ca08f294cd208d83",
+            "reply_sha256": "5641fb32737fe300a1b44f6ed68de9584513719b45b450fc2c8910419cd8f7be",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 0.5855,
+            "usage": {
+              "prompt_tokens": 273,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 145
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "c0a3531ce12936d321a17086128bbd7ba023d3163a4b393280da259148f6fc08",
+            "reply_sha256": "0ba1470e1896149f44ed1a678ba620d194eeff01b5c55a28e68d62469a547747",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 0.863,
+            "usage": {
+              "prompt_tokens": 510,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 254
+            }
+          }
+        ],
+        "first_s": 0.5922,
+        "final_s": 0.8703
+      },
+      "shared": {
+        "first": [
+          {
+            "request_sha256": "2d405495c2515a9e111b37006b1b3f7a91935ba102796b68033282e612489423",
+            "reply_sha256": "5641fb32737fe300a1b44f6ed68de9584513719b45b450fc2c8910419cd8f7be",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9958,
+            "usage": {
+              "prompt_tokens": 273,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 145
+            }
+          },
+          {
+            "request_sha256": "d198be8157a19bdd6c5b16a21c47aae0d2077e2a6ba495c2bfc873270bf14fed",
+            "reply_sha256": "e6df8098baf74ebfe0cafdcb7a1e6509247bf3c6d3ebd59e538def0e687de3c3",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9201,
+            "usage": {
+              "prompt_tokens": 273,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 145
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "db4020616defa4c101c1cfbd09a32b4a8f1441be4b08155191d6b8f826040179",
+            "reply_sha256": "3504c33aa12cb4af4d5966238278afed547b221890e6edbdae5951d7faf632b6",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9867,
+            "usage": {
+              "prompt_tokens": 550,
+              "completion_tokens": 36,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 294
+            }
+          },
+          {
+            "request_sha256": "8dea3a568da2337561b1e5ac513d9934c0a0fe7159b81fad54fa2227f390cdc9",
+            "reply_sha256": "3504c33aa12cb4af4d5966238278afed547b221890e6edbdae5951d7faf632b6",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9984,
+            "usage": {
+              "prompt_tokens": 550,
+              "completion_tokens": 36,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 294
+            }
+          }
+        ],
+        "first_s": 1.0022,
+        "final_s": 1.0094
+      },
+      "masked": {
+        "first": [
+          {
+            "request_sha256": "9cbe40dca2dad7936d7dc4b79649b255f3a6be652542574e1f7ada4c576bfd6a",
+            "reply_sha256": "adbde910c9b2a2ca1c46007c453d9f3ed3a140a673760f4fce4eda78a8478be6",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7651,
+            "usage": {
+              "prompt_tokens": 206,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 206
+            }
+          },
+          {
+            "request_sha256": "5ddeee8f2f471dccb3046bc355836ffda2dfeecedce3bd5cd39c4fa88408765f",
+            "reply_sha256": "8b19db7f861b0422a1f3d22814ee05df1c70f843b5050ff0ad22cb8586e3c43c",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7368,
+            "usage": {
+              "prompt_tokens": 206,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 206
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "ffacf911d0cee9b12bfc60f8b688576f0d12484ed1429f09f0572b3a7c75f8a5",
+            "reply_sha256": "0ba1470e1896149f44ed1a678ba620d194eeff01b5c55a28e68d62469a547747",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.6668,
+            "usage": {
+              "prompt_tokens": 483,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 355
+            }
+          },
+          {
+            "request_sha256": "4edbb88a7ed7c25ff7a70a2254004bc3133b14eca86e3d269861e5c0ef7cd775",
+            "reply_sha256": "ff5713bdda529396667305e0dee12752989e8817fe53007e337d56281fc0df94",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9059,
+            "usage": {
+              "prompt_tokens": 483,
+              "completion_tokens": 40,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 355
+            }
+          }
+        ],
+        "first_s": 0.7723,
+        "final_s": 0.9167
+      },
+      "reveal_only": {
+        "first": [
+          {
+            "request_sha256": "9cbe40dca2dad7936d7dc4b79649b255f3a6be652542574e1f7ada4c576bfd6a",
+            "reply_sha256": "adbde910c9b2a2ca1c46007c453d9f3ed3a140a673760f4fce4eda78a8478be6",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7651,
+            "usage": {
+              "prompt_tokens": 206,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 206
+            }
+          },
+          {
+            "request_sha256": "5ddeee8f2f471dccb3046bc355836ffda2dfeecedce3bd5cd39c4fa88408765f",
+            "reply_sha256": "8b19db7f861b0422a1f3d22814ee05df1c70f843b5050ff0ad22cb8586e3c43c",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7368,
+            "usage": {
+              "prompt_tokens": 206,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 206
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "8119ad9c69a9f08dadb85954f68b7eab1558df0c5428c6ab1b518e5873185257",
+            "reply_sha256": "1077a05b02fed67b6523ebe3b6f2ccc93093db6d5ef93b70ef059a1a124d3834",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7522,
+            "usage": {
+              "prompt_tokens": 443,
+              "completion_tokens": 36,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 187
+            }
+          },
+          {
+            "request_sha256": "16ba368d4c751d9848a523c15a519e2dcfd8cfc446633f70b08968179de24d39",
+            "reply_sha256": "7b8922485fd7be53729c7053ae3960ada2ee3688ac844847e6fd369cc053a050",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7498,
+            "usage": {
+              "prompt_tokens": 443,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 187
+            }
+          }
+        ],
+        "first_s": 0.7723,
+        "final_s": 0.7603
+      }
+    },
+    "diagnosis-2": {
+      "solo": {
+        "first": [
+          {
+            "request_sha256": "74304f3b47149eb3d39f2e8c15869d6837157303cdd93dd5f0d1eeec36d3e2cf",
+            "reply_sha256": "0e402cf18e607245e8d7155541a018fdb9526bd9ded07f3f9e4cea9df73f7259",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "T",
+            "visible_choice": "T",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 1.3498,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 121,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 373
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "757111eccebe13cc9e632c09dffcc5ed04981dcaec5f9ba33e3573cb70b99ef7",
+            "reply_sha256": "703387422e30d737453712e6e10aea2de0014ad978c1948f387a3e91859fd81d",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 1.1013,
+            "usage": {
+              "prompt_tokens": 800,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 416
+            }
+          }
+        ],
+        "first_s": 1.3565,
+        "final_s": 1.1081
+      },
+      "shared": {
+        "first": [
+          {
+            "request_sha256": "d92128ba30132de30616e348a3fdc3839b2d5106cefdaede158729c385d8a61b",
+            "reply_sha256": "128c5eed305cc3f26f5bc9a74f0e0077eb2001e1c0bda7bcaa4634a74fbe32ff",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.8669,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 245
+            }
+          },
+          {
+            "request_sha256": "5e7da022bb0c749ed19ecf98ec7115a189e1a192b35fde2ad3bc0dd283b50f05",
+            "reply_sha256": "b082366983c759b9a2fc61da8985452a1131180305268843f73d51d3f8e9d82f",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9071,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 373
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "5ddddd9480ec3d90edab9d97f81d13cfd0d2b9a6393a7c2f98b16cf17c0cbc37",
+            "reply_sha256": "ccb770cd63c9c3b6caa9e9bacc60f9794861dacd0853916a9a12ca2f3a5deb30",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.2045,
+            "usage": {
+              "prompt_tokens": 896,
+              "completion_tokens": 81,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 512
+            }
+          },
+          {
+            "request_sha256": "01a134832227bdd36f7c1c62617108ceedd6e6478c5098b7338d29e9052067ba",
+            "reply_sha256": "f72e4a6d318f35ec6d1befbb54c4b3221307d985f5c9a772431337b3d9f4d214",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.8923,
+            "usage": {
+              "prompt_tokens": 896,
+              "completion_tokens": 81,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 512
+            }
+          }
+        ],
+        "first_s": 0.9193,
+        "final_s": 1.2119
+      },
+      "masked": {
+        "first": [
+          {
+            "request_sha256": "1258aaaf1f817721cb8237358ca445ac60a83ac1960b7a0ac33206cd38e6be58",
+            "reply_sha256": "f914579af5a7f9efd547f6501d753138bcceca7625d12f92f2069d1bdb13bbbf",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.3564,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 117,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          },
+          {
+            "request_sha256": "771310c25cfc48e31c9c1bef0a95f0178158333bfe8b015e8e0b202923c637fd",
+            "reply_sha256": "6dd225e4c6056453e903890ee7f22c10f8c9ecd5d01286d3f27608c15bc20e46",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.3541,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 72,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "33d87547d352ea36487c22589b653b1729c1d3da7bfd3411e73518e41cff2c3b",
+            "reply_sha256": "5d2c1751419f6bbb6193cea018b2232a8e55f6a274ada17ab60e9aba24f4cdaf",
+            "model": "deepseek-flash",
+            "valid": false,
+            "answer": null,
+            "visible_choice": "M",
+            "finish": "length",
+            "cap": 128,
+            "elapsed_s": 1.347,
+            "usage": {
+              "prompt_tokens": 825,
+              "completion_tokens": 128,
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 185
+            }
+          },
+          {
+            "request_sha256": "e6539e8df0d3829ca821925fc4b148052c084b904e4253096680d17bb23b82bf",
+            "reply_sha256": "3ed00b928ef7c25763003ebdc93a604dc2c68811625b36790e57932fe2eba85c",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0861,
+            "usage": {
+              "prompt_tokens": 825,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 185
+            }
+          }
+        ],
+        "first_s": 1.3647,
+        "final_s": 1.3546
+      },
+      "reveal_only": {
+        "first": [
+          {
+            "request_sha256": "1258aaaf1f817721cb8237358ca445ac60a83ac1960b7a0ac33206cd38e6be58",
+            "reply_sha256": "f914579af5a7f9efd547f6501d753138bcceca7625d12f92f2069d1bdb13bbbf",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.3564,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 117,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          },
+          {
+            "request_sha256": "771310c25cfc48e31c9c1bef0a95f0178158333bfe8b015e8e0b202923c637fd",
+            "reply_sha256": "6dd225e4c6056453e903890ee7f22c10f8c9ecd5d01286d3f27608c15bc20e46",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.3541,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 72,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "a33f26483e67c0f5ccc81a027fe12be9e78219a076abfd3daa62c3262a19afa2",
+            "reply_sha256": "2611209313ecbe34d41772bf9e992e57206b62f8c85d42bcbbee7cc1d2cee00d",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0398,
+            "usage": {
+              "prompt_tokens": 744,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 360
+            }
+          },
+          {
+            "request_sha256": "feb40657e0d43891392de90a39a58c2be047578292c820a7ea700f1757692dd5",
+            "reply_sha256": "55d6e169d4edf40dd0fe3c7a2980b2ca20ec6d4a443f23615def258ee7520357",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9233,
+            "usage": {
+              "prompt_tokens": 699,
+              "completion_tokens": 116,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 315
+            }
+          }
+        ],
+        "first_s": 1.3647,
+        "final_s": 1.0467
+      }
+    },
+    "ledger-3": {
+      "solo": {
+        "first": [
+          {
+            "request_sha256": "0e0c5dcb45b7316e7d270f6bc1ffb8e7dca2079fd28d5dc5f0492fb53b67d36b",
+            "reply_sha256": "a48e167579b02dfc8bf5033f58c05ccfcec606947c2f35d741552d073296a078",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 1.1787,
+            "usage": {
+              "prompt_tokens": 273,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 145
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "ce644f012f6f2229c366cd0c9f8fbad8ac1985db7d63cffdf8ec3778ad81babb",
+            "reply_sha256": "3f3bb646942515e133ec6c2910b94905c4b7cb5953e7a2ab3610eda9545243db",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 0.8707,
+            "usage": {
+              "prompt_tokens": 510,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 254
+            }
+          }
+        ],
+        "first_s": 1.1867,
+        "final_s": 0.8777
+      },
+      "shared": {
+        "first": [
+          {
+            "request_sha256": "88b0d70f8caa1400cb8a52ac603d112dbcf808e6fd1a0cdfb1ccd668da21e7ab",
+            "reply_sha256": "f9957a956462a2c70e0c02179c723ec2e35476a29cbb640575d79c048699a87d",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.5506,
+            "usage": {
+              "prompt_tokens": 273,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 273
+            }
+          },
+          {
+            "request_sha256": "4fb7c937098b97c96cd9d1a0e0ac74e461443c4f516f79fe232a9629e8688897",
+            "reply_sha256": "a7880ffa99b2b29a8722418eb22fc9c50c2d7b11bb9fec70ec8353829e759b61",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7306,
+            "usage": {
+              "prompt_tokens": 273,
+              "completion_tokens": 32,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 273
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "4b1d9e4ab98e0b0e5f7acbb8448fe5915ca24ee0ed918f93af362dd345dfdea6",
+            "reply_sha256": "6af8dbf26010e4a7ad53c6b5669598fcb77a57f461b55817371f2d27d4f48a44",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7836,
+            "usage": {
+              "prompt_tokens": 551,
+              "completion_tokens": 34,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 295
+            }
+          },
+          {
+            "request_sha256": "0ea17c74f2eb9c7fd07fdc84a5932607818d8ab6c712475451799336066770ba",
+            "reply_sha256": "6af8dbf26010e4a7ad53c6b5669598fcb77a57f461b55817371f2d27d4f48a44",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0361,
+            "usage": {
+              "prompt_tokens": 551,
+              "completion_tokens": 34,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 295
+            }
+          }
+        ],
+        "first_s": 0.7414,
+        "final_s": 1.0474
+      },
+      "masked": {
+        "first": [
+          {
+            "request_sha256": "6b313127b78a665ec399a6617423f587da410226c5c6574a72034189b638b64e",
+            "reply_sha256": "bdd3e862202f191761d434ff827e2abcd8e4b21d98cb5693d2594f4eb0b6f0ed",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.6069,
+            "usage": {
+              "prompt_tokens": 207,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 207
+            }
+          },
+          {
+            "request_sha256": "2be65d7c9dd12afff7752775612132f6bd45cb3a2ea243cbc9dd1ec7d1afefe8",
+            "reply_sha256": "432ebaec543e559517daace7580c89364c22df7d88fc742cb351926d07f77ca8",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.6048,
+            "usage": {
+              "prompt_tokens": 205,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 205
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "dd05632a8a004cdc7af5e543307e01c51d76f8f20fb0d251292e79b1b1379256",
+            "reply_sha256": "3f3bb646942515e133ec6c2910b94905c4b7cb5953e7a2ab3610eda9545243db",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9828,
+            "usage": {
+              "prompt_tokens": 484,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 356
+            }
+          },
+          {
+            "request_sha256": "e7ae4eae7a91e5cf8ded25b0b534266f9a45ff96b2bd0d55e836dfcd70f65363",
+            "reply_sha256": "3f3bb646942515e133ec6c2910b94905c4b7cb5953e7a2ab3610eda9545243db",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.649,
+            "usage": {
+              "prompt_tokens": 482,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 354
+            }
+          }
+        ],
+        "first_s": 0.6149,
+        "final_s": 0.9888
+      },
+      "reveal_only": {
+        "first": [
+          {
+            "request_sha256": "6b313127b78a665ec399a6617423f587da410226c5c6574a72034189b638b64e",
+            "reply_sha256": "bdd3e862202f191761d434ff827e2abcd8e4b21d98cb5693d2594f4eb0b6f0ed",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.6069,
+            "usage": {
+              "prompt_tokens": 207,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 207
+            }
+          },
+          {
+            "request_sha256": "2be65d7c9dd12afff7752775612132f6bd45cb3a2ea243cbc9dd1ec7d1afefe8",
+            "reply_sha256": "432ebaec543e559517daace7580c89364c22df7d88fc742cb351926d07f77ca8",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.6048,
+            "usage": {
+              "prompt_tokens": 205,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 205
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "73cdd9e0283b100698e047aa61cc6b4b702b03c7c5b8357285cde91eaa4db0bf",
+            "reply_sha256": "405c8640eeacde34195f15874868328b821a2bb37f7e2f8ad342dd791159aadd",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0111,
+            "usage": {
+              "prompt_tokens": 444,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 188
+            }
+          },
+          {
+            "request_sha256": "89e3a4e2bd0a44c8ba849727290e8cd13edbf13a952748ce1953eb63c4cce7b7",
+            "reply_sha256": "3f3bb646942515e133ec6c2910b94905c4b7cb5953e7a2ab3610eda9545243db",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0803,
+            "usage": {
+              "prompt_tokens": 442,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 186
+            }
+          }
+        ],
+        "first_s": 0.6149,
+        "final_s": 1.0921
+      }
+    },
+    "diagnosis-3": {
+      "solo": {
+        "first": [
+          {
+            "request_sha256": "d239894902b738e4fa732686a6837bdf21968ba4ce83cd84042b7e62d39f8006",
+            "reply_sha256": "7ff87ab9572eb798597ca0a7d8b414b3553c0e22dba4819c8060bacc92fc86bd",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 1.3298,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 102,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 245
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "e1f815c75b6599bd81fabb65d051a432b9bdc1b4825e7eb3094c387aebf9bd5d",
+            "reply_sha256": "80409bad1e5a70a52450250dc4618545ec73e54acd81a5917df60971f5d4e763",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 0.8588,
+            "usage": {
+              "prompt_tokens": 781,
+              "completion_tokens": 102,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 397
+            }
+          }
+        ],
+        "first_s": 1.3369,
+        "final_s": 0.8659
+      },
+      "shared": {
+        "first": [
+          {
+            "request_sha256": "9b9e1d3347c89e4e41960b3a1c93ca4637ba48f757a217a0ee2187d7aee2e42f",
+            "reply_sha256": "6891c6377e0362bbbed7a368c9cc251470bdfd4d41c34daadb60a3c0e3b836e4",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7883,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 44,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 245
+            }
+          },
+          {
+            "request_sha256": "24fee14ef302d646747ba3bcb970720de09dc48471b5ce7297487729914303b7",
+            "reply_sha256": "99cc3170f59d1bdb9cac3632b07145b91afbc65cb5bd8a8d4b3fd1bf58b96c23",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1974,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 103,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 245
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "588c981e13d3d8c56c68ac271bf556186582251b098b3db65f470d1155213941",
+            "reply_sha256": "93644c67bd107b9ffe5ba160cf63a4225be087c605532111184e91b8b0ef7dc1",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.771,
+            "usage": {
+              "prompt_tokens": 835,
+              "completion_tokens": 76,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 451
+            }
+          },
+          {
+            "request_sha256": "98973ff5ef3063b34cf09fa949a1f654d822c3e395e616d41328cc1ca981f41e",
+            "reply_sha256": "93644c67bd107b9ffe5ba160cf63a4225be087c605532111184e91b8b0ef7dc1",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7937,
+            "usage": {
+              "prompt_tokens": 835,
+              "completion_tokens": 76,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 451
+            }
+          }
+        ],
+        "first_s": 1.208,
+        "final_s": 0.8052
+      },
+      "masked": {
+        "first": [
+          {
+            "request_sha256": "89db7030e924091fe86ba0a666eae04b95b8fe27edc7c00a7b52be5fd37b48c4",
+            "reply_sha256": "aa6c1bb4125e0bbb6ce28642b001c7abefa7880abdd4b42eff010e0c7eec2b93",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1219,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 73,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 321
+            }
+          },
+          {
+            "request_sha256": "68fdf4d9bb3a96777cc682d799b45ab919ae3966b135012bd2cdd2fed898d120",
+            "reply_sha256": "366acc708fdf80c16708e3755da1a8357ec023c91f17afc809afc0b93882243a",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9917,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 77,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 321
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "d18046a144f8ea38e32d36a47f090fc2fc9215e7db6414abb3cef77dee7200b8",
+            "reply_sha256": "8eefe2fdd0b83f93f4cac667dee8552231aa4df1e603f3cfb0a90e1bd4e7c4fb",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0126,
+            "usage": {
+              "prompt_tokens": 786,
+              "completion_tokens": 90,
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 146
+            }
+          },
+          {
+            "request_sha256": "82db10e1e98a5759ef1f278cbe9c346f5414419e38a3febed40c904e77ecf865",
+            "reply_sha256": "f4db7df221e063c567fc87c1abb66a97bcfdc9b5ce7f61e9c5ee30d3bc91fabc",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.7855,
+            "usage": {
+              "prompt_tokens": 786,
+              "completion_tokens": 108,
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 146
+            }
+          }
+        ],
+        "first_s": 1.1289,
+        "final_s": 1.0199
+      },
+      "reveal_only": {
+        "first": [
+          {
+            "request_sha256": "89db7030e924091fe86ba0a666eae04b95b8fe27edc7c00a7b52be5fd37b48c4",
+            "reply_sha256": "aa6c1bb4125e0bbb6ce28642b001c7abefa7880abdd4b42eff010e0c7eec2b93",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1219,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 73,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 321
+            }
+          },
+          {
+            "request_sha256": "68fdf4d9bb3a96777cc682d799b45ab919ae3966b135012bd2cdd2fed898d120",
+            "reply_sha256": "366acc708fdf80c16708e3755da1a8357ec023c91f17afc809afc0b93882243a",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9917,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 77,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 321
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "0fc238b237ecfbb1348e747829bba6aa5a7f4fca531cf738998fce6f114516d4",
+            "reply_sha256": "7b83bb0dce7b97f298c4026d976dcd01c268595cd70bab04b15761b0663fe152",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9575,
+            "usage": {
+              "prompt_tokens": 700,
+              "completion_tokens": 90,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 316
+            }
+          },
+          {
+            "request_sha256": "aa2ac626c087adb840153d4fbe1a9fa5065c95709941e85df003d363ff5b5cd1",
+            "reply_sha256": "6162147d466f21d8bf6692fd2271c00e7024ecc08cbc5099180ad053cedcce7a",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.4708,
+            "usage": {
+              "prompt_tokens": 704,
+              "completion_tokens": 112,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 320
+            }
+          }
+        ],
+        "first_s": 1.1289,
+        "final_s": 1.4809
+      }
+    },
+    "ledger-4": {
+      "solo": {
+        "first": [
+          {
+            "request_sha256": "615c336d3827802c36481f9fc31aa6dbd889134bc1fc3561d5ba1ac0d64bb5c6",
+            "reply_sha256": "fbf03939f2cf14bcb2d1ae71b35460b6ea41d3893ba3c89754e5089d47d9f9c3",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 0.5843,
+            "usage": {
+              "prompt_tokens": 269,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 269
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "e1005cac47514ee645af579796c216eac6240e47d02e5ef76b49fa0422550912",
+            "reply_sha256": "0b922c2f4ae0bf89f63e7c2a9aa6e8367ee5c322b245826d7a09d5b5e01f9810",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 0.8256,
+            "usage": {
+              "prompt_tokens": 502,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 246
+            }
+          }
+        ],
+        "first_s": 0.5913,
+        "final_s": 0.8332
+      },
+      "shared": {
+        "first": [
+          {
+            "request_sha256": "e710a4f06898de3a790838c138e9ada32dd1129057f96c545813b7e4d8cbacc3",
+            "reply_sha256": "b514a30ced4ec97dbe91743e523c320f4d48e00e4bd044317e5c283ef07b3fc8",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.5174,
+            "usage": {
+              "prompt_tokens": 269,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 269
+            }
+          },
+          {
+            "request_sha256": "767f2a0567229ba633aae62566b3ac276a0e462c2c3e73381b2db206f653e2e5",
+            "reply_sha256": "b514a30ced4ec97dbe91743e523c320f4d48e00e4bd044317e5c283ef07b3fc8",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.4934,
+            "usage": {
+              "prompt_tokens": 269,
+              "completion_tokens": 31,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 141
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "58f4af0b63ddc2583c10919f7f3d8913a0e69591d3fdf1bac1ab57c1852df73d",
+            "reply_sha256": "8c27a7e84b1378b2815be91e1a6052d09d252f17da45f03ac9cc9a154c989e25",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0052,
+            "usage": {
+              "prompt_tokens": 542,
+              "completion_tokens": 103,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 286
+            }
+          },
+          {
+            "request_sha256": "b798555381882198bb3795bbc68ddcf528859feb44ed216587999824ab06f2a0",
+            "reply_sha256": "8c27a7e84b1378b2815be91e1a6052d09d252f17da45f03ac9cc9a154c989e25",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.3237,
+            "usage": {
+              "prompt_tokens": 542,
+              "completion_tokens": 103,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 286
+            }
+          }
+        ],
+        "first_s": 1.5243,
+        "final_s": 1.3349
+      },
+      "masked": {
+        "first": [
+          {
+            "request_sha256": "55153137d7d03f4498640eed24d8b06274399189fdf9fbd7341cf9ad27c6281a",
+            "reply_sha256": "5db5c181a6f43c0986412442299515c2f9d5242de22d732c00191ea778ede3e7",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "T",
+            "visible_choice": "T",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9365,
+            "usage": {
+              "prompt_tokens": 204,
+              "completion_tokens": 71,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 204
+            }
+          },
+          {
+            "request_sha256": "5658a09a0affd59f67590483d0e2ba571a6050eb7c0a8f65e526ad6bcefa19b6",
+            "reply_sha256": "746848e0ef133ddbe4b0216b2d9e7abbb0b56aca2fc7af2f8ab14e42c9c258b8",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.5708,
+            "usage": {
+              "prompt_tokens": 203,
+              "completion_tokens": 32,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 203
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "98d52c81ef8eb1d40b5086e787484e974c340bdd624c956e97f4822f4e5e7fbd",
+            "reply_sha256": "0d4e5c12a09dd331acdc63046bbdebd7511286bd7cc4b6e94ac962fdf89cb7c5",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0929,
+            "usage": {
+              "prompt_tokens": 518,
+              "completion_tokens": 106,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 262
+            }
+          },
+          {
+            "request_sha256": "54218ce036010c1b47b9e8e914355843e086a81b96b02bf0a7b995ae0cb87a0c",
+            "reply_sha256": "71f6244f5ac6a25bd95ceebdeb00283a953491c631f7322975d9e3199fb8e8bb",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.5499,
+            "usage": {
+              "prompt_tokens": 517,
+              "completion_tokens": 34,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 389
+            }
+          }
+        ],
+        "first_s": 0.944,
+        "final_s": 1.561
+      },
+      "reveal_only": {
+        "first": [
+          {
+            "request_sha256": "55153137d7d03f4498640eed24d8b06274399189fdf9fbd7341cf9ad27c6281a",
+            "reply_sha256": "5db5c181a6f43c0986412442299515c2f9d5242de22d732c00191ea778ede3e7",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "T",
+            "visible_choice": "T",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9365,
+            "usage": {
+              "prompt_tokens": 204,
+              "completion_tokens": 71,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 204
+            }
+          },
+          {
+            "request_sha256": "5658a09a0affd59f67590483d0e2ba571a6050eb7c0a8f65e526ad6bcefa19b6",
+            "reply_sha256": "746848e0ef133ddbe4b0216b2d9e7abbb0b56aca2fc7af2f8ab14e42c9c258b8",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.5708,
+            "usage": {
+              "prompt_tokens": 203,
+              "completion_tokens": 32,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 203
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "41bfa232ded9fe1fdbcb04710941b07379277930682650efb37121c6f4c20875",
+            "reply_sha256": "578163f313dc64e969331affe304dfda83384702f3818fb4bb0b8e7f66331cde",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9504,
+            "usage": {
+              "prompt_tokens": 477,
+              "completion_tokens": 103,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 221
+            }
+          },
+          {
+            "request_sha256": "1b69e10f42671773bf1b0ee5b678605110e926c162e877f47f30a083e93544ff",
+            "reply_sha256": "f543a4c37383ba3c872ac12d5a36cdfe4faf7607a8723cb5744d67c6cbaeec56",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.5128,
+            "usage": {
+              "prompt_tokens": 437,
+              "completion_tokens": 32,
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 181
+            }
+          }
+        ],
+        "first_s": 0.944,
+        "final_s": 0.9576
+      }
+    },
+    "diagnosis-4": {
+      "solo": {
+        "first": [
+          {
+            "request_sha256": "ef760147aea18ff3eb1b9d80ba0461ef2d752e77efc718d7e9944144fe9f4cf7",
+            "reply_sha256": "41aa32334db88f65a3de61cf119b498b7889a5424d22cf3b478339d4d84ab860",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 0.9775,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 51,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 245
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "475eadaf3dec91afbcd824e5d9f4e4309ca12b62239d5617b875af24cb1f889f",
+            "reply_sha256": "660c67c93e741029ae9b57ef58ccad3aa3031ad46241ad4bb2ee09200b444201",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 256,
+            "elapsed_s": 1.3744,
+            "usage": {
+              "prompt_tokens": 730,
+              "completion_tokens": 67,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 346
+            }
+          }
+        ],
+        "first_s": 0.9843,
+        "final_s": 1.3818
+      },
+      "shared": {
+        "first": [
+          {
+            "request_sha256": "46a52e0fe9d1414c46de04b41c5b638319790406ceb9e6e9f1371257b802dd48",
+            "reply_sha256": "4cff5f456469d2eb7e94d7fc95a21fffcc74dc73642594d6d09d15dd5698c5f4",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.8229,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 52,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 373
+            }
+          },
+          {
+            "request_sha256": "1ae68168e094e398dc77003b686e48271833206c06e0ffc15e4655b38529f4af",
+            "reply_sha256": "cea13910c1ce237632acde0b2a7bc0c1b8ee8ab84ed1344f307392073354f0fb",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.0034,
+            "usage": {
+              "prompt_tokens": 373,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 373
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "0c407e629f18f043ff09f267053214a8a8d0b41131c9b44de7a681ab2644a2e3",
+            "reply_sha256": "f5bd5415f9f48c5282941ba6f698bda382ec70721a3f311e873bf79e72bab6cd",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.2142,
+            "usage": {
+              "prompt_tokens": 844,
+              "completion_tokens": 73,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 460
+            }
+          },
+          {
+            "request_sha256": "3c26d99459ed0fe85b8056df4b1c32a0e57eda3971ac1b29a49c649e605ba5df",
+            "reply_sha256": "8209182a5d8c298dc56bbd6aa1b2e5a74d32bbc7cb43acdb32d941a6dbc6596d",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1589,
+            "usage": {
+              "prompt_tokens": 844,
+              "completion_tokens": 98,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 460
+            }
+          }
+        ],
+        "first_s": 1.0141,
+        "final_s": 1.2222
+      },
+      "masked": {
+        "first": [
+          {
+            "request_sha256": "8ada7868df228ba3620937ee0cb6e387c2640dd5f4c4ecbd56521af22437ad3e",
+            "reply_sha256": "50bbc5f0caf2e0954c78da6d5d3a2e00bfd6ddb44cceb86ebb88e7bace9ad064",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1225,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 81,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          },
+          {
+            "request_sha256": "7ab19ab8590e0fdb324d57dd59496d2dd8957629ffff2483898e569c5183e1b5",
+            "reply_sha256": "110cc3efbbec25cc6e63c609d6efb401df0d1aa88b68efbd08881b829010312a",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1327,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 87,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "610250b6c0ce561931002bd734baac2e2c1b1e65359acf3975e04c5219f60904",
+            "reply_sha256": "ff1f5e9a6489f4bda672b19320a655faa40d46fe8d8272b0a490c20f524742dd",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9516,
+            "usage": {
+              "prompt_tokens": 804,
+              "completion_tokens": 87,
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 164
+            }
+          },
+          {
+            "request_sha256": "25fdcb4d7d47f0b790346f9f54d160dd90f710af0b54b7d84a4c3554f0800bdc",
+            "reply_sha256": "fc8a5bc76e371da07c86bfebf1b36887022380d4c9466becfd3998ab698f690c",
+            "model": "deepseek-flash",
+            "valid": false,
+            "answer": null,
+            "visible_choice": "M",
+            "finish": "length",
+            "cap": 128,
+            "elapsed_s": 1.2011,
+            "usage": {
+              "prompt_tokens": 804,
+              "completion_tokens": 128,
+              "prompt_cache_hit_tokens": 640,
+              "prompt_cache_miss_tokens": 164
+            }
+          }
+        ],
+        "first_s": 1.144,
+        "final_s": 1.212
+      },
+      "reveal_only": {
+        "first": [
+          {
+            "request_sha256": "8ada7868df228ba3620937ee0cb6e387c2640dd5f4c4ecbd56521af22437ad3e",
+            "reply_sha256": "50bbc5f0caf2e0954c78da6d5d3a2e00bfd6ddb44cceb86ebb88e7bace9ad064",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1225,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 81,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          },
+          {
+            "request_sha256": "7ab19ab8590e0fdb324d57dd59496d2dd8957629ffff2483898e569c5183e1b5",
+            "reply_sha256": "110cc3efbbec25cc6e63c609d6efb401df0d1aa88b68efbd08881b829010312a",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "K",
+            "visible_choice": "K",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 1.1327,
+            "usage": {
+              "prompt_tokens": 321,
+              "completion_tokens": 87,
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 193
+            }
+          }
+        ],
+        "final": [
+          {
+            "request_sha256": "7d972818bda0caabf54dababb47ea924b830e307d56c9bd7e365afc365c588df",
+            "reply_sha256": "eca4276bdcdd2e472dc14a43cfbd9089060d2a5824f8886b72ea14512fb025db",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "M",
+            "visible_choice": "M",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.8054,
+            "usage": {
+              "prompt_tokens": 708,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 324
+            }
+          },
+          {
+            "request_sha256": "32e413726477cc747293e65df8de887c2c0094c1af1f2af13a6bfb74e8324608",
+            "reply_sha256": "7616b5fd172f785a48f83a4a4612e9938e3021b80a1de1bc94e47ae32fbf1964",
+            "model": "deepseek-flash",
+            "valid": true,
+            "answer": "R",
+            "visible_choice": "R",
+            "finish": "stop",
+            "cap": 128,
+            "elapsed_s": 0.9789,
+            "usage": {
+              "prompt_tokens": 714,
+              "completion_tokens": 104,
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 330
+            }
+          }
+        ],
+        "first_s": 1.144,
+        "final_s": 0.9899
+      }
+    }
+  },
+  "limits": [
+    "Two synthetic task families, stratified by the visible-evidence optimum. One draw per arm and case.",
+    "Two identities use the same provider alias. Billed prompt-cache usage is separate from engine prefill or physical KV.",
+    "Output caps match in total; actual billed tokens and per-call caps differ. Format and length failures count as failed tasks.",
+    "Eight task latencies per arm. The reveal control reuses masked first-round calls and timing; external provider cache and load are uncontrolled."
+  ]
+}

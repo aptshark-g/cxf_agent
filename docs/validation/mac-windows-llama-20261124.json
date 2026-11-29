@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "model_capability",
+  "contract": "D-DIST",
+  "date": "2026-11-24",
+  "controller": {
+    "platform": "macOS arm64",
+    "entry": "agentctl HTTP provider with local scope and cloud egress denied",
+    "binary_sha256": "e9c23963141d1c3b9aa32f0c8938447fc299d18c593ab5fa33f7613806cbaaee"
+  },
+  "inference_host": {
+    "platform": "Windows 10 22H2 x86_64",
+    "runtime": "LM Studio bundled Windows CUDA12 AVX2 llama-server 2.32.0",
+    "runtime_version": "0.3.0-dev, e4b9af0",
+    "model": "NVIDIA Nemotron 3 Nano 4B Q4_K_M GGUF"
+  },
+  "validation": {
+    "transport": "existing LAN SSH from the Mac to the native Windows server; the model HTTP socket was bound to loopback",
+    "prompt": "What is 19 + 23? Reply with just the number.",
+    "reply": "42",
+    "passed": true,
+    "cloud_api_key_used": false,
+    "test_listener_confirmed_closed": true,
+    "cleanup_note": "The initial tunneled SSH shutdown wait timed out. A separate Windows SSH check confirmed that the temporary listener had closed."
+  },
+  "limits": [
+    "One synthetic local inference turn. No performance, tool-calling, quality or multi-turn claim.",
+    "The LAN mTLS gateway mock was accepted separately. This probe used SSH to reach the Windows llama-server."
+  ]
+}

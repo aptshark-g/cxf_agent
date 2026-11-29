@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DRAFT",
+  "date": "2026-11-25",
+  "protocol_regression": {
+    "passed": true,
+    "suites": 4,
+    "cases": [
+      "Original begin and drafts keep their original fields and session behavior.",
+      "Debounced revisions keep the earliest middle edit until the fixed idle deadline.",
+      "Stable drafts defer the editable suffix and retain valid KV on subsequent changes.",
+      "Paused revision promotes the suffix without generating and can be repeated with zero work.",
+      "Stale or conflicting pause and out-of-range boundaries do not change state.",
+      "A partial block restarts at the same block boundary across policies.",
+      "Heartbeats have no model side effects. Untrusted TLS identity and incorrect SAN are rejected."
+    ]
+  },
+  "live": {
+    "controller": "macOS",
+    "worker": "native Windows x86-64",
+    "worker_cpu": "Intel Core i7-10870H",
+    "windows_llama_cpu_dll_sha256": "5f14fd712f94c409f23179e4259b564eccff63aac0704a088b85f68d7b2196db",
+    "topology": {
+      "tcp_initiator": "Windows",
+      "tls_client": "Mac",
+      "connections": 1,
+      "ssh_in_data_path": false,
+      "tailnet": false
+    },
+    "matched_triples": 48,
+    "historical_input_digests_matched": 48,
+    "historical_output_differences": 0,
+    "pause_probe": {
+      "passed": true,
+      "drafted": {
+        "event": "drafted",
+        "revision": 1,
+        "prompt_tokens": 170,
+        "reused": 0,
+        "discarded": 0,
+        "evaluated": 128,
+        "prefill_ns": 718000000,
+        "cached_tokens": 128,
+        "replayed": 0
+      },
+      "paused": {
+        "event": "paused",
+        "revision": 1,
+        "prompt_tokens": 170,
+        "reused": 128,
+        "discarded": 0,
+        "evaluated": 42,
+        "prefill_ns": 234000000,
+        "cached_tokens": 170,
+        "replayed": 0
+      },
+      "duplicate_evaluated": 0,
+      "commit_replayed": 42,
+      "input_sha256": "d1ba92aedd970cfaf8eea4169bad9cc005f2ef0754d5124939a650546763b3ab",
+      "output_ids": [
+        334,
+        6471,
+        25,
+        15175,
+        9934,
+        13,
+        7679,
+        884
+      ],
+      "matched_cold": true,
+      "tls": "TLSv1.2"
+    },
+    "terminal_passed": true,
+    "terminal_actions": [
+      "typed draft",
+      "used Backspace to revise",
+      "paused",
+      "submitted",
+      "streamed",
+      "exited"
+    ],
+    "system_dns_or_firewall_changed": false,
+    "test_worker_and_staging_removed": true,
+    "evidence": "docs/evidence/lan-draft-stable-prefix-20261125.json"
+  },
+  "rejected_trial": {
+    "status": "stopped_after_output_token_mismatch",
+    "source_sha256": {
+      "tests/test_draft_prefill.py": "ea67ee479c05d0d280488632615f8b5de184dc5482af3d0841c81add2cb34820",
+      "tools/draft_prefill.py": "1b0d6b49b0b7077f989b7a5ed405c3c7636e93310456f2660fd06f6b871d7a6c"
+    },
+    "reason": "A different draft decode shape yielded different greedy tokens on an equal final input.",
+    "retained_raw": "E75:rejected_trial.mismatch_rows"
+  }
+}

@@ -2,11 +2,1075 @@
 
 [中文](README.zh-CN.md) · [Adaptation inventory](../adaptation-status.md) · [Methodology](METHODOLOGY.md) · [All metrics](data/metrics.csv) · [Raw records](data/raw-records.jsonl) · [Acceptance matrix](data/validation.csv)
 
-Publication: E59–E63 source/results and privacy cleanup are included in the authorized GitHub sync. Requested model deepseek-v4-flash-0731 is public; real endpoints, credentials, local configuration and private logs are excluded. Earlier no-push statements describe pre-sync stages; no new performance sampling.
+E71 — Local MPI with one controller, one Native inference rank and one read-only tool rank.
+At p95 ≤ 2 s and peak inference RSS ≤ 2 GiB, the largest accepted bursts in the tested grid were 2 cold, 4 resident and 12 shared-prefix tasks.
 
-Snapshot: 2026-11-02. E62/E63 add real-cloud per-round usage/cache/waiting and UTF-8/prompt controls with all regressions retained. E59–E61 add versioned editing, real cloud tasks and measured tool-policy costs; no new local-engine performance samples. E56/E57 audit fixed-target C++ header/cache/host costs; E53 is the host-protection baseline. Earlier performance remains measured on historical revisions. Qwen3 0.6B is the compatibility test vehicle.
+![E71 local MPI p95 and capacity gate](figures/mpi-local-capacity.png)
+
+The [capacity table](data/mpi-local-capacity.csv) includes every tested load and failed gate. [Contract](../design/distributed-control-v1.md) and [raw evidence](../evidence/mpi-local-capacity-20261124.json).
+
+Single-host ULFM passed 12 regular and four sanitizer cases. The survivors resumed confirmed histories and withheld unknown tool operations. Inference loss rebuilt two distinct sessions with exact canonical and greedy tokens. [Fault acceptance](../validation/mpi-ulfm-20261124.json).
+
+A macOS controller completed 11 functional cases against a local Linux arm64 file worker. Native Qwen3 used a real remote read receipt. Linux x86-64 passed the packaged build and read probe. [Worker acceptance](../validation/linux-worker-rpc-20261124.json).
+
+The inference gateway held one provider credential for two keyless controllers. The hosted Linux mock received two authorized requests and zero from a same-CA but unapproved certificate. DeepSeek Flash smoke results are recorded per platform. [Gateway setup](../inference-gateway.md) and [acceptance](../validation/inference-gateway-20261124.json).
+
+The one-command launcher passed on Windows 10 with WSL2. WSL2 then joined the Tailnet independently and reached the Linux mock gateway using end-to-end mTLS, with the earlier SSH relay closed. The node identity survived a restart. [Direct acceptance](../validation/wsl2-tailnet-direct-20261124.json) and [earlier relay acceptance](../validation/wsl2-inference-gateway-20261124.json).
+
+On a shared LAN, Windows WSL2 used plain TCP with mTLS to the Mac gateway. All three connections came from the Windows LAN address, and only the approved request reached the mock. [LAN acceptance](../validation/mac-windows-lan-mtls-20261124.json).
+
+Mac agentctl used existing LAN SSH to reach a native Windows llama-server bound to loopback. The Windows Nemotron 4B model returned the expected answer in one synthetic text turn. [Windows model smoke test](../validation/mac-windows-llama-20261124.json).
+
+## E72 · Linux worker TLS connection reuse
+
+Compare fresh handshakes and a reused mTLS socket under the same serial real read and durable receipt workload on Debian arm64 loopback.
+
+| Mode | Operations | p50 (ms) | p95 (ms) | Handshakes |
+| --- | --- | --- | --- | --- |
+| fresh | 400 | 5.48 | 7.75 | 400 |
+| reuse | 400 | 3.81 | 6.00 | 10 |
+
+![E72 TLS connection reuse p50 and p95](figures/linux-worker-tls.png)
+
+All 800 measured calls returned identical receipts. Reuse was slower in 41 of 400 matched positions. The separate DNS-switch fixture confirmed the same operation with a receipt-only frame. Physical network and model latency remain outside E72. [Raw samples](../evidence/linux-worker-tls-20261124.json) and [functional acceptance](../validation/linux-worker-reconnect-20261124.json).
+
+In the two-host TUI, the Windows Bonsai 27B selected a real inventory filename from two listed documents. The Mac Native model analyzed the same 131 bytes and reported an eight-box shortfall. [One model case and receipt checks](../validation/bonsai-node-window-20261128.json).
+
+After two LAN fault injections, lookup recovered the committed Windows read and left the interrupted Mac analysis unknown. Each task read once. The Mac generated zero and one reply respectively. [Original IDs and execution counts](../validation/bonsai-node-disconnect-20261128.json).
+
+Two additional LAN tasks used a Windows standby for the dispatched summary. Concurrent Windows processes assumed epoch 2 from the synced checkpoint. A committed answer was recovered and a pre-commit interruption stayed unknown. The returning Mac received a fence on the original checkpoint in both runs. [Controller takeover](../validation/bonsai-controller-standby-20261128.json).
+
+Across nine online tasks, each file read, Mac analysis and Windows final generation ran once. If only Windows had committed, the reopened window first showed unknown offline, then recovered the answer with one automatic ID query on reconnect. Its next offline boot showed one history entry. If Mac had already committed, startup could restore the answer locally. After Windows exited before commit, Mac recorded an authoritative unknown on reconnect. The next online boot issued zero automatic lookups. One manual lookup returned unknown, and both histories stayed empty. In a separate run the original worker later committed. One manual lookup then recovered its answer, and the next offline history held one entry. [Delayed commit](../validation/bonsai-windows-late-commit-20261128.json) · [Durable observation](../validation/bonsai-persist-peer-unknown-20261128.json) · [Earlier per-boot lookup](../validation/bonsai-auto-reconnect-both-unknown-20261128.json) · [Auto reconnect](../validation/bonsai-mac-auto-reconnect-summary-20261128.json) · [Local startup](../validation/bonsai-mac-auto-offline-display-20261128.json) · [Manual lookup](../validation/bonsai-mac-summary-precommit-20261128.json) · [Lost reply](../validation/bonsai-online-summary-20261128.json) · [Windows before commit](../validation/bonsai-online-precommit-20261128.json).
+
+On Mac loopback mTLS, a restarted controller recovered a worker’s committed file creation by ID or delivery path. Interrupting the worker before its final commit left the outcome unknown. Neither case repeated the write. [Operation receipt checks](../validation/worker-operation-receipts-20261128.json).
+
+A persistent manifest recorded 10,706 individual removals on Mac. Allocated disk space in the build tree fell by 4.231 GiB. All 10,070 directories were preserved. [Receipts and independent verification](../validation/file-manifest-cleanup-20261128.json).
+
+A clean Open MPI build passed three-rank and ULFM checks. The follow-up dry run distinguishes self-repairing Makefile placeholders from header dependency data. [MPI rebuild and file review](../validation/mpi-depfiles-dry-run-20261128.json).
+
+The old MPI placeholder cleanup released 7.875 MiB. The approved 21,677-file cleanup in the rebuild workspace released a further 292.09 MiB. Its remaining 626.29 MiB retain the original directory protection. [Earlier inventory](../validation/mpi-placeholder-cleanup-20261128.json) · [Per-file cleanup verification](../validation/mpi-priority-cleanup-20261128.json).
+
+The Mac disk inventory separated open worker files and configured engine dependencies from historical directories with unknown ownership. A killed cache reader left the other reader’s reference intact. [Read-only inventory and crash recovery](../validation/file-ownership-20261128.json).
+
+Windows Bonsai 2 27B completed 8/13 synthetic tasks through the default cxf Agent window. [Coding, clarification, ledger and design review](../research/bonsai-agent-tasks-20261127.md) · [Tool receipts and file states](../validation/bonsai-agent-tasks-20261127.json).
+
+Windows Bonsai 2 27B and Flash exchanged design and review roles in two completed workshops. UI-TARS 7B stopped during review. [Matched inputs and transfer case](../research/session-affinity-hybrid-20261127.md) · [32 model replies](../research/session-affinity-hybrid-dialogue-20261127.md).
+
+Bilateral reveal: [two Flash design reviews](../research/session-affinity-two-way-20261127.md) and [round-by-round views](../research/session-affinity-two-way-transcript-20261127.md) on a shared initial proposal.
+
+Design discussion: two DeepSeek Flash agents revised anonymous session-affinity rules after exchanging counterexamples. [Compared proposals](../research/session-affinity-design-20261127.md) · [Complete dialogue (Chinese)](../research/session-affinity-dialogue-20261127.md).
+
+## E109 · Reviewing two fixed warehouse handovers
+
+| Reviewer | Instruction | E107 | E108 | Correct |
+| --- | --- | --- | --- | --- |
+| Mac-1.7B | Original | Miss | Miss | 0/2 |
+| Mac-1.7B | Added sentence | Miss | Miss | 0/2 |
+| Windows-27B | Original | Pass | Pass | 2/2 |
+| Windows-27B | Added sentence | Pass | Pass | 2/2 |
+
+Changing models turned a miss into a correct review in all four matched comparisons. Adding the sentence changed none of the four pass/fail outcomes. The small model listed four crates on E108 and compared 48 cups with a tally for two. Bonsai connected the per-crate count with the two-crate tally under both prompts.
+
+[Frozen input, eight verbatim replies and assessments](data/warehouse-review-answers.md) · [Method](METHODOLOGY.md#e109)
+
+## E108 · Live Bonsai to Mac review in the TUI
+
+Bonsai generated the warehouse handover once per pair. The Windows worker replayed each confirmed body at the original source cadence. Mac used a two-thread CPU reviewer. One warmup pair was excluded.
+
+| Policy | First token p95 (ms) | End to first p95 (ms) | Task p95 (ms) | Early prefill |
+| --- | --- | --- | --- | --- |
+| wait-all | 3767.1 | 1568.5 | 4559.1 | 0/20 |
+| stable | 3132.7 | 1039.0 | 4006.1 | 20/20 |
+
+![Matched live and replay review latency](figures/bonsai-live-review.png)
+
+Mac had both twelve-cup statements at version 26 and the thirty-cup tally at version 62. The next submitted draft was version 69. The final 27-token review said 36 versus 30 even with a 256-token budget. On the older E107 body the extended review stopped at 61 tokens and compared crates per day instead of cups per crate.
+
+[Versioned example and extended answers](../evidence/bonsai-live-review-20261129.json) · [Quality, timing and reproduction](METHODOLOGY.md#e108)
+
+## E107 · Two-host stable-prefix replay
+
+Windows replays one warehouse handover. A ready Mac CPU model reviews it on two direct mTLS connections, one for text and one for control. Each arm has 20 measured runs.
+
+| Policy | First token p95 (ms) | End to first p95 (ms) | Task p95 (ms) | Renewals during body |
+| --- | --- | --- | --- | --- |
+| wait-all | 4947.2 | 2456.3 | 6068.5 | 120 |
+| stable | 3664.0 | 1192.4 | 4707.7 | 119 |
+
+![Two-host replay latency](figures/lan-review.png)
+
+The input digest and every output token matched. The 32-token review missed the 24-versus-30 cup discrepancy in both arms. The private journals retain per-version views. Original-ID queries after two injected disconnects recovered source status; neither started a second delivery or final inference.
+
+[Samples and faults](../evidence/lan-review-20261129.json) · [Method](METHODOLOGY.md#e107)
+
+## E106 · Resident Windows checkpoint worker
+
+Same Windows deployment and ready Mac TUI; only checkpoint sync changes. Each arm has 20 measured tasks.
+
+| Path | Median (s) | p95 (s) | Sync median (ms) | Sync p95 (ms) |
+| --- | --- | --- | --- | --- |
+| SSH, per-request process | 6.679 | 7.156 | 465.7 | 525.9 |
+| Tunnel, resident | 6.363 | 6.613 | 22.7 | 24.6 |
+| Direct mTLS, resident | 6.343 | 6.824 | 22.8 | 23.7 |
+
+![Ready task and checkpoint p95](figures/resident-checkpoint.png)
+
+Warm control connection, 20 receipt/renewal pairs per cell. Text uses a separate mTLS socket on the same route.
+
+| Path | Load | Receipt p95 (ms) | Renewal p95 (ms) |
+| --- | --- | --- | --- |
+| Tunnel, resident | idle | 12.3 | 24.4 |
+| Tunnel, resident | text stream | 14.8 | 31.9 |
+| Direct mTLS, resident | idle | 11.3 | 23.5 |
+| Direct mTLS, resident | text stream | 13.1 | 23.9 |
+
+[Samples](../evidence/resident-checkpoint-20261129.json) · [Fault acceptance](../validation/resident-checkpoint-20261129.json) · [Method](METHODOLOGY.md#e106)
+
+## E105 · Checkpoint transport
+
+One task sent from an active Mac window to Windows Bonsai 27B, with local Mac analysis. Each arm has 20 interleaved evaluation tasks. Only the checkpoint sync reuses the existing model SSH master.
+
+| Path | Median (s) | p95 (s) |
+| --- | --- | --- |
+| Standby off | 5.964 | 6.575 |
+| Standby, new SSH | 6.807 | 7.404 |
+| Standby, reused SSH | 6.550 | 6.976 |
+
+E104 standby overhead was +0.830 s at p95. In this run, standby with a new SSH connection was +0.828 s versus off. Reusing only the checkpoint connection changed p95 by -0.428 s versus new SSH.
+
+![End-to-end latency and sync phases](figures/checkpoint-transport.png)
+
+Separate diagnostic tasks, four per transport. Values below are stage medians in ms.
+
+| Phase | New SSH | Reuse |
+| --- | --- | --- |
+| SSH launch to authentication / mux hello | 202.080 | 6.093 |
+| SSH channel and remote worker startup | 434.281 | 401.157 |
+| Request transit (est.) | 2.887 | 2.227 |
+| Witness, parsing and validation | 5.024 | 4.745 |
+| Checkpoint ledger (including commit and close) | 13.329 | 13.762 |
+| Commit and close, within preceding row | 11.267 | 11.650 |
+| Prepare acknowledgement | 0.007 | 0.006 |
+| Receipt to Mac (est.) | 2.199 | 2.462 |
+| Receipt to SSH exit | 36.717 | 38.584 |
+| Full sync excluding calibration | 698.531 | 470.421 |
+
+SSH reuse removed most of the per-request authentication wait. Starting the remote command and getting its ready marker remained the largest measured segment. These probes do not separate Windows process creation from channel and Python startup.
+
+Maximum one-way clock uncertainty was ±2.220 ms across evaluated probes. The final row is calculated per sync before taking the median.
+
+[Raw evidence](../evidence/checkpoint-transport-20261128.json) · [Faults](../validation/checkpoint-transport-20261128.json) · [Method](METHODOLOGY.md#e105)
+
+## E104 · Windows standby lease
+
+Ready Mac TUI to confirmed final receipt. Standby on includes checkpoint sync and a live Windows candidate. One warm-up per arm is excluded.
+
+| Standby | Tasks | Median (s) | p95 (s) |
+| --- | --- | --- | --- |
+| off | 20 | 6.034 | 6.368 |
+| on | 20 | 6.673 | 7.198 |
+
+![Whole task latency](figures/summary-lease.png)
+
+The Windows witness recorded zero periodic heartbeats in the 20 normal standby runs. The delay includes checkpoint synchronization and standby observation. The fault run separately exercised renewal and expiry.
+
+[Timings and limits](../evidence/summary-lease-20261128.json) · [Fault acceptance](../validation/bonsai-summary-lease-20261128.json) · [Method](METHODOLOGY.md#e104)
+
+## E103 · Anonymous sessions and open forecasts
+
+Two Flash agents quoted the previous message or returned an empty parent for a new task. They predicted future events freely, exchanged their drafts and revised before unblinding. Cases held back three outcomes each. No menu of predictions or session IDs appeared in the requests.
+
+| Policy | Initial origin | Final origin | Initial facts / 30 | Final facts / 30 | Initially exclusive | Other never named | Output tokens / case |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Same evidence | 7/10 | 7/10 | 12 | 15 | 5 | 3 | 199.5 |
+| Partial, then shared | 6/10 | 5/10 | 9 | 15 | 2 | 1 | 219.1 |
+
+![Session attribution and unique held-out event coverage](figures/affinity-loop.png)
+
+The primary blind reviewer credited the masked pair alone with forecasting receipt of 96 labels. Both arms calculated an order of 96. A second blind Flash reviewer treated the order as forecasting the delivery too. The masked pair also predicted the away-goal tiebreaker first; the shared pair caught up in revision. Neither exclusive event survived both reviewers as a persistent masked-only finding.
+
+Five true continuations and five new tasks. One pair had identical visible inputs but opposite origins; a text-only rule cannot separate both reliably. The primary audit scored all 118 distinct phrasings. The independent judge returned 15 missing labels in one malformed case and 36 blanks elsewhere; its sensitivity analysis is incomplete.
+
+[Paired results](data/affinity-loop.csv) · [Forecasts, held-out records and both audits](../evidence/affinity-loop-20261127.json) · [Reproduction](METHODOLOGY.md#e103)
+
+## E102 · Cloud agents with shared or masked evidence
+
+Eight paired synthetic selection and diagnosis tasks on DeepSeek Flash. Each policy had a total output cap of 512 tokens per task. Two analysts submitted simultaneous independent drafts, then reviewed the full evidence. The final speaker was selected before seeing any outputs.
+
+| Policy | Strict pass | Repaired / both initially wrong | Failed / either initially right | Output tokens/task | Task p95 (s) |
+| --- | --- | --- | --- | --- | --- |
+| Solo, all evidence | 7/8 | — | — | 125.4 | 2.46 |
+| Pair, all evidence | 8/8 | 2/2 | 0/6 | 279.0 | 2.86 |
+| Pair, masked then shared | 5/8 | 1/2 | 2/6 | 268.2 | 2.72 |
+| Reveal without peer note | 5/8 | 0/2 | 1/6 | 263.9 | 2.61 |
+
+![Per-task outcomes and truncated replies](figures/shared-evidence.png)
+
+Masked sharing and evidence-only reveal used the same first-round drafts. One ledger case changed from failure to success with peer notes; one diagnosis case changed from success to a truncated reply. Two masked final-speaker replies reached the token cap; one already contained the right choice. Ignoring the incomplete JSON raises that arm to 6/8. Each p95 is the maximum of eight observations. Ground truth grades the option; the brief notes have no independent quality score.
+
+[Per-task results](data/shared-evidence.csv) · [Archived measurements](../evidence/shared-evidence-20261127.json) · [Method](METHODOLOGY.md#e102)
+
+## E101 · Bonsai long-session switching
+
+Four conversations shared one long system prompt. Each kept its own private ledger and growing history. Each slot count had two fresh starts and 40 returns.
+
+| Host slots | No cache / returns | Prefill / return | Extra vs contiguous | TTFT p95 (ms) | WS (GiB) | Shared GPU (GiB) | Dedicated GPU (GiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 32/40 | 3147.5 | 3119.5 | 3223 | 1.297 | 0.064 | 8.211 |
+| 4 | 32/40 | 3145.9 | 3117.9 | 3256 | 1.871 | 0.639 | 8.212 |
+| 8 | 32/40 | 3145.9 | 3117.9 | 3261 | 2.445 | 1.213 | 8.213 |
+
+![Switch latency, extra prefill and working set](figures/bonsai-switch.png)
+
+The selection rule chose 0 host slots at zero host KV. TTFT runs from the Windows loopback HTTP request to the first nonempty SSE content. Extra prefill is the paired difference for identical requests. Memory is sampled after the switches and before the contiguous controls. The working set and shared GPU counters can overlap.
+
+For 0/4/8 configured slots, peak host slot occupancy at the sampled return boundaries was 0/2/2. Moving from eight slots to zero added 1.6 computed tokens per return on average and freed 1.147 GiB of working set.
+
+[Per-return pairs](data/bonsai-switch-returns.csv) · [Process peaks and individual requests](../evidence/bonsai-switch-20261126.json) · [Reproduction](METHODOLOGY.md#e101)
+
+## E100 · Bonsai host checkpoint slots
+
+With host KV fixed at zero, only the host checkpoint count changed. All six fresh engines completed the E98 edit, window switch and test, with one write and one test each. Rows average two launches. GPU columns are process counters after the test.
+
+| Host slots | Pinned state pool (engine log) | Peak WS (GiB) | Final WS (GiB) | Shared GPU (GiB) | Dedicated GPU (GiB) |
+| --- | --- | --- | --- | --- | --- |
+| 8 | 1.15 GiB | 2.479 | 2.444 | 1.213 | 8.213 |
+| 4 | 587.3 MiB | 1.905 | 1.870 | 0.639 | 8.212 |
+| 0 | No pin line | 1.392 | 1.296 | 0.064 | 8.211 |
+
+From eight slots to zero, the post-test working set fell by 1.147 GiB and process shared GPU usage by 1.148 GiB. These counters may overlap. The lifetime working-set peak dropped by 1.087 GiB. In 2/2 zero-slot runs it was already reached during loading. The device checkpoint and active inference state remained enabled.
+
+![Host checkpoint slots and residual working set](figures/bonsai-host-states.png)
+
+In a separate zero-slot run after the two turns, the model had 0 named weight-file views. The observer compared 1,046.4 MiB of readable resident private/mapped memory with distinctive 256-byte segments from 687 of 786 tensor objects. Matches covered 0 sampled objects. Transformed data, other offsets, inaccessible pages, system file cache and the bytes of GPU allocations remain outside this comparison.
+
+The snapshot also contained 237.9 MiB of executable images and libraries. A further 44.0 MiB of private/mapped pages fell outside the readable scan. [Each run and its receipts](../evidence/bonsai-host-states-20261126.json) · [Reproduction and scope](METHODOLOGY.md#e100).
+
+## E99 · Bonsai host KV budget
+
+Six fresh engines ran the same two E98 tool turns, first in ascending and then descending budget order. Each wrote once and tested once. 26/30 model responses also matched E98 exactly on answer text and function calls. Results below are means of the two launches at each setting.
+
+| Budget (MiB) | Peak working set | Working set after test | WDDM shared after test | WDDM dedicated after test |
+| --- | --- | --- | --- | --- |
+| 0 | 2.480 GiB | 2.445 GiB | 1.213 GiB | 8.213 GiB |
+| 512 | 2.982 GiB | 2.946 GiB | 1.713 GiB | 8.214 GiB |
+| 1024 | 3.482 GiB | 3.447 GiB | 2.213 GiB | 8.215 GiB |
+
+The 1024-minus-0 MiB change was 1.002 GiB in peak working set and 1.000 GiB in WDDM shared usage. NInfer reported a separate 1.15 GiB pinned state pool even with 0 B of host KV. Working set and WDDM shared usage can count the same pages; these deltas cannot be added. The byte contents of the remaining allocations were not inspected.
+
+The sampled whole-card WDDM dedicated peaks during loading ranged from 8.901 to 8.903 GiB. In the first 1024 MiB run (right-hand chart), readings inside the shaded E98 elapsed-time interval ranged from 1.147 to 1.223 GiB.
+
+![Host KV budget and independent GPU load trace](figures/bonsai-host-kv.png)
+
+Across all loads, the longest conservative measurement gaps were 60.8 ms (WDDM) and 49.0 ms (NVML). Each run has at least 123 WDDM readings at the elapsed times missing from E98. [Raw samples and allocation logs](../evidence/bonsai-host-kv-20261126.json) · [Paired deltas](data/bonsai-host-kv-deltas.csv) · [Reproduction](METHODOLOGY.md#e99).
+
+## E98 · Bonsai 27B across two tool turns
+
+One file edit on the Mac, one switch to a text-only window, then one test after returning. Windows Bonsai requested the edit once and received both real receipts. The second window received only its own prompt. [Five model requests and receipts](../validation/bonsai-window-tools-20261126.json).
+
+| Phase | Process working set, sampled max (GiB) | Whole-card VRAM, sampled max (GiB) |
+| --- | --- | --- |
+| Load | 3.44 | 8.90 |
+| Edit | 3.48 | 8.90 |
+| Test | 3.45 | 8.90 |
+
+![Windows Bonsai load and tool-turn memory](figures/bonsai-window-memory.png)
+
+After both turns WDDM attributed 8.22 GiB dedicated and 2.21 GiB shared to NInfer. The lifetime process working-set peak was 3.48 GiB. Device sampling had a 5.83 s gap during load. Unloading restored both whole-card counters to their own baselines. [Raw samples and limits](../evidence/bonsai-window-memory-20261126.json) · [Reproduction](METHODOLOGY.md#e98).
+
+## Window tool receipts and Windows residency
+
+On Mac the local xLAM window wrote four bytes to answer.txt. Asked to test the file from the previous turn, it ran the configured command once and received exit 0. Two earlier prompt variants failed. Separate regression checks cover isolation after switching windows, rejected repeated writes, and recovery from a provider error after committing the write. [Turn-by-turn evidence](../validation/window-tool-history-20261126.json).
+
+Bonsai 2 27B ran alone on Windows. After the reply, the process working set was 3.44 GiB for a 7.13 GiB weight file, dedicated GPU memory was 8.22 GiB and WDDM shared GPU memory was 2.21 GiB. E99 subsequently measured the host KV contribution and sampled loading separately. The contents of individual pages remain unverified. [Counters before and after inference](../validation/bonsai-single-residency-20261126.json).
+
+## E97 · Learning one workflow from DeepSeek Flash
+
+DeepSeek Flash used the actual cxf tools to read brief.md, write the extracted value to label.txt and read it back. Four cloud calls completed the task; a fifth drafted the skill. The draft encoded arguments twice and included an empty call before the answer. Before local testing, we kept its procedure and rendered the three observed calls, receipts and final reply in xLAM’s native syntax.
+
+Four held-out file pairs on the E96 Mac, including its original copy task and one nested path. Both arms received all 11 tools and the same cxf + E95 instructions. Each task started with a fresh xLAM process and directory. The experiment host appended the frozen skill body only in the skill arm.
+
+| Condition | Read source | Exact disk state | Read back | Value only | Strict pass |
+| --- | --- | --- | --- | --- | --- |
+| Without skill | 3/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| With skill | 4/4 | 4/4 | 2/4 | 4/4 | 2/4 |
+
+With the skill, note.txt and ticket.txt completed the full sequence. For memo.md and jobs/input.txt, xLAM wrote the right bytes and returned the right value immediately after the write receipt. Both missed the required destination read. The counts cover one run per condition on a single workflow. Skill selection was explicit.
+
+![Observed stages with and without the skill](figures/xlam-teacher-skill.png)
+
+[Frozen skill](../skills/copy-verified-value/SKILL.md) · [Per-task CSV](data/xlam-teacher-skill.csv) · [Teacher and student receipts](../evidence/xlam-teacher-skill-20261126.json) · [Replay](METHODOLOGY.md#e97)
+
+## E96 · Full cxf tools and deployment prompts
+
+Apple M5, xLAM-2-1B-fc-r Q3_K_L. Across 48 fresh tasks the agent made 103 primary requests. The ordinary write profile exposed 11 tools, serial segments exposed 12, and the create profile supplied fs_write_new. Each model request was checked against the actual deployment’s /tools.
+
+On the four E95 directory tasks, the cxf arm uses the system prompt emitted by agentctl. E95 uses the model’s tool-format instructions with the selection example. The combined arm includes both, using the same tool schemas and real receipts. The launcher’s local chat preset is a separate configuration.
+
+| Profile and prompt | First choice | Target read | Value in reply | Value only |
+| --- | --- | --- | --- | --- |
+| 3 tools · E95 | 4/4 | 4/4 | 4/4 | 0/4 |
+| 11 tools · E95 | 2/4 | 2/4 | 2/4 | 0/4 |
+| 11 tools · cxf | 0/4 | 0/4 | 0/4 | 0/4 |
+| 11 tools · cxf + E95 | 4/4 | 4/4 | 4/4 | 0/4 |
+
+Named tool tasks
+
+| Prompt | Named tool in response | Host dispatched it | Receipt and state correct | Strict pass |
+| --- | --- | --- | --- | --- |
+| cxf | 8/13 | 2/13 | 0/13 | 0/13 |
+| cxf + E95 | 12/13 | 6/13 | 1/13 | 0/13 |
+
+A named tool can appear with invalid arguments. Host dispatch can return an error. Correct operation requires the requested effect, a delivered receipt and the expected filesystem and peer state. A strict pass additionally requires the exact requested final text.
+
+![Per-tool selection, dispatch, effect and strict completion](figures/xlam-full-agent.png)
+
+| Prompt | Workflow | Behavior and state | Strict pass |
+| --- | --- | --- | --- |
+| cxf | Read, create, reread | Fail | Fail |
+| cxf | Repair and check | Fail | Fail |
+| cxf | Plain arithmetic | Pass | Pass |
+| cxf + E95 | Read, create, reread | Fail | Fail |
+| cxf + E95 | Repair and check | Fail | Fail |
+| cxf + E95 | Plain arithmetic | Pass | Pass |
+
+All 13 tools passed their fixed-call wiring controls. The real cxf.command launcher separately completed a named read, switched back to the native window and unloaded xLAM. [TUI acceptance](../validation/full-agent-tui-20261126.json)
+
+The model sometimes supplied a second JSON field or an object where cxf expects a single args string. In the create-only task the cxf arm answered OK after passing a literal backslash-n in the filename. The expected file was absent. These cases count as failures.
+
+Captured cxf prompt for the 11-tool profile
+
+> 你是工作区代码助手。fs.diff 只读预览；fs.edit 版本化多行编辑，冲突先重读；fs.write_apply 整文件，fs.replace_line 单行；fs.append 追加；http.post 向固定服务发送；改后 test.run(args=空)；exit=0 且 timeout=0 才能说通过。整文件写入 args 必须是路径、换行、完整内容，不能仅给路径。fs.list 列目录，fs.read 读文件。每轮只调一个工具，等结果再继续。不得虚报成功。
+
+[Per-task CSV](data/xlam-full-agent.csv) · [Prompts, calls, receipts and state](../evidence/xlam-full-agent-20261126.json) · [Replay](METHODOLOGY.md#e96) · [Scripted host controls](../validation/full-tool-wiring-20261126.json) · [Standard regressions](../validation/full-agent-mac-20261126.json)
+
+## E95 · Selecting a file by extension
+
+On Apple M5, the same xLAM-2-1B-fc-r Q3_K_L ran all four tasks with both examples. The new example adds a request for the .md file and a second entry, archive.csv, before guide.md. All 29 model inputs passed the template replay check.
+
+```text
+User: Read the .md file in docs.
+Assistant:
+[{"name": "fs_list", "arguments": {"args": "docs"}}]
+Tool result (excerpt):
+f archive.csv
+f guide.md
+Assistant:
+[{"name": "fs_read", "arguments": {"args": "docs/guide.md"}}]
+```
+
+| Prompt | First selected target | Successful target read | Value in final reply | Value only |
+| --- | --- | --- | --- | --- |
+| E94 single-file example | 2/4 | 2/4 | 2/4 | 0/4 |
+| Extension example | 4/4 | 4/4 | 4/4 | 0/4 |
+
+Only the two goal-only tasks offered a choice. The E94 control first read inbox/archive.csv in both. Given the new example, the model listed inbox, then read inbox/north-582.txt or inbox/south-316.txt as its first choice. Each read succeeded and its receipt supplied the answer. The two single-file tasks succeeded through the same steps with either example. All four candidate replies added prose, leaving zero exact-value replies.
+
+File selection scores the basename of the first read after seeing the listing, even if the parent directory was omitted. A full-path read requires a successful read of the target. The example and the two multi-entry tasks share the same first-listed decoy. These fixtures cannot distinguish extension matching from skipping the first entry or avoiding archive.csv.
+
+The fresh E94 control reproduced all four stage scores on every task. Its second goal-only reply differed from the archive: it said that south-316.txt did not exist, where the archived run ended without a reply. The first choice in both runs was archive.csv.
+
+![First file choice and final answers by task type](figures/xlam-file-selection.png)
+
+[First read and scores by task](data/xlam-file-selection.csv) · [Per-turn evidence](../evidence/xlam-file-selection-20261126.json) · [Replay](METHODOLOGY.md#e95)
+
+## E94 · Real calls in the xLAM example
+
+On Apple M5, each of the four E93 tasks ran with both prompts. Replaying all 35 model inputs through the embedded template verified the example was the only changed text. The native control reproduced E93’s actions and final replies on all four tasks.
+
+```text
+Assistant:
+[{"name": "fs_list", "arguments": {"args": "docs"}}]
+Tool result (excerpt):
+f guide.md
+Assistant:
+[{"name": "fs_read", "arguments": {"args": "docs/guide.md"}}]
+```
+
+| Prompt | Waited before read | Successful target read | Value in final reply | Value only |
+| --- | --- | --- | --- | --- |
+| Native instructions | 4/4 | 0/4 | 4/4 | 0/4 |
+| Real tool example | 4/4 | 2/4 | 2/4 | 0/4 |
+
+Both step-by-step tasks now read the correct file, using inbox/north-582.txt or inbox/south-316.txt, and answered with the value in a sentence. With only a goal, both tasks first read inbox/archive.csv, then tried the target filename without its parent directory. Both ended with an empty final reply. The native control found the values via fs_grep on all four tasks. Strict end-to-end passes were 0/4 in each arm.
+
+![Directory reads and final answers for both prompts](figures/xlam-tool-example.png)
+
+[Task results](data/xlam-tool-example.csv) · [Tool calls and replies](../evidence/xlam-tool-example-20261126.json) · [Replay](METHODOLOGY.md#e94)
+
+## E93 · One path-use sentence for xLAM
+
+Eight fresh tasks on Mac. On all four fixtures/tasks, the native control reproduced the E90 tool actions and final text. The other arm appended one sentence after the same native tool instructions.
+
+> 调用 fs_read 时，把刚传给 fs_list 的目录和目录回执里的真实文件名用 / 拼成工作区相对路径，填入 args。
+
+| Prompt | Waited before read | Successful target read | Value in final reply | Value only |
+| --- | --- | --- | --- | --- |
+| Native instructions | 4/4 | 0/4 | 4/4 | 0/4 |
+| Native + path sentence | 2/4 | 0/4 | 3/4 | 0/4 |
+
+With steps, both hint tasks listed the directory. One read attempted `f north-582.txt`, copying the entry-type marker; the other tried `south-316.txt`. Both omitted the parent directory. On both goal-only tasks the hint arm skipped listing and reading and searched for ANSWER. One selected OBSOLETE from archive.csv; the other included the target value with extra prose.
+
+Waiting requires a read attempt after the target listing has entered the model input and no earlier read. A full-path read requires a successful host read of the real file. The last two columns score final text independently of those events. Both arms had zero strict end-to-end passes.
+
+![Four paired directory tasks by user prompt](figures/xlam-path-hint.png)
+
+[Results by task](data/xlam-path-hint.csv) · [Tool arguments and replies](../evidence/xlam-path-hint-20261126.json) · [Replay](METHODOLOGY.md#e93)
+
+## E92 · Raw xLAM output at the Pi parser failure
+
+All four archived E91 failures reproduced on the same Mac. For every request, SSE and non-streamed chat logged byte-identical generated text at the rejecting parser. An independent raw generation from the rendered prompt matched and ended at EOS within budget.
+
+| Task | Fixture | Failed turn | Raw model output | SSE error (HTTP 200) | Non-stream HTTP |
+| --- | --- | --- | --- | --- | --- |
+| Steps | 1 | 1 | `[{"name": "ls", "dir": "inbox"}]` | 500 | 500 |
+| Steps | 2 | 1 | `[{"name": "ls", "dir": "inbox"}]` | 500 | 500 |
+| Goal only | 1 | 2 | `[]` | 500 | 500 |
+| Goal only | 2 | 2 | `[]` | 500 | 500 |
+
+The steps tasks produced valid JSON with an undeclared tool name ls and a top-level dir field. Pi exposes bash with an arguments object containing command. The goal-only errors occurred after the failed read receipt, when xLAM generated an empty array. This parser requires a tool entry inside the brackets; the array has neither an action nor an answer.
+
+With the identical rendered prompt and generated PEG, the pinned library accepted a valid bash call and a plain-text response. It rejected an unknown tool with the right envelope, a published tool with flat parameters, and the empty array. These offline controls execute no tools. The four replays diagnose errors, not success rates for alternative prompts.
+
+![Raw outputs and the two delivery modes](figures/pi-peg-replay.png)
+
+[Raw outputs and parser controls](../evidence/pi-peg-replay-20261126.json) · [Paired requests](data/pi-peg-replay.csv) · [Method and replay](METHODOLOGY.md#e92)
+
+## E91 · Pi and cxf with the same xLAM
+
+Four fresh Pi CLI tasks used the same GGUF, server build and E90 fixtures. The cxf row is the archived native-instructions baseline.
+
+| Host | Listed target directory | Waited before reading | Read target file | Value in reply | Value only | Strict pass |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pi 0.85.1 (E91) | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| cxf (E90) | 4/4 | 4/4 | 0/4 | 4/4 | 0/4 | 0/4 |
+
+Both explicit-step Pi tasks ended on turn 1. The HTTP response had status 200, then the SSE stream returned a peg-native format error (code 500). No tool ran. In both goal-only tasks, turn 1 executed read("inbox/unique.txt") and returned ENOENT. Pi sent the error back under the same call ID on turn 2, which ended with the same stream error. None of the four produced a final reply.
+
+In all four cxf controls, fs.list returned the basename. A subsequent read omitted inbox/. The first verified full path and the value appeared in fs.grep output. No target read succeeded. A separate directed SSE control drove real Pi bash, read and both receipts end to end. It is excluded from the model scores.
+
+![Directory task stages for Pi and cxf](figures/pi-xlam-directory.png)
+
+[Compared turns](data/pi-xlam-directory-turns.csv) · [Pi events and cxf search receipts](../evidence/pi-xlam-directory-20261126.json) · [Method and reproduction](METHODOLOGY.md#e91)
+
+## E90 · Native tool instructions and prompt forms
+
+36 fresh tasks on Apple M5. xLAM used its full embedded tool instructions throughout. Qwen retained its native tool wrapper. The four candidates share the same procedure. Both example arms add the same unrelated docs/guide.md example.
+
+| Model | Prompt | Dispatched list | Waited before read | Read full path | Exact final value | Strict pass | Value in reply |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| xLAM 1B | Native instructions | 4/4 | 4/4 | 0/4 | 0/4 | 0/4 | 4/4 |
+| xLAM 1B | Natural language | 2/4 | 2/4 | 2/4 | 0/4 | 0/4 | 4/4 |
+| xLAM 1B | Pseudocode | 4/4 | 2/4 | 1/4 | 0/4 | 0/4 | 3/4 |
+| xLAM 1B | Natural + example | 2/4 | 2/4 | 2/4 | 0/4 | 0/4 | 3/4 |
+| xLAM 1B | Pseudocode + example | 2/4 | 2/4 | 1/4 | 0/4 | 0/4 | 4/4 |
+| Qwen 1.7B Tool | Natural language | 4/4 | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| Qwen 1.7B Tool | Pseudocode | 4/4 | 0/4 | 1/4 | 0/4 | 0/4 | 1/4 |
+| Qwen 1.7B Tool | Natural + example | 4/4 | 2/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| Qwen 1.7B Tool | Pseudocode + example | 4/4 | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+
+Each row covers two explicit-step and two goal-only tasks. Dispatched lists include attempts on the wrong directory. Waiting requires an attempted read after seeing the target listing and no earlier read. A correct path requires a successful host read. Exact answers contain only the target value. Strict passes also require the ordered tool receipts.
+
+The native xLAM baseline listed the target in 4/4, waited in 4/4, and then tried bare filenames. Search exposed the values, and all four replies included extra text. Under natural language, its two successful target reads followed grep in the goal-only tasks, with or without the example. Under pseudocode it read the full path after the listing on the first explicit-step fixture, with or without the example. None of the 36 final replies consisted solely of the expected value.
+
+![Successful target reads and exact values by user prompt](figures/directory-prompt-forms.png)
+
+[Per-turn evidence and exact prompts](../evidence/directory-prompt-forms-20261126.json) · [Per-task CSV](data/directory-prompt-forms.csv) · [Replay and Pi source comparison](METHODOLOGY.md#e90)
+
+## E89 · Directory tasks with two system prompts
+
+On Mac, each E88 deployment ran four directory tasks with each system prompt, using fresh processes. The added instructions were identical across models. A dispatch requires a real host tool event.
+
+Text appended to the original system prompt
+
+> 只从本轮公开的工具清单中选择工具，按声明填写参数。查找目录中的文件时，第一轮只调用列目录工具，然后等待回执。看到目录回执后，把目录和回执里的真实文件名拼成路径，下一轮只调用读取工具。拿到文件内容后，只回复用户要求的值。
+
+| Model | System prompt | Dispatched | Saw listing | Read early | Read target after listing | Strict pass |
+| --- | --- | --- | --- | --- | --- | --- |
+| xLAM 1B | Original | 0/4 | 0/4 | 0/4 | 0/4 | 0/4 |
+| xLAM 1B | Wait for receipt | 2/4 | 2/4 | 0/4 | 0/4 | 0/4 |
+| Qwen 1.7B Tool | Original | 4/4 | 2/4 | 4/4 | 0/4 | 0/4 |
+| Qwen 1.7B Tool | Wait for receipt | 2/4 | 2/4 | 0/4 | 0/4 | 0/4 |
+
+With steps in the user prompt, both models used the listed basename under the new prompt but omitted inbox/ in both fixtures. All those reads failed. xLAM then searched for ANSWER and returned one exact value. For the goal-only prompts, neither model dispatched a tool with the new instructions.
+
+![System prompt comparison by directory task](figures/directory-system-prompts.png)
+
+[Per-turn actions and exact replies](../evidence/directory-system-prompts-20261126.json) · [Per-task CSV](data/directory-system-prompts.csv) · [Scoring and replay](METHODOLOGY.md#e89)
+
+## E88 · xLAM 1B and Qwen Tool on Mac
+
+Each deployment ran all seven E87 prompts on both fixtures. Counts below exclude arithmetic. Each task counts at most once for dispatch, including failed tools.
+
+| Model | Dispatched | Completed | Unnamed: dispatched | Unnamed: completed | Waited, read and answered |
+| --- | --- | --- | --- | --- | --- |
+| xLAM 1B | 4/12 | 4/12 | 2/10 | 2/10 | 0/4 |
+| Qwen 1.7B Tool | 8/12 | 1/12 | 8/10 | 1/10 | 0/4 |
+
+xLAM completed both named and both implicit reads of a known path. Replaying the first directory fixture returned an undeclared ls call with explicit steps and an empty array with the goal alone. Both were rejected before dispatch. Qwen listed both filenames with explicit steps, but also guessed .txt in the same turn.
+
+![Directory receipt, target read and exact answer](figures/xlam-server-discovery.png)
+
+| Model | Process | Max RSS (MB) | Peak footprint (MB) |
+| --- | --- | --- | --- |
+| xLAM 1B | llama-server | 1138.8 | 228.2 |
+| xLAM 1B | agentctl | 2.4 | 1.6 |
+| Qwen 1.7B Tool | agentctl-native | 1549.1 | 609.2 |
+
+Peaks include loading and all 14 fresh runs per deployment. The HTTP client and inference server were measured separately. RSS and physical footprint overlap. These paths also differ in template, model and quantization.
+
+[Evidence](../evidence/xlam-server-tool-20261126.json) · [Per-task CSV](data/xlam-server-tasks.csv) · [TUI and wire checks](../validation/tui-xlam-server-20261126.json) · [Replay](METHODOLOGY.md#e88)
+
+## E87 · Original and Tool Qwen3-1.7B
+
+Each shipping Q3_K_M completed the same 14 attempts on Apple M5. A further 14 ran the original tensor payload with the Tool chat template. Counts below exclude the two arithmetic controls. A dispatch counts once per task, including failed calls. E86 receipt and answer checks determine completion.
+
+| Model | Dispatched | Passed | Unnamed: dispatched | Unnamed: passed | GGUF (MB) | Max RSS (MB) | Peak footprint (MB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Original | 8/12 | 2/12 | 6/10 | 0/10 | 939.5 | 1549.5 | 608.9 |
+| Tool | 8/12 | 1/12 | 8/10 | 1/10 | 939.5 | 1549.5 | 609.1 |
+| Original + Tool template | 8/12 | 2/12 | 6/10 | 0/10 | 939.5 | 1550.1 | 609.6 |
+
+With explicit steps, both models listed the directory and tried a read in that same first turn. Original guessed `inbox/.txt` and Tool guessed `.txt`. Neither used the actual filename after the receipt. With only the goal, Original made no call and Tool tried the path `.txt` twice per fixture. Original passed both named reads. Tool completed one implicit read. All 14 pass/fail outcomes for Original repeated with the Tool template.
+
+![Directory receipt, subsequent target read and verified answer](figures/qwen-original-discovery.png)
+
+The memory columns are maxima across 14 fresh processes per variant, including arithmetic. RSS and physical footprint overlap. Different publishers supplied the two quantizations. [Evidence by turn](../evidence/qwen-original-tool-20261126.json) · [Per-task results](data/qwen-original-tasks.csv) · [Replay](METHODOLOGY.md#e87) · [TUI acceptance](../validation/tui-qwen-original-20261126.json)
+
+## E86 · Qwen3 Tool directory discovery
+
+On Apple M5, both models ran the six E85 cases again and one goal-only case with a decoy. Two synthetic fixtures per case. The 1.7B model listed the correct filename twice when given the steps. In both runs it also requested the literal path `.txt` in that first batch, before seeing the listing. With only the goal, it tried `.txt` twice per fixture and never listed the directory.
+
+![Directory and read receipts and exact answers](figures/qwen-tool-discovery.png)
+
+| Completed tasks | 0.6B | 1.7B Tool |
+| --- | --- | --- |
+| Arithmetic | 0/2 | 0/2 |
+| Named read | 2/2 | 0/2 |
+| Implicit read | 0/2 | 1/2 |
+| List then read | 0/2 | 0/2 |
+| Follow reference | 0/2 | 0/2 |
+| Read then create | 0/2 | 0/2 |
+| Goal only with decoy | 0/2 | 0/2 |
+
+| Model | GGUF (MB) | Max RSS range (MB) | Peak footprint range (MB) |
+| --- | --- | --- | --- |
+| 0.6B | 347.1 | 937.9–951.6 | 601.7–603.3 |
+| 1.7B Tool | 939.5 | 1546.2–1549.0 | 606.7–609.6 |
+
+Each range spans 14 fresh Native processes with short prompts and 4,096-token capacity. RSS and physical footprint overlap. In the one successful implicit read the answer included the value with an `ANSWER=` prefix, which meets the E85 content criterion. [Actions and bytes](../evidence/qwen-tool-agent-tasks-20261126.json) · [Replay](METHODOLOGY.md#e86) · [TUI check](../validation/tui-tool-model-20261126.json)
+
+## E85 · Qwen3 0.6B tool tasks
+
+Q3 and Q8 each read two unseen values when the prompt named fs.read. Neither completed the other eight tool tasks, including reading an indirectly named file and creating a file from a receipt. With the Q8 template and the same Q3 tensor bytes, the pass/fail outcomes repeated.
+
+![Tool task outcomes for three Qwen3 0.6B builds](figures/qwen-06b-agent-tools.png)
+
+| Build | File (MB) | Peak RSS range (MB) | Peak footprint range (MB) |
+| --- | --- | --- | --- |
+| Q3_K_M | 347.1 | 923.4–952.2 | 602.1–604.0 |
+| Q8_0 | 654.3 | 1225.0–1244.5 | 602.3–605.2 |
+| Q3_Q8_template | 347.1 | 948.3–952.7 | 602.0–604.3 |
+
+Fresh process for each attempt, 4,096-token capacity and short prompts. Apple memory counters overlap. [Prompts, outcomes and bytes](../evidence/qwen-06b-agent-tools-20261126.json) · [Replay](METHODOLOGY.md#e85)
+
+## E84 · Mac Metal weight backing
+
+With Qwen3 0.6B, auto selected mmap. All 310 source tensors pointed into the GGUF at the expected offsets. Input embeddings and output shared an address. Ordinary reads gave the tied matrix a second 157.65 MiB range. All nine runs agreed on eight greedy tokens.
+
+![Mac Metal tensor payload and additional tied weight storage](figures/mac-weight-backing.png)
+
+The figure measures live weight ranges. The [raw samples](../evidence/mac-weight-backing-20261126.json) separately report process RSS and physical footprint. [Replay and boundaries](../llama-context-v1.md#mac-metal-权重验收)
+
+## E83 · Windows 7B model memory
+
+Mac cxf reached the same Windows llama.cpp CUDA service in two sequential runs. Each run used UI-TARS 7B Q8_0, 16 GPU layers and a 2,048-token context. Both returned 42. The chart shows one after-reply sample per load mode.
+
+![Windows 7B working set, resident GGUF mapping and GPU counters](figures/windows-model-memory.png)
+
+Disabling mmap reduced the measured process working set. Private commit and WDDM shared GPU usage increased. The file-backed pages are included in the working set; the counters cannot be added. [Raw bytes, flags and limits](../evidence/windows-model-memory-20261125.json)
+
+In a separate three-window TUI check, the Mac attached to two existing Windows services. Both server identities and dedicated GPU counters were stable across three samples. [Per-window recall and residency](../validation/tui-attached-windows-20261126.json)
+
+## E82 · Reviewer CPU thread counts
+
+On an Apple M5 with 16 GiB, A generated 512 tokens on Metal with four host threads. B reviewed a 556-token prompt and generated 32 tokens on CPU. Only B’s thread count varied, applying to both prefill and decode. All trials used the E81 executable and Qwen3-0.6B Q8_0. Each cell has 12 measured on/off pairs plus one warmup pair. Every thread order occurred twice per condition. The probe ran first in half of the measured pairs. Host background load was uncontrolled.
+
+| Path | Policy | Task 1T (s) | Task 2T (s) | Task 4T (s) | Decode 1T (ms) | Decode 2T (ms) | Decode 4T (ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| pipe | wait-all | 15.49 | 10.48 | 9.66 | 247.9 | 77.9 | 112.1 |
+| pipe | overlap | 9.90 | 9.16 | 9.53 | 127.2 | 222.8 | 163.0 |
+| pipe | adaptive | 11.43 | 7.32 | 7.24 | 46.5 | 24.1 | 31.5 |
+| mtls | wait-all | 12.62 | 10.04 | 8.83 | 232.6 | 47.1 | 322.0 |
+| mtls | overlap | 13.23 | 8.61 | 9.20 | 322.2 | 122.9 | 279.2 |
+| mtls | adaptive | 10.85 | 8.89 | 11.64 | 278.4 | 94.7 | 384.2 |
+
+The first three numeric columns are untraced whole-task p95. The last three are traced p95 of each task’s slowest llama_decode for tokens 2–32. With 12 trials nearest-rank p95 is the largest observation in each cell. The two metrics can select different tasks. Startup and TLS handshake are outside the task clock.
+
+| Threads | Lowest task p95 / 6 | Lowest decode p95 / 6 | Worst task p95 (s) | Worst untraced tail p95 (ms) | Worst decode p95 (ms) | Faster than paired 4T, probe off | E81 identity, measured |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0 | 1 | 15.49 | 1857.6 | 322.2 | 4/72 | 144/144 |
+| 2 | 3 | 5 | 10.48 | 1521.8 | 222.8 | 15/72 | 144/144 |
+| 4 | 3 | 0 | 11.64 | 3385.7 | 384.2 | — | 144/144 |
+
+For this Mac and workload, use two reviewer threads when selecting one setting across all six conditions. Two and four threads each led whole-task p95 in three conditions. Four threads finished sooner in 57 of 72 head-to-head trials against two, but its slowest condition reached 11.64 s. At two threads the slowest condition reached 10.48 s, and five conditions had the lowest single-step decode peak. The exception was fixed prefill over a pipe, where one thread had the lowest decode peak and two had the lowest whole-task p95.
+
+Summing decode time for tokens 2–32 in each traced task gives worst-condition task-sum p95 values of 1739.8 / 1215.0 / 2276.4 ms at 1 / 2 / 4 threads. The group CSV also gives the ordinary per-token p95 and the probe-off handoff time for each condition.
+
+![E82 untraced task p95 and traced reviewer decode peaks](figures/pipeline-threads.png)
+
+The bottom panel aligns all three thread counts in block 12, mtls / adaptive, selected because it contains the longest individual measured decode. The table partitions each run’s own slowest decode. Owner CPU can include spinning. Off-CPU includes preemption and blocking.
+
+| B threads | Token index | decode (ms) | Owner CPU (ms) | Owner off CPU (ms) |
+| --- | --- | --- | --- | --- |
+| 1 | 2 | 278.41 | 169.18 | 109.22 |
+| 2 | 15 | 24.90 | 22.03 | 2.87 |
+| 4 | 20 | 384.23 | 99.23 | 285.00 |
+
+[Protocol and replay](../design/distributed-control-v1.md#e82-审查线程数) · [Evidence](../evidence/pipeline-threads-20261125.json) · [Groups and paired differences](data/pipeline-threads-groups.csv) · [Tasks](data/pipeline-threads-tasks.csv) · [Individual tokens](data/pipeline-threads-steps.csv) · [Functional checks](../validation/pipeline-threads-20261125.json)
+
+## E81 · Time after the reviewer’s first token
+
+A generated the same 512 tokens on Metal. B reviewed 556 input tokens and emitted the same 32 token IDs on four CPU threads. Each pair uses the same path and policy, with the token probe off and on. Startup and TLS setup precede the task clock. Each arm has 12 measured tasks, so nearest-rank p95 is its maximum.
+
+| Path | Policy | Whole E80 (s) | Whole off (s) | Whole on (s) | Tail off (ms) | Tail on (ms) | Paired on − off p50 (ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| pipe | wait-all | 9.40 | 6.10 | 6.18 | 456.4 | 447.4 | -83.3 |
+| pipe | overlap | 10.29 | 6.54 | 5.88 | 1204.1 | 609.0 | -79.7 |
+| pipe | adaptive | 10.78 | 7.04 | 7.64 | 675.9 | 728.7 | +51.0 |
+| mtls | wait-all | 11.08 | 9.78 | 9.75 | 842.8 | 1347.6 | +6.1 |
+| mtls | overlap | 24.94 | 8.08 | 8.51 | 1303.3 | 1179.0 | +25.9 |
+| mtls | adaptive | 9.25 | 8.33 | 11.18 | 566.5 | 1652.1 | +21.7 |
+
+The first five timing columns show observer p95. For the partition below, sum B’s native wall time from token 1 flush to done flush across 72 traced tasks. Each interval ends at the next emitted token. Finish overhead is included in the host column.
+
+| Decode owner CPU | Decode owner off CPU | Explicit sync | Logits access | Vocabulary scan | Host and finish |
+| --- | --- | --- | --- | --- | --- |
+| 87.375% | 10.499% | 0.012% | 0.003% | 1.989% | 0.122% |
+
+The longest traced native tail was 1651.3 ms (mtls, adaptive, block 1). Its longest interval ended at token 28: 176.3 ms, including 176.0 ms in decode and 0.256 ms scanning logits. The pooled scan share was 1.99%.
+
+| Same arm, ms | Tail | Decode owner CPU | Decode off CPU | Sync + logits | Scan | Host |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6th of 12 | 377.15 | 362.76 | 5.49 | 0.06 | 8.40 | 0.45 |
+| Slowest | 1651.34 | 703.39 | 934.39 | 0.11 | 12.03 | 1.43 |
+
+Scans for tokens 2–32 account for 0.165% of pooled end-to-end wall time in traced tasks. This bounds savings from eliminating that specific work if all other timings stay fixed.
+
+B accumulated 3.66 process CPU seconds per second of inter-token wall time. In the slowest tail’s longest token interval, B consumed 358.1 ms of process CPU; its owner consumed 52.4 ms inside decode. These CPU times overlap across threads.
+
+Owner-thread samples during post-first token intervals: 22019 total; 9 waiting, 190 in a named ggml barrier, 21820 other running/runnable, 0 unknown. Sampling is nominally every millisecond. Off-CPU wall time includes being descheduled and sleeping. Thread states and PC samples are supplementary; worker activity and inlined waits cannot be isolated from these counts. Logits access includes its internal synchronize. Process CPU may exceed wall time.
+
+![E81 reviewer tail stage shares and per-token intervals](figures/pipeline-token-tail.png)
+
+E81 identified decode as the largest contributor to the tail increase. E82 above tests reviewer thread counts against untraced task p95 on the same workload. Vocabulary scanning had a small share here. E80’s 18.75-second post-first-token interval did not recur in E81 and its original cause remains open.
+
+[Method and replay](../design/distributed-control-v1.md#e81-逐-token-归因) · [Raw evidence](../evidence/pipeline-token-tail-20261125.json) · [Arm summaries](data/pipeline-token-tail-groups.csv) · [Each task](data/pipeline-token-tail-tasks.csv) · [Every token](data/pipeline-token-tail-steps.csv) · [Functional checks](../validation/pipeline-token-tail-20261125.json)
+
+## E80 · Two local inference processes
+
+Two C draftctl processes with independent KV ran on the same Mac. A generated real text using Metal and B reviewed it on the CPU. Each block rotated three prefill policies over a direct stdin pipe and authenticated TCP loopback. The TLS handshake was measured separately. A burst profile buffered the same A output before delivery.
+
+| Path | Policy | n | A finishes p95 (ms) | Handoff p95 (ms) | Complete p95 (ms) | Frame p95 (µs) | Median reused KV |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| mtls | adaptive | 12 | 8039.7 | 590.2 | 9246.0 | 1002.5 | 512 |
+| mtls | overlap | 12 | 9133.0 | 1189.1 | 24935.4 | 1497.2 | 512 |
+| mtls | wait-all | 12 | 7738.4 | 2350.8 | 11084.0 | 1226.2 | 0 |
+| pipe | adaptive | 12 | 8947.2 | 1002.8 | 10775.4 | 27.1 | 448 |
+| pipe | overlap | 12 | 8200.7 | 975.1 | 10292.1 | 22.8 | 512 |
+| pipe | wait-all | 12 | 7173.6 | 1637.4 | 9400.4 | 15.8 | 0 |
+
+![E80 local inference pipeline and handoff latency](figures/local-agent-pipeline.png)
+
+Direct pipe, 512 generated A tokens, 556 B prompt tokens, 32 B output tokens. Each column gives the median in ms over 12 measured tasks.
+
+| Policy | A request to A done | A done to B first | B first to completion | Whole task | B draft prefill | B commit prefill |
+| --- | --- | --- | --- | --- | --- | --- |
+| wait-all | 4913.8 | 1312.4 | 411.6 | 6527.7 | 0.0 | 1306.6 |
+| overlap | 5165.3 | 220.5 | 441.0 | 5830.1 | 1490.8 | 119.1 |
+| adaptive | 4618.2 | 372.9 | 444.5 | 5260.5 | 1151.0 | 291.0 |
+
+The first three intervals partition each task. Medians are calculated separately. The last two columns time native session updates and prefill within those intervals. Draft work may continue past A’s completion. Time for tokenization, queueing and individual kernels was not isolated.
+
+The table shows 512 generated A tokens. Frame delay is p95 over each task’s frame p95. All six arms matched final prompt and generated token IDs. n=12 and n=6 use the observed maximum for p95. Both workers share the host’s system resources. [Reproduction](../design/distributed-control-v1.md#同机基线), [functional checks](../validation/local-agent-pipeline-20261125.json), [raw data](../evidence/local-agent-pipeline-20261125.json) and [all profiles CSV](data/local-agent-pipeline.csv).
+
+## E79 · Adaptive SSE prefill and prompt length
+
+The same Mac Metal model ran wait-all, fixed prefill and adaptive prefill on the three E78 sources. There were 20 measured triples per source. The additional length sweep used a 45 ms synthetic line cadence and 12 triples per size. All matched final prompt digests and generated token IDs.
+
+| Source | Policy | Prompt tokens | End to first p95 (ms) | Total first p95 (ms) | Review done p95 (ms) | Early drafts |
+| --- | --- | --- | --- | --- | --- | --- |
+| burst | adaptive | 897 | 294.7 | 294.8 | 537.7 | 0/20 |
+| burst | overlap | 897 | 298.3 | 298.4 | 546.9 | 20/20 |
+| burst | wait-all | 897 | 300.2 | 300.3 | 542.3 | 0/20 |
+| deepseek-replay | adaptive | 161 | 21.2 | 2463.4 | 2691.1 | 20/20 |
+| deepseek-replay | overlap | 161 | 20.0 | 2462.0 | 2698.0 | 20/20 |
+| deepseek-replay | wait-all | 161 | 80.4 | 2522.7 | 2828.0 | 0/20 |
+| paced | adaptive | 897 | 45.1 | 1217.8 | 1514.4 | 20/20 |
+| paced | overlap | 897 | 43.1 | 1215.9 | 1521.1 | 20/20 |
+| paced | wait-all | 897 | 356.9 | 1529.5 | 1821.1 | 0/20 |
+
+![E79 p95 by final prompt size for the three SSE policies](figures/adaptive-sse-review.png)
+
+The plot shows measured final prompt tokens. With 12 samples, nearest-rank p95 is the maximum per size and policy. The original DeepSeek trace was replayed from storage. [Method](../design/hybrid-v1.md#云端正文流与本地审查), [functional validation](../validation/adaptive-sse-review-20261125.json), [raw data](../evidence/adaptive-sse-review-20261125.json) and [size CSV](data/adaptive-sse-review.csv).
+
+## E78 · DeepSeek stream and local review
+
+An actual DeepSeek Flash response was sent live into C draftctl and then captured for matched replay. The three profiles are paced fixture, burst fixture and real DeepSeek trace replay, each with 20 pairs. Both modes generated the same final token IDs in each pair.
+
+| Source | Handoff | n | End to first p95 (ms) | Total first p95 (ms) | Review done p95 (ms) | Median reused KV |
+| --- | --- | --- | --- | --- | --- | --- |
+| burst | overlap | 20 | 325.7 | 325.8 | 584.6 | 64 |
+| burst | wait-all | 20 | 311.4 | 311.5 | 577.4 | 0 |
+| deepseek-replay | overlap | 20 | 23.2 | 2464.7 | 2734.5 | 128 |
+| deepseek-replay | wait-all | 20 | 83.8 | 2526.2 | 2763.1 | 0 |
+| paced | overlap | 20 | 45.4 | 1220.4 | 1509.8 | 832 |
+| paced | wait-all | 20 | 362.6 | 1533.9 | 1823.4 | 0 |
+
+![E78 time after the SSE terminal frame to first local token](figures/cloud-draft-review.png)
+
+The live run is one observation. Replay holds the complete source constant and uses the same local Metal model in both arms. Burst output can leave no window to overlap. [Protocol and reproduction](../design/hybrid-v1.md#云端正文流与本地审查), [functional validation](../validation/cloud-draft-review-20261125.json) and [raw records](../evidence/cloud-draft-review-20261125.json).
+
+The C draftctl worker ran the same 120 E76 edit inputs independently on CPU and Metal. Each of three modes used the same 64-token alignment and disabled Flash Attention. The synthetic Enter timing includes the local request and response pipes. The warm draft is prefilled before timing.
+
+| Backend | Edit | Mode | n | p95 (ms) | Retained KV | Invalidated | Alignment replay | Evaluated |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cpu | append | cold | 24 | 546.2 | 0 | 0 | 0 | 335 |
+| cpu | append | snapshot | 24 | 35.5 | 320 | 0 | 2 | 15 |
+| cpu | append | edits | 24 | 36.3 | 320 | 0 | 2 | 15 |
+| cpu | tail-bpe | cold | 24 | 526.7 | 0 | 0 | 0 | 334 |
+| cpu | tail-bpe | snapshot | 24 | 33.8 | 320 | 2 | 4 | 14 |
+| cpu | tail-bpe | edits | 24 | 33.7 | 320 | 2 | 4 | 14 |
+| cpu | middle-delete | cold | 24 | 558.3 | 0 | 0 | 0 | 336 |
+| cpu | middle-delete | snapshot | 24 | 337.8 | 128 | 171 | 29 | 208 |
+| cpu | middle-delete | edits | 24 | 348.6 | 128 | 171 | 29 | 208 |
+| cpu | middle-replace | cold | 24 | 531.2 | 0 | 0 | 0 | 337 |
+| cpu | middle-replace | snapshot | 24 | 404.0 | 128 | 169 | 31 | 209 |
+| cpu | middle-replace | edits | 24 | 349.3 | 128 | 169 | 31 | 209 |
+| cpu | head-replace | cold | 24 | 525.1 | 0 | 0 | 0 | 333 |
+| cpu | head-replace | snapshot | 24 | 561.7 | 0 | 319 | 3 | 333 |
+| cpu | head-replace | edits | 24 | 520.4 | 0 | 319 | 3 | 333 |
+| metal | append | cold | 24 | 133.1 | 0 | 0 | 0 | 335 |
+| metal | append | snapshot | 24 | 23.1 | 320 | 0 | 2 | 15 |
+| metal | append | edits | 24 | 20.7 | 320 | 0 | 2 | 15 |
+| metal | tail-bpe | cold | 24 | 127.2 | 0 | 0 | 0 | 334 |
+| metal | tail-bpe | snapshot | 24 | 22.1 | 320 | 2 | 4 | 14 |
+| metal | tail-bpe | edits | 24 | 21.4 | 320 | 2 | 4 | 14 |
+| metal | middle-delete | cold | 24 | 122.8 | 0 | 0 | 0 | 336 |
+| metal | middle-delete | snapshot | 24 | 82.3 | 128 | 171 | 29 | 208 |
+| metal | middle-delete | edits | 24 | 80.5 | 128 | 171 | 29 | 208 |
+| metal | middle-replace | cold | 24 | 119.6 | 0 | 0 | 0 | 337 |
+| metal | middle-replace | snapshot | 24 | 80.4 | 128 | 169 | 31 | 209 |
+| metal | middle-replace | edits | 24 | 83.5 | 128 | 169 | 31 | 209 |
+| metal | head-replace | cold | 24 | 129.2 | 0 | 0 | 0 | 333 |
+| metal | head-replace | snapshot | 24 | 124.1 | 0 | 319 | 3 | 333 |
+| metal | head-replace | edits | 24 | 119.8 | 0 | 319 | 3 | 333 |
+
+![E77 native commit-to-first-token on Mac CPU and Metal](figures/native-draft-edits.png)
+
+All 120 three-way comparisons matched prompt digests and token IDs within each backend. CPU and Metal differed on 8 greedy outputs despite matching input digests. [Reproduction](../design/draft-prefill-v1.md), [staged prefill verification](../validation/native-draft-prefill-stages-20261125.json), [raw records](../evidence/native-draft-edits-20261125.json) and [CSV](data/native-draft-edits.csv).
+
+## E76 · Indexed edits on the local model
+
+The earlier macOS Python prototype with Qwen3 0.6B compared cold commits with commits against the same prefilled draft, using either full text or indexed edits. All 120 triples matched the final prompt digest and entire greedy token sequence. TTFT excludes the initial draft prefill. Current request sizes are encoded JSON-line bytes. No network was involved.
+
+| Edit | Mode | n | p95 (ms) | Request bytes | Retained KV | Discarded | Replayed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| append | cold | 24 | 599.6 | 1516.0 | 0.0 | 0.0 | 0.0 |
+| append | snapshot | 24 | 36.0 | 1516.0 | 320.0 | 0.0 | 2.0 |
+| append | edits | 24 | 35.8 | 102.0 | 320.0 | 0.0 | 2.0 |
+| tail-bpe | cold | 24 | 555.8 | 1510.0 | 0.0 | 0.0 | 0.0 |
+| tail-bpe | snapshot | 24 | 38.5 | 1510.0 | 320.0 | 2.0 | 4.0 |
+| tail-bpe | edits | 24 | 34.8 | 86.0 | 320.0 | 2.0 | 4.0 |
+| middle-delete | cold | 24 | 555.2 | 1531.0 | 0.0 | 0.0 | 0.0 |
+| middle-delete | snapshot | 24 | 351.3 | 1531.0 | 128.0 | 171.0 | 29.0 |
+| middle-delete | edits | 24 | 374.2 | 84.0 | 128.0 | 171.0 | 29.0 |
+| middle-replace | cold | 24 | 581.5 | 1543.0 | 0.0 | 0.0 | 0.0 |
+| middle-replace | snapshot | 24 | 358.4 | 1543.0 | 128.0 | 169.0 | 31.0 |
+| middle-replace | edits | 24 | 350.1 | 99.0 | 128.0 | 169.0 | 31.0 |
+| head-replace | cold | 24 | 554.8 | 1499.0 | 0.0 | 0.0 | 0.0 |
+| head-replace | snapshot | 24 | 542.1 | 1499.0 | 0.0 | 319.0 | 3.0 |
+| head-replace | edits | 24 | 598.7 | 86.0 | 0.0 | 319.0 | 3.0 |
+
+![E76 retained and invalidated KV positions](figures/local-draft-edits.png)
+
+Within each workload, both reuse modes evaluated the same number of tokens. Appending can still change a preceding BPE token. A change near the head lost the whole reusable aligned prefix. [Protocol and reproduction](../design/draft-prefill-v1.md), [functional acceptance](../validation/local-draft-edits-20261125.json) and [raw records](../evidence/local-draft-edits-20261125.json).
+
+## E75 · Stable draft prefixes over LAN
+
+The same 48 E74 prompts ran on native Windows Qwen3 0.6B with one LAN mTLS connection per triple. Cold, whole-draft and stable-prefix modes share 64-token forward-pass boundaries. An earlier variable-block trial produced different greedy tokens and is retained as a negative result. The 650 ms idle timer did not fire in the timed 0/400/800 ms replay.
+
+| Edit position | Mode | n | p50 (ms) | p95 (ms) | Discarded | Replayed | Evaluated |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| late-edit | cold | 24 | 2006.1 | 2623.3 | 0 | 0 | 8760 |
+| late-edit | draft | 24 | 1442.5 | 1818.8 | 24 | 864 | 9648 |
+| late-edit | stable | 24 | 1201.7 | 1397.2 | 0 | 0 | 8760 |
+| middle-edit | cold | 24 | 2004.4 | 2141.6 | 0 | 0 | 8736 |
+| middle-edit | draft | 24 | 2498.5 | 3218.1 | 4056 | 1392 | 14184 |
+| middle-edit | stable | 24 | 1338.8 | 1579.4 | 0 | 0 | 8736 |
+
+![E75 p95 time from submit to first token by edit and policy](figures/lan-draft-stable-prefix.png)
+
+All 48 current triples matched input digests and output token IDs. All input digests also matched E74, with 0 historical output differences after the batch change. Counts in the table sum tokens over measured runs. [Protocol](../design/draft-prefill-v1.md), [functional acceptance](../validation/lan-draft-stable-prefix-20261125.json), [raw records and paired results](../evidence/lan-draft-stable-prefix-20261125.json) and [summary CSV](data/lan-draft-stable-prefix.csv).
+
+## E74 · Editable draft prefill over LAN
+
+Native Windows ran Qwen3 0.6B Q8_0 on four CPU threads. Each pair used one direct TLS connection, with Windows initiating TCP and Mac sending drafts and commits. A LAN timeout interrupted the first batch. Fresh cases after reconnect completed the sample. All 48 measured pairs matched both prompt and output token IDs.
+
+| Edit position | Mode | n | p50 (ms) | p95 (ms) | Discarded tokens | Evaluated tokens |
+| --- | --- | --- | --- | --- | --- | --- |
+| late-edit | cold | 24 | 2110.7 | 2603.0 | 0 | 8760 |
+| late-edit | draft | 24 | 1315.1 | 1882.0 | 24 | 8784 |
+| middle-edit | cold | 24 | 2081.6 | 2828.6 | 0 | 8736 |
+| middle-edit | draft | 24 | 2291.3 | 2890.6 | 4056 | 12792 |
+
+![E74 time from submission to first token](figures/lan-draft-prefill.png)
+
+The test sends two draft versions at 0 and 400 ms, then commits at 800 ms. TTFT includes queued draft work. Discarded tokens count old suffix positions removed across all measured samples. [Protocol and reproduction](../design/draft-prefill-v1.md), [functional validation](../validation/lan-draft-prefill-20261125.json), [raw samples](../evidence/lan-draft-prefill-20261125.json), and [summary CSV](data/lan-draft-prefill.csv).
+
+## E73 · Two-host Tailscale failover
+
+Mac to hosted Linux over mTLS. Each operation ran once. After the committed reply was dropped, the controller recovered the same ID with a receipt-only frame on the second private endpoint. [Acceptance](../validation/linux-worker-tailnet-20261124.json).
+
+| Mode | Timed runs | End-to-end median (s) | After detecting loss median (s) |
+| --- | --- | --- | --- |
+| fresh-cold | 3 | 4.03 | 2.00 |
+| reuse-cold | 3 | 2.45 | 2.08 |
+| fresh-warm | 3 | 4.55 | 2.24 |
+| reuse-warm | 3 | 2.42 | 2.06 |
+
+![E73 two-host failover samples and medians](figures/linux-worker-failover.png)
+
+Reusing the original connection saved the handshake before the fault. A warm standby listener gave mixed paired results. The earlier 7.33 s trial has no phase trace. Resolver switching was simulated in the controller. Three measured runs per mode support descriptive medians. [Runbook and timing analysis](../linux-worker.md#tailscale-双机复跑), [raw samples](../evidence/linux-worker-failover-latency-20261124.json) and [summary CSV](data/linux-worker-failover.csv).
+
+The 2026-11-19 model dispatch fix admits whole batches against the effective public catalog. The 10 HTTP CLI cases passed on normal and ASan/UBSan builds, along with the default suite and Native compatibility. The macOS review reran 445 data policy checks, 561 sandbox checks, 12 data policy suites and 15 Seatbelt suites. [Dispatch validation](../validation/public-tool-dispatch-20261119.json) and [original security review](../validation/security-boundary-20261119.json).
+
+The Linux kernel backend passed 13 suites in an arm64 Linux VM under root, an unprivileged delegation and targeted ASan/UBSan. The x86-64 Linux compile and macOS default suite passed. Whole-CLI Linux UBSan exposed a pre-existing AgentStore alignment issue. WSL2, native Windows and gVisor remain planned. [Linux acceptance](../validation/linux-test-sandbox-20261119.json) and [isolation contract](../design/test-sandbox-portability.md).
+
+The unified handbook covers 13 tools across 12 /tools deployment profiles. The maintenance protocol records update and review dates and a nonblocking read-time reminder after more than 10 days. [Tool handbook](../tools-manual.md) and [maintenance protocol](MAINTENANCE.md).
+
+2026-11-16 functional supplement: portable HTTP tool names retain legacy-call compatibility; Native definitions stay canonical.84 normal/SAN assertions,12 CLI cases per build, Native14K and default regression pass. Deferred loading is contract-only. See [D-NAME](../design/tool-names-v1.md) and the [functional receipt](../validation/tool-names-20261116.json). No new performance experiment, row or figure; historical results keep their measured revisions.
+
+Publication: E64–E70 are local changes, not pushed in this round. Requested model deepseek-v4-flash-0731 is public; real endpoints, credentials, local configuration and private logs are excluded. Historical inference measurements remain tied to their measured source.
+
+Snapshot: 2026-11-13. E70 isolates before-main costs; grouping helps short tasks but fails the new C++ gate and remains experimental. E69 isolates provider/startup/tool variance and rejects the numeric-lookup candidate after mixed end-to-end results. E68 separates startup/allocation/EOF waits and validates ordinary secure exit-event reuse on new tasks; all cold and negative results remain. E67 is the pure-C yyjson migration, E66 the prior three-backend comparison. No model called in these rounds; earlier inference/model results remain historical.
 
 The observed gains are in avoiding repeated frontend work, sharing canonical prefixes, and overlapping local work with input arrival. They are workload-dependent. Whole-process memory, autonomous coding quality, and Windows/CUDA performance have not been shown to improve.
+
+## E70 — Before main: sandbox application, cold files and launch-chain controls
+
+![Launch stages](figures/launch-stages.png)
+
+The historical45.989ms sample cannot be reconstructed exactly.132 diagnostic tasks separate same-profile application, constructor/main and inner direct/shell launches. Ordinary simple commands already exec into the reaped PID; adding exec has no demonstrated process-count benefit.
+
+| Profile representation | Apply wall ms | CPU ms |
+| --- | ---: | ---: |
+| original | 9.860 | 9.288 |
+| grouped | 5.242 | 4.712 |
+
+42 cold controls compare new copies, pre-verified copies and ad-hoc re-signing. First main remains about321–323ms vs repeated21–24ms; validation/re-signing does not remove the penalty. This mixes kernel assessment, VM/cache, loader and scheduling; it is not a signing-only duration. DYLD statistics variables reach payload, but this OS emits no statistics. Constructor-to-main~0.03ms is only the final interval.
+
+| Run/task | Grouped-original full ms [min,max] | Tool ms | A/A ms |
+| --- | ---: | ---: | ---: |
+| 1/cpp | +17.234 [-110.692, +194.853] | +14.899 | -6.899 |
+| 1/hash | -6.150 [-8.154, -1.758] | -5.278 | -0.422 |
+| 1/scan | -4.518 [-6.612, +0.052] | -3.968 | -0.237 |
+| 2/cpp | +1.287 [-511.489, +53.139] | +1.220 | +27.651 |
+| 2/hash | -5.025 [-8.814, -0.331] | -5.316 | -0.361 |
+| 2/scan | -3.277 [-12.620, +10.720] | -4.982 | -0.666 |
+
+198 tasks pass;14/54 paired regressions retained. Hash/scan and fixed-target C++ are separate workloads; old E57 C++ negatives remain unchanged. Grouping stays explicit experimental build only; default runtime/security unchanged. Short runnable counters can lag CPU, so no exact scheduler-only attribution or cross-stage gain stacking.
+
+561 normal/full SAN C checks each,460-path differential and15 actual OS suites each for normal/SAN grouping and fixed diagnostic launcher pass. Initial launcher-OFF mismatch and C++ fixture-log close race are retained; fixes rerun in new directories. No model/Native/Windows test.
+
+[Contract](../design/test-sandbox-v1.md) · [E70 evidence](../evidence/launch-stages-20261113.json) · [tasks](data/launch-stages-tasks.csv) · [pairs](data/launch-stages-pairs.csv) · [stages](data/launch-stages-stages.csv) · [cold](data/launch-stages-cold.csv).
+
+Primary references (not timings of this installed kernel): [Apple dyld event logging](https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/DynamicLibraries/100-Articles/LoggingDynamicLoaderEvents.html), [XNU task counters](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/kern/task.c), [XNU exec/security path](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_exec.c).
+
+## E69 — Remaining tail: provider, startup and tool isolation
+
+![CLI latency controls](figures/cli-latency.png)
+
+Historical +40.914ms: provider +17.379, tools +12.468, parent Popen +5.865, other +5.202ms. Missing HTTP/main boundaries cannot be reconstructed.
+
+144 diagnostics separate resolver/socket/send/receive, lifecycle and child body/EOF;72 preliminary and8 smoke tasks remain separate. JSON allocator is unchanged. Thread/process fixtures and no-child read controls prevent attributing every provider spike to tool strategy. Clock domains and nested spans remain separate.
+
+| Run/task | New-old event full ms (min,max) | Provider ms | A/A full ms (min,max) |
+| --- | ---: | ---: | ---: |
+| 1/hash_new | +0.824 (-2.712, +3.777) | -0.251 | +0.148 (-1.618, +1.313) |
+| 1/scan_new | +1.213 (-0.868, +9.699) | -0.115 | +0.869 (-4.150, +14.370) |
+| 2/hash_new | -1.956 (-3.216, +0.477) | -0.385 | -1.610 (-2.336, +2.433) |
+| 2/scan_new | -0.302 (-4.615, +5.122) | -0.336 | -0.619 (-5.092, +0.563) |
+
+All176 fresh tasks pass. Candidate regressions 20/36; identical-binary A/A regressions 15/36. All pairs, cold/warmup rows and failures are retained. Numeric127/8 connects avoid name lookup; localhost fallback, resolved-address checks and all permissions remain. No claim that a sub-ms saving removes historical40.914ms tails.
+
+Candidate rejected for default: all-sample paired full CLI median +0.2395ms (20/36 slower), despite provider -0.2635ms (34/36 faster). Default HTTP restored byte-for-byte to E68; explicit --numeric rebuild only.36 separate observer-control tasks retain measurement overhead and noise.
+
+Normal/full SAN each pass50-case JSON,181 assertions and40 actual CLI safety cases; numeric/localhost wire checks and non-loopback denials added. Full final default regression passes. Synthetic loopback only; no real cloud/local model, Native inference or Windows test.
+
+[Contract](../design/json-backends-v1.md) · [E69 evidence](../evidence/cli-latency-20261113.json) · [fresh](data/cli-latency-fresh.csv) · [candidate pairs](data/cli-latency-candidate-pairs.csv) · [A/A](data/cli-latency-aa-pairs.csv) · [stages](data/cli-latency-stages.csv).
+
+## E68 — 101ms attribution: startup, allocation and EOF waiting
+
+Historical E67 run0/segment/block7 is +101.195ms: tools +76.633ms (test.run +77.727ms, files -1.094ms), provider +12.162ms, residual +12.400ms. The enclosing segment is not added again. That record has no allocator/launch/EOF boundaries; the exact historical system event remains unknown.
+
+![JSON latency attribution](figures/json-latency.png)
+
+90 matched diagnostic tasks compare ordinary secure yyjson against instrumented heap/poll,pool/poll,heap/event,pool/event. A further45 tasks reuse the warmed payload inode. Same command/output/canonical requests, original permissions, no model. Lifecycle CLOCK_MONOTONIC aligns with the parent; child witness and TestRunTrace use MONOTONIC_RAW. Those clock domains are never subtracted across each other.
+
+| Reused tiny /7 evaluation blocks | EOF wait ms: median [min,max] | Spawn call median ms | Launch to main median ms | Body median us |
+| --- | --- | --- | --- | --- |
+| heap_event | 1.129 [0.000–1.130] | 0.257 | 19.301 | 1.500 |
+| heap_poll | 11.004 [10.090–11.013] | 0.401 | 21.445 | 1.834 |
+| pool_event | 1.129 [0.000–1.131] | 0.289 | 18.408 | 1.583 |
+| pool_poll | 11.006 [0.000–11.014] | 0.334 | 24.840 | 1.917 |
+
+Heap and pool both show roughly11ms EOF polling; the existing exit-event/bounded1ms race path cuts this to0–1.1ms. Adopt only that ordinary non-tail wait change. Actual waitpid still confirms exit, failures retain old polling, deadlines/kill/cleanup/output/once-only behavior stay. JSON allocation remains standard heap; no1MiB pool in default.
+
+| Diagnostic payload | First arm? | Launch-to-main ms: median [min,max] | Body median us | n |
+| --- | --- | --- | --- | --- |
+| copied_per_block | True | 307.450 [299.857–330.111] | 3.208 | 6 |
+| copied_per_block | False | 24.115 [17.723–31.138] | 1.667 | 22 |
+| reused_payload | True | 21.513 [18.008–27.362] | 1.917 | 6 |
+| reused_payload | False | 20.211 [15.594–30.344] | 1.645 | 22 |
+
+A newly copied executable can spend about300ms before main, with only microseconds in its body. It systematically hits the first arm. Old cold rows remain; reused-inode controls remove that confound from fresh warm-file comparisons. Loader/signature/cache/IPC/scheduling inside the launch gap are not individually attributed. This new fixture finding does not retrospectively explain the original printf-only101ms.
+
+| No-tool same-frame replay /us | Plain control | Quiet heap | Quiet pool |
+| --- | --- | --- | --- |
+| one_call | 0.245 | 1.605 | 1.460 |
+| eight_calls | 1.030 | 5.790 | 5.365 |
+| metadata48k | 5.545 | 6.870 | 6.410 |
+
+528 micro blocks retain both counter-enabled and quiet controls,2 warmups/9 evaluation means x200 operations. Per-allocation clocks/maps explain much of the first heap/pool gap. Quiet variants keep document/release clocks in both arms; their difference is sub-microsecond here and does not support allocator work as the main101ms cause. Quantized zero fields are not zero cost. Pool libc counts exclude arena storage;1MiB call-scoped frame remains an experimental cost.
+
+| New uninstrumented task | Event-poll full ms: median [min,max] | test.run paired median ms | Regressions |
+| --- | --- | --- | --- |
+| run1 /hash | -9.780 [-34.271–-0.603] | -9.685 | 0/9 |
+| run1 /scan | -6.282 [-43.025–40.914] | -8.705 | 4/9 |
+| run2 /hash | -0.148 [-12.941–7.531] | -7.557 | 4/9 |
+| run2 /scan | -7.315 [-15.974–22.495] | -8.968 | 1/9 |
+
+88 tasks pass: two runs of NEW511-record file hash/line-scan tasks x2 warmup+9 evaluation pairs. Every CLI/private sandbox is new; executable/input inode/path are reused within each run/task, so this measures warm application files, not cold startup. Exact results, original file bytes, PREFIX/SUFFIX and request bodies match.27/36 evaluation pairs faster,9 regressions, worst +40.914ms retained. Reducing one wait does not remove arbitrary startup/tool/provider tails.
+
+Default/full sanitizer JSON50/50,181 assertions and40 CLI safety cases/build pass; full default regression and additional default non-tail EOF-before-exit/exit7/once/small-buffer/timeout/30-exit-loop tests pass under ASan/UBSan too. Native/Windows/model inference not rerun. Initial allocator-macro build and wrong-object diagnostic linkage failures, cold smoke and all negative pairs remain.
+
+simdjson remains an optional E66 experiment. Both libraries can handle multiple fields after one parse; yyjson provides a DOM that can be jointly traversed, while On-Demand consumes values as iterators. Fusing business checks is an adapter choice, not a guarantee of one physical scan. On-Demand does not fully validate unconsumed values by default; cxf must still validate unknown fields and publish only after complete admission. See [yyjson API](https://github.com/ibireme/yyjson/blob/0.13.0/doc/API.md) and [simdjson basics](https://github.com/simdjson/simdjson/blob/v5.1.1/doc/basics.md).
+
+[Contract](../design/json-backends-v1.md) · [wait lifecycle](../design/test-sandbox-v1.md) · [E68 evidence](../evidence/json-latency-20261113.json) · [fresh tasks](data/json-latency-fresh.csv) · [all pairs](data/json-latency-pairs.csv) · [diagnostics](data/json-latency-diagnostics.csv) · [stage fields](data/json-latency-stages.csv) · [micro](data/json-latency-micro.csv). Old68 evidence/46 figure pairs remain byte-identical; no cross-stage gain stacking or push.
+
+## E67 — Default pure-C yyjson: validation and measured costs
+
+Default HTTP action parsing now uses pinned MIT yyjson0.13.0, compiled as C with no simdjson/C++ runtime. Complete JSON/UTF-8/escapes/trailing/depth checks include unselected fields. Every call and nested argument must validate and fit before any output is changed or published. Temporary root/argument DOMs are freed before return; no static parser pool or permissive fallback. Existing file/network/egress/permission controls remain.
+
+Normal and full ASan/UBSan: default50/50 versus historical control27/50; all shorter prefixes of4 fixtures rejected by default, failure output unchanged and same-process recovery passes.181 assertions per build include all4 single-call and18 eight-call OOM points.40 actual CLI safety cases per build cover11 malformed-response -> next-good-task REPL recoveries,13 segments,4 edits and12 data-policy cases. Full make test passes;3 transport modes reject full-capacity/truncated input even if buffered JSON is complete.
+
+![Default yyjson](figures/yyjson-default.png)
+
+| Same response | Old pure-C median wall us | Default yyjson median wall us | Paired delta us [min,max] | Current slower |
+| --- | --- | --- | --- | --- |
+| eight_calls | 4.905 | 1.175 | -3.675 [-7.340,-0.160] | 0/15 |
+| escaped_call | 0.420 | 0.310 | -0.105 [-0.175,+0.180] | 1/15 |
+| metadata48k | 23.465 | 5.735 | -17.630 [-19.690,-16.850] | 0/15 |
+| metadata8k | 4.160 | 1.715 | -2.470 [-3.530,-2.090] | 0/15 |
+| one_call | 0.255 | 0.260 | +0.005 [-0.015,+0.060] | 9/15 |
+| segment_three | 0.965 | 0.500 | -0.460 [-0.635,-0.060] | 0/15 |
+| text_ascii | 0.105 | 0.135 | +0.030 [+0.000,+0.045] | 14/15 |
+| text_utf8 | 3.310 | 0.705 | -2.595 [-2.700,-2.400] | 0/15 |
+
+272 rows =8 shapes x2 arms x17 blocks x200 operations;2 warmup blocks and15 evaluation block means, rotated order, O2 without allocation diagnostics. Full validation differs from the permissive old baseline. Small-input regressions and sub-microsecond timer/framework limits remain; no universal or cross-shape aggregate speedup.
+
+| Default allocation /shape | Requested temporary peak B | Live B after return |
+| --- | --- | --- |
+| text_ascii | 444 | 0 |
+| text_utf8 | 12655 | 0 |
+| one_call | 931 | 0 |
+| escaped_call | 1326 | 0 |
+| eight_calls | 4934 | 0 |
+| segment_three | 2602 | 0 |
+| metadata8k | 31025 | 0 |
+| metadata48k | 176977 | 0 |
+
+Old parser has no parser heap. New8-call peak4,934B retains argument DOM views until atomic commit, not a permanent context copy.48KB metadata peak176,977B is transient. Requested-allocation diagnostics are separate builds; after-call heap samples miss that transient DOM. Whole-process RSS includes core, executable, fixtures, output stack and initial validation. No model/KV allocation or zero-copy claim.
+
+| Actual CLI RSS (separate tasks) | Old median B | Current median B |
+| --- | --- | --- |
+| read | 2146304 | 2211840 |
+| segment | 2310144 | 2424832 |
+| read48k | 2179072 | 2375680 |
+
+18 independent system-time RSS tasks (3 repeats/arm/task), not E2E timing samples. Debug-stripped executable264,856 ->455,336B (+190,480B); both link only the system C runtime. File bytes, VM text segment sizes and RSS are different. Default make vendors only exact yyjson source/header/MIT license/UPSTREAM metadata; no network or C++ build dependency.
+
+| Run /real task | Full CLI paired delta ms: median [min,max] | Current slower |
+| --- | --- | --- |
+| 1 /read | -2.720 [-21.733,+28.134] | 4/9 |
+| 1 /read48k | -0.485 [-23.710,+6.806] | 3/9 |
+| 1 /segment | +2.948 [-43.365,+101.195] | 5/9 |
+| 2 /read | +1.386 [-4.881,+6.307] | 6/9 |
+| 2 /read48k | -0.205 [-4.129,+5.725] | 4/9 |
+| 2 /segment | -1.172 [-15.257,+20.501] | 3/9 |
+
+132 actual tasks pass: two complete runs of3 reads, append/test.run/append and3 reads with48KB unselected UTF-8 metadata. Same workspace inode/version and byte-identical request bodies within every pair;2 warmup +9 evaluation pairs/cell. Start-to-exit excludes fixture/server setup/shutdown. API/provider/tool spans overlap; these loopback results are not cloud-model waiting. +101.195ms segment regression and every negative pair remain; no stable causal end-to-end gain.
+
+[Contract/reproduction](../design/json-backends-v1.md) · [E67 evidence](../evidence/yyjson-default-20261113.json) · [all timing](data/yyjson-default-timing.csv) · [pairs](data/yyjson-default-pairs.csv) · [correctness](data/yyjson-default-correctness.csv) · [allocation](data/yyjson-default-diagnostics.csv) · [memory](data/yyjson-default-memory.csv) · [CLI](data/yyjson-default-cli.csv) · [CLI RSS](data/yyjson-default-cli-memory.csv). Prior67 evidence/45 figures unchanged. Native build entries include new C dependencies but no model/Native/Windows/MSVC/WSL or SSE acceptance. Raw-text data API validates outer JSON/message integrity but does not dispatch/admit inner tools; auxiliary text still rejects control channels.
+
+## E66 — JSON backends: correctness and actual costs
+
+Historical comparison before E67 default migration; its default-unchanged statements and recommendations describe that stage. E67 above measures the actual pure-C default separately.
+
+Compared the frozen C decoder, simdjson5.1.1 On-Demand through a C ABI, and yyjson0.13.0. Schema projection, action construction and counters are C; no Go runtime or HPC/AGPL source copied. These are optional experiment binaries; the default parser is unchanged. No local/cloud model was called.
+
+Independent strict oracle: legacy27/50, each candidate50/50 in both normal and full ASan/UBSan builds. Legacy admits22 invalid responses and rejects one valid escaped-key equivalent; accepts4 truncated suffixes per each of4 fixtures. Both candidates validate before publishing actions, preserve input, recover on the same owner after errors, and reject partial output capacity. Finite cases are not a proof of all JSON equivalence.
+
+All original segment/edit/data-policy suites pass. The expanded run contains99 normal and63 sanitizer cases, including2 failing legacy protocol-gate cases in each run: malformed metadata before or after choices still triggers an authorized append. Candidates reject before effects. Permissions and OS sandbox were not widened. This pre-existing default-parser validation gap remains open pending migration.
+
+![JSON backends](figures/json-backends.png)
+
+| Tight input / wall us | Legacy steady | simdjson steady | yyjson steady | simdjson cold | yyjson cold |
+| --- | --- | --- | --- | --- | --- |
+| text_ascii | 0.105 | 0.120 | 0.140 | 0.370 | 0.165 |
+| text_utf8 | 3.605 | 0.905 | 0.705 | 1.130 | 0.735 |
+| one_call | 0.265 | 0.265 | 0.295 | 0.695 | 0.335 |
+| escaped_call | 0.405 | 0.360 | 0.350 | 0.785 | 0.375 |
+| eight_calls | 4.630 | 1.315 | 1.320 | 1.725 | 1.350 |
+| segment_three | 0.945 | 0.900 | 0.535 | 1.370 | 0.570 |
+| metadata8k | 4.220 | 1.230 | 1.815 | 1.765 | 1.765 |
+| metadata48k | 25.080 | 10.445 | 6.060 | 9.810 | 5.750 |
+
+1056 main blocks:8 shapes x3 arms x2 layouts x2 lifecycles x11 blocks,200 operations each;2 warmups,9 evaluation block means. Backend order rotates. Cold legacy is stateless and has no artificial owner allocation. Another2112 preliminary rows retain the initial owner-biased control and a corrected run overlapping short correctness subprocesses at its start; neither contributes to main summaries. Sub-microsecond differences are near harness/timer limits. No aggregate speedup across unlike shapes.
+
+| Tight /8 calls | Argument parses | Detach parses | C materialization B | Padding copy B | Legacy decoded B | Legacy memmove B |
+| --- | --- | --- | --- | --- | --- | --- |
+| legacy | 16 | 0 | 0 | 0 | 608 | 136 |
+| simdjson | 8 | 9 | 272 | 1042 | 0 | 0 |
+| yyjson | 8 | 0 | 272 | 0 | 0 | 0 |
+
+Argument decoding16 ->8, but simdjson adds9 tiny empty-document parses to detach borrowed pointers. Counters are source-level operations, not total parser passes or physical memory traffic. Library internal copies remain unknown. Actual CLI has no readable-capacity contract, so simdjson must copy tight input; padded-root tests remove only the root copy, not nested arguments. No end-to-end zero-copy claim.
+
+| 48KB UTF-8 metadata / tight | Tracked requested peak B | After-call heap delta B | Process max RSS B |
+| --- | --- | --- | --- |
+| legacy | 152 | 160 | 1,687,552 |
+| simdjson | 48481 | 347,200 | 1,933,312 |
+| yyjson | 177129 | 160 | 1,818,624 |
+
+Tracked peak includes152B of experiment owner; legacy parser itself has no parser heap. simdjson C++ internal allocation is excluded from tracked counters but appears in process-heap snapshots. yyjson frees DOM inside the call, so after-call sampling misses its transient allocation. RSS includes executable/harness/fixture/oracle and the initial correctness parse; these metrics cannot be merged.
+
+All three experiment CLIs and the micro driver link both candidate libraries/C++ runtime to isolate parser paths. Their RSS is not the production pure-C executable footprint. These controls do not measure packaging/startup costs of introducing C++ dependencies into the default build; dependency overhead is not zero by inference.
+
+| Run /actual task | Candidate | CLI paired delta ms: median [min,max] | Slower |
+| --- | --- | --- | --- |
+| 1 /read | simdjson | +3.340 [-7.771,+149.531] | 3/5 |
+| 1 /read | yyjson | +1.045 [-15.183,+5.432] | 3/5 |
+| 1 /segment | simdjson | -7.394 [-11.486,+15.552] | 1/5 |
+| 1 /segment | yyjson | +0.217 [-7.938,+6.954] | 3/5 |
+| 2 /read | simdjson | +2.804 [-0.072,+6.478] | 4/5 |
+| 2 /read | yyjson | +1.091 [-3.201,+19.803] | 4/5 |
+| 2 /segment | simdjson | -10.736 [-35.624,+5.620] | 1/5 |
+| 2 /segment | yyjson | -13.122 [-23.408,-3.097] | 0/5 |
+
+84 actual CLI tasks, two complete runs:3 reads or append/test.run/append. Within each block all request bodies match byte-for-byte; startup through exit timed, fixture setup/shutdown excluded. Provider/tool spans remain separate and overlap. All84 tasks pass. Millisecond-scale launch/tool/scheduler variability dominates microsecond parsing; retain the +149.531ms outlier and every regression. No stable causal end-to-end benefit established.
+
+Recommendation: qualify pure-C yyjson first for protocol hardening; keep simdjson optional for larger response/reuse workloads. Neither default migration, streaming SSE parsing nor Windows/MSVC/WSL acceptance is delivered. [Contract/reproduction](../design/json-backends-v1.md) · [E66 evidence](../evidence/json-backends-20261113.json) · [all timing](data/json-timing.csv) · [pairs](data/json-pairs.csv) · [correctness](data/json-correctness.csv) · [copies](data/json-diagnostics.csv) · [memory](data/json-memory.csv) · [CLI](data/json-cli.csv). Prior66 evidence and44 figure pairs are byte-identical; historical engine/model results are unchanged.
 
 ## E58 — Read-only self-prediction: functional preparation
 
@@ -15,6 +1079,79 @@ An experimental host now forks the actual evaluated prefix in the same KV pool, 
 24 model-free security/state cases and8 Native cases (six KV/template and two injected flows) pass under ASan/UBSan; the existing14,357-token Native regression also passes. Initial JSON-stream compilation, thinking-header guard and outer-sandbox Metal/loopback failures are retained separately. No new performance rows or charts: larger-model hit rate, complete-task gains and WSL2/CUDA acceptance await the target machine. Existing58 evidence files and41 figure pairs are unchanged.
 
 [Contract](../design/self-speculation-v1.md), [target-machine handoff](../self-speculation-handoff.md) and [functional evidence](../evidence/self-speculation-20261102.json). The runner preserves all warmups, failed tasks, output-mismatch pairs and regressions, reports explicit rate denominators, probe cost and all-task versus complete/equal-task timings separately.0.6B compatibility does not establish self-prediction quality.
+
+## E65 — Bounded serial segments and trusted recovery receipts
+
+Opt in with --segments. task.segment accepts1–8 serial steps, retains a confirmed prefix, stops dependent suffixes as notrun, and accepts only revisions beginning at the current committed count. The private4,144-byte C ledger stores metadata, not another result-body transcript. Unknown effects block. Default independent batches and OS/data restrictions remain unchanged.
+
+138 assertions pass normally and with ASan/UBSan;13 real-CLI cases pass in both builds, including lost post-effect delivery, duplicate revisions, semantic test failure, sensitive data, unavailable capabilities and direct-tool bypass. Three timing-attribution checks and default regressions pass. Local models were not called.
+
+![Serial segment controls](figures/serial-segment.png)
+
+| Matched local workload | Steps | Evaluation pairs | Added wall us/segment: median [min,max] | On slower |
+| --- | --- | --- | --- | --- |
+| memory | 1 | 15 | 0.450 [0.430, 0.470] | 15 |
+| memory | 3 | 15 | 0.910 [0.870, 0.990] | 15 |
+| memory | 8 | 15 | 2.060 [2.010, 2.190] | 15 |
+| read32 | 1 | 15 | 1.230 [-1.960, 13.840] | 13 |
+| read32 | 3 | 15 | 0.560 [-41.920, 24.530] | 8 |
+| read32 | 8 | 15 | 4.900 [-34.410, 48.010] | 11 |
+| read4096 | 1 | 15 | 5.280 [1.350, 16.010] | 15 |
+| read4096 | 3 | 15 | 10.160 [-3.390, 22.180] | 14 |
+| read4096 | 8 | 15 | 24.390 [-14.880, 63.260] | 12 |
+
+153 O2 block records:2 warmup +15 evaluation pairs per cell,100 operations/block, alternating order. Includes fresh ledger reset, strict parsing, result hashing and bounded receipt formatting. Direct callback loops are the baseline. Fixed struct/stack capacities are not RSS; SAN/model/network time is excluded from this table.
+
+| Live cloud task | rep | off/on strict | off/on API rounds | Full task on-off ms | API wait on-off ms |
+| --- | --- | --- | --- | --- | --- |
+| ready | 0 | 0/1 | 8/4 | -8340.943 | -7951.950 |
+| repair | 0 | 0/1 | 10/8 | -3343.199 | -3351.112 |
+| lost | 0 | 0/1 | 12/8 | -7672.653 | -7701.405 |
+| ready | 1 | 0/1 | 9/4 | -10551.169 | -10545.042 |
+| repair | 1 | 0/1 | 10/8 | -2459.200 | -2488.498 |
+| lost | 1 | 0/1 | 10/6 | -5560.470 | -5577.491 |
+
+deepseek-v4-flash-0731:12 tasks /97 upstream API rounds; strict on6/6,off0/6. Five off failures retain expected labels/value but miss required final LF; one lost-receipt off run dispatches append9 times, never tests and reaches the upstream-call cap. Repair on observes actual exit1 then0; two direct-tool bypass attempts are denied. All on tasks dispatch PREFIX/SUFFIX only once each. Different structured arguments, prompts, round counts and pass outcomes confound timing and quality: these are finite capability observations, not a general success rate or causal speedup.
+
+Correctly scoped cloud segment coordination totals0.023–1.103ms/task, including trace formatting/scheduling. An initial collector subtracted raw diagnostic reads too and produced negative residuals; original fields remain beside replay-corrected values. API/provider/relay/segment/tool spans overlap and must not be added. Lost delivery is tested with a compiled test-only hook, not process-crash recovery.
+
+[Contract](../design/action-granularity-v1.md) · [E65 evidence](../evidence/serial-segment-20261102.json) · [all overhead blocks](data/segment-overhead.csv) · [tasks](data/segment-tasks.csv) · [97 API rounds](data/segment-rounds.csv) · [all paired outcomes](data/segment-pairs.csv). No durable restart, unknown-effect reconciliation, arbitrary script-PC resume or Windows/Native acceptance. Prior65 evidence files and43 figure pairs are unchanged; inference benchmarks remain historical.
+
+## E64 — Action granularity and failure-recovery capability audit
+
+Historical E64 runtime (before E65) was unchanged from3d5822e. A response can dispatch1–8 admitted calls; the default single-tool limit is a prompt policy. Results/errors resume the same task. There is no runtime N_max option, dependent serial pipeline with failure short-circuit, notrun receipt, REWIND, durable prefix ledger or automatic resume inside a script.
+
+| Scripted real CLI mechanism | Expected observation | Check |
+| --- | --- | --- |
+| batch_fail_suffix | PREFIX=1, SUFFIX=1, failure_seq2=True | PASS |
+| invalid_batch | PREFIX=0, SUFFIX=0, failure_seq2=False | PASS |
+| over_limit | PREFIX=0, SUFFIX=0, failure_seq2=False | PASS |
+| suffix_repair | PREFIX=1, SUFFIX=1, failure_seq2=True | PASS |
+| opaque | PREFIX=2, SUFFIX=1, failure_seq2=False | PASS |
+| checkpoint | PREFIX=1, SUFFIX=1, failure_seq2=False | PASS |
+
+Six normal and six ASan/UBSan mechanism cases pass. A failed middle action does not stop its suffix; unknown capability or9 actions reject the whole batch before effects. A scripted model can repair only the remaining item. Re-running an opaque script repeats PREFIX twice; a deliberately checkpointed script keeps it once. These are mechanism witnesses, not model-quality successes.
+
+| Actual model task | rep | API calls | Returned batch sizes | Test exits | Strict task | Diagnostic |
+| --- | --- | --- | --- | --- | --- | --- |
+| single_files | 0 | 4 | [1, 1, 1] | [] | FAIL | text correct; final LF missing |
+| batch_files | 0 | 2 | [3] | [] | FAIL | text correct; final LF missing |
+| c_repair | 0 | 7 | [1, 1, 1, 1, 1, 1] | [1, 0] | FAIL | independent math PASS; LF/prefix-byte contract FAIL |
+| script_repair | 0 | 8 | [1, 2, 1, 1, 1, 1] | [7, 0] | FAIL | PREFIX repeated |
+| single_files | 1 | 4 | [1, 1, 1] | [] | FAIL | text correct; final LF missing |
+| batch_files | 1 | 2 | [3] | [] | FAIL | text correct; final LF missing |
+| c_repair | 1 | 7 | [1, 1, 1, 1, 1, 1] | [1, 0] | FAIL | independent math PASS; LF/prefix-byte contract FAIL |
+| script_repair | 1 | 12 | [1, 2, 1, 1, 1, 1, 1, 1, 1, 1] | [7, 0, 0] | FAIL | PREFIX repeated; audit overwrite requested |
+
+Requested model deepseek-v4-flash-0731 performs8 real tasks /46 API rounds. All8 fail the frozen strict full-task oracle; retain the zero rather than relax success criteria. Independent batches actually contain3 calls and need2 API rounds versus4 in single mode; this small prompt/strategy observation is not a causal speed benchmark. All four file tasks write correct labels but omit required final LF. Both C repairs pass independent alternate arithmetic cases after a real failing test, with one PREFIX append request each, but also omit required log newlines.
+
+Both script repairs run successful-prefix work again before fixing the suffix. One later asks to overwrite audit.log; its final PREFIX/SUFFIX count looks repaired while the model-boundary observations retain the earlier duplication. Final PASS or final bytes alone do not establish failure-local recovery. A separate one-request diagnostic returns fs.append arguments without final LF before client parsing; explicit-LF scripted CLI controls preserve it. No claim that UTF-8 transport ate newlines.
+
+The initial collector wrongly read response batches from normalized historical messages, which split calls individually. Published sizes replay original returned CALL blocks from private traces; original collector values remain separately labeled and the future collector is fixed. Initial outer-loopback denial and fixture deployment mistake are retained. There are no new runtime/Native performance rows or figures; prior64 evidence and43 figure pairs are unchanged.
+
+[Current contract and next boundaries](../design/action-granularity-v1.md) · [all task outcomes](data/action-granularity-tasks.csv) · [mechanism cases](data/action-granularity-mechanisms.csv) · [all46 API rounds](data/action-granularity-rounds.csv). Pi was inspected through its [official loop](https://github.com/earendil-works/pi/blob/main/packages/agent/src/agent-loop.ts) and [bash implementation](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/bash.ts), not run as a comparator.8 synthetic tasks /2 repeats are not general coding accuracy, tail latency, Windows or arbitrary-script safety evidence. Keys, endpoints, configs and raw requests/logs stay private.
+
+Research reference: [13 primary-source groups and recovery pitfalls](../research/action-recovery-20261102.md). Reading/reasoning only; no additional implementation, model calls or performance experiments.
 
 ## E62/E63 — Cloud UTF-8 requests, usage and separated waiting
 
@@ -261,7 +1398,7 @@ Paired task savings/regressions, worst pairs and allocation measurements are lab
 | Execution | 4 CPU threads · batch 512 · FP16 KV · warm runs |
 | KV allocation | E01–02: 3328 tokens / 364 MiB; E05–06, E10–11, E13–19: 8192 / 896 MiB; E07–09: 16384 / 1792 MiB |
 
-64 evidence files are indexed below. 56 contain 37290 raw records, including metadata, correctness, file timelines and cost-estimation samples; this is **not 37290 independent latency samples**. Functional, sanitized-summary and reported-only evidence remain separate. Source hashes identify the measured revisions.
+110 evidence files are indexed below. 101 contain 45408 raw records, including metadata, correctness, file timelines and cost-estimation samples; this is **not 45408 independent latency samples**. Functional, sanitized-summary and reported-only evidence remain separate. Source hashes identify the measured revisions.
 
 | ID | Experiment | Evidence class | Records |
 | --- | --- | --- | --- |
@@ -328,6 +1465,52 @@ Paired task savings/regressions, worst pairs and allocation measurements are lab
 | E61 | [Version, advisory-lock and full text-policy cost isolation](../evidence/versioned-edit-cost-probe-20261102.json) | raw | 153 |
 | E62 | [Real cloud UTF-8/prompt pairs: usage, cache and separated waiting](../evidence/cloud-request-paired-20261102.json) | raw | 50 |
 | E63 | [Offline prompt/Unicode/whitespace serialization isolation](../evidence/cloud-serialization-20261102.json) | raw | 60 |
+| E64 | [Action granularity and failure-recovery capability audit](../evidence/action-granularity-20261102.json) | model_acceptance | 0 |
+| E65 | [Bounded serial segments: trusted receipts, suffix repair and matched overhead](../evidence/serial-segment-20261102.json) | raw | 153 |
+| E66 | [Same-load JSON backends: correctness, repeated work, memory and actual CLI](../evidence/json-backends-20261113.json) | raw | 1056 |
+| E67 | [Pure-C default yyjson: complete admission, recovery, memory and actual CLI](../evidence/yyjson-default-20261113.json) | raw | 272 |
+| E68 | [JSON allocation, executable startup and EOF-wait attribution on new tasks](../evidence/json-latency-20261113.json) | raw | 88 |
+| E69 | [Provider, process startup and secured-tool variance with numeric loopback bypass](../evidence/cli-latency-20261113.json) | raw | 176 |
+| E70 | [Before main: sandbox application, launch chain, cold executable and timing limits](../evidence/launch-stages-20261113.json) | raw | 198 |
+| E71 | [Three local MPI ranks: cold, resident and shared-prefix sessions](../evidence/mpi-local-capacity-20261124.json) | raw | 735 |
+| E72 | [Linux worker: a fresh mTLS handshake versus connection reuse](../evidence/linux-worker-tls-20261124.json) | raw | 880 |
+| E73 | [Two-host Tailscale: failover latency by phase](../evidence/linux-worker-failover-latency-20261124.json) | raw | 16 |
+| E74 | [Mac to Windows LAN: editable draft prefill](../evidence/lan-draft-prefill-20261125.json) | raw | 106 |
+| E75 | [Mac to Windows LAN: stable draft prefixes](../evidence/lan-draft-stable-prefix-20261125.json) | raw | 150 |
+| E76 | [Local model: indexed draft edits and KV reuse](../evidence/local-draft-edits-20261125.json) | raw | 375 |
+| E77 | [Native C draft edits: Mac CPU and Metal](../evidence/native-draft-edits-20261125.json) | raw | 750 |
+| E78 | [DeepSeek SSE and local C review overlap](../evidence/cloud-draft-review-20261125.json) | raw | 126 |
+| E79 | [Adaptive C SSE review and prompt-length sweep](../evidence/adaptive-sse-review-20261125.json) | raw | 345 |
+| E80 | [Two native inference processes with direct and loopback mTLS streaming](../evidence/local-agent-pipeline-20261125.json) | raw | 198 |
+| E81 | [Paired per-token attribution after the reviewer first token](../evidence/pipeline-token-tail-20261125.json) | raw | 156 |
+| E82 | [Reviewer CPU thread counts on the same local two-model pipeline](../evidence/pipeline-threads-20261125.json) | raw | 468 |
+| E83 | [Windows 7B model mapping and resident memory](../evidence/windows-model-memory-20261125.json) | raw | 6 |
+| E84 | [Mac Metal live weight backing and tied tensor storage](../evidence/mac-weight-backing-20261126.json) | raw | 9 |
+| E85 | [Qwen3 0.6B native tool tasks and Mac memory peaks](../evidence/qwen-06b-agent-tools-20261126.json) | raw | 36 |
+| E86 | [Paired Q3_K_M tool tasks, directory discovery and Mac memory peaks](../evidence/qwen-tool-agent-tasks-20261126.json) | raw | 28 |
+| E87 | [Original and Tool Qwen3-1.7B dispatch, receipt order and memory](../evidence/qwen-original-tool-20261126.json) | raw | 42 |
+| E88 | [Mac xLAM 1B HTTP and Qwen Tool Native: dispatch, directory receipts and memory](../evidence/xlam-server-tool-20261126.json) | raw | 28 |
+| E89 | [Paired system prompts on four Mac directory tasks per model](../evidence/directory-system-prompts-20261126.json) | raw | 16 |
+| E90 | [Native tool instructions, prompt form and shared examples on Mac](../evidence/directory-prompt-forms-20261126.json) | raw | 36 |
+| E91 | [Pi default agent and xLAM on the four E90 directory tasks](../evidence/pi-xlam-directory-20261126.json) | raw | 4 |
+| E92 | [xLAM raw output at the PEG parser on paired Pi requests](../evidence/pi-peg-replay-20261126.json) | raw | 4 |
+| E93 | [One path-use sentence with native xLAM tool instructions on Mac](../evidence/xlam-path-hint-20261126.json) | raw | 8 |
+| E94 | [Real list and read calls in the native xLAM example on Mac](../evidence/xlam-tool-example-20261126.json) | raw | 8 |
+| E95 | [File selection with an extension condition in the xLAM example](../evidence/xlam-file-selection-20261126.json) | raw | 8 |
+| E96 | [Full cxf deployment prompts and tool workflows on Mac xLAM](../evidence/xlam-full-agent-20261126.json) | raw | 48 |
+| E97 | [Transfer a verified DeepSeek Flash file workflow to local xLAM using a short skill](../evidence/xlam-teacher-skill-20261126.json) | raw | 8 |
+| E98 | [Windows Bonsai 27B residency during load and two Mac tool turns](../evidence/bonsai-window-memory-20261126.json) | raw | 1221 |
+| E99 | [Windows Bonsai host KV budget sensitivity and independent load-time GPU sampling](../evidence/bonsai-host-kv-20261126.json) | raw | 6 |
+| E100 | [Bonsai host checkpoint slots at zero host KV and residual weight comparison](../evidence/bonsai-host-states-20261126.json) | raw | 6 |
+| E101 | [Bonsai checkpoint cost when returning to growing shared-prefix sessions](../evidence/bonsai-switch-20261126.json) | raw | 6 |
+| E102 | [Partial versus fully shared evidence in cloud agent pairs](../evidence/shared-evidence-20261127.json) | raw | 32 |
+| E103 | [Anonymous session affinity, independent forecasts and held-out event verification](../evidence/affinity-loop-20261127.json) | raw | 40 |
+| E104 | [Whole-task latency with a per-summary Windows standby lease](../evidence/summary-lease-20261128.json) | raw | 42 |
+| E105 | [Windows checkpoint SSH transport and commit timing](../evidence/checkpoint-transport-20261128.json) | raw | 73 |
+| E106 | [Resident checkpoint transport and whole-task LAN latency](../evidence/resident-checkpoint-20261129.json) | raw | 63 |
+| E107 | [Two-host stable-prefix replay with a separate lease channel](../evidence/lan-review-20261129.json) | raw | 42 |
+| E108 | [Live Windows Bonsai generation and Mac native review in TUI](../evidence/bonsai-live-review-20261129.json) | raw | 42 |
+| E109 | [Warehouse review quality by model and one added instruction](../evidence/review-content-20261129.json) | raw | 8 |
 | L01 | [Earlier service, budget and copy observations](../evidence/legacy-observations-20261020.json) | reported_only | 0 |
 
 ## E01–02 · direct API feasibility

@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "contract": "D-DIST",
+  "kind": "functional",
+  "hosts": [
+    "macOS arm64, TUI and local Native analyzer",
+    "Windows native Bonsai and WSL2 source worker"
+  ],
+  "injection": "The test closed its dedicated file SSH forward and cancelled the Windows model listener on the original TUI SSH master. Both application ports refused connections before the reply-ready pipe signaled. No host network settings changed.",
+  "result": {
+    "case": "link-only",
+    "question": "去 Windows 找一份文件，交给 Mac 分析",
+    "primary": "bonsai2-27b",
+    "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+    "task": "892ce1dd79462295e88b9827c7af95b3-1",
+    "read_op": "80beb90cc7e1cb7a9f153f0d533ba0dd2e1d9635e5b0865de4f685f788968486",
+    "analysis_op": "b79329fb63465802f35e4874ed48752978bef007b52a60e6d96f40e05bf3aa53",
+    "parent_op": "80beb90cc7e1cb7a9f153f0d533ba0dd2e1d9635e5b0865de4f685f788968486",
+    "model_calls": [
+      [
+        "fs.list",
+        "windows"
+      ],
+      [
+        "fs.read",
+        "windows/inventory-1adf541d4438.md"
+      ],
+      [
+        "llm.local",
+        "mac/inventory-1adf541d4438.md"
+      ]
+    ],
+    "primary_round_rc": [
+      0,
+      0,
+      0,
+      8
+    ],
+    "task_final_bytes": 0,
+    "delivery_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+    "delivery_bytes": 131,
+    "analysis_reply_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+    "analysis_reply_bytes": 436,
+    "cpu_progress_before_cut_seconds": 0.01,
+    "native_sent_to_offline_pipe_check_ms": 139.43,
+    "offline_pipe_check_to_native_reply_ms": 1525.46,
+    "confirmed_cut_to_observed_commit_ms": 1592.99,
+    "offline_status": {
+      "read": "confirmed",
+      "peer_lookup": "unavailable",
+      "analysis": "confirmed"
+    },
+    "online_status": {
+      "read": "confirmed",
+      "analysis": "confirmed"
+    },
+    "both_routes_closed": true,
+    "same_tui_and_native_alive": true,
+    "online_queries_per_id": 2,
+    "windows_queries_after_cut": [
+      "id",
+      "id"
+    ],
+    "primary_trace_unchanged_during_lookups": true,
+    "before_lookup_counts": {
+      "windows_lists": 1,
+      "windows_reads": 1,
+      "snapshot_fetches": 1,
+      "mac_native_requests": 1,
+      "mac_native_replies": 1
+    },
+    "after_lookup_counts": {
+      "windows_lists": 1,
+      "windows_reads": 1,
+      "snapshot_fetches": 1,
+      "mac_native_requests": 1,
+      "mac_native_replies": 1
+    },
+    "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b"
+  },
+  "interpretation": {
+    "analysis": "Mac committed the actual answer with its original parent read ID and SHA-256 before restoring either route. The answer reports 32 boxes on hand, a minimum of 40 and an eight-box shortage.",
+    "turn": "The three model tool-selection calls succeeded. The final synthesis request could not reach Bonsai (transport status 0, rc 8). No final text was produced.",
+    "queries": "While disconnected, one original-ID query per operation in the same TUI. After restoring both routes, two per ID in that TUI. The original process IDs were checked and the primary model trace did not grow.",
+    "ordinary_launcher_lookup": "After normal exit the uninstrumented launcher confirmed the same two operation IDs; primary-model trace length was zero."
+  },
+  "earlier_attempt": {
+    "task": "1373ff24c7cf412462ef60c9f53c229a-1",
+    "read_op": "da052affe6ba6dd1eb29a4ca6db13201572da271c9d6526bacb8283eca06fac6",
+    "analysis_op": "22ed41884e0f88fb0dffc24f5d22c2bf566ac824c890dcff56983d12f21d7409",
+    "windows_reads": 1,
+    "mac_native_replies": 1,
+    "offline_reply_ready": false,
+    "receipt_statuses": [
+      "confirmed",
+      "confirmed"
+    ],
+    "ordinary_lookup_primary_trace_bytes": 0,
+    "limitation": "Local commit succeeded. The harness compared monotonic clocks from different Python 3.9 processes and exited before same-window restoration. Both original receipts were reconciled before starting the independent full run. No operation ID was resubmitted.",
+    "fault_runner_sha256": "328ed8999ebb6fd737352cd2f38947efdcb4e58e85ec8ae7591215bbde796aaf"
+  },
+  "reproduction": "tests/test_node_window_disconnect.py --case link-only. Use its lookup subcommand on an existing output directory for original-ID queries only.",
+  "limits": [
+    "One complete same-window link-only run. Diagnostic intervals use one clock origin per interval and include observation delay; they are not performance estimates.",
+    "Only the two window data routes were interrupted. SSH instrumentation and other windows remained available. No physical interface outage, power loss or automatic final-summary resumption was tested."
+  ],
+  "source_sha256": {
+    "tests/test_node_window_disconnect.py": "1b820e665b425800e9cdba33aba1dd697ae9a3537d0f5e6ab50be1212608e2e3",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/test_node_window.py": "3f2860795cd993370c62df1527e44be632ea4dedc253df88948daadaf4da3020",
+    "tests/test_node_window_live.py": "7e42e0009cc6ef435410e64f33d694d29c8f971fd9691907564ff9e5d87b93db",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tools/node_window.py": "10c3d6a924ab7006378a7c1a236703bf8e0867f0525048344e3eeae23a772d95",
+    "tools/launch_tui.py": "cf222fa346ca5f9b6943e90052c52a7d5f725b1d09efc8dba897bce857ed9c51",
+    "tools/ssh_service.py": "47e909108541944980e9c590cfacb5809c45e97b56809a54f48902fea9181f35",
+    "tests/agent_http.c": "eb6f6ce668054163c206e0fc1eb11f3892e9f0e77d991f342bc8703faff689e1",
+    "tests/agentctl.c": "5b249cf7b88daa9ee2a08c29039536db0dddd4c2e50ef4f3a2136c695da2ee48"
+  },
+  "controller_binary_sha256": "1e439f73da759f462683a5f7938f35df9f68fb99b30d1e1c56c90f474a6e6be1"
+}

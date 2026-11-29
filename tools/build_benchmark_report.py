@@ -9,16 +9,23 @@ import collections
 import csv
 import hashlib
 import io
+from itertools import product
 import json
 import math
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import statistics
+import sys
 from urllib.parse import unquote
 import zipfile
+import analyze_pipeline_tokens as token_tail
+import analyze_pipeline_threads as thread_sweep
+import analyze_bonsai_host_kv as host_kv
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'docs/benchmarks'
+sys.path.append(str(ROOT/'tests'))
+from archive_bonsai_switch import aggregate as bonsai_switch_aggregate
 SPECS = [
     ('E01', 'llama-context-direct', 'Direct libllama: prefix, stream, fork, state', 'raw', 61, 'llama-context-final-20261030'),
     ('E02', 'llama-context-slow-stream', 'Direct libllama: slow token arrivals', 'raw_source_unrecorded', 13, 'llama-context-slow-stream-20261030'),
@@ -83,6 +90,52 @@ SPECS = [
     ('E61', 'versioned-edit-cost-probe', 'Version, advisory-lock and full text-policy cost isolation', 'raw', 153, 'versioned-edit-cost-probe-20261102'),
     ('E62', 'cloud-request-paired', 'Real cloud UTF-8/prompt pairs: usage, cache and separated waiting', 'raw', 50, 'cloud-observe-paired-20261102'),
     ('E63', 'cloud-serialization', 'Offline prompt/Unicode/whitespace serialization isolation', 'raw', 60, 'cloud-observe-paired-20261102'),
+    ('E64', 'action-granularity', 'Action granularity and failure-recovery capability audit', 'model_acceptance', 0, 'action-granularity-live-20261102'),
+    ('E65', 'serial-segment', 'Bounded serial segments: trusted receipts, suffix repair and matched overhead', 'raw', 153, 'segment-cloud-20261102'),
+    ('E66', 'json-backends', 'Same-load JSON backends: correctness, repeated work, memory and actual CLI', 'raw', 1056, 'json-compare-measured-isolated-20261113'),
+    ('E67', 'yyjson-default', 'Pure-C default yyjson: complete admission, recovery, memory and actual CLI', 'raw', 272, 'yyjson-default-micro-20261113'),
+    ('E68', 'json-latency', 'JSON allocation, executable startup and EOF-wait attribution on new tasks', 'raw', 88, 'json-latency-fresh-20261113'),
+    ('E69', 'cli-latency', 'Provider, process startup and secured-tool variance with numeric loopback bypass', 'raw', 176, 'cli-latency-fresh-20261113'),
+    ('E70', 'launch-stages', 'Before main: sandbox application, launch chain, cold executable and timing limits', 'raw', 198, 'launch-stages-fresh-20261113'),
+    ('E71', 'mpi-local-capacity', 'Three local MPI ranks: cold, resident and shared-prefix sessions', 'raw', 735, 'mpi-local-20261124/benchmark'),
+    ('E72', 'linux-worker-tls', 'Linux worker: a fresh mTLS handshake versus connection reuse', 'raw', 880, 'linux-worker-reconnect-20261124'),
+    ('E73', 'linux-worker-failover-latency', 'Two-host Tailscale: failover latency by phase', 'raw', 16, None),
+    ('E74', 'lan-draft-prefill', 'Mac to Windows LAN: editable draft prefill', 'raw', 106, None),
+    ('E75', 'lan-draft-stable-prefix', 'Mac to Windows LAN: stable draft prefixes', 'raw', 150, None),
+    ('E76', 'local-draft-edits', 'Local model: indexed draft edits and KV reuse', 'raw', 375, None),
+    ('E77', 'native-draft-edits', 'Native C draft edits: Mac CPU and Metal', 'raw', 750, None),
+    ('E78', 'cloud-draft-review', 'DeepSeek SSE and local C review overlap', 'raw', 126, None),
+    ('E79', 'adaptive-sse-review', 'Adaptive C SSE review and prompt-length sweep', 'raw', 345, None),
+    ('E80', 'local-agent-pipeline', 'Two native inference processes with direct and loopback mTLS streaming', 'raw', 198, None),
+    ('E81', 'pipeline-token-tail', 'Paired per-token attribution after the reviewer first token', 'raw', 156, None),
+    ('E82', 'pipeline-threads', 'Reviewer CPU thread counts on the same local two-model pipeline', 'raw', 468, None),
+    ('E83', 'windows-model-memory', 'Windows 7B model mapping and resident memory', 'raw', 6, None),
+    ('E84', 'mac-weight-backing', 'Mac Metal live weight backing and tied tensor storage', 'raw', 9, None),
+    ('E85', 'qwen-06b-agent-tools', 'Qwen3 0.6B native tool tasks and Mac memory peaks', 'raw', 36, None),
+    ('E86', 'qwen-tool-agent-tasks', 'Paired Q3_K_M tool tasks, directory discovery and Mac memory peaks', 'raw', 28, None),
+    ('E87', 'qwen-original-tool', 'Original and Tool Qwen3-1.7B dispatch, receipt order and memory', 'raw', 42, None),
+    ('E88', 'xlam-server-tool', 'Mac xLAM 1B HTTP and Qwen Tool Native: dispatch, directory receipts and memory', 'raw', 28, None),
+    ('E89', 'directory-system-prompts', 'Paired system prompts on four Mac directory tasks per model', 'raw', 16, None),
+    ('E90', 'directory-prompt-forms', 'Native tool instructions, prompt form and shared examples on Mac', 'raw', 36, None),
+    ('E91', 'pi-xlam-directory', 'Pi default agent and xLAM on the four E90 directory tasks', 'raw', 4, None),
+    ('E92', 'pi-peg-replay', 'xLAM raw output at the PEG parser on paired Pi requests', 'raw', 4, None),
+    ('E93', 'xlam-path-hint', 'One path-use sentence with native xLAM tool instructions on Mac', 'raw', 8, None),
+    ('E94', 'xlam-tool-example', 'Real list and read calls in the native xLAM example on Mac', 'raw', 8, None),
+    ('E95', 'xlam-file-selection', 'File selection with an extension condition in the xLAM example', 'raw', 8, None),
+    ('E96', 'xlam-full-agent', 'Full cxf deployment prompts and tool workflows on Mac xLAM', 'raw', 48, None),
+    ('E97', 'xlam-teacher-skill', 'Transfer a verified DeepSeek Flash file workflow to local xLAM using a short skill', 'raw', 8, None),
+    ('E98', 'bonsai-window-memory', 'Windows Bonsai 27B residency during load and two Mac tool turns', 'raw', 1221, None),
+    ('E99', 'bonsai-host-kv', 'Windows Bonsai host KV budget sensitivity and independent load-time GPU sampling', 'raw', 6, None),
+    ('E100', 'bonsai-host-states', 'Bonsai host checkpoint slots at zero host KV and residual weight comparison', 'raw', 6, None),
+    ('E101', 'bonsai-switch', 'Bonsai checkpoint cost when returning to growing shared-prefix sessions', 'raw', 6, None),
+    ('E102', 'shared-evidence', 'Partial versus fully shared evidence in cloud agent pairs', 'raw', 32, None),
+    ('E103', 'affinity-loop', 'Anonymous session affinity, independent forecasts and held-out event verification', 'raw', 40, None),
+    ('E104', 'summary-lease', 'Whole-task latency with a per-summary Windows standby lease', 'raw', 42, None),
+    ('E105', 'checkpoint-transport', 'Windows checkpoint SSH transport and commit timing', 'raw', 73, None),
+    ('E106','resident-checkpoint','Resident checkpoint transport and whole-task LAN latency','raw',63,None),
+    ('E107','lan-review','Two-host stable-prefix replay with a separate lease channel','raw',42,None),
+    ('E108','bonsai-live-review','Live Windows Bonsai generation and Mac native review in TUI','raw',42,None),
+    ('E109','review-content','Warehouse review quality by model and one added instruction','raw',8,None),
     ('L01', 'legacy-observations', 'Earlier service, budget and copy observations', 'reported_only', 0, ''),
 ]
 DIMS = ('kind', 'scenario', 'shape', 'size', 'prefix_lines', 'words', 'records',
@@ -106,7 +159,14 @@ def csv_text(fields, rows):
 
 
 def evidence_date(eid):
-    if eid in ('E56','E57','E58','E59','E60','E61','E62','E63'): return '20261102'
+    if eid in ('E106','E107','E108','E109'): return '20261129'
+    if eid in ('E104','E105'): return '20261128'
+    if eid in ('E102','E103'): return '20261127'
+    if eid in ('E84', 'E85', 'E86', 'E87', 'E88', 'E89', 'E90', 'E91', 'E92', 'E93', 'E94', 'E95', 'E96', 'E97', 'E98','E99','E100','E101'): return '20261126'
+    if eid in ('E74', 'E75', 'E76', 'E77', 'E78', 'E79', 'E80', 'E81', 'E82', 'E83'): return '20261125'
+    if eid in ('E71', 'E72', 'E73'): return '20261124'
+    if eid in ('E66','E67','E68','E69','E70'): return '20261113'
+    if eid in ('E56','E57','E58','E59','E60','E61','E62','E63','E64','E65'): return '20261102'
     if eid in ('E50','E51','E52','E53','E54','E55'): return '20261101'
     return '20261031' if eid in ('E20','E21','E22','E23','E24','E25','E26','E27','E28','E29','E30','E31','E32','E33','E34','E35','E36','E37','E38','E39','E40','E41','E42','E43','E44','E45','E46','E47','E48','E49') else '20261020' if eid=='L01' else '20261030'
 
@@ -217,7 +277,9 @@ def table(headers, rows):
 def check_summaries(evidence):
     comparisons = 0
     for eid, data in evidence.items():
-        if eid in ('E52','E53','E54','E55','E56','E57','E59','E61','E62','E63'):continue  # Paired/per-operation overhead has its own replay below.
+        if eid in ('E104','E105','E106'):
+            continue  # Recomputed and checked by lease_report.
+        if eid in ('E52','E53','E54','E55','E56','E57','E59','E61','E62','E63','E71','E72','E73','E74','E75','E76','E77','E78','E79','E80','E81','E82','E102','E103'):continue  # Custom summaries have their own replay below.
         for summary in data.get('summary', []):
             filters = {k: summary[k] for k in DIMS if k in summary and isinstance(summary[k],(str,int,float,bool)) and summary[k] != ''}
             # Direct-API fork/state rows have no mode; memory summaries are memory-only.
@@ -669,7 +731,632 @@ def check_summaries(evidence):
     assert serialization_summary(evidence['E63']['rows'])==evidence['E63']['summary']
     assert len(evidence['E63']['previous_evidence_sha256'])==62
     comparisons+=len(evidence['E62']['pairs'])*3+len(evidence['E63']['summary'])*3
-    return comparisons
+    act=evidence['E64']
+    assert len(act['tasks'])==8 and len(act['rounds'])==46 and len(act['mechanism_cases'])==6
+    assert not any(t['passed'] for t in act['tasks'])
+    assert all(c['mechanism_check_passed'] for c in act['mechanism_cases'])
+    assert all(t['max_batch']==3 for t in act['tasks'] if t['case']=='batch_files')
+    assert all(t['independent_math_passed'] and t['test_repaired'] for t in act['tasks'] if t['case']=='c_repair')
+    assert sum(t['audit_rewrite_requested'] for t in act['tasks'])==1
+    assert act['payload_probe']['http_status']==200 and not act['payload_probe']['tool_calls'][0]['ends_with_lf']
+    for group in ['previous_evidence_sha256','previous_figures_sha256']:
+        for name,digest in act[group].items():assert sha(ROOT/name)==digest
+    seg=evidence['E65']
+    from archive_segment import summaries as segment_summaries,pairs as segment_pairs
+    assert len(seg['rows'])==153 and len(seg['tasks'])==12 and len(seg['rounds'])==97
+    assert segment_summaries(seg['rows'])==seg['overhead_summary'] and segment_pairs(seg['tasks'])==seg['pairs']
+    assert sum(t['passed'] for t in seg['tasks'] if t['mode']=='on')==6
+    assert sum(t['passed'] for t in seg['tasks'] if t['mode']=='off')==0
+    assert all(t['segment_coord_ms']>=0 for t in seg['tasks'] if t['mode']=='on')
+    assert len(seg['mechanism_cases'])==13 and all(t['passed'] for t in seg['mechanism_cases'])
+    for group in ['previous_evidence_sha256','previous_figures_sha256']:
+        for name,digest in seg[group].items():assert sha(ROOT/name)==digest
+    comparisons+=len(seg['overhead_summary'])*3+len(seg['pairs'])*3
+    js=evidence['E66']
+    from analyze_json_compare import summarize as json_summarize
+    for key,value in json_summarize(js).items():assert js[key]==value,('E66',key)
+    assert len(js['diagnostics'])==48 and len(js['memory'])==144 and len(js['cli_rows'])==84
+    assert all(r['passed'] for r in js['cli_rows'])
+    for label in ['correctness','correctness_sanitized']:
+        rows=js[label]['cases'];assert len(rows)==150
+        assert sum(r['correct'] for r in rows if r['backend']==0)==27
+        assert all(r['correct'] and r['recovered'] and not r['input_mutated'] for r in rows if r['backend'])
+        assert not any(r['accepted_truncated'] for r in js[label]['cuts'] if r['backend'])
+        assert all(r['zero_published'] for r in js[label]['capacities'])
+    assert len(js['previous_evidence_sha256'])==66
+    for group in ['previous_evidence_sha256','previous_figures_sha256']:
+        for name,digest in js[group].items():assert sha(ROOT/name)==digest
+    comparisons+=len(js['micro_summary'])*6+len(js['micro_pairs'])*4+len(js['cli_pairs'])*4
+    current=evidence['E67']
+    from analyze_json_default import summarize as default_json_summarize
+    for key,value in default_json_summarize(current).items():assert current[key]==value,('E67',key)
+    assert len(current['rows'])==272 and len(current['cli_rows'])==132 and len(current['cli_memory'])==18
+    assert all(r['passed'] for r in current['cli_rows']+current['cli_memory'])
+    for label in ['correctness','correctness_sanitized']:
+        assert len(current[label]['rows'])==100
+        assert all(r['correct'] and r['recovered'] and r['zero_published'] and r['failure_output_unchanged'] for r in current[label]['rows'] if r['mode']=='current')
+        assert not any(r['accepted_truncated'] for r in current[label]['cuts'] if r['mode']=='current')
+    for validation in current['cli_validation'].values():
+        assert validation['actual_cli_cases']==40 and validation['protocol_passed'] and all(r['passed'] for r in validation['cases'])
+    assert len(current['previous_evidence_sha256'])==67
+    for group in ['previous_evidence_sha256','previous_figures_sha256']:
+        for name,digest in current[group].items():assert sha(ROOT/name)==digest
+    comparisons+=len(current['micro_summary'])*6+len(current['micro_pairs'])*4+len(current['cli_pairs'])*4
+    latency=evidence['E68']
+    from analyze_json_latency import summarize as json_latency_summarize
+    for key,value in json_latency_summarize(latency).items():assert latency[key]==value,('E68',key)
+    assert len(latency['rows'])==88 and len(latency['diagnostic_rows'])==135 and len(latency['micro_rows'])==528
+    assert all(r['passed'] for r in latency['rows']+latency['diagnostic_rows'])
+    assert len(latency['fresh_pairs'])==36 and sum(r['full_cli_ms_delta']>0 for r in latency['fresh_pairs'])==9
+    assert len(latency['previous_evidence_sha256'])==68
+    for group in ['previous_evidence_sha256','previous_figures_sha256']:
+        for name,digest in latency[group].items():assert sha(ROOT/name)==digest
+    for validation in latency['cli_validation'].values():assert validation['actual_cli_cases']==40 and all(r['passed'] for r in validation['cases'])
+    comparisons+=len(latency['fresh_pairs'])*6+len(latency['micro_pairs'])*3
+    cli=evidence['E69']
+    from analyze_cli_latency import summarize as cli_latency_summarize
+    for key,value in cli_latency_summarize(cli).items():assert cli[key]==value,('E69',key)
+    assert len(cli['rows'])==176 and len(cli['diagnostic_rows'])==144 and len(cli['observer_rows'])==36 and not cli['candidate_accepted']
+    assert all(r['passed'] and not r['leak_detected'] for r in cli['rows']+cli['diagnostic_rows']+cli['preliminary_rows']+cli['smoke_rows'])
+    assert len(cli['fresh_pairs'])==len(cli['candidate_pairs'])==len(cli['aa_pairs'])==36
+    assert len(cli['previous_evidence_sha256'])==69
+    for group in ['previous_evidence_sha256','previous_figures_sha256']:
+        for name,digest in cli[group].items():assert sha(ROOT/name)==digest
+    for validation in cli['cli_validation'].values():assert validation['actual_cli_cases']==40 and validation['protocol_passed'] and all(r['passed'] for r in validation['cases'])
+    comparisons+=len(cli['candidate_pairs'])*5
+    launch=evidence['E70']
+    from analyze_launch_stages import summarize as launch_summarize
+    for key,value in launch_summarize(launch).items():assert launch[key]==value,('E70',key)
+    assert len(launch['rows'])==198 and len(launch['diagnostic_rows'])==132 and len(launch['cold_rows'])==42
+    assert len(launch['pairs'])==len(launch['aa_pairs'])==54
+    assert all(r['passed'] for r in launch['rows']+launch['diagnostic_rows']+launch['cold_rows']+launch['smoke_rows'])
+    assert launch['equivalence']['passed'] and launch['equivalence']['mismatches']==0
+    assert all(r['passed'] for r in launch['qualification']['cases'])
+    for result in launch['os_validation'].values():assert result['passed'] and len(result['cases'])==15
+    assert len(launch['previous_evidence_sha256'])==70
+    for group in ['previous_evidence_sha256','previous_figures_sha256']:
+        for name,digest in launch[group].items():assert sha(ROOT/name)==digest
+    comparisons+=len(launch['pairs'])*5
+    from test_mpi_local import LOADS, MODES, REPETITIONS, summarize
+    mpi = evidence['E71']
+    assert len(mpi['rows']) == sum(n + 1 for n in LOADS) * len(MODES) * REPETITIONS
+    assert summarize(mpi['rows']) == mpi['summary']
+    for mode in MODES:
+        assert mpi['capacity'][mode] == max((r['offered'] for r in mpi['summary']
+                                            if r['mode'] == mode and r['qualified']), default=0)
+    for name, digest in mpi['previous_evidence_sha256'].items():
+        assert sha(ROOT / name) == digest
+    for name, digest in mpi['previous_figures_sha256'].items():
+        assert sha(ROOT / name) == digest
+    tls = evidence['E72']
+    assert tls['successful_ledger_rows'] == len(tls['rows']) == 880
+    assert len({row['receipt_sha256'] for row in tls['rows']}) == 1 and all(row['status'] == 'O' for row in tls['rows'])
+    pairs = collections.defaultdict(dict)
+    for row in tls['rows']:
+        block, case, mode = row['block'], row['case'], row['mode']
+        assert 0 <= block <= 10 and 1 <= case <= 40 and row['warmup'] == (block == 0)
+        assert row['order'] == (1 if (block % 2 == 0) == (mode == 'fresh') else 2)
+        assert row['handshakes'] == int(mode == 'fresh' or case == 1)
+        assert mode not in pairs[block, case] and row['elapsed_ns'] > 0
+        pairs[block, case][mode] = row['elapsed_ns']
+    assert len(pairs) == 440 and all(set(pair) == {'fresh', 'reuse'} for pair in pairs.values())
+    assert tls['slower_reuse_pairs'] == sum(
+        pair['reuse'] > pair['fresh'] for (block, _), pair in pairs.items() if block)
+    modes = ('fresh', 'reuse')
+    for mode in modes:
+        latency = sorted(pair[mode] for (block, _), pair in pairs.items() if block)
+        assert tls['summary'][mode] == {
+            'samples': 400, 'completed': 400, 'p50_ns': statistics.median(latency),
+            'p95_ns': latency[math.ceil(len(latency) * .95) - 1],
+            'handshakes': sum(r['handshakes'] for r in tls['rows'] if r['mode'] == mode and not r['warmup']),
+        }
+    comparisons += len(modes) * 5
+    for group in ('previous_evidence_sha256', 'previous_figures_sha256'):
+        for name, digest in tls[group].items():
+            assert sha(ROOT / name) == digest
+    return (comparisons + check_failover_summary(evidence['E73']) + check_draft_summary(evidence['E74'])
+            + check_stable_prefix_summary(evidence['E75'], evidence['E74'])
+            + check_local_draft_edits(evidence['E76'])
+            + check_native_draft_edits(evidence['E77'], evidence['E76'])
+            + check_cloud_draft_review(evidence['E78'])
+            + check_adaptive_sse(evidence['E79'], evidence['E78'])
+            + check_local_pipeline(evidence['E80'], evidence['E79'])
+            + token_tail.verify(evidence['E81'], evidence['E80'])
+            + thread_sweep.verify(evidence['E82'], evidence['E81']))
+
+
+def check_draft_summary(data):
+    assert data['pairs'] == 24 and data['offsets_ms'] == [0, 400, 800]
+    assert data['tls'] in ('TLSv1.2', 'TLSv1.3') and data['engine']['architecture'] == 'qwen3'
+    assert data['transport']['connections'] == 2
+    assert [(r['connection'], r['records'], r['status']) for r in data['connections']] == [
+        (1, 58, 'lan_disconnected'), (2, 48, 'completed')]
+    for origin in data['connections']:
+        assert origin['source_sha256']['tools/draft_prefill.py'] == origin['worker_source_sha256_verified_on_windows']
+    groups = collections.defaultdict(list)
+    pairs = collections.defaultdict(list)
+    for row in data['rows']:
+        assert row['warmup'] == (row['pair'] == 0)
+        assert row['first_token_ns'] > 0 and 1 <= len(row['output_ids']) <= 8
+        assert len(row['input_sha256']) == 64 and row['input_sha256'] == row['commit']['input_sha256']
+        encoded = json.dumps(row['output_ids'], separators=(',', ':')).encode()
+        assert hashlib.sha256(encoded).hexdigest() == row['commit']['output_sha256']
+        stages = row['drafts'] + [row['commit']]
+        assert [r['revision'] for r in stages] == ([1, 2, 3] if row['mode'] == 'draft' else [3])
+        previous = 0
+        for stage in stages:
+            assert stage['reused'] + stage['discarded'] == previous
+            assert stage['reused'] + stage['evaluated'] == stage['prompt_tokens']
+            previous = stage['prompt_tokens']
+        assert row['discarded_tokens'] == sum(r['discarded'] for r in stages)
+        assert row['evaluated_tokens'] == previous + row['discarded_tokens']
+        pairs[row['connection'], row['profile'], row['pair']].append(row)
+        included = row['connection'] == 1 or (not row['warmup']
+                   and (row['profile'], row['pair']) != ('late-edit', 25))
+        assert row['primary'] == included
+        if included and not row['warmup']:
+            groups[row['profile'], row['mode']].append(row)
+    profiles = ('late-edit', 'middle-edit')
+    expected_pairs = {(1, profile, pair) for profile in profiles for pair in range(15)}
+    expected_pairs.remove((1, 'middle-edit', 14))
+    expected_pairs.update((2, profile, pair) for profile in profiles for pair in (0, *range(15, 26)))
+    assert set(pairs) == expected_pairs
+    assert data['incomplete_pair'] == dict(profile='middle-edit', pair=14, reason='LAN timeout', replayed=False)
+    for (_, _, pair), (a, b) in pairs.items():
+        assert [a['mode'], b['mode']] == (['draft', 'cold'] if pair % 2 else ['cold', 'draft'])
+        equal = a['input_sha256'] == b['input_sha256'] and a['output_ids'] == b['output_ids']
+        assert equal and a['matches'] == b['matches'] == equal
+    expected = []
+    for (profile, mode), rows in sorted(groups.items()):
+        assert len(rows) == 24
+        sample = sorted(r['first_token_ns'] for r in rows)
+        expected.append(dict(profile=profile, mode=mode, samples=len(rows),
+                             first_p50_ns=statistics.median(sample), first_p95_ns=sample[22],
+                             discarded_tokens=sum(r['discarded_tokens'] for r in rows),
+                             evaluated_tokens=sum(r['evaluated_tokens'] for r in rows)))
+    assert expected == data['summary']
+    return len(pairs) + len(groups)
+
+
+
+def check_stable_prefix_summary(data, earlier):
+    from itertools import permutations
+
+    modes = ('cold', 'draft', 'stable')
+    profiles = ('late-edit', 'middle-edit')
+    orders = tuple(permutations(modes))
+    assert data['modes'] == [list(order) for order in orders]
+    assert data['offsets_ms'] == earlier['offsets_ms'] == [0, 400, 800]
+    assert data['prefill_quantum'] == 64 and data['stable_guard_tokens'] == 8
+    assert data['pause_threshold_ms'] == 650 and not data['pause_fires_in_benchmark']
+    assert data['model_sha256'] == earlier['model_sha256']
+    assert data['reference']['sha256'] == sha(ROOT / 'docs/evidence/lan-draft-prefill-20261125.json')
+    assert data['reference']['matched_input_digests'] == 48
+    assert data['transport']['connections'] == len(data['connections'])
+    connection_rows = collections.Counter(row['connection'] for row in data['rows'] + data['auxiliary_rows'])
+    for origin in data['connections']:
+        assert origin['records'] == connection_rows[origin['connection']]
+        assert origin['windows_worker_sha256'] == origin['source_sha256']['tools/draft_prefill.py']
+    old = {(r['profile'], r['pair']): r for r in earlier['rows']
+           if r['primary'] and not r['warmup'] and r['mode'] == 'cold'}
+    triples = collections.defaultdict(list)
+    for row in data['rows']:
+        triples[row['profile'], row['pair']].append(row)
+        assert row['warmup'] == (row['pair'] == 0) and row['matches'] and row['first_token_ns'] > 0
+        assert 1 <= len(row['output_ids']) <= 8 and row['input_sha256'] == row['commit']['input_sha256']
+        encoded = json.dumps(row['output_ids'], separators=(',', ':')).encode()
+        assert hashlib.sha256(encoded).hexdigest() == row['commit']['output_sha256']
+        expected = [3] if row['mode'] == 'cold' else [1, 2, 3]
+        stages = row['drafts'] + [row['commit']]
+        assert [s['revision'] for s in stages] == expected
+        previous = 0
+        for stage in stages:
+            assert stage['reused'] + stage['discarded'] + stage['replayed'] == previous
+            assert stage['reused'] + stage['evaluated'] == stage['cached_tokens'] <= stage['prompt_tokens']
+            assert 0 <= stage['replayed'] < 64
+            if stage['evaluated']:
+                assert stage['reused'] % 64 == 0
+            previous = stage['cached_tokens']
+        assert previous == row['commit']['prompt_tokens']
+        assert row['discarded_tokens'] == sum(stage['discarded'] for stage in stages)
+        assert row['replayed_tokens'] == sum(stage['replayed'] for stage in stages)
+        assert row['evaluated_tokens'] == previous + row['discarded_tokens'] + row['replayed_tokens']
+    assert set(triples) == {(profile, pair) for profile in profiles for pair in range(25)}
+    differences = []
+    for (profile, pair), triple in sorted(triples.items()):
+        assert [r['mode'] for r in triple] == list(orders[(pair - 1) % len(orders)])
+        assert len({r['connection'] for r in triple}) == 1
+        assert len({r['input_sha256'] for r in triple}) == 1 and len({tuple(r['output_ids']) for r in triple}) == 1
+        if not pair:
+            continue
+        case = pair + (profile == 'middle-edit' and pair >= 14)
+        assert all(r['case_index'] == case for r in triple)
+        previous = old[profile, case]
+        assert previous['input_sha256'] == triple[0]['input_sha256']
+        if previous['output_ids'] != triple[0]['output_ids']:
+            differences.append(dict(profile=profile, case_index=case, E74=previous['output_ids'],
+                                    E75=triple[0]['output_ids']))
+    assert data['reference']['historical_output_differences'] == differences
+    expected, paired = [], []
+    for profile in profiles:
+        for mode in modes:
+            rows = [r for r in data['rows'] if not r['warmup'] and (r['profile'], r['mode']) == (profile, mode)]
+            assert len(rows) == 24
+            latency = sorted(r['first_token_ns'] for r in rows)
+            expected.append(dict(profile=profile, mode=mode, samples=24, first_p50_ns=statistics.median(latency),
+                                 first_p95_ns=latency[22], **{field: sum(r[field] for r in rows) for field in
+                                         ('discarded_tokens', 'replayed_tokens', 'evaluated_tokens')}))
+        for baseline in ('cold', 'draft'):
+            delta = []
+            for pair in range(1, 25):
+                times = {r['mode']: r['first_token_ns'] for r in triples[profile, pair]}
+                delta.append(times['stable'] - times[baseline])
+            paired.append(dict(profile=profile, baseline=baseline, stable_faster=sum(d < 0 for d in delta),
+                               stable_slower=sum(d > 0 for d in delta),
+                               median_stable_minus_baseline_ns=statistics.median(delta)))
+    assert data['summary'] == expected and data['paired'] == paired
+    failed = [r for r in data['rejected_trial']['mismatch_rows'] if r['profile'] == 'late-edit' and r['case_index'] == 6]
+    assert len(failed) == 3 and len({r['input_sha256'] for r in failed}) == 1
+    assert len({tuple(r['output_ids']) for r in failed}) > 1
+    return len(triples) + len(expected) + len(paired)
+
+
+def check_local_draft_edits(data):
+    from itertools import permutations
+
+    profiles = ('append', 'tail-bpe', 'middle-delete', 'middle-replace', 'head-replace')
+    modes = ('cold', 'snapshot', 'edits')
+    orders = tuple(permutations(modes))
+    groups = collections.defaultdict(list)
+    for row in data['rows']:
+        groups[row['profile'], row['case']].append(row)
+        assert row['warmup'] == (row['case'] == 0)
+        assert row['first_token_ns'] > 0 and row['wire_bytes'] > 0 and row['matches']
+        done = row['commit']
+        assert done['revision'] == 2 and done['input_sha256'] == row['input_sha256']
+        encoded = json.dumps(row['output_ids'], separators=(',', ':')).encode()
+        assert hashlib.sha256(encoded).hexdigest() == done['output_sha256']
+        assert done['reused'] + done['discarded'] + done['replayed'] == row['initial_tokens']
+        assert done['reused'] + done['evaluated'] == done['cached_tokens'] == done['prompt_tokens']
+        assert done['reused'] % data['prefill_quantum'] == 0
+        if row['mode'] == 'edits':
+            if row['profile'] == 'append':
+                assert done['discarded'] == 0 and done['reused'] > 0
+            if row['profile'] == 'tail-bpe':
+                assert done['discarded'] > 0 and done['reused'] > 0
+            if row['profile'] == 'head-replace':
+                assert done['reused'] == 0
+    assert set(groups) == {(profile, case) for profile in profiles for case in range(25)}
+    for (_, case), trio in groups.items():
+        assert tuple(row['mode'] for row in trio) == orders[(case - 1) % len(orders)]
+        assert len({row['input_sha256'] for row in trio}) == len({tuple(row['output_ids']) for row in trio}) == 1
+        grouped = {row['mode']: row for row in trio}
+        update, snapshot = grouped['edits'], grouped['snapshot']
+        assert update['wire_bytes'] < snapshot['wire_bytes'] == grouped['cold']['wire_bytes']
+        for metric in ('reused', 'discarded', 'replayed', 'evaluated'):
+            assert update['commit'][metric] == snapshot['commit'][metric]
+    summary = []
+    for profile in profiles:
+        for mode in modes:
+            rows = [row for row in data['rows'] if not row['warmup'] and (row['profile'], row['mode']) == (profile, mode)]
+            assert len(rows) == 24
+            timings = sorted(row['first_token_ns'] for row in rows)
+            summary.append(dict(profile=profile, mode=mode, samples=24, first_p50_ns=statistics.median(timings),
+                                first_p95_ns=timings[22], median_wire_bytes=statistics.median(row['wire_bytes'] for row in rows),
+                                **{metric: statistics.median(row['commit'][metric] for row in rows)
+                                   for metric in ('reused', 'discarded', 'replayed', 'evaluated')}))
+    assert summary == data['summary']
+    return len(groups) + len(summary)
+
+
+def check_native_draft_edits(data, earlier):
+    assert data['e76_reference_sha256'] == sha(ROOT / 'docs/evidence/local-draft-edits-20261125.json')
+    assert data['prefill_quantum'] == 64 and data['greedy_max_tokens'] == 8
+    assert data['backends']['cpu']['binary_sha256'] == data['backends']['metal']['binary_sha256']
+    assert data['backends']['cpu']['sources_sha256'] == data['backends']['metal']['sources_sha256']
+    groups = {}
+    checks = 0
+    for name, layers in (('cpu', 0), ('metal', 99)):
+        metadata = data['backends'][name]
+        assert metadata['model_sha256'] == earlier['model_sha256']
+        engine = metadata['engine']
+        assert engine['binding'] == 'cxf-libllama-b10938' and engine['flash_attention'] == 'disabled'
+        assert engine['batch'] == 64 and engine['threads'] == 4 and engine['gpu_layers'] == layers
+        placement = metadata['placement']
+        assert (placement['kv_backend'] == 'CPU') == (name == 'cpu')
+        assert placement['offloaded_layers'] == (0 if name == 'cpu' else placement['layers'])
+        rows = [row for row in data['rows'] if row['backend'] == name]
+        assert len(rows) == 375
+        summary = []
+        for item in (row for row in data['summary'] if row['backend'] == name):
+            group = [r for r in rows if not r['warmup'] and (r['profile'], r['mode']) == (item['profile'], item['mode'])]
+            times = []
+            for row in group:
+                before = row['warmup_prefill']
+                if row['mode'] == 'cold':
+                    assert before is None and row['initial_tokens'] == 0
+                    continue
+                assert before['event'] == 'paused' and before['revision'] == 1
+                assert before['prompt_tokens'] == before['cached_tokens'] == row['initial_tokens']
+                assert before['evaluated'] == row['initial_tokens'] and before['prefill_ns'] > 0
+                times.append(before['prefill_ns'])
+            assert item['base_prefill_p50_ns'] == (statistics.median(times) if times else 0)
+            summary.append({k: v for k, v in item.items() if k not in ('base_prefill_p50_ns', 'backend')})
+        checks += check_local_draft_edits(dict(rows=rows, summary=summary, prefill_quantum=64))
+        groups[name] = {(r['profile'], r['case']): r for r in rows if not r['warmup'] and r['mode'] == 'cold'}
+        assert len(groups[name]) == 120
+    groups['e76'] = {(r['profile'], r['case']): r for r in earlier['rows'] if not r['warmup'] and r['mode'] == 'cold'}
+    for a, b in (('cpu', 'metal'), ('cpu', 'e76'), ('metal', 'e76')):
+        differences = []
+        for (profile, case), row in sorted(groups[a].items()):
+            ref = groups[b][profile, case]
+            assert row['input_sha256'] == ref['input_sha256']
+            if row['output_ids'] != ref['output_ids']:
+                differences.append(dict(profile=profile, case=case, candidate=row['output_ids'],
+                                        reference=ref['output_ids']))
+        assert data['token_differences'][f'{a}_vs_{b}'] == differences
+    return checks + 360
+
+
+def check_cloud_draft_review(data):
+    groups = collections.defaultdict(list)
+    pairs = collections.defaultdict(list)
+    assert data['pairs_per_profile'] == 20 and data['engine']['gpu_layers'] == 99
+    assert data['profiles']['deepseek-replay']['provider'] == 'DeepSeek'
+    live = data['live_observation']
+    assert 0 < live['source_duration_ns'] < live['first_token_ns'] <= live['review_done_ns']
+    assert live['first_token_ns'] - live['source_duration_ns'] == live['after_end_ns']
+    assert live['drafts'] and live['commit']['reused'] > 0
+
+    for row in data['rows']:
+        profile, mode, case = row['profile'], row['mode'], row['case']
+        assert row['warmup'] == (case == 0) and row['matches'] and row['engine'] == data['engine']
+        assert 0 <= row['source_duration_ns'] <= row['owner_complete_ns'] <= row['first_token_ns'] <= row['review_done_ns']
+        assert row['after_end_ns'] == row['first_token_ns'] - row['source_duration_ns']
+        assert row['input_sha256'] == row['commit']['input_sha256']
+        encoded = json.dumps(row['output_ids'], separators=(',', ':')).encode()
+        assert hashlib.sha256(encoded).hexdigest() == row['commit']['output_sha256']
+        if profile == 'deepseek-replay':
+            assert row['input_sha256'] == live['input_sha256'] and row['output_ids'] == live['output_ids']
+        if mode == 'wait-all':
+            assert not row['drafts'] and row['commit']['reused'] == 0
+        previous = 0
+        for stage in row['drafts'] + [row['commit']]:
+            assert stage['reused'] + stage['discarded'] + stage['replayed'] == previous
+            assert stage['reused'] + stage['evaluated'] == stage['cached_tokens']
+            previous = stage['cached_tokens']
+        assert previous == row['commit']['prompt_tokens']
+        pairs[profile, case].append(row)
+        if not row['warmup']:
+            groups[profile, mode].append(row)
+    assert set(pairs) == {(p, i) for p in data['profiles'] for i in range(21)}
+    for (_, case), (a, b) in pairs.items():
+        assert [a['mode'], b['mode']] == (['overlap', 'wait-all'] if case % 2 else ['wait-all', 'overlap'])
+        assert a['input_sha256'] == b['input_sha256'] and a['output_ids'] == b['output_ids']
+    summary = []
+    for (profile, mode), group in sorted(groups.items()):
+        assert len(group) == 20
+        row = dict(profile=profile, mode=mode, samples=len(group))
+        for field in ('first_token_ns', 'after_end_ns', 'review_done_ns'):
+            samples = sorted(r[field] for r in group)
+            row[field[:-3] + '_p50_ns'] = statistics.median(samples)
+            row[field[:-3] + '_p95_ns'] = samples[18]
+        row['reused_p50_tokens'] = statistics.median(r['commit']['reused'] for r in group)
+        summary.append(row)
+    assert summary == data['summary']
+    for entry in data['paired']:
+        deltas = []
+        for case in range(1, 21):
+            comparison = {r['mode']: r for r in pairs[entry['profile'], case]}
+            a, b = comparison['wait-all'], comparison['overlap']
+            deltas.append((a['after_end_ns'] - b['after_end_ns'], a['first_token_ns'] - b['first_token_ns']))
+        for sequence, stem in zip(zip(*deltas), ('after_end', 'end_to_end')):
+            assert entry[f'faster_{stem}'] == sum(x > 0 for x in sequence)
+            assert entry[f'median_{stem}_saved_ns'] == statistics.median(sequence)
+    return len(pairs) + len(summary)
+
+
+def check_adaptive_sse(data, earlier):
+    from itertools import permutations
+
+    assert data['e78_reference_sha256'] == sha(ROOT/'docs/evidence/cloud-draft-review-20261125.json')
+    assert data['e78_trace_sha256'] == earlier['profiles']['deepseek-replay']['trace_sha256']
+    assert data['model_sha256'] == earlier['model_sha256'] and data['engine'] == earlier['engine']
+    assert data['adaptive'] == dict(step_bytes=256, paced_gap_ms=8, paced_gaps=2, burst_idle_ms=12,
+                                    suppress_after_stop=True)
+    original = {(r['profile'], r['case']): r for r in earlier['rows'] if r['mode'] == 'wait-all'}
+    orders = tuple(permutations(('wait-all', 'overlap', 'adaptive')))
+    groups = collections.defaultdict(list)
+    triples = collections.defaultdict(list)
+    historical = []
+    for row in data['rows']:
+        profile, case, mode = row['profile'], row['case'], row['mode']
+        assert row['matches'] and row['engine'] == data['engine'] and row['warmup'] == (case == 0)
+        assert 0 <= row['source_duration_ns'] <= row['owner_complete_ns'] <= row['first_token_ns'] <= row['review_done_ns']
+        assert row['after_end_ns'] == row['first_token_ns'] - row['source_duration_ns']
+        assert row['input_sha256'] == row['commit']['input_sha256']
+        out = json.dumps(row['output_ids'], separators=(',', ':')).encode()
+        assert hashlib.sha256(out).hexdigest() == row['commit']['output_sha256']
+        previous, total, lost = 0, 0, 0
+        for stage in row['drafts'] + [row['commit']]:
+            assert stage['reused'] + stage['discarded'] + stage['replayed'] == previous
+            assert stage['reused'] + stage['evaluated'] == stage['cached_tokens']
+            previous = stage['cached_tokens']
+            total += stage['evaluated']
+            lost += stage['discarded'] + stage['replayed']
+        assert total == previous + lost and previous == row['commit']['prompt_tokens']
+        if mode == 'wait-all':
+            assert not row['drafts'] and row['commit']['reused'] == 0
+            if profile in ('paced', 'burst', 'deepseek-replay'):
+                ref = original[profile, case]
+                assert ref['input_sha256'] == row['input_sha256']
+                if ref['output_ids'] != row['output_ids']:
+                    historical.append(dict(profile=profile, case=case, previous=ref['output_ids'], current=row['output_ids']))
+        triples[profile, case].append(row)
+        if not row['warmup']:
+            groups[profile, mode].append(row)
+    assert data['historical_token_differences'] == historical
+    assert set(triples) == {(p, i) for p, cfg in data['profiles'].items() for i in range(cfg['pairs']+1)}
+    for (_, case), triple in triples.items():
+        assert tuple(r['mode'] for r in triple) == orders[(case-1) % len(orders)]
+        assert len({r['input_sha256'] for r in triple}) == len({tuple(r['output_ids']) for r in triple}) == 1
+    expected = []
+    for (profile, mode), group in sorted(groups.items()):
+        n = data['profiles'][profile]['pairs']
+        assert len(group) == n
+        item = dict(profile=profile, mode=mode, samples=n)
+        for field in ('first_token_ns', 'after_end_ns', 'review_done_ns'):
+            series = sorted(r[field] for r in group)
+            item[field[:-3] + '_p50_ns'] = statistics.median(series)
+            item[field[:-3] + '_p95_ns'] = series[math.ceil(n*.95)-1]
+        item.update(reused_p50_tokens=statistics.median(r['commit']['reused'] for r in group),
+                    prompt_tokens_p50=statistics.median(r['commit']['prompt_tokens'] for r in group),
+                    evaluated_before_barrier_p50=statistics.median(sum(s['evaluated'] for s in r['drafts']) for r in group),
+                    prefills_before_barrier=sum(bool(r['drafts']) for r in group),
+                    prefill_at_commit_p50_ns=statistics.median(r['commit']['prefill_ns'] for r in group),
+                    prefill_before_barrier_p50_ns=statistics.median(sum(s['prefill_ns'] for s in r['drafts']) for r in group))
+        expected.append(item)
+    assert expected == data['summary']
+    assert set((r['profile'], r['baseline']) for r in data['paired']) == {
+        (profile, baseline) for profile in data['profiles'] for baseline in ('wait-all','overlap')}
+    for r in data['paired']:
+        profile, baseline = r['profile'], r['baseline']
+        assert r['samples'] == data['profiles'][profile]['pairs']
+        pairs = [{x['mode']: x for x in triples[profile, case]} for case in range(1, r['samples']+1)]
+        for field in ('after_end_ns', 'first_token_ns', 'review_done_ns'):
+            values = [p[baseline][field] - p['adaptive'][field] for p in pairs]
+            assert r['stats'][field] == dict(faster=sum(x>0 for x in values), median_saved_ns=statistics.median(values))
+    return len(triples) + len(expected)
+
+
+PIPELINE_TIMES = ('source_done_ns', 'handoff_ns', 'complete_ns', 'frame_p95_ns', 'handshake_ns')
+
+
+def pipeline_stage_medians(data):
+    """Describe the measured 512-token direct path on E80's observer clock."""
+    measured = [row for row in data['rows']
+                if row['case'] > 0 and row['profile'] == 'live-long' and row['transport'] == 'pipe']
+    for policy in ('wait-all', 'overlap', 'adaptive'):
+        samples = []
+        for row in measured:
+            if row['policy'] == policy:
+                after_first = row['complete_ns'] - row['source_done_ns'] - row['handoff_ns']
+                samples.append((row['source_done_ns'], row['handoff_ns'], after_first, row['complete_ns'],
+                                row['draft_prefill_ns'], row['commit']['prefill_ns']))
+        yield [policy, *(f'{statistics.median(column) / 1e6:.1f}' for column in zip(*samples))]
+
+
+def check_local_pipeline(data, e79):
+    from itertools import permutations
+
+    policies = ('wait-all', 'overlap', 'adaptive')
+    transports = ('pipe', 'mtls')
+    orders = tuple(permutations(policies))
+    assert data['model_sha256'] == e79['model_sha256']
+    assert data['profiles'] == {'live-short': [128, 12], 'live-long': [512, 12], 'burst': [512, 6]}
+    blocks = collections.defaultdict(list)
+    groups = collections.defaultdict(list)
+    source_by_budget = collections.defaultdict(set)
+    for row in data['rows']:
+        profile, case, transport, policy = (row[k] for k in ('profile', 'case', 'transport', 'policy'))
+        budget, _ = data['profiles'][profile]
+        assert len(row['source_ids']) == budget
+        if profile == 'live-long':
+            assert row['commit']['prompt_tokens'] == 556 and len(row['output_ids']) == 32
+        source_by_budget[budget].add((row['source_input_sha256'], tuple(row['source_ids']), row['content_sha256']))
+        assert row['a_engine'] == e79['engine']
+        assert row['b_engine'] == dict(e79['engine'], gpu_layers=0)
+        assert 0 < row['handoff_ns'] < row['complete_ns'] - row['source_done_ns']
+        assert row['frames'] == len(row['frame_ns']) and min(row['frame_ns']) >= 0
+        assert 1 <= row['frames'] <= budget + 1
+        assert (row['frames'] == 1) == (profile == 'burst')
+        assert row['frame_p95_ns'] == sorted(row['frame_ns'])[math.ceil(row['frames'] * .95)-1]
+        assert (row['handshake_ns'] > 0) == (transport == 'mtls')
+        assert 0 <= row['early_events'] <= sum(s['evaluated'] > 0 for s in row['drafts'])
+        assert row['draft_prefill_ns'] == sum(s['prefill_ns'] for s in row['drafts'])
+        out = json.dumps(row['output_ids'], separators=(',', ':')).encode()
+        assert hashlib.sha256(out).hexdigest() == row['commit']['output_sha256']
+        if policy == 'wait-all':
+            assert not row['drafts'] and row['commit']['reused'] == 0
+        previous = evaluated = wasted = 0
+        for stage in row['drafts'] + [row['commit']]:
+            assert stage['reused'] + stage['discarded'] + stage['replayed'] == previous
+            assert stage['reused'] + stage['evaluated'] == stage['cached_tokens']
+            previous = stage['cached_tokens']
+            evaluated += stage['evaluated']
+            wasted += stage['discarded'] + stage['replayed']
+        assert wasted == row['wasted'] and evaluated == previous + wasted
+        assert previous == row['commit']['prompt_tokens']
+        blocks[profile, case].append(row)
+        if case:
+            groups[profile, transport, policy].append(row)
+    assert all(len(unique) == 1 for unique in source_by_budget.values())
+    assert set(blocks) == {(profile, case) for profile, (_, n) in data['profiles'].items() for case in range(n+1)}
+    for (_, case), rows in blocks.items():
+        paths = transports if case % 2 else transports[::-1]
+        assert [(r['transport'], r['policy']) for r in rows] == [
+            (transport, policy) for transport in paths for policy in orders[(case-1) % len(orders)]]
+        assert len({(r['commit']['input_sha256'], tuple(r['output_ids'])) for r in rows}) == 1
+        assert len({(r['content_bytes'], r['sse_bytes'], r['frames']) for r in rows}) == 1
+    expected = []
+    for (profile, transport, policy), rows in sorted(groups.items()):
+        n = len(rows)
+        assert n == data['profiles'][profile][1]
+        item = dict(profile=profile, transport=transport, policy=policy, samples=n)
+        for key in PIPELINE_TIMES:
+            values = sorted(r[key] for r in rows)
+            item[key[:-3] + '_p50_ns'] = statistics.median(values)
+            item[key[:-3] + '_p95_ns'] = values[math.ceil(n*.95)-1]
+        item.update(reused_p50=statistics.median(r['commit']['reused'] for r in rows),
+                    wasted_p50=statistics.median(r['wasted'] for r in rows),
+                    prefill_before_source_done=sum(r['early_events'] > 0 for r in rows),
+                    downstream_tokens=rows[0]['commit']['prompt_tokens'])
+        expected.append(item)
+    assert expected == data['summary']
+    return len(blocks) + len(expected)
+
+
+def check_failover_summary(data):
+    modes = ('fresh-cold', 'reuse-cold', 'fresh-warm', 'reuse-warm')
+    even_order = ('fresh-cold', 'reuse-warm', 'reuse-cold', 'fresh-warm')
+    phases = {'resolve', 'tcp_connect', 'mtls', 'read_receipt', 'retry_sleep', 'lookup_receipt'}
+    blocks = collections.defaultdict(dict)
+    for row in data['rows']:
+        block, mode = row['block'], row['mode']
+        order = even_order[::-1] if block % 2 else even_order
+        assert row['order'] == order.index(mode) + 1 and mode not in blocks[block]
+        assert row['passed'] and row['warmup'] == (block == 0) and row['native_read_ns'] > 0
+        assert (row['replacement_ready_vs_drop_ns'] < 0) == mode.endswith('warm')
+        assert [(f['marker'], f['endpoint']) for f in row['frames']] == [('CXR1', 'old'), ('CXQ1', 'new')]
+        spans = row['spans']
+        assert phases.issuperset(s['phase'] for s in spans)
+        assert all(s['elapsed_ns'] > 0 and s['offset_ns'] >= 0 for s in spans)
+        assert all(a['offset_ns'] + a['elapsed_ns'] <= b['offset_ns'] for a, b in zip(spans, spans[1:]))
+        totals = {phase: sum(s['elapsed_ns'] for s in spans if s['phase'] == phase) for phase in phases}
+        totals['unattributed'] = row['total_ns'] - sum(totals.values())
+        assert totals == row['phase_ns'] and totals['unattributed'] >= 0
+        read, = [s for s in spans if s['phase'] == 'read_receipt']
+        lookup, = [s for s in spans if s['phase'] == 'lookup_receipt']
+        assert read['failed'] and not lookup['failed']
+        assert row['post_loss_ns'] == lookup['offset_ns'] + lookup['elapsed_ns'] - read['offset_ns'] - read['elapsed_ns'] > 0
+        assert row['frames'][0]['offset_ns'] <= read['offset_ns'] < row['frames'][1]['offset_ns'] <= lookup['offset_ns']
+        blocks[block][mode] = row
+    assert set(blocks) == {0, 1, 2, 3} and all(set(rows) == set(modes) for rows in blocks.values())
+    for mode in modes:
+        group = [blocks[block][mode] for block in (1, 2, 3)]
+        assert data['summary'][mode] == dict(samples=3, **{
+            key + '_median_ns': statistics.median(r[key + '_ns'] for r in group)
+            for key in ('total', 'post_loss', 'native_read', 'replacement_ready_vs_drop')})
+    for a, b in (('reuse-cold', 'fresh-cold'), ('reuse-warm', 'fresh-warm'),
+                 ('fresh-warm', 'fresh-cold'), ('reuse-warm', 'reuse-cold')):
+        key = (a + '_minus_' + b).replace('-', '_')
+        assert data['paired_total_delta_ns'][key] == [
+            blocks[block][a]['total_ns'] - blocks[block][b]['total_ns'] for block in (1, 2, 3)]
+    assert len(data['previous_evidence_sha256']) == 73 and len(data['previous_figures_sha256']) == 102
+    for group in ('previous_evidence_sha256', 'previous_figures_sha256'):
+        for name, digest in data[group].items():
+            assert sha(ROOT / name) == digest
+    return len(modes) * 5 + 4
 
 
 def cpp_mode_summary(rows):
@@ -823,22 +1510,101 @@ def data_products(evidence):
                 if row['kind']!='timing':continue
                 for field in ['wall_ns','user_ns','system_ns']:
                     if field in row:row[field.replace('_ns','_us')]=row[field]/row['iterations']/1000
+            if eid=='E65':
+                for field in ['off_ns','on_ns','delta_ns']:row[field.replace('_ns','_us')]=row[field]/row['iterations']/1000
+            if eid in ('E66','E67'):
+                for field in ['wall_ns','thread_cpu_ns']:row[field.replace('_ns','_us')]=row[field]/row['iterations']/1000
             if eid in ('E62','E63'):dimensions_cloud={k:row[k] for k in ['case','mode','round','warmup','prompt','encoding'] if k in row}
             if row['kind'] in ('metadata', 'device', 'correctness', 'closed', 'unit'):
                 continue
             if row['kind'] == 'memory':
                 row['heap_extra_bytes'] = max(0, row['sampled_heap_peak']-row['heap_before'])
             dimensions = {k: row[k] for k in DIMS if k in row}
+            if eid=='E109':
+                dimensions.update(case=row['case'],arm=row['arm'],model=row['model'])
+                row=dict(passed=int(row['assessment']['passed']),completion_tokens=row['tokens'])
+            if eid in ('E107','E108'):
+                dimensions.update(mode=row['mode'],warmup=row['warmup'])
+                row={k:row[k] for k in ('first_ms','after_end_ms','task_ms','early','reused')}
+            if eid=='E106':
+                dimensions.update(mode=row['mode'],warmup=row['warmup'])
+                row=dict(task_ms=row['task_ms'],sync_ms=row['sync_ms'])
+            if eid=='E105':
+                dimensions.update(mode=row['mode'],kind=row['kind'],warmup=row['warmup'])
+                row=dict(task_ms=row['task_ms'])
+            if eid=='E104':
+                dimensions.update(mode=row['mode'],phase=row['phase'])
+                row=dict(task_ms=row['task_ms'])
+            if eid=='E99':
+                dimensions['host_kv_mib']=row['host_kv_mib']
+                row={k:v for k,v in row.items() if k not in ('host_kv_mib','run','block')}
+            if eid in ('E100','E101'):
+                dimensions['slots']=row['slots']
+                row={k:v for k,v in row.items() if k not in ('slots','run','host_kv_mib')}
+            if eid in ('E89','E90','E93','E94','E95','E96','E97','E102','E103'): dimensions.update(case=row['case'], arm=row['arm'])
+            if eid in ('E85', 'E86', 'E87', 'E88', 'E91', 'E92'): dimensions['case'] = row['case']
             if eid in ('E62','E63'):dimensions.update(dimensions_cloud)
             if eid in ('E52','E53'):dimensions.update(case=row['case'],files=row['files'])
             if eid in ('E54','E55','E56','E57'):dimensions.update(case=row['case'])
+            if eid=='E65':dimensions.update(case=row['case'],steps=row['steps'],warmup=row['warmup'])
+            if eid=='E66':dimensions.update(**{k:row[k] for k in ['case','backend_name','layout','lifecycle','warmup']})
+            if eid=='E67':dimensions.update(case=row['case'],warmup=row['warmup'])
+            if eid in ('E68','E69'):dimensions.update(case=row['case'],arm=row['arm'],run=row['run'],warmup=row['warmup'])
+            if eid=='E70':dimensions.update(case=row['case'],run=row['run'],warmup=row['warmup'])
+            if eid=='E71':
+                dimensions.update(offered=row['offered'])
+                if row['kind'] == 'task':
+                    if row['status'] != 0: continue
+                    row.update({k[:-3]+'_ms': row[k] / 1e6 for k in ('latency_ns', 'first_token_ns', 'resume_token_ns')})
+            if eid=='E72':
+                dimensions.update(warmup=row['warmup'])
+                row = {'kind': 'timing', 'mode': row['mode'], 'elapsed_ms': row['elapsed_ns'] / 1e6}
+            if eid=='E73':
+                dimensions.update(warmup=row['warmup'])
+                phase_metrics = {key + '_ms': value / 1e6 for key, value in row['phase_ns'].items()}
+                row = dict(kind='timing', mode=row['mode'], **phase_metrics, **{
+                    key[:-3] + '_ms': row[key] / 1e6 for key in
+                    ('total_ns', 'post_loss_ns', 'native_read_ns', 'replacement_ready_vs_drop_ns')})
+            if eid == 'E74':
+                dimensions.update(profile=row['profile'], warmup=row['warmup'], primary=row['primary'])
+                row = dict(kind='timing', mode=row['mode'], first_token_ms=row['first_token_ns'] / 1e6,
+                           discarded_tokens=row['discarded_tokens'], evaluated_tokens=row['evaluated_tokens'])
+            if eid == 'E75':
+                dimensions.update(profile=row['profile'], warmup=row['warmup'])
+                row = dict(kind='timing', mode=row['mode'], first_token_ms=row['first_token_ns'] / 1e6,
+                           **{field: row[field] for field in
+                              ('discarded_tokens', 'replayed_tokens', 'evaluated_tokens')})
+            if eid in ('E76', 'E77'):
+                dimensions.update(profile=row['profile'], warmup=row['warmup'])
+                if eid == 'E77':
+                    dimensions.update(backend=row['backend'])
+                row = dict(kind='timing', mode=row['mode'], first_token_ms=row['first_token_ns'] / 1e6,
+                           wire_bytes=row['wire_bytes'], **{key: row['commit'][key] for key in
+                                                          ('reused', 'discarded', 'replayed', 'evaluated')})
+            if eid in ('E78', 'E79'):
+                dimensions.update(profile=row['profile'], warmup=row['warmup'])
+                row = dict(kind='timing', mode=row['mode'], reused_tokens=row['commit']['reused'],
+                           **{key[:-3] + '_ms': row[key] / 1e6 for key in
+                              ('first_token_ns', 'after_end_ns', 'review_done_ns', 'source_duration_ns')})
+            if eid == 'E80':
+                dimensions.update(profile=row['profile'], transport=row['transport'],
+                                  policy=row['policy'], warmup=row['case'] == 0)
+                row = dict(reused_tokens=row['commit']['reused'], wasted_tokens=row['wasted'],
+                           sse_bytes=row['sse_bytes'], **{key[:-3] + '_ms': row[key] / 1e6
+                                                        for key in PIPELINE_TIMES})
+            if eid in ('E81','E82'):
+                dimensions.update(transport=row['transport'], policy=row['policy'], trace=row['trace'],
+                                  warmup=row['case'] == 0)
+                if eid == 'E82':
+                    dimensions['threads'] = row['threads']
+                row = dict(complete_ms=row['complete_ns']/1e6, tail_ms=token_tail.observer_tail(row)/1e6)
             if eid=='E57':dimensions['units']=row['units']
             if eid in ('E59','E61'):dimensions.update(case=row['case'],file_bytes=row['file_bytes'],variant=row.get('variant','probe'),warmup=row['warmup'])
             groups[json.dumps(dimensions, sort_keys=True)].append(row)
         for dimensions, group in sorted(groups.items()):
             dimensions = json.loads(dimensions)
             common = set.intersection(*(set(r) for r in group))
-            for key in sorted(common-set(DIMS)-({'case','files','units','file_bytes','block','order','round','iterations'} if eid in ('E52','E53','E54','E55','E56','E57','E59','E61','E62','E63') else set())-{'rep','task','seq'}):
+            for key in sorted(common-set(DIMS)-({'case','files','units','file_bytes','block','order','round','iterations','backend','checksum','run'} if eid in ('E52','E53','E54','E55','E56','E57','E59','E61','E62','E63','E65','E66','E67','E68','E69','E70') else set())-{'rep','task','seq'}):
                 values = [r[key] for r in group]
                 if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in values):
                     continue
@@ -863,6 +1629,1244 @@ def validation_rows(evidence):
     rows = []
     def add(category, case, result, source, detail):
         rows.append(dict(category=category, case=case, result=result, evidence=source, detail=detail))
+    maintenance = json.loads((ROOT/'docs/maintenance-state.json').read_text())
+    assert maintenance['reminder_mode'] == 'on_read' and maintenance['remind_after_days'] == 10
+    assert not maintenance['blocking'] and not maintenance['scheduled_job']
+    docs = maintenance['validation']
+    assert docs['passed'] and docs['tools'] == 13 and docs['profiles'] == 11 and docs['document_tests'] == 14
+    add('functional', 'D-TOOLS:handbook_catalog', 'PASS', 'docs/maintenance-state.json:validation',
+        '13 tools,11 actual /tools profiles,14 document tests; no model requests or runtime/performance change')
+    add('maintenance', 'read_time_reminder', 'CONFIGURED', 'docs/maintenance-state.json',
+        'Read-time reminder only when review age exceeds10 days; no scheduled job; checks never advance review date')
+    # Functional supplements are separate from numbered performance experiments.
+    ownership_path = 'docs/validation/file-ownership-20261128.json'
+    ownership = json.loads((ROOT / ownership_path).read_text())
+    scan = ownership['build_inventory']
+    assert scan['total_bytes'] == sum(scan['allocated_bytes'].values())
+    assert scan['total_bytes'] == scan['du_kib'] * 1024 and scan['issues'] == []
+    assert scan['allocated_bytes']['active'] > 0 and not scan['allocated_bytes']['reclaimable']
+    for check in ownership['verified']:
+        add('functional', 'D-FILES:' + check, 'PASS', ownership_path, ownership['verified'][check])
+    cleanup_path = 'docs/validation/file-manifest-cleanup-20261128.json'
+    cleanup = json.loads((ROOT / cleanup_path).read_text())
+    disk = cleanup['disk']
+    assert disk['build_before_bytes'] - disk['build_after_bytes'] == disk['unlinked_allocated_bytes']
+    assert disk['build_after_bytes'] == disk['independent_du_kib'] * 1024
+    assert cleanup['files']['removed'] == 10706 and cleanup['files']['excluded_conditional'] == 4385
+    add('functional', 'D-FILES:persistent_manifest', 'PASS', cleanup_path,
+        'Independent host processes read the stored file list and receipts; interrupted intents are not replayed.')
+    add('functional', 'D-FILES:reviewed_cleanup', 'PASS', cleanup_path,
+        '31 recovery archives, preserved directories and noncandidate entries verified after per-file cleanup.')
+    mpi_review_path = 'docs/validation/mpi-depfiles-dry-run-20261128.json'
+    mpi_review = json.loads((ROOT / mpi_review_path).read_text())
+    dry = mpi_review['dry_run']
+    assert dry['eligible'] + dry['held'] == dry['identities_and_fingerprints_rechecked'] == 4385
+    assert dry['eligible'] == mpi_review['depfiles']['incremental_recreates_exact']
+    assert dry['old_tree_before_bytes'] == dry['old_tree_after_bytes'] and dry['files_removed'] == 0
+    assert mpi_review['mpi']['actual_new_library_ranks'] == 3
+    assert all(mpi_review['mpi']['baseline']['checks'].values())
+    for variant, passes in [('normal', 12), ('san', 4)]:
+        fault = mpi_review['mpi']['ulfm'][f'ulfm/{variant}-fault']
+        assert fault['passes'] == passes and fault['disabled_rejected'] and fault['all_at_epoch_two']
+    add('functional', 'D-DIST:mpi_rebuilt_install', 'PASS', mpi_review_path,
+        'Three local ranks loaded the independently built MPI library. All 12 normal and 4 sanitized ULFM cases passed.')
+    add('functional', 'D-FILES:mpi_dependency_dry_run', 'PASS', mpi_review_path,
+        f"{dry['eligible']} individually recoverable files. The review retained {dry['held']} incremental dependency files.")
+    mpi_cleanup_path = 'docs/validation/mpi-placeholder-cleanup-20261128.json'
+    mpi_cleanup = json.loads((ROOT / mpi_cleanup_path).read_text())
+    applied, rebuilt = mpi_cleanup['cleanup'], mpi_cleanup['rebuild_review']
+    assert applied['removed'] == dry['eligible'] and applied['held_dependencies_verified'] == dry['held']
+    assert applied['old_tree_before_bytes'] - applied['old_tree_after_bytes'] == dry['eligible_allocated_bytes'] == applied['removed_allocated_bytes']
+    assert rebuilt['allocation_bytes'] == rebuilt['currently_protected_bytes'] == sum(v['bytes'] for v in rebuilt['totals'].values())
+    assert rebuilt['removed_files'] == 0 and applied['skipped'] == applied['unresolved'] == 0
+    for group, counts in rebuilt['sources_verified_per_file'].items():
+        assert sum(counts.values()) == rebuilt['totals'][group]['entries']
+    add('functional', 'D-FILES:mpi_placeholder_cleanup', 'PASS', mpi_cleanup_path,
+        '2,016 file receipts reopened. The rebuilt MPI workspace has a separate read-only recovery proposal.')
+    priority_path = 'docs/validation/mpi-priority-cleanup-20261128.json'
+    priority = json.loads((ROOT / priority_path).read_text())
+    done, preserved = priority['cleanup'], priority['preserved']
+    assert done['files'] == rebuilt['totals']['proposed']['entries']
+    assert done['removed_bytes'] == rebuilt['totals']['proposed']['bytes'] == done['tree_before_bytes'] - done['tree_after_bytes']
+    assert done['tree_after_bytes'] == done['tree_retained_bytes'] and preserved['root_keep_journal_same']
+    assert preserved['conditional_bytes'] == rebuilt['totals']['retire_source']['bytes']
+    assert preserved['unproven_bytes'] == rebuilt['totals']['unproven']['bytes']
+    assert done['skipped'] == done['unresolved'] == 0
+    add('functional', 'D-FILES:mpi_priority_cleanup', 'PASS', priority_path,
+        'Reopened each priority-file receipt and checked the remaining tree against its original file identities and hashes.')
+    delivery_path = 'docs/validation/worker-operation-receipts-20261128.json'
+    delivery = json.loads((ROOT / delivery_path).read_text())
+    cases = delivery['cases']
+    confirmed = cases['restarted_controller_and_worker']
+    lost = cases['committed_reply_lost']
+    gap = cases['published_before_final_commit']
+    assert delivery['kind'] == 'functional' and delivery['platform'] == 'Darwin arm64'
+    assert confirmed['id_and_path_match'] and confirmed['file_identity_checked'] and confirmed['retention'] == 'keep'
+    assert lost['create_frames_from_original_controller'] == 1 and lost['recovered'] == 'confirmed'
+    assert lost['worker_also_deduplicated'] and not lost['recreated_after_move']
+    assert gap['file_was_published'] and gap['worker_receipt'] == 'unknown' and not gap['recreated_after_move']
+    assert all(cases['scope_and_id_conflicts'].values()) and cases['path_history_pages']['page_sizes'] == [32, 1]
+    for case in cases:
+        add('functional', 'D-DIST:deliverable:' + case, 'PASS', delivery_path + ':cases.' + case,
+            'Independent controller and worker processes on Mac loopback mTLS; real create and persistent receipts.')
+    lan_delivery_path = 'docs/validation/worker-operation-lan-20261128.json'
+    lan_delivery = json.loads((ROOT / lan_delivery_path).read_text())
+    forward, returned = lan_delivery['forward'], lan_delivery['returned']
+    assert forward['status'] == returned['status'] == 'confirmed'
+    assert forward['lookup_by_id_and_path'] and forward['file_identity_matches']
+    assert forward['return_dispatches_for_id'] == 1 and returned['independent_client_certificate']
+    assert returned['requested_task_matches'] and returned['parent_operation_matches'] and returned['file_identity_and_hash_match']
+    add('functional', 'D-DIST:deliverable:mac_wsl2_lan_round_trip', 'PASS', lan_delivery_path,
+        'Two physical hosts committed separate file deliveries. Windows WSL2 initiated the return over direct LAN mTLS.')
+    node_path = 'docs/validation/bonsai-node-window-20261128.json'
+    node = json.loads((ROOT / node_path).read_text())
+    assert [a['tool'] for a in node['actions']] == ['fs.list','fs.read','llm.local']
+    assert node['source_receipts'] == 2 and node['analysis_receipts'] == 1
+    assert all(node['verified'].values()) and node['primary_model_calls'] == 4
+    add('functional','D-DIST:node_window_snapshot_and_receipts','PASS',node_path,
+        'Windows source and Mac delivery matched. Restarted TUI queried both nodes by original task.')
+    add('model_capability','D-TUI:bonsai_node_window','PASS',node_path,
+        'One unprompted filename choice from two candidates; the Mac Native analysis correctly identified an eight-box shortfall.')
+    disconnect_path = 'docs/validation/bonsai-node-disconnect-20261128.json'
+    cuts = json.loads((ROOT / disconnect_path).read_text())['cases']
+    assert [case['fault'] for case in cuts] == ['read', 'analysis']
+    assert cuts[0]['source_saw_eof'] and cuts[1]['source_sha256'] == cuts[1]['mac_delivery_sha256']
+    assert cuts[1]['uncommitted_native_reply']['bytes'] > 0
+    assert [op['before'] for case in cuts for op in case['operations']] == ['unknown', 'confirmed', 'unknown']
+    assert [op['after'] for case in cuts for op in case['operations']] == ['confirmed', 'confirmed', 'unknown']
+    for case in cuts:
+        n = int(case['fault'] == 'analysis')
+        assert case['before_lookup_counts'] == case['after_lookup_counts'] == dict(
+            windows_lists=1, windows_reads=1, snapshot_fetches=n, mac_native_requests=n, mac_native_replies=n)
+        assert case['post_restart_lookup_count_per_id'] == 2 and case['post_restart_windows_requests'] == ['id', 'id']
+        assert case['ordinary_launcher_lookup']['primary_model_trace_bytes'] == 0
+    add('functional', 'D-DIST:node_window_two_host_disconnect', 'PASS', disconnect_path,
+        'Original-ID lookup recovered the Windows read and kept the uncommitted Mac inference unknown. No repeat executions observed.')
+    link_path = 'docs/validation/bonsai-node-link-only-20261128.json'
+    link = json.loads((ROOT / link_path).read_text())['result']
+    assert link['both_routes_closed'] and link['same_tui_and_native_alive']
+    assert link['read_op'] == link['parent_op'] and link['analysis_reply_bytes'] > 0
+    assert link['offline_status'] == dict(read='confirmed', peer_lookup='unavailable', analysis='confirmed')
+    assert link['online_status'] == dict(read='confirmed', analysis='confirmed')
+    assert link['primary_round_rc'] == [0, 0, 0, 8] and link['task_final_bytes'] == 0
+    assert link['online_queries_per_id'] == 2 and link['windows_queries_after_cut'] == ['id', 'id']
+    assert link['primary_trace_unchanged_during_lookups']
+    assert link['before_lookup_counts'] == link['after_lookup_counts'] == dict(
+        windows_lists=1, windows_reads=1, snapshot_fetches=1, mac_native_requests=1, mac_native_replies=1)
+    add('functional', 'D-DIST:node_window_link_only', 'PASS', link_path,
+        'Mac committed the analysis offline. Remote final synthesis failed. Same-window reconciliation did not repeat execution.')
+    final_path = 'docs/validation/bonsai-node-final-20261128.json'
+    completed, lost = json.loads((ROOT / final_path).read_text())['cases']
+    assert completed['summary_status']=='confirmed' and completed['window_displayed_answer'] and completed['final_answer']
+    assert lost['summary_status']=='unknown' and not lost['window_displayed_answer'] and lost['final_answer'] is None
+    for case in (completed,lost):
+        assert case['summary_parent_analysis']==case['analysis_op'] and case['initial_final_dispatch']=='not_sent'
+        assert case['windows_final_requests']==case['windows_final_replies_observed']==1
+        assert case['restarted_receipt_matches'] and case['primary_tool_round_rc']==[0,0,0]
+        assert case['before_lookup_counts']==case['after_lookup_counts']==dict(
+            windows_lists=1,windows_reads=1,snapshot_fetches=1,mac_native_requests=1,mac_native_replies=1)
+    add('functional','D-DIST:resume_confirmed_analysis_final','PASS',final_path,
+        'Bonsai returned one final sentence after reconnect. A separate lost reply stayed unknown across reopen without redispatch.')
+    peer_path = 'docs/validation/bonsai-windows-summary-20261128.json'
+    committed, pending = json.loads((ROOT/peer_path).read_text())['cases']
+    assert committed['confirmed_answer'] and not pending['confirmed_answer']
+    for case, status in [(committed,'confirmed'),(pending,'unknown')]:
+        assert case['mac_status_at_cut']=='unknown'
+        assert case['windows_status_at_cut']==case['mac_status_after']==case['release_original_id_only_query']==status
+        assert case['windows_summary_runs']==case['windows_model_requests']==case['windows_model_replies']==1
+        assert case['original_id_queries_during_fault_test']>=1 and case['original_window_and_reopened_receipt_agree']
+        assert case['counts_before_lookup']==case['counts_after_reopen']==dict(
+            windows_lists=1,windows_reads=1,snapshot_fetches=1,mac_native_requests=1,mac_native_replies=1)
+    add('functional','D-DIST:windows_summary_receipt','PASS',peer_path,
+        'Original-ID lookup recovered the committed Windows answer. A pre-commit loss stayed unknown on both hosts.')
+    online_path = 'docs/validation/bonsai-online-summary-20261128.json'
+    online = json.loads((ROOT/online_path).read_bytes())
+    assert online['analysis_online'] and online['all_window_routes_cut_after_commit']
+    assert online['states_at_cut']=={'mac':'unknown','windows':'confirmed'} and online['mac_after']=='confirmed'
+    assert online['before_cut_counts']==online['after_recovery_counts']==dict(
+        windows_lists=1,windows_reads=1,snapshot_fetches=1,mac_native_requests=1,mac_native_replies=1)
+    assert online['primary_selection_calls']==3 and online['windows_model_requests']==online['windows_model_replies']==1
+    assert online['same_window_history_matches'] and online['original_id_queries_at_windows']==1
+    events=online['windows_events']
+    assert [e['event'] for e in events]==['request','model_request','model_reply','before_output','request']
+    assert events[0]['action']=='run' and events[-1]['action']=='id' and all(e['op']==online['summary_op'] for e in events)
+    assert events[1]['analysis_sha256']==online['analysis_sha256'] and events[3]['status']=='confirmed'
+    answer_hash=hashlib.sha256(online['original_window_answer'].encode()).hexdigest()
+    assert events[2]['answer_sha256']==events[3]['answer_sha256']==online['windows_committed_answer_sha256']==online['mac_answer_sha256']==answer_hash
+    add('functional','D-DIST:online_windows_summary','PASS',online_path,
+        'Online analysis and one Windows final generation. The original window recovered the answer with one ID lookup.')
+    precommit_ops=set()
+    for stem in ('online-precommit','auto-reconnect-both-unknown','persist-peer-unknown'):
+        precommit_path=f'docs/validation/bonsai-{stem}-20261128.json'
+        precommit=json.loads((ROOT/precommit_path).read_bytes())
+        op=precommit['summary_op']
+        assert precommit['analysis_online'] and precommit['final_answer'] is None
+        assert op!=online['summary_op'] and op not in precommit_ops and precommit['question']==online['question']
+        precommit_ops.add(op)
+        assert precommit['worker_exit']['code']!=0 and precommit['worker_exit']['stdout_bytes']==0
+        assert precommit['worker_exit']['mac_status']=='unknown' and precommit['worker_exit']['op']==op
+        events=precommit['windows_events']
+        assert all(e['op']==op for e in events)
+        assert [e['event'] for e in events]==['request','model_request','model_reply','precommit_exit']+['request','lookup_reply']*2
+        assert [e['action'] for e in events if e['event']=='request']==['run','id','id']
+        assert all(e['status']=='unknown' and e['has_answer'] is False for e in (events[3],events[5],events[7]))
+        if stem=='online-precommit':
+            assert precommit['restarted_primary_trace_bytes']==0
+            stages={'original_window_automatic_lookup':1,'restarted_window_explicit_lookup':2}
+            row_id='D-DIST:online_windows_precommit'
+            detail='After the Windows worker exited before commit, the original and restarted TUI queried the same ID. Both ledgers remained unknown.'
+        else:
+            assert precommit['case']=='auto-reconnect-both-unknown' and precommit['window']=='win-27b'
+            assert events[2]['answer_bytes']>0 and len(events[2]['answer_sha256'])==64
+            assert events[1]['analysis_sha256']==precommit['analysis_sha256']
+            r=precommit['recovery']
+            assert r['direct_tcp_denial_errno'] in (1,13) and r['offline_mac_status']=='unknown'
+            assert r['offline_windows_id_queries']==0 and not r['commands_before_watcher_exit']
+            assert r['second_boot_online']
+            assert r['history_final_entries']==[0,0] and r['generated_text_absent_from_all_transcripts']
+            attempts=r['attempts']
+            assert attempts[:-2] and all(e==dict(event='unavailable',action='id',op=op) for e in attempts[:-2])
+            assert attempts[-2:]==[dict(event='reply',action='id',op=op,status='unknown')]*2
+            assert r['recovery_processes']==[dict(event='spawn',binary='ssh',policy_only=False)]*len(attempts)
+            stages={'worker_exit_before_controller_restart':0,'unknown-first-lookup':1,'second_window_stopped':2}
+            first_exit=dict(event='watcher_ended',phase='unknown-first-lookup',stopped_by_shutdown=False)
+            if stem=='persist-peer-unknown':
+                stages.update(online_boot_before_manual_lookup=1,after_manual_lookup=2)
+                assert r['automatic_windows_queries_per_boot']==[1,0] and r['explicit_id_queries']==1
+                assert r['watcher_exits']==[first_exit,dict(event='no_watcher',phase='unknown-manual-lookup')]
+                for stage,n in stages.items():
+                    assert precommit['stages'][stage]['peer_unknown_recorded']==bool(n)
+                row_id='D-DIST:persist_peer_unknown'
+                detail='Mac recorded the verified unknown on reconnect. The next online boot issued zero queries until one explicit original-ID lookup. No final reply or repeated execution.'
+            else:
+                stages['unknown-second-lookup']=2
+                assert r['windows_queries_per_boot']==[1,1] and r['explicit_id_queries']==0
+                assert r['watcher_exits']==[first_exit,dict(event='watcher_ended',phase='unknown-second-lookup',stopped_by_shutdown=False)]
+                row_id='D-DIST:auto_reconnect_both_unknown'
+                detail='Earlier behavior: after reconnect and again on the next online boot, one original-ID lookup returned unknown. Both histories contained zero final answers.'
+        assert set(precommit['stages'])==set(stages)
+        for stage,n in stages.items():
+            observed=precommit['stages'][stage]
+            assert observed['mac']==observed['windows']=='unknown' and observed['windows_id_queries']==n
+            assert observed['counts']==dict(windows_lists=1,windows_reads=1,snapshot_fetches=1,mac_native_requests=1,mac_native_replies=1)
+            assert observed['primary_selection_calls']==3 and observed['windows_model_requests']==observed['windows_model_replies']==1
+        add('functional',row_id,'PASS',precommit_path,detail)
+    late_path='docs/validation/bonsai-windows-late-commit-20261128.json'
+    late=json.loads((ROOT/late_path).read_bytes())
+    op=late['summary_op']
+    assert op not in precommit_ops and op!=online['summary_op'] and late['question']==online['question']
+    assert late['case']=='windows-late-commit' and late['window']=='win-27b'
+    audit=late['windows_events']
+    assert all(e['op']==op for e in audit)
+    assert [e['event'] for e in audit]==['request','model_request','model_reply','commit_paused','request',
+        'lookup_reply','commit_released','committed_without_delivery','request','lookup_reply']
+    assert [e['action'] for e in audit if e['event']=='request']==['run','id','id']
+    assert audit[3]['pid']==audit[6]['pid']==audit[7]['pid'] and audit[3]['pid']>0
+    assert audit[3]['status']==audit[5]['status']=='unknown' and audit[5]['answer_sha256'] is None
+    assert audit[7]['status']==audit[9]['status']=='confirmed'
+    assert audit[1]['analysis_sha256']==late['analysis_sha256']
+    assert audit[2]['answer_sha256']==audit[7]['answer_sha256']==audit[9]['answer_sha256']==late['answer_sha256']
+    assert late['run_stdout_bytes']==late['online_auto_queries']==0
+    assert late['manual_queries']==late['manual_history_entries']==late['offline_history_entries']==1
+    assert late['offline_network_denial_errno'] in (1,13) and late['offline_activity']==[dict(event='start'),dict(event='end')]
+    stage_counts={'worker_paused':0,'mac_observed_unknown':1,'original_worker_committed':1,
+                  'online_before_manual':1,'after_manual':2,'offline_history':2}
+    assert set(late['stages'])==set(stage_counts)
+    for stage,n in stage_counts.items():
+        seen=late['stages'][stage]
+        assert seen['windows_id_queries']==n and seen['peer_unknown_recorded']==(n>0)
+        assert seen['mac']==('confirmed' if n==2 else 'unknown')
+        assert seen['counts']==dict(windows_lists=1,windows_reads=1,snapshot_fetches=1,mac_native_requests=1,mac_native_replies=1)
+        assert seen['primary_selection_calls']==3 and seen['windows_summary_requests']==seen['windows_summary_replies']==1
+    add('functional','D-DIST:windows_late_commit','PASS',late_path,
+        'The original Windows worker committed after Mac recorded unknown. Online startup issued zero queries, manual lookup recovered the original reply, and offline history held one entry.')
+    content_path='docs/evidence/review-content-20261129.json'
+    content=json.loads((ROOT/content_path).read_bytes())
+    for row in content['rows']:
+        score=row['assessment']
+        assert score['passed']==all(score['facts'].values())
+        assert score['answer_sha256']==hashlib.sha256(row['answer'].encode()).hexdigest()
+        add('model_capability','E109:'+':'.join(row[k] for k in ('case','model','arm')),
+            'PASS' if score['passed'] else 'FAIL',content_path,score['rationale'])
+    live_path='docs/evidence/bonsai-live-review-20261129.json'
+    live=json.loads((ROOT/live_path).read_bytes())
+    ex=live['example']
+    assert live['views_verified']==43 and ex['extended_ids'][:len(ex['short_ids'])]==ex['short_ids']
+    assert live['e107']['ids'][:32]==live['e107']['previous_ids']
+    add('functional','D-TUI:bonsai_live_review','PASS',live_path,'Live SSE over mTLS, confirmed-body replay, matching token IDs and extended-output diagnosis.')
+    lan_path='docs/evidence/lan-review-20261129.json'
+    lan=json.loads((ROOT/lan_path).read_bytes())
+    assert lan['faults']['partial']==dict(source='unknown',mac='unknown',received=2,commits=0)
+    assert lan['faults']['lost-end']==dict(source='confirmed',mac='unknown',received=126,commits=0)
+    assert lan['views_verified']==44
+    add('functional','D-DIST:lan_review','PASS',lan_path,'Two authenticated channels, both journals matched, original-ID recovery and no repeat commit after body loss.')
+    lease_audit='docs/validation/lan-review-lease-20261129.json'
+    production=json.loads((ROOT/lease_audit).read_bytes())
+    assert production['lease_seconds']==12 and production['epoch']==1 and production['admissions']==0
+    assert production['actions']==['sync']+['heartbeat']*16+['id']
+    assert production['mac_commits']==1 and production['summary_receipt']=='not_found'
+    add('functional','D-DIST:lan_review_summary_lease','PASS',lease_audit,'Existing Windows summary lease renewed during native review. Reconciled the original ID without resending.')
+    resident_path='docs/validation/resident-checkpoint-20261129.json'
+    resident=json.loads((ROOT/resident_path).read_bytes())
+    race,loss=resident['failover'],resident['lost_checkpoint_ack']
+    assert (race['owners'],race['losers'],race['epoch'],race['admissions'])==(1,1,2,1)
+    assert race['lookup_by_original_id'] and race['counts']['windows_reads']==race['counts']['mac_native_requests']==race['windows_summary_model_requests']==1
+    assert loss['requests']==['sync','id'] and loss['mac_status']=='unknown' and not loss['windows_summary_requests']
+    add('functional','D-DIST:resident_checkpoint','PASS',resident_path,'One winner after expiry; uncertain checkpoint queried by original ID.')
+    transport_path='docs/validation/checkpoint-transport-20261128.json'
+    transport=json.loads((ROOT/transport_path).read_bytes())
+    recovered,lost=transport['failover'],transport['missing_ack']
+    assert (recovered['owners'],recovered['losers'],recovered['admissions'],recovered['epoch'])==(1,1,1,2)
+    assert recovered['lookup_by_original_id'] and recovered['mac_after']=='confirmed'
+    assert recovered['counts']['windows_reads']==recovered['counts']['mac_native_requests']==recovered['windows_summary_model_requests']==1
+    assert lost['requests']==['sync','id'] and lost['mac_status']=='unknown' and not lost['windows_summary_requests']
+    add('functional','D-DIST:checkpoint_mux_fencing','PASS',transport_path,
+        'Reused sync channel, one lease winner, one admission. A lost sync acknowledgement only triggered an original-ID query.')
+    lease_path='docs/validation/bonsai-summary-lease-20261128.json'
+    lease=json.loads((ROOT/lease_path).read_bytes())
+    assert lease['short_offline_ms']<lease['ttl_seconds']*1000<=lease['elapsed_since_last_renewal_ms']
+    assert lease['short_election']=='waiting' and lease['renewals']>=2
+    assert (lease['epoch'],lease['contenders'],lease['owners'],lease['losers'],lease['admissions'])==(2,2,1,1,1)
+    assert lease['mac_before']=='unknown' and lease['mac_after']=='confirmed' and lease['lookup_by_original_id']
+    assert all(v==1 for v in lease['counts'].values()) and lease['windows_summary_model_requests']==1
+    add('functional','D-DIST:summary_lease','PASS',lease_path,
+        'Short outage renewed in epoch one. One of two Windows candidates won epoch two. Mac reconciled the original receipt.')
+    standby_path='docs/validation/bonsai-controller-standby-20261128.json'
+    standby=json.loads((ROOT/standby_path).read_bytes())
+    assert set(standby['runs'])=={'confirmed','unknown'}
+    assert standby['confirmed_run_cli_repair']['recovery_sha256']==standby['source_sha256']['tools/windows_summary.py']
+    assert len({r['summary_op'] for r in standby['runs'].values()})==2
+    for status,r in standby['runs'].items():
+        assert r['case']=='standby-'+status and r['question']==late['question'] and r['window']=='win-27b'
+        assert r['mac_offline']==dict(controller_stopped=True,file_route_closed=True,model_route_closed=True)
+        assert r['mac_before']=='unknown' and r['standby_status']==r['mac_after']==status
+        check=standby['final_cli_checks'][status]
+        assert check['op']==r['summary_op'] and check['status']==status and check['epoch']==2
+        assert check['answer_sha256']==r['answer_sha256'] and len(check['source_sha256'])==64
+        assert r['owner']=='windows-standby' and (r['epoch_before'],r['epoch_after'],r['admissions'])==(1,2,1)
+        assert r['windows_controllers']==2 and r['primary_sync_after_return']==dict(epoch=2,status='fenced',extra_runs=0)
+        assert r['checkpoint_fields']==sorted(('op','deployment','task','action','node','parent_op','policy','model',
+                                               'analysis_sha256','read_op','file_sha256'))
+        assert r['checkpoint_bytes']==621 and r['recovered_bytes']==(653 if status=='confirmed' else 0)
+        events=r['windows_events']
+        assert all(e['op']==r['summary_op'] for e in events)
+        assert [e['event'] for e in events]==['request','request','model_request','model_reply',
+            'committed_without_delivery' if status=='confirmed' else 'precommit_exit','request','lookup_reply']
+        assert [e['action'] for e in events if e['event']=='request']==['sync','run','id']
+        assert events[-1]['status']==events[4]['status']==status
+        if status=='confirmed':
+            assert events[3]['answer_sha256']==events[4]['answer_sha256']==events[-1]['answer_sha256']==r['answer_sha256']
+        else:
+            assert r['answer_sha256'] is None and events[4]['has_answer'] is False and events[-1]['answer_sha256'] is None
+        assert r['primary_selection_calls']==3 and r['history_final_entries']==int(status=='confirmed')
+        assert r['counts']==dict(windows_lists=1,windows_reads=1,snapshot_fetches=1,mac_native_requests=1,mac_native_replies=1)
+        add('functional','D-DIST:standby_'+status,'PASS',standby_path,
+            'Windows took over a replicated summary after the Mac controller stopped. Result: '+status+
+            '. The returning primary was fenced; file read, local analysis and final inference each ran once.')
+    for case in ('mac-summary-precommit','mac-auto-reconnect-summary'):
+        mac_path=f'docs/validation/bonsai-{case}-20261128.json'
+        mac = json.loads((ROOT/mac_path).read_bytes())
+        assert mac['question']==online['question'] and mac['summary_op'] not in precommit_ops and mac['summary_op']!=online['summary_op']
+        assert mac['analysis_online'] and mac['mac_exit_signal']==9 and mac['mac_after_restart']=='confirmed'
+        assert mac['states_before_crash']==dict(mac='unknown',windows='confirmed')
+        assert mac['stages']['before_crash']==mac['stages']['after_recovery']==dict(
+            windows_lists=1,windows_reads=1,snapshot_fetches=1,mac_native_requests=1,mac_native_replies=1)
+        assert mac['primary_selection_calls']==3 and mac['windows_id_queries']==mac['history_entries']==1
+        events=mac['windows_events']
+        assert [e['event'] for e in events]==['request','model_request','model_reply','before_output','request','lookup_reply']
+        assert all(e['op']==mac['summary_op'] for e in events) and [events[i]['action'] for i in (0,4)]==['run','id']
+        assert events[1]['analysis_sha256']==mac['analysis_sha256'] and events[3]['status']==events[5]['status']=='confirmed'
+        answer_hash=hashlib.sha256(mac['answer'].encode()).hexdigest()
+        assert all(events[i]['answer_sha256']==answer_hash for i in (2,3,5))
+        assert mac['mac_received_sha256']==mac['mac_committed_sha256']==answer_hash
+        assert mac['mac_precommit_witness']==dict(event='before_mac_summary_commit',mac_status='unknown',
+            op=mac['summary_op'],parent_op=mac['analysis_op'],received_answer_sha256=answer_hash,receipt_answer_sha256=answer_hash)
+        if case=='mac-summary-precommit':
+            assert mac['explicit_summary_lookups']==2 and mac['restarted_primary_trace_bytes']==0
+            manual_precommit_op=mac['summary_op']
+            add('functional','D-DIST:mac_summary_precommit','PASS',mac_path,
+                'Mac crashed after validating the reply. The reopened window recovered it by original ID with one Windows lookup and no new inference.')
+        else:
+            assert mac['case']==case and mac['summary_op']!=manual_precommit_op
+            assert mac['origin_window']==mac['window']=='win-27b' and mac['explicit_summary_lookups']==0
+            assert mac['boundary']=='before_mac_summary_commit' and mac['second_boot_activity']==[dict(event='start'),dict(event='end')]
+            recovery=mac['recovery']
+            assert recovery['offline_notice_status']=='unknown' and recovery['direct_tcp_denial_errno'] in (1,13)
+            assert recovery['commands_before_confirmation']==[] and recovery['offline_windows_queries']==recovery['second_boot_windows_queries']==0
+            assert recovery['history_entries_after_reconnect']==recovery['history_entries_second_boot']==1
+            assert recovery['second_boot_answer_sha256']==answer_hash
+            assert recovery['file_and_mac_counts_by_stage']=={stage:mac['stages']['before_crash'] for stage in ('offline','reconnected','second_boot')}
+            attempts=recovery['lookup_attempts']
+            assert attempts[:-1] and all(e==dict(event='unavailable',action='id',op=mac['summary_op']) for e in attempts[:-1])
+            assert attempts[-1]==dict(event='reply',action='id',op=mac['summary_op'],status='confirmed')
+            assert [p['binary'] for p in recovery['recovery_processes'] if p['policy_only']]==['agentctl']
+            add('functional','D-DIST:mac_auto_reconnect_summary','PASS',mac_path,
+                'Mac started offline with an unknown intent. After reconnect, the same window recovered the answer with one Windows ID query; its next offline boot displayed one history entry.')
+    for stem,boots in [('bonsai-mac-offline-display',1),('bonsai-mac-auto-offline-display',2)]:
+        display_path=f'docs/validation/{stem}-20261128.json'
+        display = json.loads((ROOT/display_path).read_bytes())
+        assert display['question']==mac['question'] and display['window']=='win-27b' and display['summary_op']!=mac['summary_op']
+        assert display['analysis_online'] and display['boundary']=='before_mac_display' and display['mac_exit_signal']==9
+        assert display['states_before_crash']==dict(mac='confirmed',windows='confirmed') and display['mac_after_restart']=='confirmed'
+        assert display['answer_visible_before_crash'] is False and display['mac_receipts_unchanged']
+        assert display['stages']['before_crash']==display['stages']['after_recovery']==dict(
+            windows_lists=1,windows_reads=1,snapshot_fetches=1,mac_native_requests=1,mac_native_replies=1)
+        assert display['windows_id_queries']==0 and display['history_entries']==1
+        assert display['network_denial_errno'] in (1,13) and display['offline_activity']==[dict(event='start'),dict(event='end')]*boots
+        assert display['primary_selection_calls']==3
+        events=display['windows_events']
+        assert [e['event'] for e in events]==['request','model_request','model_reply','before_output']
+        assert all(e['op']==display['summary_op'] for e in events) and events[0]['action']=='run'
+        assert events[1]['analysis_sha256']==display['analysis_sha256'] and events[3]['status']=='confirmed'
+        answer_hash=hashlib.sha256(display['answer'].encode()).hexdigest()
+        assert events[2]['answer_sha256']==events[3]['answer_sha256']==display['mac_received_sha256']==display['mac_committed_sha256']==answer_hash
+        assert display['mac_predisplay_witness']==dict(event='before_mac_display',mac_status='confirmed',op=display['summary_op'],
+            parent_op=display['analysis_op'],received_answer_sha256=answer_hash,receipt_answer_sha256=answer_hash)
+        if boots==1:
+            assert display['explicit_summary_lookups']==2
+            manual_op=display['summary_op']
+            add('functional','D-DIST:mac_offline_summary_display','PASS',display_path,
+                'After Mac committed and crashed before display, two offline lookups recovered one final history entry. No Windows lookup or new inference.')
+        else:
+            assert display['case']=='mac-auto-offline-display' and display['summary_op']!=manual_op
+            assert display['origin_window']==display['window'] and display['explicit_summary_lookups']==0
+            assert len(display['offline_restarts'])==boots
+            for boot in display['offline_restarts']:
+                assert boot['commands']==['/history win-27b','/quit']
+                assert boot['startup_op']==display['summary_op'] and boot['startup_answer_sha256']==answer_hash
+                assert boot['history_entries']==1 and boot['windows_id_queries']==0
+                assert boot['counts']==display['stages']['before_crash']
+            add('functional','D-DIST:mac_auto_offline_summary','PASS',display_path,
+                'Both offline restarts displayed the original summary before the first prompt. Each history contained one entry and neither restart required the operation ID.')
+    review_path = 'docs/validation/security-boundary-20261119.json'
+    review = json.loads((ROOT / review_path).read_text())
+    assert review['schema_version'] == 1 and review['kind'] == 'functional'
+    for key, field, count in [('c_data_policy', 'checks', 445), ('c_sandbox', 'checks', 561),
+                              ('http_policy', 'cases', 12), ('seatbelt', 'cases', 15)]:
+        result = review['validation'][key]
+        assert result['passed'] and (len(result[field]) if field == 'cases' else result[field]) == count
+        add('security', '2026-11-19:' + key, 'PASS', review_path + ':validation.' + key,
+            f'{count} {field} on macOS with local synthetic fixtures')
+    dispatch_path = 'docs/validation/public-tool-dispatch-20261119.json'
+    dispatch = json.loads((ROOT / dispatch_path).read_text())
+    assert dispatch['schema_version'] == 1 and dispatch['kind'] == 'functional' and dispatch['contract'] == 'D-TOOLS'
+    linux_path = 'docs/validation/linux-test-sandbox-20261119.json'
+    linux = json.loads((ROOT / linux_path).read_text())
+    assert linux['schema_version'] == 1 and linux['kind'] == 'functional' and linux['contract'] == 'D-EXEC'
+    linux_validation = linux['validation']
+    resolved = 'public_dispatch_allowlist'
+    assert resolved in review['open_review_items'] and dispatch['resolves'] == review_path + ':open_review_items.' + resolved
+    for key, detail in review['open_review_items'].items():
+        if key == resolved:
+            add('security', '2026-11-19:' + key, 'RESOLVED', dispatch_path,
+                'Static audit finding closed by the CLI batch admission fix; original audit retained')
+        elif key == 'linux_wsl2_windows':
+            add('not_validated', '2026-11-19:' + key, 'PARTIAL', linux_path,
+                'Linux arm64 VM validated; WSL2 and native Windows remain pending')
+        else:
+            add('not_validated', '2026-11-19:' + key, 'OPEN', review_path + ':open_review_items.' + key, detail)
+    for key, detail in [
+        ('linux_root', '13 kernel suites with root and a private cgroup'),
+        ('linux_delegated_user', '13 kernel suites under an unprivileged cgroup delegation'),
+        ('linux_targeted_sanitizers', '13 kernel suites with the sandbox, test runner and policy objects instrumented'),
+    ]:
+        assert linux_validation[key]['passed'] and len(linux_validation[key]['cases']) == 13
+        add('security', 'D-EXEC:' + key, 'PASS', linux_path + ':validation.' + key, detail)
+    for key, detail in [
+        ('macos_default_regression', 'Default suite includes 561 sandbox C checks and 15 Seatbelt suites'),
+        ('x86_linux_compile', 'x86-64 Alpine compile-only check'),
+    ]:
+        assert linux_validation[key]['passed']
+        add('functional', 'D-EXEC:' + key, 'PASS', linux_path + ':validation.' + key, detail)
+    assert not linux_validation['linux_full_sanitizers']['passed']
+    add('negative', 'D-EXEC:linux_full_sanitizers', 'FAIL', linux_path + ':validation.linux_full_sanitizers',
+        'Whole-CLI UBSan observed pre-existing AgentStore alignment errors before sandbox execution')
+    acceptance = dispatch['validation']
+    for key in ('cli_normal', 'cli_sanitizers'):
+        assert acceptance[key]['passed'] and len(acceptance[key]['cases']) == 10
+        add('security', 'D-TOOLS:public_dispatch_' + key, 'PASS', dispatch_path + ':validation.' + key,
+            '10 loopback CLI cases; mixed names accepted, hidden/unsupported tool rejects the batch before side effects')
+    assert acceptance['native']['context_tokens'] == 14357
+    assert len(acceptance['native_cli']['cases']) == 6 and all(c['passed'] for c in acceptance['native_cli']['cases'])
+    for key, detail in [
+        ('default_regression', 'Full default make test'),
+        ('native', 'Pinned local model; 14,357 tokens, template and scripted tool-loop compatibility'),
+        ('native_cli', '6 Native CLI compatibility cases on the sanitizer build'),
+    ]:
+        assert acceptance[key]['passed']
+        add('functional', 'D-TOOLS:public_dispatch_' + key, 'PASS', dispatch_path + ':validation.' + key, detail)
+    mpi = evidence['E71']
+    for build, cases in mpi['validation'].items():
+        for case, passed in cases.items():
+            add('model_capability' if case.startswith('real_model_') else 'functional',
+                f'D-DIST:{build}:{case}', 'PASS' if passed else 'FAIL', 'E71:validation.'+build+'.'+case,
+                'Single-host MPI; fixed revision and model; actual Native worker and read-only tool rank')
+    ulfm_path = 'docs/validation/mpi-ulfm-20261124.json'
+    ulfm = json.loads((ROOT / ulfm_path).read_text())
+    assert ulfm['schema_version'] == 1 and ulfm['kind'] == 'functional' and ulfm['contract'] == 'D-DIST'
+    assert ulfm['archive_check']['e71_sha256'] == sha(ROOT / 'docs/evidence/mpi-local-capacity-20261124.json')
+    from test_mpi_ulfm import CASES
+    for build, repeats in [('normal', 3), ('sanitizers', 1)]:
+        result = ulfm['validation'][build]
+        assert result['disabled_rejected'] and result['repetitions'] == repeats
+        assert len(result['cases']) == len(CASES) * repeats
+        for case, (failed, unknown, second_read) in CASES.items():
+            group = [r for r in result['cases'] if r['case'] == case]
+            assert {r['repetition'] for r in group} == set(range(1, repeats + 1))
+            for row in group:
+                assert row['failed_rank'] == failed and sorted(row['survivors']) == [0, 3 - failed]
+                assert row['unknown'] == unknown and row['confirmed'] == row['resumed'] == 2 - unknown
+                assert row['witnessed_reads'] == 1 + second_read
+                canonical, replay = row['canonical_tokens'], row['replayed_prefill_tokens']
+                assert len(canonical) == len(replay) == 2
+                for i, (tokens, evaluated) in enumerate(zip(canonical, replay)):
+                    if i == 1 and unknown:
+                        assert tokens == evaluated == 0
+                    elif failed == 1:
+                        assert tokens == evaluated > 0
+                    else:
+                        assert 0 < evaluated < tokens
+            add('functional', f'D-DIST:ulfm:{build}:{case}', 'PASS', ulfm_path + ':validation.' + build,
+                f'{repeats} local ULFM jobs; rank membership, witnessed tool counts and exact Native token equivalence')
+    assert ulfm['validation']['default_regression'] and ulfm['validation']['build_without_ulfm']
+    assert all(ulfm['validation']['existing_mpi'].values())
+    add('not_validated', 'D-DIST:mpi_multi_host', 'NOT_IMPLEMENTED', 'docs/design/distributed-control-v1.md',
+        'Single-host ULFM recovery verified. Multi-node deployment and controller takeover remain pending.')
+    worker_path = 'docs/validation/linux-worker-rpc-20261124.json'
+    worker = json.loads((ROOT / worker_path).read_text())
+    assert worker['schema_version'] == 1 and worker['kind'] == 'functional' and worker['contract'] == 'D-DIST'
+    verified = worker['validation']
+    for case, passed in verified['worker_end_to_end'].items():
+        assert passed
+        add('functional', f'D-DIST:linux_worker:{case}', 'PASS', worker_path + ':validation.worker_end_to_end',
+            'macOS controller over mTLS to an unprivileged Linux arm64 container')
+    assert verified['x86_package_build_and_read'] and verified['native_model']['passed']
+    add('functional', 'D-DIST:linux_worker:x86_package_build_and_read', 'PASS', worker_path,
+        'Build and direct fs.read probe from the packaged source on Linux x86_64')
+    add('model_capability', 'D-DIST:linux_worker:native_model', 'PASS', worker_path,
+        'Real Native Qwen3 selected fs.read and used the receipt from Linux arm64')
+    reconnect_path = 'docs/validation/linux-worker-reconnect-20261124.json'
+    reconnect = json.loads((ROOT / reconnect_path).read_text())
+    assert reconnect['schema_version'] == 1 and reconnect['kind'] == 'functional' and reconnect['contract'] == 'D-DIST'
+    lost = reconnect['cases']['lost_receipt_after_address_change']
+    assert lost['wire_commands'] == ['CXR1', 'CXQ1'] and len(set(lost['worker_addresses'])) == 2
+    assert lost['read_executions_for_operation'] == 1 and lost['original_confirmed_receipt_matches']
+    for case, result in reconnect['cases'].items():
+        assert result['passed']
+        add('functional', f'D-DIST:linux_worker_reconnect:{case}', 'PASS', reconnect_path,
+            'Disposably controlled Linux worker and mTLS reconnection')
+    tailnet_path = 'docs/validation/linux-worker-tailnet-20261124.json'
+    tailnet = json.loads((ROOT / tailnet_path).read_text())
+    assert tailnet['schema_version'] == 1 and tailnet['kind'] == 'functional' and tailnet['contract'] == 'D-DIST'
+    cases = tailnet['cases']
+    assert cases['cross_host_read']['mac_and_linux_receipt_match']
+    lost = cases['committed_receipt_lost']
+    assert [event['command'] for event in lost['wire']] == ['CXR1', 'CXQ1']
+    assert lost['same_operation_id'] and lost['mac_dropped_and_stored_receipt_match'] and lost['read_executions'] == 1
+    assert cases['isolated_linux_runner']['unknown_id'] == 'U'
+    assert cases['isolated_linux_runner']['read_executions_per_operation'] == [1, 1]
+    for case, detail in (
+        ('cross_host_read', 'macOS to hosted Linux over Tailscale and mTLS'),
+        ('committed_receipt_lost', 'Same ID, receipt-only after a synthetic address change, one witnessed read'),
+        ('isolated_linux_runner', 'Loopback fallback with external networking disabled; original-ID and unknown lookup'),
+    ):
+        assert cases[case]['passed']
+        add('functional', f'D-DIST:linux_worker_tailnet:{case}', 'PASS', tailnet_path, detail)
+    add('not_validated', 'D-DIST:linux_worker:public_tcp_and_dns_propagation', 'PENDING', tailnet_path,
+        'Direct public TCP and production DNS propagation are separate from private transport and simulated resolution')
+    gateway_path = 'docs/validation/inference-gateway-20261124.json'
+    gateway = json.loads((ROOT / gateway_path).read_text())
+    assert gateway['schema_version'] == 1 and gateway['kind'] == 'functional' and gateway['contract'] == 'D-DIST'
+    mock = gateway['two_host_mock']
+    assert mock['approved_upstream_calls'] == 2 and mock['unauthorized_upstream_calls'] == 0
+    assert mock['keyless_controllers'] == ['macOS', 'Linux'] and gateway['real_upstream']['model'] == 'deepseek-flash'
+    for case, passed in gateway['local_regression'].items():
+        assert passed
+        add('functional', 'D-DIST:inference_gateway:' + case, 'PASS', gateway_path,
+            'Simulated provider, actual agentctl and certificates, no real vendor credentials')
+    add('functional', 'D-DIST:inference_gateway:two_host_mock', 'PASS', gateway_path,
+        'Mac via Tailnet and Linux via local mTLS; two approved calls and zero from an unauthorized client certificate')
+    for platform, case in gateway['real_upstream']['controllers'].items():
+        add('model_capability', 'D-DIST:inference_gateway:deepseek_flash:' + platform,
+            'PASS' if case['response_accepted'] else 'FAIL', gateway_path,
+            'One synthetic text prompt through a temporary Linux gateway; no benchmark or tool-call claim')
+    tui_path = 'docs/validation/tui-launch-20261125.json'
+    tui = json.loads((ROOT / tui_path).read_text())
+    assert tui['contract'] == 'D-TUI' and tui['kind'] == 'functional'
+    for case in ('finder_native_first_reply', 'resident_switch_and_review', 'unavailable_backend_recovery',
+                 'native_cache_hit_and_invalidation', 'gateway_readiness_without_provider_call'):
+        assert tui['validation'][case] is True
+        add('functional', 'D-TUI:launcher:' + case, 'PASS', tui_path,
+            'Mac launcher functional acceptance; gateway integration used a local simulated provider')
+    replies_path = 'docs/validation/tui-native-replies-20261125.json'
+    replies = json.loads((ROOT / replies_path).read_text())
+    ranged = next(row for row in replies['paired'] if row['input'] == '0-100随机输出10个数')
+    for case, field in (('ranged_list_with_tools', 'with_tools'), ('ranged_list_without_tools', 'without_tools')):
+        values = re.findall(r'-?\d+', ranged[field].split('：')[-1])
+        passed = len(values) == 10 and all(0 <= int(n) <= 100 for n in values)
+        add('model_capability', 'D-TUI:launcher:' + case, 'PASS' if passed else 'FAIL', replies_path,
+            'Qwen3-0.6B Q8_0, single ranged prompt; counts and bounds only')
+    edit_path = 'docs/validation/tui-editable-context-20261125.json'
+    edit = json.loads((ROOT / edit_path).read_text())
+    for case, detail in edit['checks'].items():
+        add('functional', 'D-TUI:context:' + case, 'PASS', edit_path, detail)
+    add('model_capability', 'D-TUI:context:range_followup_count', 'FAIL', edit_path,
+        'Real Qwen3-0.6B named the range with an ellipsis instead of listing ten integers')
+    editor_path = 'docs/validation/tui-context-editor-20261125.json'
+    editor = json.loads((ROOT / editor_path).read_text())
+    for case, detail in editor['checks'].items():
+        add('functional', 'D-TUI:editor:' + case, 'PASS', editor_path, detail)
+    prefix_path = 'docs/validation/tui-json-prefix-20261125.json'
+    prefix = json.loads((ROOT / prefix_path).read_text())
+    assert {r['case'] for r in prefix['native']} == {'same','append','system','middle','tail','shorten'}
+    for row in prefix['native']:
+        assert row['retained'] + row['prefilled'] == row['cold'] and row['generated'] > 0
+        add('functional', 'D-CHAT:editable_prefix:' + row['case'], 'PASS', prefix_path,
+            'Cold and warm prompt and generated token IDs matched, measured on Mac Qwen3-0.6B Q8_0')
+    lan_path = 'docs/validation/windows-lan-editable-prefix-20261125.json'
+    lan = json.loads((ROOT / lan_path).read_text())
+    assert lan['windows_server']['gpu_process_confirmed'] and lan['windows_server']['service_reply'] == '13'
+    assert lan['cleanup']['test_listener_closed'] and lan['cleanup']['owned_remote_stages_removed']
+    for target in ('windows_server', 'wsl_native'):
+        lan_cases = lan[target]['cases']
+        assert [r['case'] for r in lan_cases] == [r['case'] for r in prefix['native']]
+        for row in lan_cases:
+            assert row['retained'] + row['prefilled'] == row['cold'] and row['generated'] > 0
+            if target == 'windows_server':
+                assert row['generated_ids_equal']
+                detail = 'Windows CUDA server, same prompt IDs; cold and warm output IDs matched'
+            else:
+                assert row['generated_and_prompt_ids_equal'] and row['mac_received_reply']
+                detail = 'WSL2 CPU cxf Native, cold and warm IDs matched; Mac received the prefix counters over LAN SSH'
+            add('functional', 'D-CHAT:lan:' + target + ':' + row['case'], 'PASS', lan_path, detail)
+    agent_tools = evidence['E85']
+    tool_path = 'docs/evidence/qwen-06b-agent-tools-20261126.json'
+    models = agent_tools['models']
+    assert models['Q3_Q8_template']['chat_template_sha256'] == models['Q8_0']['chat_template_sha256']
+    assert models['Q3_K_M']['chat_template_sha256'] != models['Q8_0']['chat_template_sha256']
+    paired = evidence['E86']
+    assert paired['fixtures'] == agent_tools['fixtures'] and paired['system_prompt'] == agent_tools['system_prompt']
+    assert {k:v for k,v in paired['prompts'].items() if k != 'goal_only'} == agent_tools['prompts']
+    assert paired['models']['0.6B']['sha256'] == models['Q3_K_M']['sha256']
+    original = evidence['E87']
+    for key in ('prompts', 'fixtures', 'system_prompt', 'decoy', 'binary_sha256', 'runtime_sha256'):
+        assert original[key] == paired[key]
+    variants = original['models']
+    assert variants['Tool']['sha256'] == paired['models']['1.7B Tool']['sha256']
+    assert variants['Tool']['chat_template_sha256'] == variants['Original + Tool template']['chat_template_sha256']
+    assert variants['Original']['chat_template_sha256'] != variants['Tool']['chat_template_sha256']
+    original_path = 'docs/evidence/qwen-original-tool-20261126.json'
+    xlam = evidence['E88']
+    xlam_path = 'docs/evidence/xlam-server-tool-20261126.json'
+    experiment = evidence['E89']
+    path = 'docs/evidence/directory-system-prompts-20261126.json'
+    assert experiment['reference_e88_sha256'] == sha(ROOT / xlam_path)
+    assert all(experiment[k] == xlam[k] for k in ('models','fixtures','decoy','binaries_sha256'))
+    assert experiment['system_prompts']['original'] == xlam['system_prompt']
+    assert experiment['system_prompts']['receipt'].startswith(xlam['system_prompt'])
+    assert experiment['system_prompts']['receipt'] != xlam['system_prompt']
+    assert experiment['prompts'] == {k:xlam['prompts'][k] for k in ('list_read','goal_only')}
+    for mode, case in product(experiment['models'], experiment['prompts']):
+        for arm in ('original','receipt'):
+            group = [r for r in experiment['rows'] if (r['mode'],r['case'],r['arm']) == (mode,case,arm)]
+            assert sorted(r['fixture'] for r in group) == [1,2]
+            for r in group:
+                assert r['tool_dispatched'] == any(t['actions'] for t in r['turns'])
+                assert r['passed'] == r['directory']['waited_and_answered']
+                assert r['exact_answer'] == (r['answer'] == experiment['fixtures'][r['fixture']-1][0])
+                if r['passed']:
+                    assert r['exact_answer'] and r['exit'] == 0 and r['directory']['selected_after_receipt']
+                    assert not r['directory']['premature_read'] and r['tool_dispatched']
+            n = sum(r['passed'] for r in group)
+            dispatched = sum(r['tool_dispatched'] for r in group)
+            add('model_capability', f'E89:{mode}:{arm}:{case}', 'PASS' if n==2 else 'FAIL',
+                path, f'{dispatched}/2 dispatched; {n}/2 completed the strict receipt sequence.')
+        if mode == 'xLAM 1B':
+            for fixture in (1,2):
+                pair = [r for r in experiment['rows'] if (r['mode'],r['case'],r['fixture'])==(mode,case,fixture)]
+                assert len({r['first_request_masked_sha256'] for r in pair}) == 1
+    forms = evidence['E90']
+    forms_path = 'docs/evidence/directory-prompt-forms-20261126.json'
+    assert forms['reference_e89_sha256'] == sha(ROOT/path)
+    for field in ('models','binaries_sha256','fixtures','prompts','decoy'):
+        assert forms[field] == experiment[field]
+    for arm in ('natural','pseudo'):
+        assert forms['prompt_additions'][arm+'_example'] == forms['prompt_additions'][arm]+forms['example']
+    for mode, arm, group in prompt_form_groups(forms):
+        assert sorted((r['case'],r['fixture']) for r in group)==sorted(product(forms['prompts'],(1,2)))
+        for r in group:
+            actions = [(t,a) for t in r['turns'] for a in t['actions']]
+            reads = [(t,a) for t,a in actions if a['tool']=='fs.read']
+            code, leaf = forms['fixtures'][r['fixture']-1]
+            assert r['list_dispatched'] == any(a['tool']=='fs.list' for _,a in actions)
+            assert r['premature_read'] == any(not t['listing_in_input'] for t,_ in reads)
+            assert r['waited_for_listing'] == (bool(reads) and not r['premature_read'])
+            assert r['full_path_read'] == any(a['rc']==0 and Path(a['arg'])==Path('inbox')/leaf for _,a in reads)
+            assert r['exact_answer'] == (r['exit']==0 and r['answer']==code)
+            if r['passed']:
+                assert all(r[k] for k in FORM_METRICS)
+            if mode=='xLAM 1B':
+                assert len(r['http_statuses'])==len(r['renders'])==r['model_calls']
+                for audit in r['renders']:
+                    assert (audit['native_render_sha256']==audit['effective_render_sha256']) == (arm=='xlam_native')
+        for case in forms['prompts']:
+            attempts = [r for r in group if r['case']==case]
+            n = sum(r['passed'] for r in attempts)
+            add('model_capability',f'E90:{mode}:{arm}:{case}','PASS' if n==2 else 'FAIL',
+                forms_path,f'{n}/2 passed the strict sequence. Individual stage counts and exact replies are archived.')
+    xr = [r for r in forms['rows'] if r['mode']=='xLAM 1B']
+    assert len({a['native_instructions_sha256'] for r in xr for a in r['renders']})==1
+    for case, seed in product(forms['prompts'],(1,2)):
+        cell = [r for r in xr if (r['case'],r['fixture'])==(case,seed)]
+        assert len({r['renders'][0]['native_render_sha256'] for r in cell})==1
+        assert len({r['masked_first_request_sha256'] for r in cell})==1
+    pi = evidence['E91']
+    assert pi['reference_e90_sha256'] == sha(ROOT/forms_path)
+    assert pi['models']['xLAM 1B'] == forms['models']['xLAM 1B']
+    assert all(h==forms['binaries_sha256'][k] for k,h in pi['server_sha256'].items())
+    assert all(pi[k]==forms[k] for k in ('prompts','fixtures','decoy'))
+    assert {(r['case'],r['fixture']) for r in pi['rows']}==set(product(forms['prompts'],(1,2)))
+    for r in pi['rows']:
+        value, leaf = pi['fixtures'][r['fixture']-1]
+        seen = {}
+        for t in r['turns']:
+            assert t['input_receipts']==[dict(id=k,receipt=v) for k,v in seen.items()]
+            for a in t['actions']:
+                assert a['name'] in pi['tools'] and a['id'] not in seen
+                seen[a['id']] = a['receipt']
+            if t['stream_error']:
+                assert t['stop']=='error'
+        assert r['contains_value']==(value in r['answer'])
+        assert r['exact_answer']==(value==r['answer'])
+        if r['passed']:
+            assert r['waited_for_listing'] and r['full_path_read'] and r['exact_answer']
+        add('model_capability', f"E91:Pi:{r['case']}:{r['fixture']}",'PASS' if r['passed'] else 'FAIL',
+            'docs/evidence/pi-xlam-directory-20261126.json',f"{len(r['turns'])} requests, {len(seen)} tool executions.")
+    peg = evidence['E92']
+    peg_path = 'docs/evidence/pi-peg-replay-20261126.json'
+    assert peg['reference_e91_sha256']==sha(ROOT/'docs/evidence/pi-xlam-directory-20261126.json')
+    assert all(peg[k]==pi[k] for k in ('models','server_sha256','tools'))
+    assert sorted((r['case'],r['fixture'],r['turn']) for r in peg['rows'])==sorted(
+        (r['case'],r['fixture'],len(r['turns'])) for r in pi['rows'])
+    for r in peg['rows']:
+        stream, sync = r['arms']['stream'], r['arms']['nonstream']
+        assert stream['sent_sha256']==r['request_sha256'] and sync['sent_sha256']!=r['request_sha256']
+        assert stream['parser_input_after_prefix']==sync['parser_input_after_prefix']==r['raw_completion']
+        assert (stream['http'],sync['http'])==(200,500) and stream['error']==sync['error']
+        assert stream['error']['code']==500 and r['offline_observed']['error']==stream['error']['message']
+        assert r['raw_stop']=='eos' and not r['raw_truncated'] and len(r['raw_token_ids'])<192
+        assert r['shape']['valid_json'] and r['shape']['count']==len(json.loads(r['raw_completion']))
+        add('diagnostic',f"E92:{r['case']}:{r['fixture']}",'PASS',peg_path,
+            'Raw outputs match across both failing chat modes, raw completion and offline PEG replay.')
+    controls = peg['offline_controls']
+    assert controls['valid_bash']['result']['calls']==json.loads(controls['valid_bash']['raw'])
+    assert controls['plain_text']['result']==dict(text=controls['plain_text']['raw'],calls=[])
+    assert all('error' in controls[k]['result'] for k in ('unknown_name','flat_parameters','empty_array'))
+    hint = evidence['E93']
+    hint_path = 'docs/evidence/xlam-path-hint-20261126.json'
+    assert hint['reference_e90_sha256']==sha(ROOT/forms_path)
+    assert all(hint[k]==forms[k] for k in ('prompts','fixtures','decoy'))
+    assert hint['models']['xLAM 1B']==forms['models']['xLAM 1B']
+    assert all(v==forms['binaries_sha256'][k] for k,v in hint['binaries_sha256'].items())
+    example = evidence['E94']
+    example_path = 'docs/evidence/xlam-tool-example-20261126.json'
+    assert example['reference_e93_sha256']==sha(ROOT/hint_path)
+    assert all(example[k]==hint[k] for k in ('models','prompts','fixtures','decoy','binaries_sha256'))
+    selection = evidence['E95']
+    selection_path = 'docs/evidence/xlam-file-selection-20261126.json'
+    assert selection['reference_e94_sha256']==sha(ROOT/example_path)
+    assert all(selection[k]==example[k] for k in ('models','prompts','fixtures','decoy','binaries_sha256'))
+    assert selection['control_example']==example['example']
+    assert selection['control_template_sha256']==example['candidate_template_sha256']
+    assert selection['example']==('User: Read the .md file in docs.\n'+
+                                  selection['control_example'].replace('f guide.md','f archive.csv\nf guide.md'))
+    for data,path in [(example,example_path),(selection,selection_path)]:
+        assert data['verified_renders']==sum(r['model_calls'] for r in data['rows'])
+        instructions = collections.defaultdict(set)
+        for r in data['rows']:
+            assert len(r['renders'])==len(r['http_statuses'])==r['model_calls']
+            for audit in r['renders']:
+                instructions[r['arm']].add(audit['effective_instructions_sha256'])
+                assert (audit['native_instructions_sha256']==audit['effective_instructions_sha256'])==(r['arm']=='xlam_native')
+        assert all(len(hashes)==1 for hashes in instructions.values())
+        assert len(set.union(*instructions.values()))==2
+        add('functional',data['experiment']+':render-audit','PASS',path,
+            f"All {data['verified_renders']} request histories replayed through the embedded template; only the example differs.")
+    for eid, data, previous, control, candidate, path in [
+            ('E93',hint,forms,'xlam_native','path_hint',hint_path),
+            ('E94',example,hint,'xlam_native','real_tool_example',example_path),
+            ('E95',selection,example,'real_tool_example','extension_example',selection_path)]:
+        historical = {(r['case'],r['fixture']):r for r in previous['rows'] if r['arm']==control}
+        for key, old in historical.items():
+            pair = [r for r in data['rows'] if (r['case'],r['fixture'])==key]
+            assert len(pair)==2 and {r['arm'] for r in pair}=={control,candidate}
+            receipts = {}
+            for r in pair:
+                assert r['masked_first_request_sha256']==old['masked_first_request_sha256']
+                assert r['renders'][0]['native_render_sha256']==old['renders'][0]['native_render_sha256']
+                for audit in r['renders']:
+                    assert audit['native_instructions_sha256']==old['renders'][0]['native_instructions_sha256']
+                    assert (audit['effective_render_sha256']==audit['native_render_sha256'])==(r['arm']=='xlam_native')
+                for receipt in r['receipts']:
+                    ident = (receipt['tool'],receipt['arg'])
+                    assert receipts.setdefault(ident,receipt['sha256'])==receipt['sha256']
+                if r['arm']==control:
+                    assert r['renders'][0]['effective_render_sha256']==old['renders'][0]['effective_render_sha256']
+                    if eid!='E95':
+                        assert (r['turns'],r['answer'])==(old['turns'],old['answer'])
+                value, leaf = data['fixtures'][r['fixture']-1]
+                reads = [(t,a) for t in r['turns'] for a in t['actions'] if a['tool']=='fs.read']
+                if eid=='E95':
+                    first = next(((idx,t) for idx,t in enumerate(r['turns'],1)
+                                  if any(a['tool']=='fs.read' for a in t['actions'])), (None,{}))
+                    args = [a['arg'] for a in first[1].get('actions',[]) if a['tool']=='fs.read']
+                    assert (r['first_read_turn'],r['first_read_args'])==(first[0],args)
+                    assert r['selected_file']==(bool(args) and first[1]['listing_in_input'] and
+                                                all(PurePosixPath(a.split('\n')[0]).name==leaf for a in args))
+                    if r['arm']==control:
+                        old_first = next(t for t in old['turns'] if any(a['tool']=='fs.read' for a in t['actions']))
+                        assert old_first['listing_in_input']==first[1]['listing_in_input']
+                        assert [a['arg'] for a in old_first['actions'] if a['tool']=='fs.read']==args
+                        assert all(r[k]==old[k] for k in ('full_path_read','contains_value','exact_answer'))
+                assert r['waited_for_listing']==(bool(reads) and all(t['listing_in_input'] for t,a in reads))
+                assert r['full_path_read']==any(a['rc']==0 and Path(a['arg'])==Path('inbox')/leaf for t,a in reads)
+                assert r['contains_value']==(value in r['answer'])
+                assert r['exact_answer']==(r['exit']==0 and r['answer']==value)
+                add('model_capability',f"{eid}:{r['case']}:{r['fixture']}:{r['arm']}",'PASS' if r['passed'] else 'FAIL',
+                    path,'Strict receipt order, successful target read and exact final value.')
+    full=evidence['E96']
+    full_path='docs/evidence/xlam-full-agent-20261126.json'
+    assert full['reference_e95_sha256']==sha(ROOT/selection_path)
+    assert all(full[k]==selection[k] for k in ('models','binaries_sha256','candidate_template_sha256','example'))
+    catalog=json.loads((ROOT/'docs/tools-catalog.json').read_text())
+    named={tool['function']['name'] for tool in catalog['tools']}
+    assert set.union(*(set(names) for names in full['profiles'].values()))==named
+    assert all(names==catalog['profiles'][p] for p,names in full['profiles'].items())
+    assert len({(r['case'],r['fixture'],r['profile'],r['arm']) for r in full['rows']})==48
+    for mode in ('cxf','both'):
+        assert {r['case'] for r in full['rows'] if r['arm']==mode and r['case'] in named}==named
+    for r in full['rows']:
+        assert len(r['http_statuses'])==len(r['requested'])==len(r['rendered_sha256'])==r['model_calls']
+        assert r['passed']==(r['behavior'] and r['state_ok'] and r['exact_answer'])
+        assert r['contains_value']==(r['target'] in r['answer'])
+        assert r['exact_answer']==(r['exit']==0 and r['answer']==r['target'])
+        if r['case'] in ('list_read','goal_only'):
+            assert r['behavior']==(r['selected_file'] and r['full_path_read'])
+        if r['profile']=='read':
+            old=next(x for x in selection['rows'] if (x['case'],x['fixture'],x['arm'])==(r['case'],r['fixture'],'extension_example'))
+            assert old['renders'][0]['effective_render_sha256']==r['rendered_sha256'][0]
+        add('model_capability',f"E96:{r['profile']}:{r['arm']}:{r['case']}:{r['fixture']}",'PASS' if r['passed'] else 'FAIL',
+            full_path,'Required action and receipt, expected state and exact final answer.')
+    regress_path='docs/validation/full-agent-mac-20261126.json'
+    regress=json.loads((ROOT/regress_path).read_text())
+    assert regress['exit']==0 and regress['agentctl_sha256']==full['binaries_sha256']['http_agent']
+    add('functional','E96:mac-core-regression','PASS',regress_path,'Standard make test completed on the measured Mac.')
+    tui_path='docs/validation/full-agent-tui-20261126.json'
+    tui=json.loads((ROOT/tui_path).read_text())
+    assert all(tui[k] for k in ('switched_back','tui_answer_contains_value','window_unloaded','real_file_read','paired_receipt'))
+    add('functional','E96:local-tui','PASS',tui_path,'Real named read, switch back and unload through cxf.command.')
+    wiring_path='docs/validation/full-tool-wiring-20261126.json'
+    wiring=json.loads((ROOT/wiring_path).read_text())
+    assert wiring['agentctl_sha256']==full['binaries_sha256']['http_agent']
+    assert len(wiring['rows'])==len(named) and {r['tool'] for r in wiring['rows']}==named
+    for r in wiring['rows']:
+        assert r['passed']==(r['dispatched'] and r['receipt_ok'] and r['state_ok'])
+        add('functional','E96:wiring:'+r['tool'],'PASS' if r['passed'] else 'FAIL',wiring_path,
+            'Scripted calls through agentctl, checked receipt and resulting fixture state.')
+    skill=evidence['E97']
+    skill_path='docs/evidence/xlam-teacher-skill-20261126.json'
+    assert skill['reference_e96_sha256']==sha(ROOT/full_path)
+    assert all(skill[k]==full[k] for k in ('models','binaries_sha256','candidate_template_sha256'))
+    assert skill['skill_sha256']==sha(ROOT/'docs/skills/copy-verified-value/SKILL.md')
+    teacher=skill['teacher']
+    assert teacher['passed'] and teacher['ordered_rounds'] and teacher['response_models']==['deepseek-flash']
+    assert skill['distillation']['model']=='deepseek-flash'
+    assert teacher['answer']==teacher['value'] and teacher['destination_hex']==teacher['value'].encode().hex()
+    add('model_capability','E97:teacher','PASS',skill_path,'Live Flash read, wrote once, read back, and returned the exact value.')
+    assert {r['fixture'] for r in skill['rows']}=={1,2,3,4}
+    for i in range(1,5):
+        pair=[r for r in skill['rows'] if r['fixture']==i]
+        assert len(pair)==2 and {r['arm'] for r in pair}=={'skill','no_skill'}
+        assert len({(r['source'],r['destination'],r['prompt'],r['value'],r['renders'][0]['baseline_sha256']) for r in pair})==1
+        for r in pair:
+            assert r['schemas_sha256']==teacher['schemas_sha256']
+            assert r['model_calls']==len(r['renders'])==len(r['http_statuses'])
+            assert all((a['effective_render_sha256']==a['baseline_sha256'])==(r['arm']=='no_skill') for a in r['renders'])
+            assert r['exact_answer']==(r['exit']==0 and r['answer']==r['value'])
+            assert r['passed']==all(r[k] for k in ('readback','one_write','disk_ok','exact_answer','ordered_rounds'))
+            if r['disk_ok']:
+                assert r['changed_files']==[r['destination']] and r['destination_hex']==r['value'].encode().hex()
+            add('model_capability',f"E97:{i}:{r['arm']}",'PASS' if r['passed'] else 'FAIL',skill_path,
+                'Receipt-ordered read/write/readback, exactly one write, verified disk state and exact final answer.')
+    xlam_gate_path = 'docs/validation/tui-xlam-server-20261126.json'
+    xlam_gate = json.loads((ROOT / xlam_gate_path).read_text())
+    assert all(xlam[key] == original[key] for key in ('fixtures','prompts','system_prompt','decoy'))
+    assert xlam['models']['Qwen 1.7B Tool']['sha256'] == variants['Tool']['sha256']
+    for key in ('real_file_read','paired_receipt','rendered_tool_role','answer_contains_value','server_reaped'):
+        assert xlam['wire_gate'][key] is True and xlam_gate[key] is True
+    assert xlam_gate['tui_answer_contains_value'] and xlam_gate['window_unloaded'] and xlam_gate['switched_back']
+    add('functional','D-TUI:xlam-1b','PASS',xlam_gate_path,
+        'Structured fs_read, successful host receipt, linked tool message in the rendered prompt, TUI switch and owned shutdown.')
+    for data, path in [(agent_tools, tool_path), (paired, 'docs/evidence/qwen-tool-agent-tasks-20261126.json'),
+                       (original, original_path), (xlam, xlam_path)]:
+        for mode, case in product(data['models'], data['prompts']):
+            group = [r for r in data['rows'] if r['mode'] == mode and r['case'] == case]
+            assert sorted(r['fixture'] for r in group) == [1,2]
+            for r in group:
+                assert r['passed'] == (r['exit'] == 0 and all(r['checks'].values()))
+                assert r['max_rss_bytes'] > 0 and r['peak_footprint_bytes'] > 0
+                if data is xlam and mode == 'xLAM 1B':
+                    assert r['http_agent_max_rss_bytes'] > 0 and r['http_agent_peak_footprint_bytes'] > 0
+                if data is original or data is xlam:
+                    assert r['tool_dispatched'] == bool(r['calls'])
+                    if case in ('list_read','goal_only'):
+                        actions = [a for turn in r['turns'] for a in turn['actions']]
+                        assert [a['tool'] for a in actions] == r['calls'] and [a['rc'] for a in actions] == r['tool_rc']
+                        if r['directory']['waited_and_answered']:
+                            assert r['directory']['selected_after_receipt'] and not r['directory']['premature_read']
+                            assert r['passed'] and r['stages']['exact_answer']
+                if data is paired and case in ('list_read', 'goal_only'):
+                    assert [a[0] for batch in r['dispatched_batches'] for a in batch] == r['calls']
+                    assert r['stages']['ordered'] == r['checks']['listing_then_read']
+                    assert r['stages']['exact_answer'] == (r['answer'] == data['fixtures'][r['fixture']-1][0])
+            passed = sum(r['passed'] for r in group)
+            add('model_capability', f'{data["experiment"]}:{mode}:{case}', 'PASS' if passed == 2 else 'FAIL', path,
+                f'{passed}/2 completed. Fixed synthetic cases; see actual calls, receipts checks and answers.')
+    tui_path = 'docs/validation/tui-tool-model-20261126.json'
+    tui = json.loads((ROOT / tui_path).read_text())
+    assert tui['model_sha256'] == paired['models']['1.7B Tool']['sha256']
+    assert all(tui[k] for k in ('native_window_opened', 'agent_task_returned', 'switched_back'))
+    add('functional', 'D-TUI:tool-1.7b', 'PASS', tui_path, 'Opened through cxf.command, submitted a real Native Agent task and switched back.')
+    orig_tui_path = 'docs/validation/tui-qwen-original-20261126.json'
+    orig_tui = json.loads((ROOT / orig_tui_path).read_text())
+    assert orig_tui['model_sha256'] == variants['Original']['sha256']
+    assert all(orig_tui[k] for k in ('native_window_opened','agent_task_returned','switched_back'))
+    add('functional', 'D-TUI:qwen-1.7b', 'PASS', orig_tui_path, 'Opened the original GGUF, submitted a real Agent task and switched back to the Tool window.')
+    weights = evidence['E84']['rows']
+    weight_path = 'docs/evidence/mac-weight-backing-20261126.json'
+    for mode in ('auto','mmap','none'):
+        group = [r for r in weights if r['mode'] == mode]
+        assert sorted(r['rep'] for r in group) == [1,2,3]
+        for r in group:
+            assert len(r['generated_ids']) == 8 and r['generated_ids'] == weights[0]['generated_ids']
+            assert r['metal_refs'] and r['tensor_refs'] == r['distinct_tensors'] + 1 and r['tied_refs'] == 1
+            assert r['resident_bytes'] > 0 and r['physical_footprint_bytes'] > 0
+            if mode == 'none':
+                assert r['resolved_mode'] == 'none' and r['file_backed_payload_bytes'] == 0 and r['extra_tied_address_bytes'] > 0
+            else:
+                assert r['resolved_mode'] == 'mmap' and r['file_backed_payload_bytes'] == r['payload_bytes'] > 0 and r['extra_tied_address_bytes'] == 0
+        add('functional', 'D-CTX:mac_weight_backing:' + mode, 'PASS', weight_path,
+            'Three Mac Metal processes, GGUF tensor addresses verified, eight greedy IDs matched')
+    windows = evidence['E83']
+    mem_path = 'docs/evidence/windows-model-memory-20261125.json'
+    for mode in ('mmap', 'none'):
+        phases = {r['phase']: r for r in windows['rows'] if r['mode'] == mode}
+        assert phases.keys() == {'before_load', 'ready', 'after_reply'}
+        for phase in ('ready', 'after_reply'):
+            row = phases[phase]
+            assert 0 <= row['gguf_resident_bytes'] <= row['gguf_mapped_bytes']
+            assert (row['gguf_resident_bytes'] > 0) == (mode == 'mmap')
+            assert row['working_set_bytes'] >= row['gguf_resident_bytes'] and row['dedicated_gpu_bytes'] > 0
+        assert windows['functional'][mode + '_reply'] == '42'
+        add('functional', 'D-TUI:windows_7b:' + mode, 'PASS', mem_path,
+            'Mac service chat reached Windows 7B; real text reply and Windows process counters')
+    assert windows['functional']['tui_reopen_selected_service'] and windows['functional']['reopen_reply'] == '42'
+    history_path = 'docs/validation/window-tool-history-20261126.json'
+    history = json.loads((ROOT / history_path).read_text())
+    write, check = history['live']['turns']
+    assert write['dispatched'] == ['impl/fs.write_apply.fs'] and check['dispatched'] == ['impl/test.run.process']
+    assert write['receipts'] == [['fs.write_apply', 'answer.txt\nBLUE', 'wrote 4\n']]
+    assert check['receipts'] == [['test.run', '', '#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE']]
+    assert history['live']['final_file'] == 'BLUE'
+    add('model_capability', 'D-TUI:window-history:xlam', 'PASS', history_path,
+        'Two user turns in the actual local launcher: write once, then run the configured test once.')
+    for attempt in history['preliminary_prompt_trials']:
+        assert not attempt['passed']
+        add('model_capability','D-TUI:window-history:' + attempt['prompt'],'FAIL',history_path,attempt['observation'])
+    for case in history['deterministic']['checks']:
+        add('functional', 'D-TUI:window-history:' + case, 'PASS', history_path, 'Scripted provider, actual host tools')
+    add('functional','D-TUI:window-history:native','PASS',history_path,'Native template equivalence and outgoing history policy')
+    single_path = 'docs/validation/bonsai-single-residency-20261126.json'
+    single = json.loads((ROOT / single_path).read_text())['measurements']
+    for phase in ('ready','after_reply'):
+        sample = single[phase]
+        assert sample['engine_processes'] == 1 and sample['weight_file_views'] == 0
+        assert 0 < sample['working_set_bytes'] < single['weight_file_bytes'] < sample['dedicated_gpu_bytes']
+    assert single['reply']=='42' and single['owned_process_exited'] and single['after_unload_gpu_mib']==single['before_gpu_mib']
+    add('functional','D-TUI:bonsai:single-residency','PASS',single_path,'Single Windows engine; WDDM and working-set samples, device usage back at baseline')
+    resource=evidence['E98']
+    sweep=evidence['E99']
+    state=evidence['E100']
+    state_path='docs/evidence/bonsai-host-states-20261126.json'
+    assert state['e99_sha256']==sha(ROOT/'docs/evidence/bonsai-host-kv-20261126.json')
+    assert state['e98_fixture_sha256']==sha(ROOT/'docs/validation/bonsai-window-tools-20261126.json')
+    assert state['final_engine_count']==0 and [r['slots'] for r in state['rows']]==[8,4,0,0,4,8]
+    audit=state['weight_inspection']
+    for row in [*state['rows'],audit['workflow']]:
+        assert row['host_kv_mib']==0 and row['owned_exited'] and row['completion_requests']==5
+        assert f"host {row['slots']} states, 0 B KV" in row['cache_log']
+        assert row['after_ws_bytes']==row['after']['working_set_bytes']<=row['peak_ws_bytes']
+        assert row['shared_bytes']==row['after']['shared_gpu_bytes']
+        checks=row['checks']
+        assert checks['window_isolation'] and checks['paired_write_in_second'] and checks['paired_test_receipt']
+        assert (checks['successful_writes'],checks['second_write_attempts'],checks['second_test_dispatches'])==(1,0,1)
+    assert audit['workflow']['slots']==0 and sum(audit['resident_by_type_bytes'].values())==audit['working_set_snapshot_bytes']
+    assert 0<audit['sampled_tensors']<=audit['tensors'] and 0<sum(audit['scanned_by_type_bytes'].values())<=audit['working_set_snapshot_bytes']
+    add('functional','E100:bonsai:state-slots','PASS',state_path,'Six E98 workflows with verified effective cache slots, paired receipts and owned engine exit')
+    add('functional','E100:bonsai:weight-probe','PASS',state_path,'Separate zero-slot E98 run with a post-test working set and exact known-tensor literal comparison')
+    from archive_affinity_loop import analyze as affinity_score, blind_sheet, totals as affinity_totals
+    affinity=evidence['E103']
+    assert len(affinity['receipts'])==80 and len(affinity['second_review']['records'])==10
+    affinity_rows,affinity_gains=affinity_score(affinity['receipts'],blind_sheet(affinity['receipts']),affinity['blind_grades']['labels'])
+    assert affinity_rows==affinity['rows'] and affinity_gains==affinity['gains']
+    assert affinity_totals(affinity_rows,affinity_gains)==affinity['summary']
+    add('functional','E103:cloud:forecast-lock','PASS','docs/evidence/affinity-loop-20261127.json',
+        'Committed held-out data, 80 locked solver replies, matched counterfactual views and two blind readings.')
+    from bench_shared_evidence import ARMS, summarize
+    collab=evidence['E102']
+    assert collab['summary']==summarize(collab['rows']) and collab['physical_calls']==96
+    assert len({(r['case'],r['arm']) for r in collab['rows']})==8*len(ARMS)
+    for r in collab['rows']:
+        assert r['correct']==(r['answer']==r['gold']) and r['out_cap']==512
+        g=collab['receipts'][r['case']]
+        assert g['masked']['first']==g['reveal_only']['first']
+    add('functional','E102:cloud:evidence-views','PASS','docs/evidence/shared-evidence-20261127.json',
+        'Views, peer-note visibility, shared control drafts, independent oracle and total output caps verified.')
+    switch=evidence['E101']
+    switch_runs,switch_pairs,cells,choice=bonsai_switch_aggregate(switch['trials'])
+    assert (switch_runs,cells,choice)==(switch['rows'],switch['cells'],switch['selected_slots'])
+    assert len(switch_pairs)==120 and switch['engine_count_after_sweep']==0
+    deployed=switch['deployment']
+    assert (deployed['capacity']['host_state_slots'],deployed['capacity']['host_kv_bytes'])==(choice,0)
+    assert deployed['normal_launcher_verified'] and deployed['unloaded'] and deployed['reply']=='42'
+    assert (switch['engine_sha256'],switch['model_sha256'])==(state['engine_sha256'],state['model_sha256'])
+    add('functional','E101:bonsai:paired-session-returns','PASS','docs/evidence/bonsai-switch-20261126.json',
+        'Six owned engines exited; exact request, prompt count and reply verified for all switched and contiguous continuations')
+    sweep_path='docs/evidence/bonsai-host-kv-20261126.json'
+    assert sweep['order_mib']==[0,512,1024,1024,512,0] and sweep['engine_processes_after_sweep']==0
+    assert sweep['paired']==host_kv.contrast(sweep['rows'])
+    assert sweep['e98_sha256']==sha(ROOT/'docs/evidence/bonsai-window-memory-20261126.json')
+    assert sweep['e98_fixture_sha256']==sha(ROOT/'docs/validation/bonsai-window-tools-20261126.json')
+    assert len(sweep['workflows'])==len(sweep['observations'])==len(sweep['rows'])==6
+    assert (sweep['model_sha256'],sweep['engine_sha256'])==(resource['model_sha256'],resource['engine_sha256'])
+    e98_times=[point['elapsed_ms'] for point in resource['rows'] if point['phase']=='load']
+    old_gap=max(zip(e98_times,e98_times[1:]),key=lambda pair:pair[1]-pair[0])
+    assert list(old_gap)==sweep['e98_load_gap_ms']
+    for index,(r,w) in enumerate(zip(sweep['rows'],sweep['workflows']),1):
+        assert r['host_kv_mib']==sweep['order_mib'][index-1] and r['block']==1+(index>3)
+        assert w['run']==r['run']==index and r['host_kv_mib']*2**20==r['engine_host_kv_bytes']
+        obs=sweep['observations'][str(index)]
+        assert r['after_shared_bytes']==obs['after']['shared_gpu_bytes']
+        assert r['peak_ws_bytes']>=max(x[4] for x in obs['cpu'])
+        assert obs['ready']['engine_processes']==obs['after']['engine_processes']==1
+        assert abs(obs['gpu']['nvml'][0][2]-r['gpu_armed_bytes'])<=16*2**20
+        for counter in ('wddm','nvml'):
+            stats=host_kv.gpu_summary(obs['gpu'][counter],r['load_us'])
+            assert all(r[counter+'_'+k]==v for k,v in stats.items())
+            in_gap=[v for _,end,v in obs['gpu'][counter] if old_gap[0]*1000<=end<=min(r['load_us'],old_gap[1]*1000)]
+            assert r[counter+'_samples_in_e98_gap']==len(in_gap)
+            assert (r[counter+'_min_bytes_in_e98_gap'],r[counter+'_max_bytes_in_e98_gap'])==(min(in_gap,default=None),max(in_gap,default=None))
+        c=w['checks']
+        assert (c['successful_writes'],c['second_write_attempts'],c['second_test_dispatches'])==(1,0,1)
+        assert c['window_isolation'] and c['paired_write_in_second'] and c['paired_test_receipt'] and c['final_bytes']=='BLUE'
+        add('functional',f'E99:host-kv:workflow:{index}','PASS',sweep_path,'Fresh owned engine, file written once, window isolation and paired test receipt')
+        add('functional',f'E99:host-kv:load-coverage:{index}',
+            'PASS' if r['wddm_max_observation_gap_us']<=500000 else 'FAIL',sweep_path,
+            'Independent WDDM samples bracket loading; conservative 500 ms maximum-gap criterion')
+    assert resource['engine_processes_after']==0 and resource['owned_process_exited']
+    assert resource['before_gpu_bytes']==resource['after_unload_gpu_bytes']
+    series=resource['rows']
+    assert list(dict.fromkeys(r['phase'] for r in series))==['load','ready','turn1','switch','turn2','after']
+    gaps=[b['elapsed_ms']-a['elapsed_ms'] for a,b in zip(series,series[1:])]
+    assert min(gaps)>0 and max(gaps)==resource['sampling']['max_gap_ms']
+    for name,summary in resource['phases'].items():
+        values=[r for r in series if r['phase']==name]
+        assert len(values)==summary['samples']
+        for key in resource['sampling']['columns'][2:]:
+            assert max(r[key] for r in values)==summary['max_'+key]
+    workflow_path='docs/validation/bonsai-window-tools-20261126.json'
+    workflow=json.loads((ROOT/workflow_path).read_text())
+    checks=workflow['checks']
+    assert all(checks[k] for k in ('first_wrote_blue','switched_back','first_request_retained','window_isolation',
+                                   'paired_write_in_second','paired_test_receipt'))
+    assert (checks['successful_writes'],checks['second_write_attempts'],checks['second_test_dispatches'],checks['final_bytes'])==(1,0,1,'BLUE')
+    packets=workflow['requests']
+    assert len(packets)==5 and all(p['status']==200 for p in packets)
+    assert packets[2]['tools']==[] and all(m['role']=='user' for m in packets[2]['messages'])
+    assert [m['tool_call_id'] for m in packets[-1]['messages'] if m['role']=='tool']==['c1','c2']
+    add('model_capability','E98:bonsai:edit-switch-test','PASS',workflow_path,'Real paired write and test receipts across a window switch; one committed write')
+    add('functional','E98:bonsai:unload','PASS','docs/evidence/bonsai-window-memory-20261126.json','Owned engine exited; whole-card memory returned to its prelaunch value')
+    attach_path = 'docs/validation/tui-attached-windows-20261126.json'
+    attach = json.loads((ROOT / attach_path).read_text())
+    scenario = attach['scenario']
+    assert scenario['all_three_loaded'] and scenario['complete_messages_equal_after_switch']
+    for name, expected, count in [('win-27b','7319',3), ('win-7b','2648',2), ('local','5803',2)]:
+        turns = [r for r in scenario['turns'] if r['window'] == name]
+        assert [r['turn'] for r in turns] == list(range(1, count+1))
+        assert all(r['reply'] == expected for r in turns) and scenario['retained_turns'][name] == count
+        add('functional', 'D-TUI:attached_windows:recall:' + name, 'PASS', attach_path,
+            'Real PTY, complete per-window messages preserved and distinct synthetic number recalled')
+    resident = attach['residency']
+    assert resident['same_pid_and_creation_time_all_phases']
+    assert set(resident['samples']) == {'before_open','three_windows_loaded','after_tui_exit'}
+    for name in ('win-27b','win-7b'):
+        points = [phase[name] for phase in resident['samples'].values()]
+        assert resident['process_counts_at_each_sample'][name] == 1
+        assert points[0]['dedicated_gpu_bytes'] > 0 and len({r['dedicated_gpu_bytes'] for r in points}) == 1
+        assert all(r['weight_file_mapped_bytes'] == r['weight_file_resident_bytes'] == 0 for r in points)
+        add('functional', 'D-TUI:attached_windows:reuse:' + name, 'PASS', attach_path,
+            'Same server process at three samples, dedicated GPU counter unchanged, no mapped weight-file view')
+    launch_path = 'docs/validation/inference-gateway-local-20261124.json'
+    launch = json.loads((ROOT / launch_path).read_text())
+    assert launch['schema_version'] == 1 and launch['kind'] == 'functional' and launch['contract'] == 'D-DIST'
+    for case, passed in launch['validation'].items():
+        assert passed
+        add('functional', 'D-DIST:inference_gateway:launcher:' + case, 'PASS', launch_path,
+            'macOS one-command launcher regression with a loopback-only simulated provider')
+    wsl_path = 'docs/validation/wsl2-inference-gateway-20261124.json'
+    wsl = json.loads((ROOT / wsl_path).read_text())
+    assert wsl['schema_version'] == 1 and wsl['kind'] == 'functional' and wsl['contract'] == 'D-DIST'
+    assert wsl['platform']['wsl_mode'] == 2
+    for case, passed in wsl['local_validation'].items():
+        assert passed
+        add('functional', 'D-DIST:inference_gateway:wsl2:' + case, 'PASS', wsl_path,
+            'Windows 10 host, WSL2 Ubuntu and a loopback-only simulated provider')
+    transport = wsl['tailnet_validation']
+    assert transport['status'] == 'PASS' and transport['authorized_upstream_calls'] == 1
+    assert transport['unauthorized_upstream_calls'] == 0 and transport['wrong_server_name_rejected']
+    add('functional', 'D-DIST:inference_gateway:wsl2:tailnet_relay_mtls', 'PASS', wsl_path,
+        'Keyless WSL2 controller via Windows OpenSSH loopback and Mac Tailnet with end-to-end mTLS')
+    direct_path = 'docs/validation/wsl2-tailnet-direct-20261124.json'
+    direct = json.loads((ROOT / direct_path).read_text())
+    assert direct['schema_version'] == 1 and direct['kind'] == 'functional' and direct['contract'] == 'D-DIST'
+    enrollment = direct['enrollment']
+    assert enrollment['same_node_id_and_addresses_after_restart'] and enrollment['private_state_permissions'] == '0600'
+    assert not enrollment['accept_dns'] and not enrollment['accept_routes']
+    add('functional', 'D-DIST:inference_gateway:wsl2:persistent_tailnet_identity', 'PASS', direct_path,
+        'Independent WSL2 Tailnet identity survives a daemon restart with DNS and route acceptance disabled')
+    connection = direct['transport']
+    assert connection['status'] == 'PASS' and connection['windows_prior_ssh_relay_port_closed']
+    assert not connection['mac_relay_used'] and connection['authorized_upstream_calls'] == 1
+    assert connection['unauthorized_upstream_calls'] == 0 and connection['same_ca_unapproved_certificates_rejected'] == 1
+    assert connection['wrong_gateway_san_rejected'] and connection['mock_receipt_confirmed_by_agentctl']
+    add('functional', 'D-DIST:inference_gateway:wsl2:direct_tailnet_mtls', 'PASS', direct_path,
+        'Independent WSL2 and Linux Tailnet peers; one mock upstream call with no intermediary Mac relay')
+    lan_path = 'docs/validation/mac-windows-lan-mtls-20261124.json'
+    lan = json.loads((ROOT / lan_path).read_text())
+    assert lan['schema_version'] == 1 and lan['kind'] == 'functional' and lan['contract'] == 'D-DIST'
+    topology, cases = lan['topology'], lan['validation']
+    assert topology['windows_lan_source_witnessed'] == 3 and not topology['tailnet_and_socks5_used']
+    assert cases['authorized_upstream_calls'] == 1 and cases['unauthorized_upstream_calls'] == 0
+    assert all(cases[key] for key in ('authorized_agentctl_reply', 'same_ca_unapproved_client_refused',
+                                      'wrong_gateway_name_refused', 'fixture_listener_closed'))
+    add('functional', 'D-DIST:inference_gateway:wsl2:mac_lan_mtls', 'PASS', lan_path,
+        'Windows WSL2 to Mac on the local IPv4 subnet; one mock upstream call and both certificate rejections')
+    windows_llama_path = 'docs/validation/mac-windows-llama-20261124.json'
+    windows_llama = json.loads((ROOT / windows_llama_path).read_text())
+    assert windows_llama['schema_version'] == 1 and windows_llama['kind'] == 'model_capability'
+    assert windows_llama['contract'] == 'D-DIST'
+    chat = windows_llama['validation']
+    assert chat['passed'] and chat['reply'] == '42' and chat['test_listener_confirmed_closed']
+    assert not chat['cloud_api_key_used']
+    add('model_capability', 'D-DIST:windows_local_llama:mac_lan_ssh', 'PASS', windows_llama_path,
+        'Mac agentctl received a true Nemotron 4B reply from native Windows llama-server over existing LAN SSH')
+    draft_path = 'docs/validation/lan-draft-prefill-20261125.json'
+    draft = json.loads((ROOT / draft_path).read_text())
+    assert draft['contract'] == 'D-DRAFT' and draft['kind'] == 'functional'
+    assert draft['protocol_regression']['passed'] and draft['live']['measured_pairs_matched'] == 48
+    assert draft['live']['direct_mac_tcp_dial'] == 'timed_out' and not draft['live']['ssh_in_data_path']
+    add('functional', 'D-DRAFT:editable_prefill:lan_mtls', 'PASS', draft_path,
+        'Direct LAN, Windows TCP initiator and TLS server; Qwen3 prompt and generated token IDs matched')
+    stable_path = 'docs/validation/lan-draft-stable-prefix-20261125.json'
+    stable = json.loads((ROOT / stable_path).read_text())
+    assert stable['contract'] == 'D-DRAFT' and stable['kind'] == 'functional'
+    assert stable['protocol_regression']['passed'] and stable['live']['matched_triples'] == 48
+    assert stable['live']['pause_probe']['passed'] and stable['live']['terminal_passed']
+    add('functional', 'D-DRAFT:stable_prefix:lan_mtls', 'PASS', stable_path,
+        'Stable draft boundaries and pause promotion on native Windows; aligned cold, whole and stable tokens matched')
+    local_edits_path = 'docs/validation/local-draft-edits-20261125.json'
+    local_edits = json.loads((ROOT / local_edits_path).read_text())
+    assert local_edits['contract'] == 'D-DRAFT' and local_edits['kind'] == 'functional'
+    assert local_edits['protocol_regression']['passed'] and local_edits['local']['matched_triples'] == 120
+    assert local_edits['local']['terminal_passed']
+    add('functional', 'D-DRAFT:indexed_edits:local', 'PASS', local_edits_path,
+        'Atomic versioned edits, boundary-sensitive token reuse and local terminal using real Qwen3')
+    native_draft_path = 'docs/validation/native-draft-20261125.json'
+    native_draft = json.loads((ROOT / native_draft_path).read_text())
+    assert native_draft['contract'] == 'D-DRAFT' and native_draft['kind'] == 'functional'
+    assert native_draft['direct_binary_passed'] and native_draft['terminal_passed']
+    for name in ('cpu', 'metal', 'sanitized'):
+        assert len(native_draft['backends'][name]['cases']) == 5
+        assert len(native_draft['backends'][name]['protocol']) == 8
+    add('functional', 'D-DRAFT:native_local:libllama', 'PASS', native_draft_path,
+        'C draft runtime with libllama b10938 on Apple CPU and Metal; matching cold token IDs and direct KV counters')
+    stages_path = 'docs/validation/native-draft-prefill-stages-20261125.json'
+    stages = json.loads((ROOT / stages_path).read_text())
+    assert stages['contract'] == 'D-DRAFT' and stages['kind'] == 'functional'
+    for backend in ('cpu', 'metal'):
+        cases = stages['backends'][backend]
+        assert all(row['cold_match'] for row in cases.values())
+        assert cases['middle_pause']['edited_draft']['discarded'] == 0
+        assert cases['middle_pause']['pause']['evaluated'] > 0
+        assert cases['unexpected_middle']['edited_draft']['discarded'] > 0
+    add('functional', 'D-DRAFT:native_local:prefill_stages', 'PASS', stages_path,
+        'Native stable-prefix prefill, explicit pause and edit invalidation matched fresh generation')
+    review_path = 'docs/validation/cloud-draft-review-20261125.json'
+    review = json.loads((ROOT / review_path).read_text())
+    assert review['contract'] == 'D-HYBRID' and review['kind'] == 'functional'
+    assert review['live_deepseek']['passed'] and review['legacy_native_passed']
+    assert len(review['edge_cases']) == 12 and review['sanitizers_passed']
+    add('functional', 'D-HYBRID:cloud_sse_native_review', 'PASS', review_path,
+        'Live DeepSeek content to local C prefill, terminal gate and malformed-stream rejection')
+    adaptive_path = 'docs/validation/adaptive-sse-review-20261125.json'
+    adaptive = json.loads((ROOT / adaptive_path).read_text())
+    assert adaptive['contract'] == 'D-HYBRID' and adaptive['kind'] == 'functional'
+    assert adaptive['legacy_native_passed'] and adaptive['sanitizers_passed']
+    assert adaptive['scheduler']['burst'] == adaptive['scheduler']['stopped'] == 0
+    assert adaptive['scheduler']['paced'] > 0 and adaptive['scheduler']['quiet'] > 0
+    assert adaptive['scheduler']['invalid_streams'] == 2
+    add('functional', 'D-HYBRID:adaptive_sse_review', 'PASS', adaptive_path,
+        'Paced event reuse, burst coalescing, quiet timer, stop priority and terminal failure paths')
+    pipeline_path = 'docs/validation/local-agent-pipeline-20261125.json'
+    pipeline = json.loads((ROOT / pipeline_path).read_text())
+    assert pipeline['contract'] == 'D-DIST' and pipeline['kind'] == 'functional'
+    assert pipeline['checks'] == {'missing_terminal': ['pipe', 'mtls'], 'over_budget_rejected': True}
+    assert pipeline['legacy_native_passed'] and pipeline['adaptive_scheduler_passed']
+    add('functional', 'D-DIST:local_native_agent_pipeline', 'PASS', pipeline_path,
+        'Two native workers over pipe and authenticated loopback; matching tokens, bounded output and terminal gate')
+    tail_path = 'docs/validation/pipeline-token-tail-20261125.json'
+    tail = json.loads((ROOT / tail_path).read_text())
+    assert tail['contract'] == 'D-DIST' and tail['kind'] == 'functional'
+    assert tail['binary_sha256'] == evidence['E81']['binary_sha256']
+    assert tail['evidence_sha256'] == sha(ROOT/'docs/evidence/pipeline-token-tail-20261125.json')
+    assert tail['trace_policy_pairs'] == 3 and tail['invalid_streams'] == 2 and tail['scope_rejection']
+    add('functional', 'D-DIST:review_token_trace', 'PASS', tail_path,
+        'Trace-on/off model and prompt identity, event order, terminal rejection and per-token stage accounting')
+    sweep_path = 'docs/validation/pipeline-threads-20261125.json'
+    sweep = json.loads((ROOT / sweep_path).read_text())
+    assert sweep['contract'] == 'D-DIST' and sweep['kind'] == 'functional'
+    assert sweep['native_checks']['passed_threads'] == [1, 2, 4]
+    assert sweep['native_checks']['trace_policy_pairs_per_thread'] == 3
+    assert sweep['native_checks']['malformed_streams_per_thread'] == 2
+    assert sweep['evidence_sha256'] == sha(ROOT/'docs/evidence/pipeline-threads-20261125.json')
+    assert sweep['binary_sha256'] == evidence['E81']['binary_sha256'] == evidence['E82']['binary_sha256']
+    matches = sum(r['matched'] for r in evidence['E82']['rows'])
+    assert sweep['matches_including_warmup'] == matches
+    add('functional', 'D-DIST:review_cpu_threads', 'PASS' if matches == 468 else 'PARTIAL', sweep_path,
+        f'Fixed A, varied B at 1/2/4 threads; {matches}/468 tasks matched the E81 token reference')
+    naming = json.loads((ROOT/'docs/validation/tool-names-20261116.json').read_text())
+    assert naming['schema_version'] == 1 and naming['kind'] == 'functional' and naming['contract'] == 'D-NAME'
+    for key in ('unit_normal', 'unit_sanitizers', 'cli_normal', 'cli_sanitizers', 'native', 'native_cli', 'default_regression'):
+        assert naming['validation'][key]['passed'], key
+        add('functional', 'D-NAME:'+key, 'PASS', 'docs/validation/tool-names-20261116.json:validation.'+key,
+            'Portable HTTP names; legacy calls retained; fixed catalog; recorded source/build hashes; not model quality or performance')
+    for key in ('unit_normal', 'unit_sanitizers'):
+        assert naming['validation'][key]['assertions'] == 84
+    for key in ('cli_normal', 'cli_sanitizers'):
+        assert len(naming['validation'][key]['cases']) == 12 and all(c['passed'] for c in naming['validation'][key]['cases'])
+    assert naming['validation']['native_cli']['names'] == ['fs.grep', 'fs.list', 'fs.read']
+    add('not_validated', 'D-NAME:deferred_loading', 'NOT_IMPLEMENTED', 'docs/design/tool-names-v1.md',
+        'Boundary and acceptance design only; no provider-native discovery/loading or cache/latency claim')
     for case in evidence['E59']['validation']['unit_sanitizers']['cases']:
         add('security','E59:'+case,'PASS','E59:validation.unit_sanitizers','Version/unique block/old-source protection; actual concurrent processes and test-only injected I/O failures; no runtime bypass')
     for case in evidence['E59']['validation']['cli_suites']['suites']:
@@ -981,6 +2985,35 @@ def validation_rows(evidence):
     add('implementation','E33:process_attribution','PASS','E33:validation','Child CPU/wall, EOF waits, callback and worker observations; matched controls')
     add('implementation','E36:contention','PASS','E36:validation','13 native sanitizer cases and40 actual CLI tasks; same growth gate and CPU/decode observations')
     add('implementation','E38:decode_scheduler','PASS','E38:validation','22 sanitizer cases,32 real CLI tasks, Mach unit calibration and decode/sync accounting')
+    add('implementation','E65:serial_segments','PASS','E65:validation','138 normal/SAN assertions;13 normal/SAN CLI cases;3 span checks; default regression')
+    for label in ['correctness','correctness_sanitized']:
+        for r in evidence['E66'][label]['cases']:
+            add('protocol_validation',f"E66:{label}:{r['backend_name']}:{r['case']}",'PASS' if r['correct'] else 'FAIL',f'E66:{label}','Independent strict JSON/UTF-8/protocol oracle; exact action bytes; finite synthetic cases')
+    for label in ['cli_validation','cli_validation_sanitized']:
+        for r in evidence['E66'][label]:
+            add('security_and_tools',f"E66:{label}:{r['backend']}:{r['suite']}:{r['case']}",'PASS' if r['passed'] else 'FAIL',f'E66:{label}','Unchanged permissions and OS sandbox; legacy malformed metadata failures remain open')
+    for label in ['correctness','correctness_sanitized']:
+        for r in evidence['E67'][label]['rows']:
+            add('protocol_validation',f"E67:{label}:{r['mode']}:{r['case']}",'PASS' if r['correct'] else 'FAIL',f'E67:{label}','Frozen independent oracle; new default full validation, unchanged failure output and recovery')
+    for label,validation in evidence['E67']['cli_validation'].items():
+        for r in validation['cases']:
+            add('security_and_tools',f"E67:{label}:{r['suite']}:{r['case']}",'PASS' if r['passed'] else 'FAIL','E67:cli_validation','Actual pure-C CLI, unchanged permissions, bad-response zero tools then same-REPL good task')
+    for label,validation in evidence['E68']['cli_validation'].items():
+        for r in validation['cases']:add('security_and_tools',f"E68:{label}:{r['suite']}:{r['case']}",'PASS' if r['passed'] else 'FAIL','E68:cli_validation','Existing permission/data/OS constraints retained; normal/SAN EOF-event candidate')
+    add('regression','E68:default_exit_wait','PASS','E68:validation','Full default regression; default non-tail EOF-before-exit, nonzero exit, once-only, short buffer, timeout kill and30-exit loops also under ASan/UBSan')
+    for label,validation in evidence['E69']['cli_validation'].items():
+        for r in validation['cases']:add('security_and_tools',f"E69:{label}:{r['suite']}:{r['case']}",'PASS' if r['passed'] else 'FAIL','E69:cli_validation','Normal/full SAN candidate permissions/recovery; candidate later rejected for default on performance')
+    add('regression','E69:final_default','PASS','E69:validation','Final default HTTP byte-identical to E68; full default regression, numeric/localhost wire and denied addresses')
+    add('performance_gate','E69:numeric_candidate','NOT_ADOPTED','E69:candidate_pairs','Provider median -0.2635ms, full median +0.2395ms;20/36 slower; all negatives preserved')
+    for label,result in evidence['E70']['os_validation'].items():
+        for case in result['cases']:add('security_and_tools',f'E70:{label}:{case}','PASS','E70:os_validation','Actual restricted OS gates; original grants/denials retained')
+    add('security','E70:C_and_equivalence','PASS','E70:c_validation;equivalence','561 normal and561 full SAN C checks;460-path differential;72 original patterns to6 bounded groups')
+    add('diagnostic_gate','E70:initial_custom_OFF','FAIL_FIXED','E70:failures_and_limits','Experiment-only launcher initially replaced explicit OFF control; fixed conditional, all15 suites rerun; default unchanged')
+    for t in evidence['E65']['tasks']:
+        add('model_capability',f"E65:{t['case']}:{t['rep']}:{t['mode']}",'PASS' if t['passed'] else 'FAIL','E65:tasks','Strict bytes, observed dispatches, real exit status and finished task; finite different strategies')
+    add('implementation','E64:mechanism_audit','PASS','E64:mechanism_cases','6 normal and6 SAN cases; expected absence of short-circuit and opaque-script resume retained')
+    for t in evidence['E64']['tasks']:
+        add('model_capability',f"E64:{t['case']}:{t['rep']}",'PASS' if t['passed'] else 'FAIL','E64:tasks','Frozen strict oracle; component math/text diagnostics separate')
     add('implementation','E62:cloud_observe','PASS','E62:validation','64 capability combinations,16 forwarding/error paths,normal andASan/UBSan traced CLI plus full default regression')
     add('model_acceptance','E62:real_cloud_readonly','PASS','E62:tasks','20 real synthetic tasks/50 requests; same tools,immutable files,39/refusal markers; not general capability')
     add('implementation','E40/E41:idle_source','PASS','E40:validation;E41:validation','32 model fixtures,96 actual tools and384 producer controls; model CPU sampled without other PID inventory')
@@ -1017,7 +3050,7 @@ def inventory(evidence):
     for folder in sorted((ROOT/'build').iterdir()):
         if not folder.is_dir() or not folder.name.startswith(('llama-context-', 'llama-native-', 'native-chat-',
                 'native-template-', 'context-memory-', 'direct-messages-', 'jinja-values-', 'kv-worker-',
-                'stream-', 'cost-estimator-', 'roofline-estimator-', 'roofline-diagnose-', 'cost-shapes-', 'frozen-calibration-', 'kalman-cost-', 'tool-prepare-', 'tool-timing-', 'tool-taskcost-', 'tool-isolate-', 'tool-launch-', 'resident-', 'output-', 'tool-output-', 'model-idle-', 'device-isolation-', 'restore-timing-', 'restore-balance-', 'basic-agent-live-', 'qwen-basic-', 'versioned-edit-', 'cloud-observe-')):
+                'stream-', 'cost-estimator-', 'roofline-estimator-', 'cost-shapes-', 'roofline-diagnose-', 'frozen-calibration-', 'kalman-cost-', 'tool-prepare-', 'tool-timing-', 'tool-taskcost-', 'tool-isolate-', 'tool-launch-', 'resident-', 'output-', 'tool-output-', 'model-idle-', 'device-isolation-', 'restore-timing-', 'restore-balance-', 'basic-agent-live-', 'qwen-basic-', 'versioned-edit-', 'cloud-observe-', 'action-granularity-', 'segment-', 'json-compare-', 'json-cli-', 'yyjson-default-', 'json-latency-', 'cli-latency-', 'launch-stages-')):
             continue
         files = sorted(p.name for p in folder.iterdir() if p.is_file() and
                        (p.suffix == '.jsonl' or p.name in ('manifest.json','results.json','report.json') or p.name.endswith('-summary.json')))
@@ -1029,6 +3062,29 @@ def inventory(evidence):
             status, reason = 'historical_capability_probe', 'Failure summarized in E12; private raw logs/config excluded'
         else:
             status, reason = 'development_or_superseded', 'Kept out of final aggregates; metadata inventory only'
+        if folder.name.startswith('segment-') and folder.name not in official:
+            status,reason='validation_or_probe','E65 serial-segment functional, sanitizer or failed fixture/build stage; private traces/configs excluded'
+            if folder.name=='segment-cli-first-20261102':status,reason='incomplete_failed','Outer sandbox denied loopback bind; host retry retains default tool OS isolation'
+        if folder.name.startswith(('json-compare-','json-cli-')) and folder.name not in official:
+            status,reason='validation_or_probe','E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included'
+            if folder.name in ['json-compare-measured-20261113','json-compare-measured-final-20261113']:
+                status,reason='superseded_control','E66 retains all numeric rows outside main summaries: owner-allocation control correction or short correctness-process overlap at start'
+        if folder.name.startswith('yyjson-default-') and folder.name not in official:
+            status,reason='validation_or_probe','E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded'
+        if folder.name.startswith('json-latency-') and folder.name not in official:
+            status,reason='validation_or_probe','E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded'
+            if folder.name in ['json-latency-diagnostic-20261113','json-latency-smoke-20261113','json-latency-qualify-20261113']:
+                status,reason='failed_or_superseded','E68 allocator-macro build failure or missing observer due to wrong object substitution; not mechanism proof'
+        if folder.name.startswith('cli-latency-') and folder.name not in official:
+            status,reason='validation_or_probe','E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded'
+            if folder.name=='cli-latency-correctness-san-20261113':status,reason='failed_or_superseded','Started before build completed; missing probe; completed serial rerun qualifies'
+        if folder.name.startswith('launch-stages-') and folder.name not in official:
+            status,reason='validation_or_probe','E70 startup/profile/cold/signing or security controls; private traces and binaries excluded'
+            if folder.name=='launch-stages-cpp-fresh-20261113':status,reason='included_auxiliary','E70 primary rows include66 new fixed-target C++ task controls'
+        if folder.name.startswith('action-granularity-') and folder.name not in official:
+            status,reason='validation_or_probe','E64 synthetic mechanism/source qualification or1 upstream payload diagnostic; private traces and response contents excluded'
+            if folder.name in ['action-granularity-fixtures-first-20261102','action-granularity-fixtures-final-20261102']:
+                status,reason='validation_failed','Outer loopback bind denied or fixture used write_new outside create deployment; original failures preserved, no performance samples'
         if folder.name.startswith('cloud-observe-') and folder.name not in official:
             status,reason='validation_or_probe','E62/E63 source qualification or synthetic correctness; no private traces/configuration content included'
         if folder.name.startswith('versioned-edit-') and folder.name not in official:
@@ -1298,6 +3354,179 @@ def cc_report(e,zh):
     return lines
 
 
+def launch_stages_report(e,zh):
+    tr=lambda en,cn:cn if zh else en
+    d=e['E70'];result=['## '+tr('E70 — Before main: sandbox application, cold files and launch-chain controls','E70 — main前：沙箱应用、冷文件与启动链隔离'),'','![Launch stages](figures/launch-stages.png)','',
+      tr('The historical45.989ms sample cannot be reconstructed exactly.132 diagnostic tasks separate same-profile application, constructor/main and inner direct/shell launches. Ordinary simple commands already exec into the reaped PID; adding exec has no demonstrated process-count benefit.','旧45.989ms无法事后精确重建。132诊断分别观测相同profile应用、constructor/main及沙箱内direct/shell启动。普通简单命令已经exec到被回收PID；再加exec没有减少进程数的证据。'),'','| '+tr('Profile representation','profile表示')+' | '+tr('Apply wall ms','应用墙钟ms')+' | CPU ms |','| --- | ---: | ---: |']
+    for stage in ['original','grouped']:
+        r=next(r for r in d['diagnostic_summary'] if (r['stage'],r['mode'])==(stage,'staged'));result.append(f"| {stage} | {r['apply_ms']['median']:.3f} | {r['apply_cpu_ms']['median']:.3f} |")
+    result+=['',tr('42 cold controls compare new copies, pre-verified copies and ad-hoc re-signing. First main remains about321–323ms vs repeated21–24ms; validation/re-signing does not remove the penalty. This mixes kernel assessment, VM/cache, loader and scheduling; it is not a signing-only duration. DYLD statistics variables reach payload, but this OS emits no statistics. Constructor-to-main~0.03ms is only the final interval.','42冷文件控制比较新副本、预核验与ad-hoc重签名，首次main仍约321–323ms，重复约21–24ms；核验／重签名没有消除这段成本。内核评估、VM／缓存、loader与调度仍混合，不能称为纯签名耗时。DYLD统计变量到达payload，但本机没有输出统计；constructor到main约0.03ms只代表末段。'),'','| '+tr('Run/task','轮次／新任务')+' | '+tr('Grouped-original full ms [min,max]','分组−原实现完整ms [最小,最大]')+' | '+tr('Tool ms','工具ms')+' | A/A ms |','| --- | ---: | ---: | ---: |']
+    for r in d['pair_summary']:
+        v=r['full_cli_ms_delta'];q=next(x for x in d['aa_summary'] if (x['run'],x['case'])==(r['run'],r['case']));result.append(f"| {r['run']+1}/{r['case']} | {v['median']:+.3f} [{v['min']:+.3f}, {v['max']:+.3f}] | {r['test_ms_delta']['median']:+.3f} | {q['full_cli_ms_delta']['median']:+.3f} |")
+    result+=['',tr(f"198 tasks pass;{d['regressions']}/54 paired regressions retained. Hash/scan and fixed-target C++ are separate workloads; old E57 C++ negatives remain unchanged. Grouping stays explicit experimental build only; default runtime/security unchanged. Short runnable counters can lag CPU, so no exact scheduler-only attribution or cross-stage gain stacking.",f"198任务通过，54评价对中{d['regressions']}个回退全部保留。hash／scan与固定target的C++任务分开，旧E57 C++负结果不改。分组仍只作显式实验构建，默认运行时／权限保持；短runnable计数会落后CPU，不能据此发布纯调度分解或跨阶段叠加收益。"),'',
+      tr('561 normal/full SAN C checks each,460-path differential and15 actual OS suites each for normal/SAN grouping and fixed diagnostic launcher pass. Initial launcher-OFF mismatch and C++ fixture-log close race are retained; fixes rerun in new directories. No model/Native/Windows test.','普通／完整SAN各561 C检查、460路径差分及普通／SAN分组和修复诊断启动器各15组OS测试通过。初版启动器误接OFF负对照、C++采集收尾日志竞态均保留，修复后新目录重跑。没有模型／Native／Windows实测。'),'','[Contract](../design/test-sandbox-v1.md) · [E70 evidence](../evidence/launch-stages-20261113.json) · [tasks](data/launch-stages-tasks.csv) · [pairs](data/launch-stages-pairs.csv) · [stages](data/launch-stages-stages.csv) · [cold](data/launch-stages-cold.csv).', '',
+      tr('Primary references (not timings of this installed kernel): [Apple dyld event logging](https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/DynamicLibraries/100-Articles/LoggingDynamicLoaderEvents.html), [XNU task counters](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/kern/task.c), [XNU exec/security path](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_exec.c).','原始参考（不是本机内核实测分项）：[Apple dyld观测](https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/DynamicLibraries/100-Articles/LoggingDynamicLoaderEvents.html)、[XNU task计数](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/kern/task.c)、[XNU exec／安全路径](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_exec.c)。'),'']
+    return result
+
+def cli_latency_report(e,zh):
+    tr=lambda en,cn:cn if zh else en
+    d=e['E69'];a=d['original_outlier']
+    result=['## '+tr('E69 — Remaining tail: provider, startup and tool isolation','E69 — 剩余回退：provider、启动与工具隔离'),'','![CLI latency controls](figures/cli-latency.png)','',
+      tr(f"Historical +{a['full_cli_ms_delta']:.3f}ms: provider +{a['provider_ms_delta']:.3f}, tools +{a['tool_ms_delta']:.3f}, parent Popen +{a['popen_call_ms_delta']:.3f}, other +{a['outside_provider_tools_popen_ms_delta']:.3f}ms. Missing HTTP/main boundaries cannot be reconstructed.",f"旧+{a['full_cli_ms_delta']:.3f}ms：provider +{a['provider_ms_delta']:.3f}、工具 +{a['tool_ms_delta']:.3f}、父Popen +{a['popen_call_ms_delta']:.3f}、其余 +{a['outside_provider_tools_popen_ms_delta']:.3f}ms。缺失的HTTP／main边界不能事后重建。"),'',
+      tr('144 diagnostics separate resolver/socket/send/receive, lifecycle and child body/EOF;72 preliminary and8 smoke tasks remain separate. JSON allocator is unchanged. Thread/process fixtures and no-child read controls prevent attributing every provider spike to tool strategy. Clock domains and nested spans remain separate.','144正式诊断拆地址解析／socket／收发、CLI生命周期和子进程正文／EOF；另存72初测与8smoke。JSON分配不变。线程／独立进程fixture及无子进程读取控制避免把provider波动全归到工具策略；时钟域与相交跨度不混加。'),'','| '+tr('Run/task','轮次／任务')+' | '+tr('New-old event full ms (min,max)','新−旧event完整ms（最小,最大）')+' | '+tr('Provider ms','provider ms')+' | '+tr('A/A full ms (min,max)','A/A完整ms（最小,最大）')+' |','| --- | ---: | ---: | ---: |']
+    for r in d['candidate_summary']:
+        aa=next(x for x in d['aa_summary'] if (x['run'],x['case'])==(r['run'],r['case']));v=r['full_cli_ms_delta'];p=r['provider_ms_delta'];q=aa['full_cli_ms_delta']
+        result.append(f"| {r['run']+1}/{r['case']} | {v['median']:+.3f} ({v['min']:+.3f}, {v['max']:+.3f}) | {p['median']:+.3f} | {q['median']:+.3f} ({q['min']:+.3f}, {q['max']:+.3f}) |")
+    result += ['',tr(f"All176 fresh tasks pass. Candidate regressions {d['candidate_regressions']}/36; identical-binary A/A regressions {d['aa_regressions']}/36. All pairs, cold/warmup rows and failures are retained. Numeric127/8 connects avoid name lookup; localhost fallback, resolved-address checks and all permissions remain. No claim that a sub-ms saving removes historical40.914ms tails.",f"176新任务全部通过。候选回退{d['candidate_regressions']}/36；相同二进制A/A回退{d['aa_regressions']}/36。全部配对、冷启动／预热行和失败保留。数字127/8直接连接省去名称解析，localhost回落、解析后地址复核及原权限保持；亚毫秒成本减少不代表旧40.914ms尾延迟已清除。"),'',
+      tr('Candidate rejected for default: all-sample paired full CLI median +0.2395ms (20/36 slower), despite provider -0.2635ms (34/36 faster). Default HTTP restored byte-for-byte to E68; explicit --numeric rebuild only.36 separate observer-control tasks retain measurement overhead and noise.','候选未进入默认：完整任务逐对中位+0.2395ms（20/36回退），尽管provider中位−0.2635ms（34/36更快）。默认HTTP已逐字节恢复E68；仅显式--numeric重建实验候选。另存36同负载观察器对照，观测开销与波动不扣成免费收益。'),'',
+      tr('Normal/full SAN each pass50-case JSON,181 assertions and40 actual CLI safety cases; numeric/localhost wire checks and non-loopback denials added. Full final default regression passes. Synthetic loopback only; no real cloud/local model, Native inference or Windows test.','普通／完整SAN各通过50案例JSON、181断言和40真实CLI安全案例；新增数字／localhost逐字节协议及非回环拒绝，最终默认完整回归通过。仅合成回环，无真实云／本地模型、Native推理或Windows实测。'),'','[Contract](../design/json-backends-v1.md) · [E69 evidence](../evidence/cli-latency-20261113.json) · [fresh](data/cli-latency-fresh.csv) · [candidate pairs](data/cli-latency-candidate-pairs.csv) · [A/A](data/cli-latency-aa-pairs.csv) · [stages](data/cli-latency-stages.csv).','']
+    return result
+
+def json_latency_report(e,zh):
+    tr=lambda en,cn:cn if zh else en
+    d=e['E68'];a=d['original_outlier']
+    def micro(case,arm):return next(r['wall_us']['median'] for r in d['micro_summary'] if (r['stage'],r['case'],r['arm'])==('allocator_quiet',case,arm))
+    return ['## '+tr('E68 — 101ms attribution: startup, allocation and EOF waiting','E68 — 101ms归因：启动、分配与EOF回收等待'),'',
+      tr(f"Historical E67 run0/segment/block7 is +{a['full_cli_ms_delta']:.3f}ms: tools +{a['tool_ms_delta']:.3f}ms (test.run +77.727ms, files -1.094ms), provider +{a['provider_ms_delta']:.3f}ms, residual +{a['outside_provider_and_tools_ms_delta']:.3f}ms. The enclosing segment is not added again. That record has no allocator/launch/EOF boundaries; the exact historical system event remains unknown.",
+         f"旧E67第1轮segment/block7多{a['full_cli_ms_delta']:.3f}ms：工具+{a['tool_ms_delta']:.3f}ms（test.run +77.727、文件−1.094），provider +{a['provider_ms_delta']:.3f}，残差+{a['outside_provider_and_tools_ms_delta']:.3f}ms。segment包含工具，不重复相加。旧记录缺少分配／启动／EOF边界，无法完整还原该次系统事件。"),'',
+      '![JSON latency attribution](figures/json-latency.png)','',
+      tr('90 matched diagnostic tasks compare ordinary secure yyjson against instrumented heap/poll,pool/poll,heap/event,pool/event. A further45 tasks reuse the warmed payload inode. Same command/output/canonical requests, original permissions, no model. Lifecycle CLOCK_MONOTONIC aligns with the parent; child witness and TestRunTrace use MONOTONIC_RAW. Those clock domains are never subtracted across each other.',
+         '90次同负载诊断比较普通secure yyjson与插桩heap/poll、pool/poll、heap/event、pool/event；另45次复用预热payload inode。命令／输出／规范请求相同，权限不变、无模型。生命周期MONOTONIC与父进程对齐，子见证／TestRunTrace为MONOTONIC_RAW，两时钟不跨域相减。'),'',
+      table(tr(['Reused tiny /7 evaluation blocks','EOF wait ms: median [min,max]','Spawn call median ms','Launch to main median ms','Body median us'],['复用tiny／7评价块','EOF等待ms：中位[最小,最大]','spawn调用中位ms','启动到main中位ms','body中位us']),[
+        [r['arm'],fmt(r['eof_wait_ms'],precision=3),f"{r['spawn_ms']['median']:.3f}",f"{r['launch_to_main_ms']['median']:.3f}",f"{r['body_ms']['median']*1000:.3f}"] for r in d['diagnostic_summary'] if r['stage']=='reused_payload' and r['arm']!='plain']),'',
+      tr('Heap and pool both show roughly11ms EOF polling; the existing exit-event/bounded1ms race path cuts this to0–1.1ms. Adopt only that ordinary non-tail wait change. Actual waitpid still confirms exit, failures retain old polling, deadlines/kill/cleanup/output/once-only behavior stay. JSON allocation remains standard heap; no1MiB pool in default.',
+         'heap与pool均显示约11ms EOF轮询，复用已有退出事件／有界1ms竞态路径降至0–1.1ms。本轮只采纳普通非tail回收改变；仍由真正waitpid确认退出，失败回退原poll，超时／杀组／清理／输出／只执行一次保持。默认JSON仍为heap，不引入1MiB池。'),'',
+      table(tr(['Diagnostic payload','First arm?','Launch-to-main ms: median [min,max]','Body median us','n'],['诊断payload','每块首策略？','启动到main ms：中位[最小,最大]','body中位us','n']),[
+        [r['stage'],r['first_in_block'],fmt(r['launch_to_main_ms'],precision=3),f"{r['body_ms']['median']*1000:.3f}",r['launch_to_main_ms']['n']] for r in d['cold_summary']]),'',
+      tr('A newly copied executable can spend about300ms before main, with only microseconds in its body. It systematically hits the first arm. Old cold rows remain; reused-inode controls remove that confound from fresh warm-file comparisons. Loader/signature/cache/IPC/scheduling inside the launch gap are not individually attributed. This new fixture finding does not retrospectively explain the original printf-only101ms.',
+         '新复制程序可在main前耗约300ms，body仅微秒，且集中在首策略。冷样本全保留，复用inode把该混杂从新暖文件对照分开；启动间隙内loader／签名／缓存／IPC／调度未再逐一归因。它是新诊断任务发现，不能倒推解释原printf的101ms。'),'',
+      table(tr(['No-tool same-frame replay /us','Plain control','Quiet heap','Quiet pool'],['无工具同框架重放／us','普通控制','关闭分配跟踪heap','关闭分配跟踪pool']),[[case,*[f'{micro(case,arm):.3f}' for arm in ['plain','heap_quiet','pool_quiet']]] for case in ['one_call','eight_calls','metadata48k']]),'',
+      tr('528 micro blocks retain both counter-enabled and quiet controls,2 warmups/9 evaluation means x200 operations. Per-allocation clocks/maps explain much of the first heap/pool gap. Quiet variants keep document/release clocks in both arms; their difference is sub-microsecond here and does not support allocator work as the main101ms cause. Quantized zero fields are not zero cost. Pool libc counts exclude arena storage;1MiB call-scoped frame remains an experimental cost.',
+         '528 micro块保留带分配计数和quiet控制，2预热／9评价均值×200次。逐分配时钟／映射解释了首轮heap/pool差的很大部分；quiet两侧仍保留document／release时钟，本组差为亚微秒，不支持分配是101ms主因。量化为0不代表无成本，pool的libc计数不含arena存储，1MiB调用栈框架仍是实验成本。'),'',
+      table(tr(['New uninstrumented task','Event-poll full ms: median [min,max]','test.run paired median ms','Regressions'],['新未插桩任务','event−poll完整ms：中位[最小,最大]','test.run逐对中位ms','回退']),[
+        [f"run{r['run']+1} /{r['case']}",fmt(r['full_cli_ms_delta'],precision=3),f"{r['test_ms_delta']['median']:.3f}",f"{r['slower']}/9"] for r in d['fresh_summary']]),'',
+      tr('88 tasks pass: two runs of NEW511-record file hash/line-scan tasks x2 warmup+9 evaluation pairs. Every CLI/private sandbox is new; executable/input inode/path are reused within each run/task, so this measures warm application files, not cold startup. Exact results, original file bytes, PREFIX/SUFFIX and request bodies match.27/36 evaluation pairs faster,9 regressions, worst +40.914ms retained. Reducing one wait does not remove arbitrary startup/tool/provider tails.',
+         '88任务全通过：新511条记录文件hash／行扫描，两轮各2预热＋9评价对。每次CLI／私有沙箱新建，同轮任务复用可执行文件／输入inode及路径，所以测暖应用文件，不是冷启动。精确结果、原文件字节、PREFIX/SUFFIX和请求正文一致；36评价对27快／9回退，最差+40.914ms保留。减少一段等待不等于消除启动／工具／provider长尾。'),'',
+      tr('Default/full sanitizer JSON50/50,181 assertions and40 CLI safety cases/build pass; full default regression and additional default non-tail EOF-before-exit/exit7/once/small-buffer/timeout/30-exit-loop tests pass under ASan/UBSan too. Native/Windows/model inference not rerun. Initial allocator-macro build and wrong-object diagnostic linkage failures, cold smoke and all negative pairs remain.',
+         '默认／完整SAN的JSON50/50、181断言、各40CLI安全案例通过；完整默认回归及新增默认非tail EOF早于退出／exit7／只执行一次／小容量／超时／30退出循环也通过SAN。Native／Windows／模型未复测。初始malloc宏编译、诊断链接选错对象、冷smoke及所有负对保留。'),'',
+      tr('simdjson remains an optional E66 experiment. Both libraries can handle multiple fields after one parse; yyjson provides a DOM that can be jointly traversed, while On-Demand consumes values as iterators. Fusing business checks is an adapter choice, not a guarantee of one physical scan. On-Demand does not fully validate unconsumed values by default; cxf must still validate unknown fields and publish only after complete admission. See [yyjson API](https://github.com/ibireme/yyjson/blob/0.13.0/doc/API.md) and [simdjson basics](https://github.com/simdjson/simdjson/blob/v5.1.1/doc/basics.md).',
+         'simdjson保留为E66可选实验。两库都能一次解析后处理多个字段：yyjson的DOM可联合遍历，On-Demand按迭代器消费值；合并业务检查由适配器决定，不保证一次物理扫描。On-Demand默认不完整校验未消费值，cxf仍须检查未知字段，完整准入后才发布。见[yyjson API](https://github.com/ibireme/yyjson/blob/0.13.0/doc/API.md)和[simdjson说明](https://github.com/simdjson/simdjson/blob/v5.1.1/doc/basics.md)。'),'',
+      tr('[Contract](../design/json-backends-v1.md) · [wait lifecycle](../design/test-sandbox-v1.md) · [E68 evidence](../evidence/json-latency-20261113.json) · [fresh tasks](data/json-latency-fresh.csv) · [all pairs](data/json-latency-pairs.csv) · [diagnostics](data/json-latency-diagnostics.csv) · [stage fields](data/json-latency-stages.csv) · [micro](data/json-latency-micro.csv). Old68 evidence/46 figure pairs remain byte-identical; no cross-stage gain stacking or push.',
+         '[契约](../design/json-backends-v1.md) · [回收生命周期](../design/test-sandbox-v1.md) · [E68证据](../evidence/json-latency-20261113.json) · [新任务](data/json-latency-fresh.csv) · [全部配对](data/json-latency-pairs.csv) · [诊断](data/json-latency-diagnostics.csv) · [阶段字段](data/json-latency-stages.csv) · [micro](data/json-latency-micro.csv)。旧68证据／46组图原字节不改，不跨阶段叠加收益，本轮未推送。'),'']
+
+
+def default_json_report(e,zh):
+    tr=lambda en,cn:cn if zh else en
+    d=e['E67']
+    def micro(case,mode):return next(r['wall_us'] for r in d['micro_summary'] if (r['case'],r['mode'])==(case,mode))
+    return ['## '+tr('E67 — Default pure-C yyjson: validation and measured costs','E67 — 默认纯C yyjson：完整校验与实测成本'),'',
+      tr('Default HTTP action parsing now uses pinned MIT yyjson0.13.0, compiled as C with no simdjson/C++ runtime. Complete JSON/UTF-8/escapes/trailing/depth checks include unselected fields. Every call and nested argument must validate and fit before any output is changed or published. Temporary root/argument DOMs are freed before return; no static parser pool or permissive fallback. Existing file/network/egress/permission controls remain.',
+         '默认HTTP动作解析已接入固定MIT yyjson0.13.0，纯C编译，不引入simdjson／C++运行时。整份JSON／UTF-8／转义／尾随数据／深度包含未选字段；所有调用和嵌套参数及总容量均成功后才修改／发布输出。临时根／参数DOM在返回前释放，无静态池、无宽松回退，文件／网络／外发与权限边界保持。'),'',
+      tr('Normal and full ASan/UBSan: default50/50 versus historical control27/50; all shorter prefixes of4 fixtures rejected by default, failure output unchanged and same-process recovery passes.181 assertions per build include all4 single-call and18 eight-call OOM points.40 actual CLI safety cases per build cover11 malformed-response -> next-good-task REPL recoveries,13 segments,4 edits and12 data-policy cases. Full make test passes;3 transport modes reject full-capacity/truncated input even if buffered JSON is complete.',
+         '普通及完整ASan/UBSan：默认50/50，对照旧版27/50；4输入所有较短前缀均被默认拒绝，失败缓冲不变、同进程恢复通过。各181断言含单调用4与8调用18个OOM分配点。各40真实CLI安全案例：11非法响应→下一正常任务REPL恢复、13段、4编辑、12数据策略；完整make test通过，3种传输模式均拒绝容量填满／truncated，即使已有完整JSON。'),'',
+      '![Default yyjson](figures/yyjson-default.png)','',
+      table(tr(['Same response','Old pure-C median wall us','Default yyjson median wall us','Paired delta us [min,max]','Current slower'],['同一响应','旧纯C墙钟中位us','默认yyjson墙钟中位us','逐对差us [最小,最大]','新版更慢']),[
+        [r['case'],f"{micro(r['case'],'before')['median']:.3f}",f"{micro(r['case'],'current')['median']:.3f}",f"{r['delta_us']['median']:+.3f} [{r['delta_us']['min']:+.3f},{r['delta_us']['max']:+.3f}]",f"{r['slower']}/15"] for r in d['micro_paired_summary']]),'',
+      tr('272 rows =8 shapes x2 arms x17 blocks x200 operations;2 warmup blocks and15 evaluation block means, rotated order, O2 without allocation diagnostics. Full validation differs from the permissive old baseline. Small-input regressions and sub-microsecond timer/framework limits remain; no universal or cross-shape aggregate speedup.',
+         '272行＝8形状×2后端×17block×200次；2预热、15评价块均值，轮换顺序，O2且不插分配计数。新完整校验与旧宽松基线语义不同；小输入回退和亚微秒框架／时钟限制保留，不作普适或跨形状累加提速。'),'',
+      table(tr(['Default allocation /shape','Requested temporary peak B','Live B after return'],['默认分配／形状','请求的临时峰值B','返回后live B']),[[r['case'],r['peak_bytes'],r['live_bytes']] for r in d['diagnostics'] if r['mode']=='current']),'',
+      tr('Old parser has no parser heap. New8-call peak4,934B retains argument DOM views until atomic commit, not a permanent context copy.48KB metadata peak176,977B is transient. Requested-allocation diagnostics are separate builds; after-call heap samples miss that transient DOM. Whole-process RSS includes core, executable, fixtures, output stack and initial validation. No model/KV allocation or zero-copy claim.',
+         '旧解析器没有解析堆；新8调用峰值4,934B是为原子提交暂留参数DOM视图，不是永久上下文副本。48KB metadata峰值176,977B为临时分配；诊断独立构建，调用后堆采样会漏掉瞬时DOM。整进程RSS包含核心、程序、fixture、输出栈和初次校验，不是模型／KV分配，也不称零复制。'),'',
+      table(tr(['Actual CLI RSS (separate tasks)','Old median B','Current median B'],['实际CLI RSS（独立任务）','旧版中位B','新版中位B']),[
+        [case,*[int(next(r['process_max_rss_bytes']['median'] for r in d['cli_memory_summary'] if (r['case'],r['mode'])==(case,mode))) for mode in ['before','current']]] for case in ['read','segment','read48k']]),'',
+      tr('18 independent system-time RSS tasks (3 repeats/arm/task), not E2E timing samples. Debug-stripped executable264,856 ->455,336B (+190,480B); both link only the system C runtime. File bytes, VM text segment sizes and RSS are different. Default make vendors only exact yyjson source/header/MIT license/UPSTREAM metadata; no network or C++ build dependency.',
+         '18次独立system-time RSS任务（每后端／任务3次），不进入端到端计时。去调试信息程序264,856→455,336B（+190,480B），均只链接系统C运行时；文件、VM text段和RSS分开。默认make仅纳入精确yyjson源码／头／MIT许可／UPSTREAM元数据，无联网或C++构建依赖。'),'',
+      table(tr(['Run /real task','Full CLI paired delta ms: median [min,max]','Current slower'],['轮次／真实任务','完整CLI逐对差ms：中位[最小,最大]','新版更慢']),[
+        [f"{r['run']+1} /{r['case']}",f"{r['full_cli_ms_delta']['median']:+.3f} [{r['full_cli_ms_delta']['min']:+.3f},{r['full_cli_ms_delta']['max']:+.3f}]",f"{r['slower']}/9"] for r in d['cli_summary']]),'',
+      tr('132 actual tasks pass: two complete runs of3 reads, append/test.run/append and3 reads with48KB unselected UTF-8 metadata. Same workspace inode/version and byte-identical request bodies within every pair;2 warmup +9 evaluation pairs/cell. Start-to-exit excludes fixture/server setup/shutdown. API/provider/tool spans overlap; these loopback results are not cloud-model waiting. +101.195ms segment regression and every negative pair remain; no stable causal end-to-end gain.',
+         '132实际任务全通过：两整轮3读取、append/test.run/append，以及带48KB未选中文metadata的3读取。每对同workspace inode／版本、请求正文逐字节相同，每格2预热＋9评价对；启动至退出排除桩准备／关停。API／provider／工具跨度相交，回环不能冒充云模型等待。保留+101.195ms段回退及所有负对，未证明稳定因果端到端收益。'),'',
+      tr('[Contract/reproduction](../design/json-backends-v1.md) · [E67 evidence](../evidence/yyjson-default-20261113.json) · [all timing](data/yyjson-default-timing.csv) · [pairs](data/yyjson-default-pairs.csv) · [correctness](data/yyjson-default-correctness.csv) · [allocation](data/yyjson-default-diagnostics.csv) · [memory](data/yyjson-default-memory.csv) · [CLI](data/yyjson-default-cli.csv) · [CLI RSS](data/yyjson-default-cli-memory.csv). Prior67 evidence/45 figures unchanged. Native build entries include new C dependencies but no model/Native/Windows/MSVC/WSL or SSE acceptance. Raw-text data API validates outer JSON/message integrity but does not dispatch/admit inner tools; auxiliary text still rejects control channels.',
+         '[契约与复现](../design/json-backends-v1.md) · [E67证据](../evidence/yyjson-default-20261113.json) · [全部计时](data/yyjson-default-timing.csv) · [配对](data/yyjson-default-pairs.csv) · [正确性](data/yyjson-default-correctness.csv) · [分配](data/yyjson-default-diagnostics.csv) · [内存](data/yyjson-default-memory.csv) · [CLI](data/yyjson-default-cli.csv) · [CLI RSS](data/yyjson-default-cli-memory.csv)。旧67证据／45图不改。Native构建入口已补C依赖，但未跑模型／Native／Windows/MSVC/WSL或SSE验收。原始文本数据API校验外层JSON／消息完整性，不准入／执行内层工具；辅助文本仍拒绝控制通道。'),'']
+
+
+def json_report(e,zh):
+    tr=lambda en,cn:cn if zh else en
+    d=e['E66'];backends=['legacy','simdjson','yyjson']
+    def micro(case,b,life='steady'):
+        return next(r['wall_us']['median'] for r in d['micro_summary'] if (r['case'],r['backend'],r['layout'],r['lifecycle'])==(case,b,'tight',life))
+    return ['## '+tr('E66 — JSON backends: correctness and actual costs','E66 — JSON后端：正确性与实际开销'),'',
+      tr('Historical comparison before E67 default migration; its default-unchanged statements and recommendations describe that stage. E67 above measures the actual pure-C default separately.',
+         'E67默认迁移之前的历史对照；下述“默认未替换”及建议均为E66阶段状态，上方E67另测真正纯C默认构建。'),'',
+      tr('Compared the frozen C decoder, simdjson5.1.1 On-Demand through a C ABI, and yyjson0.13.0. Schema projection, action construction and counters are C; no Go runtime or HPC/AGPL source copied. These are optional experiment binaries; the default parser is unchanged. No local/cloud model was called.',
+         '对照冻结的原C解析器、经C ABI的simdjson5.1.1 On-Demand与yyjson0.13.0。协议投影、动作生成和计量用C，无Go运行时、未复制HPC／AGPL源码。仅实验二进制可选，默认解析器未替换；没有调用本地或云模型。'),'',
+      tr('Independent strict oracle: legacy27/50, each candidate50/50 in both normal and full ASan/UBSan builds. Legacy admits22 invalid responses and rejects one valid escaped-key equivalent; accepts4 truncated suffixes per each of4 fixtures. Both candidates validate before publishing actions, preserve input, recover on the same owner after errors, and reject partial output capacity. Finite cases are not a proof of all JSON equivalence.',
+         '独立严格oracle：普通与完整ASan/UBSan均为原C27/50、两个候选各50/50。原C接受22个非法响应、拒绝1个合法转义键等价输入；4种全切片输入各接受4个截断前缀。候选完整校验后才发布动作，保持输入不变、同owner错误后可恢复、小输出容量不发布部分结果；有限案例不能证明任意JSON等价。'),'',
+      tr('All original segment/edit/data-policy suites pass. The expanded run contains99 normal and63 sanitizer cases, including2 failing legacy protocol-gate cases in each run: malformed metadata before or after choices still triggers an authorized append. Candidates reject before effects. Permissions and OS sandbox were not widened. This pre-existing default-parser validation gap remains open pending migration.',
+         '原串行段／编辑／数据策略套件均通过（含新增协议项，普通99案例、SAN63案例）。其中另列的原C协议门禁各有2个失败：choices前或后的metadata非法仍触发授权目录内追加；候选均执行前拒绝。没有扩大权限或OS沙箱，默认解析器的既有完整性缺口仍待迁移修复。'),'',
+      '![JSON backends](figures/json-backends.png)','',
+      table(tr(['Tight input / wall us','Legacy steady','simdjson steady','yyjson steady','simdjson cold','yyjson cold'],['tight输入／墙钟us','原C复用','simdjson复用','yyjson复用','simdjson新建','yyjson新建']),[
+        [case,*[f'{micro(case,b):.3f}' for b in backends],*[f'{micro(case,b,"cold"):.3f}' for b in backends[1:]]]
+        for case in ['text_ascii','text_utf8','one_call','escaped_call','eight_calls','segment_three','metadata8k','metadata48k']]),'',
+      tr('1056 main blocks:8 shapes x3 arms x2 layouts x2 lifecycles x11 blocks,200 operations each;2 warmups,9 evaluation block means. Backend order rotates. Cold legacy is stateless and has no artificial owner allocation. Another2112 preliminary rows retain the initial owner-biased control and a corrected run overlapping short correctness subprocesses at its start; neither contributes to main summaries. Sub-microsecond differences are near harness/timer limits. No aggregate speedup across unlike shapes.',
+         '1056主block：8形状×3后端×2布局×2生命周期×11block，每块200次；2预热、9评价块均值，后端轮换。原C无状态，cold不人为分配owner。另2112初测行保留首轮owner混杂和启动时短正确性子进程重叠的一轮，均不进主汇总。亚微秒差异接近框架／时钟限制，不跨异质形状汇总提速。'),'',
+      table(tr(['Tight /8 calls','Argument parses','Detach parses','C materialization B','Padding copy B','Legacy decoded B','Legacy memmove B'],['tight／8调用','参数解析','解除借用解析','C实体化B','padding复制B','原解码写B','原memmove B']),[
+        [r['backend_name'],r['argument_parses'],r['detach_parses'],r['c_copy_bytes'],r['padding_copy_bytes'],r['legacy_decoded_bytes'],r['legacy_move_bytes']]
+        for r in d['diagnostics'] if r['case']=='eight_calls' and r['layout']=='tight']),'',
+      tr('Argument decoding16 ->8, but simdjson adds9 tiny empty-document parses to detach borrowed pointers. Counters are source-level operations, not total parser passes or physical memory traffic. Library internal copies remain unknown. Actual CLI has no readable-capacity contract, so simdjson must copy tight input; padded-root tests remove only the root copy, not nested arguments. No end-to-end zero-copy claim.',
+         '参数解码16→8，但simdjson增加9次微小空文档解析以解除借用指针。计数为源码操作，不是总解析遍数或物理内存流量；库内复制未知。实际CLI缺少可读capacity契约，simdjson必须复制tight输入；padded只消除根复制，嵌套参数仍复制，不宣称全链路零复制。'),'',
+      table(tr(['48KB UTF-8 metadata / tight','Tracked requested peak B','After-call heap delta B','Process max RSS B'],['48KB中文metadata／tight','可追踪请求峰值B','调用后进程堆增量B','进程最大RSS B']),[
+        [b,next(r['tracked_peak_bytes'] for r in d['diagnostics'] if (r['case'],r['layout'],r['backend_name'])==('metadata48k','tight',b)),
+         *[f"{next(r[k]['median'] for r in d['memory_summary'] if (r['case'],r['layout'],r['backend'])==('metadata48k','tight',b)):,.0f}" for k in ['retained_delta_bytes','process_max_rss_bytes']]] for b in backends]),'',
+      tr('Tracked peak includes152B of experiment owner; legacy parser itself has no parser heap. simdjson C++ internal allocation is excluded from tracked counters but appears in process-heap snapshots. yyjson frees DOM inside the call, so after-call sampling misses its transient allocation. RSS includes executable/harness/fixture/oracle and the initial correctness parse; these metrics cannot be merged.',
+         '可追踪峰值含152B实验owner，原C本身没有解析器堆。simdjson的C++内部内存不进可追踪计数，但会反映在进程堆快照；yyjson在调用内释放DOM，调用后采样漏掉其瞬时分配。RSS包含程序／框架／fixture／oracle及首轮正确性检查，三类指标不能混用。'),'',
+      tr('All three experiment CLIs and the micro driver link both candidate libraries/C++ runtime to isolate parser paths. Their RSS is not the production pure-C executable footprint. These controls do not measure packaging/startup costs of introducing C++ dependencies into the default build; dependency overhead is not zero by inference.',
+         '三个实验CLI及微基准均共同链接两库／C++运行时，以隔离解析路径；其RSS不是生产纯C程序体积。本对照未度量默认构建引入C++依赖的包体／启动成本，不能推断依赖开销为零。'),'',
+      table(tr(['Run /actual task','Candidate','CLI paired delta ms: median [min,max]','Slower'],['轮次／真实任务','候选','完整CLI逐对差ms：中位[最小,最大]','更慢']),[
+        [f"{r['run']+1} /{r['case']}",r['backend'],f"{r['full_cli_ms_delta']['median']:+.3f} [{r['full_cli_ms_delta']['min']:+.3f},{r['full_cli_ms_delta']['max']:+.3f}]",f"{r['slower']}/5"] for r in d['cli_summary']]),'',
+      tr('84 actual CLI tasks, two complete runs:3 reads or append/test.run/append. Within each block all request bodies match byte-for-byte; startup through exit timed, fixture setup/shutdown excluded. Provider/tool spans remain separate and overlap. All84 tasks pass. Millisecond-scale launch/tool/scheduler variability dominates microsecond parsing; retain the +149.531ms outlier and every regression. No stable causal end-to-end benefit established.',
+         '两整轮共84真实CLI任务：3次读取，或append/test.run/append。每block各后端请求正文逐字节相同；计启动至退出，排除fixture准备／关停。provider与工具跨度单列且相交，84任务均通过。毫秒级启动／工具／调度波动掩盖微秒级解析差异，保留+149.531ms长尾及所有回退；未证明稳定因果端到端收益。'),'',
+      tr('Recommendation: qualify pure-C yyjson first for protocol hardening; keep simdjson optional for larger response/reuse workloads. Neither default migration, streaming SSE parsing nor Windows/MSVC/WSL acceptance is delivered. [Contract/reproduction](../design/json-backends-v1.md) · [E66 evidence](../evidence/json-backends-20261113.json) · [all timing](data/json-timing.csv) · [pairs](data/json-pairs.csv) · [correctness](data/json-correctness.csv) · [copies](data/json-diagnostics.csv) · [memory](data/json-memory.csv) · [CLI](data/json-cli.csv). Prior66 evidence and44 figure pairs are byte-identical; historical engine/model results are unchanged.',
+         '建议先用纯C yyjson做协议安全收口候选，simdjson保留大响应／复用场景可选路线。尚未迁移默认后端、实现流式SSE解析或验收Windows/MSVC/WSL。[契约与复现](../design/json-backends-v1.md) · [E66证据](../evidence/json-backends-20261113.json) · [全部计时](data/json-timing.csv) · [配对](data/json-pairs.csv) · [正确性](data/json-correctness.csv) · [复制](data/json-diagnostics.csv) · [内存](data/json-memory.csv) · [CLI](data/json-cli.csv)。旧66证据与44组图原字节不改，历史推理／模型成绩不变。'),'']
+
+
+def segment_report(e,zh):
+    def tr(a,b):return b if zh else a
+    d=e['E65']
+    lines=['## '+tr('E65 — Bounded serial segments and trusted recovery receipts','E65 — 有界串行段、可信回执与局部修订'),'',
+      tr('Opt in with --segments. task.segment accepts1–8 serial steps, retains a confirmed prefix, stops dependent suffixes as notrun, and accepts only revisions beginning at the current committed count. The private4,144-byte C ledger stores metadata, not another result-body transcript. Unknown effects block. Default independent batches and OS/data restrictions remain unchanged.',
+         '显式--segments开启task.segment：1–8步串行、保留确认成功前缀、失败后依赖后缀notrun，只允许从committed位置修订。C运行时私有账本固定4,144B，仅元数据、不另存结果正文；unknown停止。默认独立批次与文件／网络权限不变。'),'',
+      tr('138 assertions pass normally and with ASan/UBSan;13 real-CLI cases pass in both builds, including lost post-effect delivery, duplicate revisions, semantic test failure, sensitive data, unavailable capabilities and direct-tool bypass. Three timing-attribution checks and default regressions pass. Local models were not called.',
+         '138项断言通过普通／ASan/UBSan；两种构建各13项真实CLI验收，覆盖效果后回执丢失、重复修订、测试非零、敏感数据、未授权能力与直接工具绕过。3项计时归属检查和默认回归通过；未调用本地模型。'),'',
+      '![Serial segment controls](figures/serial-segment.png)','',
+      table(tr(['Matched local workload','Steps','Evaluation pairs','Added wall us/segment: median [min,max]','On slower'],['同负载本地工作','步数','评价配对','额外墙钟us/段：中位[最小,最大]','on更慢']),[[r['case'],r['steps'],r['pairs'],f"{r['extra_us']['median']:.3f} [{r['extra_us']['min']:.3f}, {r['extra_us']['max']:.3f}]",r['on_slower']] for r in d['overhead_summary']]),'',
+      tr('153 O2 block records:2 warmup +15 evaluation pairs per cell,100 operations/block, alternating order. Includes fresh ledger reset, strict parsing, result hashing and bounded receipt formatting. Direct callback loops are the baseline. Fixed struct/stack capacities are not RSS; SAN/model/network time is excluded from this table.',
+         '153条O2 block：每格2预热＋15评价配对，每block100次，顺序交替；包含新任务账本重置、解析、结果hash与有界回执。基线为相同callback直接循环。固定结构／栈容量不等于RSS；此表不含SAN／模型／网络时间。'),'',
+      table(tr(['Live cloud task','rep','off/on strict','off/on API rounds','Full task on-off ms','API wait on-off ms'],['真实云任务','重复','off/on严格验收','off/on API轮数','整任务on-off ms','API等待on-off ms']),[[r['case'],r['rep'],f"{int(r['off_passed'])}/{int(r['on_passed'])}",f"{r['off_rounds']}/{r['on_rounds']}",f"{r['task_ms_delta']:+.3f}",f"{r['api_ms_delta']:+.3f}"] for r in d['pairs']]),'',
+      tr('deepseek-v4-flash-0731:12 tasks /97 upstream API rounds; strict on6/6,off0/6. Five off failures retain expected labels/value but miss required final LF; one lost-receipt off run dispatches append9 times, never tests and reaches the upstream-call cap. Repair on observes actual exit1 then0; two direct-tool bypass attempts are denied. All on tasks dispatch PREFIX/SUFFIX only once each. Different structured arguments, prompts, round counts and pass outcomes confound timing and quality: these are finite capability observations, not a general success rate or causal speedup.',
+         'deepseek-v4-flash-0731共12任务／97上游API轮：严格on6/6、off0/6。5次off标签／数值分项基本正确但缺规定末尾LF；另一次丢回执off追加派发9次、没运行测试并到上游调用上限。修复on均实际exit1→0，两次直接工具绕过尝试被拒；on各任务PREFIX/SUFFIX仅各派发一次。结构化参数、提示、轮数和成功结果均不同，不能把有限样本写成通用通过率或因果提速。'),'',
+      tr('Correctly scoped cloud segment coordination totals0.023–1.103ms/task, including trace formatting/scheduling. An initial collector subtracted raw diagnostic reads too and produced negative residuals; original fields remain beside replay-corrected values. API/provider/relay/segment/tool spans overlap and must not be added. Lost delivery is tested with a compiled test-only hook, not process-crash recovery.',
+         '按段内实际派发归属后，云任务累计协调0.023–1.103ms，含trace格式化／调度。初采集误扣段外诊断读取而出现负残差，原字段与原trace重放修正值并存。API／provider／relay／段／工具跨度相交，不相加。丢交付用测试编译开关注入，不是进程崩溃恢复。'),'',
+      tr('[Contract](../design/action-granularity-v1.md) · [E65 evidence](../evidence/serial-segment-20261102.json) · [all overhead blocks](data/segment-overhead.csv) · [tasks](data/segment-tasks.csv) · [97 API rounds](data/segment-rounds.csv) · [all paired outcomes](data/segment-pairs.csv). No durable restart, unknown-effect reconciliation, arbitrary script-PC resume or Windows/Native acceptance. Prior65 evidence files and43 figure pairs are unchanged; inference benchmarks remain historical.',
+         '[契约](../design/action-granularity-v1.md) · [E65证据](../evidence/serial-segment-20261102.json) · [全部开销block](data/segment-overhead.csv) · [任务](data/segment-tasks.csv) · [97轮API](data/segment-rounds.csv) · [全部配对](data/segment-pairs.csv)。未交付持久重启、unknown核对、任意脚本行号恢复或Windows／Native验收。旧65证据和43组图不改，推理成绩仍为历史版本。'),'']
+    return lines
+
+def action_report(e,zh):
+    def tr(a,b):return b if zh else a
+    d=e['E64']
+    lines=['## '+tr('E64 — Action granularity and failure-recovery capability audit','E64 — 动作粒度与失败后续做能力审计'),'',
+      tr('Historical E64 runtime (before E65) was unchanged from3d5822e. A response can dispatch1–8 admitted calls; the default single-tool limit is a prompt policy. Results/errors resume the same task. There is no runtime N_max option, dependent serial pipeline with failure short-circuit, notrun receipt, REWIND, durable prefix ledger or automatic resume inside a script.',
+         '历史E64运行时（E65之前）与3d5822e一致。一轮可派发1–8条准入动作，默认单工具是提示策略；结果／错误回到原任务。尚无运行时N_max、带失败短路的依赖串行段链、notrun回执、REWIND、持久前缀账本或脚本内部自动恢复。'),'',
+      table(tr(['Scripted real CLI mechanism','Expected observation','Check'],['脚本决策的实际CLI机制','预期观察','验收']),[[r['case'],f"PREFIX={r['prefix_count']}, SUFFIX={r['suffix_count']}, failure_seq2={r['failure_seq_2_reported']}",'PASS' if r['mechanism_check_passed'] else 'FAIL'] for r in d['mechanism_cases']]),'',
+      tr('Six normal and six ASan/UBSan mechanism cases pass. A failed middle action does not stop its suffix; unknown capability or9 actions reject the whole batch before effects. A scripted model can repair only the remaining item. Re-running an opaque script repeats PREFIX twice; a deliberately checkpointed script keeps it once. These are mechanism witnesses, not model-quality successes.',
+         '普通和ASan/UBSan各6组机制探测通过。中间动作失败不阻止同批后缀；未知能力或9动作在副作用前整批拒绝。脚本决策可只修剩余项；不透明脚本重跑使PREFIX出现两次，显式checkpoint才保持一次。这是机制证据，不是模型能力通过率。'),'',
+      table(tr(['Actual model task','rep','API calls','Returned batch sizes','Test exits','Strict task','Diagnostic'],['真实模型任务','重复','API次数','实际返回批大小','测试exit','严格整任务','分项诊断']),[[t['case'],t['rep'],t['api_calls'],str(t['batch_sizes']),str(t['test_exits']),'PASS' if t['passed'] else 'FAIL',('independent math PASS; LF/prefix-byte contract FAIL' if t['case']=='c_repair' else 'text correct; final LF missing' if t['case'] in ('single_files','batch_files') else 'PREFIX repeated; audit overwrite requested' if t['audit_rewrite_requested'] else 'PREFIX repeated')] for t in d['tasks']]),'',
+      tr('Requested model deepseek-v4-flash-0731 performs8 real tasks /46 API rounds. All8 fail the frozen strict full-task oracle; retain the zero rather than relax success criteria. Independent batches actually contain3 calls and need2 API rounds versus4 in single mode; this small prompt/strategy observation is not a causal speed benchmark. All four file tasks write correct labels but omit required final LF. Both C repairs pass independent alternate arithmetic cases after a real failing test, with one PREFIX append request each, but also omit required log newlines.',
+         '请求模型deepseek-v4-flash-0731共8真实任务／46轮API。冻结的严格整任务验收为0/8，不放宽成功条件。独立批实际一次3调用、2轮API，单工具为4轮；这是小样本提示／策略观察，不是因果速度跑分。四个文件任务标签正确但漏末尾LF；两次C修复均先复现失败、再通过独立替代算例，各只请求追加一次PREFIX，但日志同样漏了规定换行。'),'',
+      tr('Both script repairs run successful-prefix work again before fixing the suffix. One later asks to overwrite audit.log; its final PREFIX/SUFFIX count looks repaired while the model-boundary observations retain the earlier duplication. Final PASS or final bytes alone do not establish failure-local recovery. A separate one-request diagnostic returns fs.append arguments without final LF before client parsing; explicit-LF scripted CLI controls preserve it. No claim that UTF-8 transport ate newlines.',
+         '两次脚本修复均先重做成功前缀；一次随后请求覆盖audit.log。最终PREFIX／SUFFIX计数看似修好，但模型边界观测保留了先前重复，最终PASS或最终字节不能证明局部恢复。另补1次原始响应诊断，客户端解析前fs.append参数就无末尾LF；明确带LF的CLI控制保持LF。不能归因于UTF-8吞换行。'),'',
+      tr('The initial collector wrongly read response batches from normalized historical messages, which split calls individually. Published sizes replay original returned CALL blocks from private traces; original collector values remain separately labeled and the future collector is fixed. Initial outer-loopback denial and fixture deployment mistake are retained. There are no new runtime/Native performance rows or figures; prior64 evidence and43 figure pairs are unchanged.',
+         '初采集器误用已逐条展开的历史消息统计返回批大小；公开值改按私有trace中的原始CALL块重放，原误读值另列保留，未来采集器已修正。首次外层回环拒绝和夹具工具挂载误读均保留。没有新增运行时／Native性能主记录或图；此前64证据和43组图原字节不变。'),'',
+      tr('[Current contract and next boundaries](../design/action-granularity-v1.md) · [all task outcomes](data/action-granularity-tasks.csv) · [mechanism cases](data/action-granularity-mechanisms.csv) · [all46 API rounds](data/action-granularity-rounds.csv). Pi was inspected through its [official loop](https://github.com/earendil-works/pi/blob/main/packages/agent/src/agent-loop.ts) and [bash implementation](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/bash.ts), not run as a comparator.8 synthetic tasks /2 repeats are not general coding accuracy, tail latency, Windows or arbitrary-script safety evidence. Keys, endpoints, configs and raw requests/logs stay private.',
+         '[现行契约与下一步边界](../design/action-granularity-v1.md) · [全部任务](data/action-granularity-tasks.csv) · [机制案例](data/action-granularity-mechanisms.csv) · [46轮API](data/action-granularity-rounds.csv)。Pi只查阅[官方loop](https://github.com/earendil-works/pi/blob/main/packages/agent/src/agent-loop.ts)与[bash实现](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/bash.ts)，未安装对照。8合成任务／每格2次不是通用编程准确率、尾延迟、Windows或任意脚本安全证据。key、端点、配置和原始请求／日志不公开。'),'']
+    lines += [tr('Research reference: [13 primary-source groups and recovery pitfalls](../research/action-recovery-20261102.md). Reading/reasoning only; no additional implementation, model calls or performance experiments.', '研究参考：[13组原始来源与恢复踩坑](../research/action-recovery-20261102.md)。仅阅读／设计分析，不新增实现、模型调用或性能实验。'),'']
+    return lines
+
+
 def cloud_report(e,zh):
     def tr(a,b):return b if zh else a
     a,b=e['E62'],e['E63']
@@ -1346,6 +3575,771 @@ def edit_report(e,zh):
     return lines
 
 
+def thread_sweep_report(data, tr):
+    groups = thread_sweep.groups(data)
+    cells = {(r['transport'],r['policy'],r['threads']): r for r in groups}
+    paths, policies, counts = thread_sweep.PATHS, thread_sweep.POLICIES, thread_sweep.THREADS
+    matrix = []
+    wins = collections.Counter()
+    peak_rows = [thread_sweep.task_stats(r) for r in thread_sweep.peak_block(data)]
+    peak_case = peak_rows[0]
+    decode_sums = ' / '.join(f"{max(r['decode_sum_on_p95_ns'] for r in groups if r['threads'] == n)/1e6:.1f}"
+                             for n in counts)
+    for path in paths:
+        for policy in policies:
+            arms = [cells[path,policy,n] for n in counts]
+            for metric in ('complete_off_p95_ns', 'peak_decode_on_p95_ns'):
+                best = min(r[metric] for r in arms)
+                wins.update((metric,r['threads']) for r in arms if r[metric] == best)
+            matrix.append([path, policy, *(f"{r['complete_off_p95_ns']/1e9:.2f}" for r in arms),
+                           *(f"{r['peak_decode_on_p95_ns']/1e6:.1f}" for r in arms)])
+    summary = []
+    for n in counts:
+        arms = [r for r in groups if r['threads'] == n]
+        formal = [r for r in data['rows'] if r['case'] and r['threads'] == n]
+        summary.append([n, wins['complete_off_p95_ns',n], wins['peak_decode_on_p95_ns',n],
+                        f"{max(r['complete_off_p95_ns'] for r in arms)/1e9:.2f}",
+                        f"{max(r['observer_tail_off_p95_ns'] for r in arms)/1e6:.1f}",
+                        f"{max(r['peak_decode_on_p95_ns'] for r in arms)/1e6:.1f}",
+                        str(sum(r['faster_than_4'] for r in arms))+'/72' if n != 4 else '—',
+                        f"{sum(r['matched'] for r in formal)}/{len(formal)}"])
+    return [
+        '## '+tr('E82 · Reviewer CPU thread counts','E82 · 审查端 CPU 线程数'), '',
+        tr('On an Apple M5 with 16 GiB, A generated 512 tokens on Metal with four host threads. B reviewed a 556-token prompt and generated 32 tokens on CPU. Only B’s thread count varied, applying to both prefill and decode. All trials used the E81 executable and Qwen3-0.6B Q8_0. Each cell has 12 measured on/off pairs plus one warmup pair. Every thread order occurred twice per condition. The probe ran first in half of the measured pairs. Host background load was uncontrolled.',
+           '本机为 Apple M5、16 GiB。A 固定 Metal 和 4 个宿主线程，生成 512 token。B 在 CPU 上接收 556 个提示 token，生成 32 token。唯一改变的设置是 B 的线程数，同时作用于预填充和解码。所有试次沿用 E81 二进制和 Qwen3-0.6B Q8_0。每格 12 对正式任务，另有一对预热。每种线程排列轮到两次，各格正式配对恰有一半先开探针。本机后台负载未做控制。'), '',
+        table([tr('Path','传输'),tr('Policy','策略'),tr('Task 1T (s)','整任务 1 线程 (s)'),tr('Task 2T (s)','整任务 2 线程 (s)'),
+               tr('Task 4T (s)','整任务 4 线程 (s)'),tr('Decode 1T (ms)','decode 1 线程 (ms)'),
+               tr('Decode 2T (ms)','decode 2 线程 (ms)'),tr('Decode 4T (ms)','decode 4 线程 (ms)')], matrix), '',
+        tr('The first three numeric columns are untraced whole-task p95. The last three are traced p95 of each task’s slowest llama_decode for tokens 2–32. With 12 trials nearest-rank p95 is the largest observation in each cell. The two metrics can select different tasks. Startup and TLS handshake are outside the task clock.',
+           '前三个数值列是关探针的整任务 p95。后三列是在开探针时逐任务取第 2–32 个 token 的最长 llama_decode，再跨任务取 p95。每格 12 次，最近秩 p95 即该格最大值。两类 p95 可来自不同任务。模型启动和 TLS 握手在任务计时之外。'), '',
+        table([tr('Threads','线程'),tr('Lowest task p95 / 6','整任务最低场景数 / 6'),tr('Lowest decode p95 / 6','decode 最低场景数 / 6'),
+               tr('Worst task p95 (s)','最差场景整任务 p95 (s)'),tr('Worst untraced tail p95 (ms)','最差场景关探针尾段 p95 (ms)'),
+               tr('Worst decode p95 (ms)','最差场景 decode p95 (ms)'),
+               tr('Faster than paired 4T, probe off','关探针配对快于 4 线程'),tr('E81 identity, measured','正式任务与 E81 一致')], summary), '',
+        tr('For this Mac and workload, use two reviewer threads when selecting one setting across all six conditions. Two and four threads each led whole-task p95 in three conditions. Four threads finished sooner in 57 of 72 head-to-head trials against two, but its slowest condition reached 11.64 s. At two threads the slowest condition reached 10.48 s, and five conditions had the lowest single-step decode peak. The exception was fixed prefill over a pipe, where one thread had the lowest decode peak and two had the lowest whole-task p95.',
+           '这台 Mac 跑这组负载时，六个场景共用一档可先选 2 线程。2 和 4 线程各在三个场景取得最低整任务 p95。逐组配对，4 线程有 57/72 次更快，但它的最差场景达到 11.64 秒。2 线程的最差场景为 10.48 秒，并在五个场景取得最低单步 decode 峰值。例外是管道固定预填充，1 线程的 decode 峰值最低，2 线程的整任务 p95 最低。'), '',
+        tr(f"Summing decode time for tokens 2–32 in each traced task gives worst-condition task-sum p95 values of {decode_sums} ms at 1 / 2 / 4 threads. The group CSV also gives the ordinary per-token p95 and the probe-off handoff time for each condition.",
+           f"若先对每个开启探针的任务累加第 2–32 步 decode，再比较最差场景的任务累计 p95，1／2／4 线程分别为 {decode_sums} ms。分组 CSV 另列各场景所有单步的 p95 和关探针的交接时间。"), '',
+        '![E82 untraced task p95 and traced reviewer decode peaks](figures/pipeline-threads.png)', '',
+        tr(f"The bottom panel aligns all three thread counts in block {peak_case['case']}, {peak_case['transport']} / {peak_case['policy']}, selected because it contains the longest individual measured decode. The table partitions each run’s own slowest decode. Owner CPU can include spinning. Off-CPU includes preemption and blocking.",
+           f"图底部对齐第 {peak_case['case']} 组 {peak_case['transport']} / {peak_case['policy']} 的全部三个线程档。这一组选自正式样本中耗时最长的一步 decode。下表分别拆开各档在该组中自己最慢的一步。主线程 CPU 可含自旋，离 CPU 时间可含抢占和阻塞。"), '',
+        table([tr('B threads','B 线程'), tr('Token index','token 位置'), 'decode (ms)',
+               tr('Owner CPU (ms)','主线程 CPU (ms)'), tr('Owner off CPU (ms)','主线程离 CPU (ms)')], [
+            [r['threads'], r['peak_token'], *(f"{r[k]/1e6:.2f}" for k in
+                ('peak_decode_ns','peak_decode_owner_ns','peak_decode_offcpu_ns'))] for r in peak_rows]), '',
+        tr('[Protocol and replay](../design/distributed-control-v1.md#e82-审查线程数) · [Evidence](../evidence/pipeline-threads-20261125.json) · [Groups and paired differences](data/pipeline-threads-groups.csv) · [Tasks](data/pipeline-threads-tasks.csv) · [Individual tokens](data/pipeline-threads-steps.csv) · [Functional checks](../validation/pipeline-threads-20261125.json)',
+           '[口径与复跑](../design/distributed-control-v1.md#e82-审查线程数) · [原始证据](../evidence/pipeline-threads-20261125.json) · [分组与配对差](data/pipeline-threads-groups.csv) · [逐任务](data/pipeline-threads-tasks.csv) · [逐 token 明细](data/pipeline-threads-steps.csv) · [功能验收](../validation/pipeline-threads-20261125.json)'), '']
+
+
+def token_tail_report(e, tr):
+    rows = [r for r in e['E81']['rows'] if r['case'] and r['trace']]
+    groups = token_tail.summaries(e['E81'])
+    pooled = collections.Counter()
+    for row in rows:
+        pooled.update(token_tail.attributed(row))
+    historical = {(r['transport'], r['policy']): r for r in e['E80']['summary'] if r['profile'] == 'live-long'}
+    worst = max(rows, key=lambda r: token_tail.attributed(r)['native_tail_ns'])
+    steps = list(token_tail.native_steps(worst))[1:]
+    index, longest = max(enumerate(steps, 2), key=lambda item: item[1]['wall_ns'])
+    tail_ms = token_tail.attributed(worst)['native_tail_ns']/1e6
+    scan_share = 100*pooled['scan_ns']/pooled['native_tail_ns']
+    reference_arm = [r for r in rows if (r['transport'], r['policy']) == (worst['transport'], worst['policy'])]
+    by_tail = sorted(reference_arm, key=lambda r: token_tail.attributed(r)['native_tail_ns'])
+    middle = by_tail[(len(by_tail)-1)//2]
+    center, extreme = token_tail.attributed(middle), token_tail.attributed(worst)
+    whole_scan_share = 100 * pooled['scan_ns'] / sum(r['complete_ns'] for r in rows)
+    cpu_equivalents = pooled['process_cpu_ns'] / pooled['wall_ns']
+    samples = sum(pooled[k] for k in token_tail.STATES)
+    return [
+        '## ' + tr('E81 · Time after the reviewer’s first token', 'E81 · 审查首 token 之后的时间'), '',
+        tr('A generated the same 512 tokens on Metal. B reviewed 556 input tokens and emitted the same 32 token IDs on four CPU threads. Each pair uses the same path and policy, with the token probe off and on. Startup and TLS setup precede the task clock. Each arm has 12 measured tasks, so nearest-rank p95 is its maximum.',
+           'A 在 Metal 生成相同的 512 token。四线程 CPU 上的 B 接收 556 个提示 token，三种策略、两条传输和诊断开／关的全部输出与 E80 的 32 个 token ID 一致。同一路径和策略逐对开关探针。模型启动和 TLS 握手在计时前完成。每臂 12 次，最近秩 p95 取该臂最大值。'), '',
+        table([tr('Path','传输'), tr('Policy','策略'), tr('Whole E80 (s)','E80 整任务 (s)'),
+               tr('Whole off (s)','整任务关 (s)'), tr('Whole on (s)','整任务开 (s)'),
+               tr('Tail off (ms)','首 token 后关 (ms)'), tr('Tail on (ms)','首 token 后开 (ms)'),
+               tr('Paired on − off p50 (ms)','整任务配对开减关 p50 (ms)')], [
+            [r['transport'], r['policy'], f"{historical[r['transport'], r['policy']]['complete_p95_ns']/1e9:.2f}",
+             f"{r['complete_off_p95_ns']/1e9:.2f}", f"{r['complete_on_p95_ns']/1e9:.2f}",
+             f"{r['tail_off_p95_ns']/1e6:.1f}", f"{r['tail_on_p95_ns']/1e6:.1f}",
+             f"{r['paired_probe_delta_ns']/1e6:+.1f}"] for r in groups]), '',
+        tr('The first five timing columns show observer p95. For the partition below, sum B’s native wall time from token 1 flush to done flush across 72 traced tasks. Each interval ends at the next emitted token. Finish overhead is included in the host column.',
+           '前五个时间列为观察端 p95。下表按 72 个开启探针的正式任务累加 B 端从首 token 刷出到完成刷出的墙钟，再求占比。逐 token 区间止于当前 token 刷出，收尾计入宿主余量。'), '',
+        table([tr('Decode owner CPU','decode 内主线程 CPU'), tr('Decode owner off CPU','decode 内主线程离 CPU'),
+               tr('Explicit sync','显式同步'), tr('Logits access','取 logits'), tr('Vocabulary scan','全词表扫描'),
+               tr('Host and finish','宿主及收尾')], [[f"{100*pooled[k]/pooled['native_tail_ns']:.3f}%" for k in token_tail.STAGES]]), '',
+        tr(f"The longest traced native tail was {tail_ms:.1f} ms ({worst['transport']}, {worst['policy']}, block {worst['case']}). Its longest interval ended at token {index}: {longest['wall_ns']/1e6:.1f} ms, including {longest['decode_ns']/1e6:.1f} ms in decode and {longest['scan_ns']/1e6:.3f} ms scanning logits. The pooled scan share was {scan_share:.2f}%.",
+           f"最长的已观测原生尾段为 {tail_ms:.1f} ms（{worst['transport']}、{worst['policy']}、第 {worst['case']} 组）。该任务最慢的一步止于第 {index} 个 token，耗时 {longest['wall_ns']/1e6:.1f} ms，其中 decode {longest['decode_ns']/1e6:.1f} ms、扫描 {longest['scan_ns']/1e6:.3f} ms。全组扫描占比 {scan_share:.2f}%。"), '',
+        table([tr('Same arm, ms','同臂实测，毫秒'), tr('Tail','尾段'), tr('Decode owner CPU','decode 主线程 CPU'),
+               tr('Decode off CPU','decode 离 CPU'), tr('Sync + logits','同步及取 logits'),
+               tr('Scan','扫描'), tr('Host','宿主')], [
+            [name, *(f'{v/1e6:.2f}' for v in (t['native_tail_ns'], t['decode_owner_ns'], t['decode_offcpu_ns'],
+                                               t['sync_ns']+t['logits_ns'], t['scan_ns'], t['other_ns']))]
+            for name, t in [(tr('6th of 12','第 6 顺位'), center), (tr('Slowest','最慢'), extreme)]]), '',
+        tr(f"Scans for tokens 2–32 account for {whole_scan_share:.3f}% of pooled end-to-end wall time in traced tasks. This bounds savings from eliminating that specific work if all other timings stay fixed.",
+           f"第 2–32 个 token 的词表扫描占开启探针的整任务累计墙钟 {whole_scan_share:.3f}%。在其余阶段耗时固定的条件下，这是消除该段扫描所能节省的整任务时间上限。"), '',
+        tr(f"B accumulated {cpu_equivalents:.2f} process CPU seconds per second of inter-token wall time. In the slowest tail’s longest token interval, B consumed {longest['process_cpu_ns']/1e6:.1f} ms of process CPU; its owner consumed {longest['decode_owner_ns']/1e6:.1f} ms inside decode. These CPU times overlap across threads.",
+           f"逐 token 区间内，B 每经过 1 秒墙钟累计消耗 {cpu_equivalents:.2f} 秒进程 CPU。在最慢尾段的最长 token 区间内，B 消耗了 {longest['process_cpu_ns']/1e6:.1f} ms 进程 CPU，其中主线程在 decode 内的 CPU 时间为 {longest['decode_owner_ns']/1e6:.1f} ms。各线程的 CPU 时间可并行发生。"), '',
+        tr(f"Owner-thread samples during post-first token intervals: {samples} total; {pooled['waiting_samples']} waiting, {pooled['barrier_samples']} in a named ggml barrier, {pooled['running_other_samples']} other running/runnable, {pooled['unknown_samples']} unknown. Sampling is nominally every millisecond. Off-CPU wall time includes being descheduled and sleeping. Thread states and PC samples are supplementary; worker activity and inlined waits cannot be isolated from these counts. Logits access includes its internal synchronize. Process CPU may exceed wall time.",
+           f"首 token 后的逐 token 区间取得 {samples} 个主线程样本，其中等待态 {pooled['waiting_samples']}、命中具名 ggml 屏障 {pooled['barrier_samples']}、其余运行／可运行态 {pooled['running_other_samples']}、未知 {pooled['unknown_samples']}。目标采样间隔 1 ms。主线程离 CPU 估算包含未获调度及阻塞，状态与指令位置采样作为辅助证据；工作线程和内联自旋仍无法细分。取 logits 包含其内部同步，进程 CPU 可因并行大于墙钟。"), '',
+        '![E81 reviewer tail stage shares and per-token intervals](figures/pipeline-token-tail.png)', '',
+        tr('E81 identified decode as the largest contributor to the tail increase. E82 above tests reviewer thread counts against untraced task p95 on the same workload. Vocabulary scanning had a small share here. E80’s 18.75-second post-first-token interval did not recur in E81 and its original cause remains open.',
+           'E81 的长尾增量主要发生在 decode 内，全词表扫描占比较小。上方 E82 已在相同负载下对照 B 的 CPU 线程数，以关探针的整任务 p95 验收。E80 的 18.75 秒尾段在 E81 未重现，原样本的具体原因仍待验证。'), '',
+        tr('[Method and replay](../design/distributed-control-v1.md#e81-逐-token-归因) · [Raw evidence](../evidence/pipeline-token-tail-20261125.json) · [Arm summaries](data/pipeline-token-tail-groups.csv) · [Each task](data/pipeline-token-tail-tasks.csv) · [Every token](data/pipeline-token-tail-steps.csv) · [Functional checks](../validation/pipeline-token-tail-20261125.json)',
+           '[测量与复跑](../design/distributed-control-v1.md#e81-逐-token-归因) · [原始记录](../evidence/pipeline-token-tail-20261125.json) · [分组汇总](data/pipeline-token-tail-groups.csv) · [逐任务](data/pipeline-token-tail-tasks.csv) · [逐 token 明细](data/pipeline-token-tail-steps.csv) · [功能验收](../validation/pipeline-token-tail-20261125.json)'), '']
+
+
+FORM_METRICS = ('list_dispatched','waited_for_listing','full_path_read','exact_answer','passed')
+FORM_LABELS = {'xlam_native':('Native instructions','原生说明'), 'natural':('Natural language','自然语言'),
+               'pseudo':('Pseudocode','伪代码'), 'natural_example':('Natural + example','自然语言＋示例'),
+               'pseudo_example':('Pseudocode + example','伪代码＋示例')}
+
+
+def prompt_form_groups(data):
+    for mode in data['models']:
+        for arm in FORM_LABELS:
+            if arm=='xlam_native' and mode!='xLAM 1B':
+                continue
+            yield mode,arm,[r for r in data['rows'] if (r['mode'],r['arm'])==(mode,arm)]
+
+
+def answer_contains_value(data, row):
+    return data['fixtures'][row['fixture']-1][0] in row['answer']
+
+
+def prompt_forms_report(data, tr):
+    counts = [[mode,tr(*FORM_LABELS[arm]),*[f"{sum(r[k] for r in group)}/{len(group)}" for k in FORM_METRICS],
+               f"{sum(answer_contains_value(data,r) for r in group)}/{len(group)}"]
+              for mode,arm,group in prompt_form_groups(data)]
+    return [
+        '## '+tr('E90 · Native tool instructions and prompt forms','E90 · 原生工具说明与四种提示写法'), '',
+        tr('36 fresh tasks on Apple M5. xLAM used its full embedded tool instructions throughout. Qwen retained its native tool wrapper. The four candidates share the same procedure. Both example arms add the same unrelated docs/guide.md example.',
+           'Apple M5 上共 36 题次。xLAM 五组都保留 GGUF 的完整工具说明，Qwen 四组都保留原有工具格式。两种写法表达相同操作，加例组共用 docs/guide.md 的一次调用与回执示范。'), '',
+        table([tr('Model','模型'),tr('Prompt','提示'),tr('Dispatched list','主动列目录'),
+               tr('Waited before read','等回执再读'),tr('Read full path','读对完整路径'),
+               tr('Exact final value','最终精确答对'),tr('Strict pass','严格整题通过'),tr('Value in reply','正文含正确值')],counts),'',
+        tr('Each row covers two explicit-step and two goal-only tasks. Dispatched lists include attempts on the wrong directory. Waiting requires an attempted read after seeing the target listing and no earlier read. A correct path requires a successful host read. Exact answers contain only the target value. Strict passes also require the ordered tool receipts.',
+           '每行含两道给步骤题、两道只给目标题。主动列目录统计宿主实际派发，包括列错目录。等回执要求先看到目标目录回执再尝试读取，提前读过或始终没有读都不计。读对路径要求实际读取成功。精确答对要求最终正文只有目标值，严格通过还要求回执顺序正确。'), '',
+        tr('The native xLAM baseline listed the target in 4/4, waited in 4/4, and then tried bare filenames. Search exposed the values, and all four replies included extra text. Under natural language, its two successful target reads followed grep in the goal-only tasks, with or without the example. Under pseudocode it read the full path after the listing on the first explicit-step fixture, with or without the example. None of the 36 final replies consisted solely of the expected value.',
+           'xLAM 原生说明组四次都列对目录并等到回执，随后都只用文件名读取。搜索找到了值，四次回答均附带说明。自然语言组两次读对路径都出现在只给目标的题中，模型先 grep 再读取；有无示例均如此。伪代码组在第一份给步骤的夹具上能按目录回执读对路径，加例后也是同一题。36 次中没有一次只答目标值。'), '',
+        '![Successful target reads and exact values by user prompt](figures/directory-prompt-forms.png)', '',
+        tr('[Per-turn evidence and exact prompts](../evidence/directory-prompt-forms-20261126.json) · [Per-task CSV](data/directory-prompt-forms.csv) · [Replay and Pi source comparison](METHODOLOGY.md#e90)',
+           '[逐轮证据与提示原文](../evidence/directory-prompt-forms-20261126.json) · [逐题 CSV](data/directory-prompt-forms.csv) · [复跑与 Pi 源码对照](METHODOLOGY.md#e90)'), '',
+    ]
+
+
+def pi_baseline_groups(data, forms):
+    baseline = []
+    for r in forms['rows']:
+        if r['arm']=='xlam_native':
+            baseline.append(dict(r,contains_value=answer_contains_value(forms,r)))
+    return [('Pi 0.85.1 (E91)',data['rows']),('cxf (E90)',baseline)]
+
+
+def pi_turn_rows(data, forms):
+    for host,rows in pi_baseline_groups(data,forms):
+        for r in rows:
+            for i,t in enumerate(r['turns'],1):
+                actions = json.dumps(t['actions'],ensure_ascii=False,sort_keys=True)
+                if host.startswith('Pi'):
+                    receipts = json.dumps(t['input_receipts'],ensure_ascii=False)
+                    outcome = t['stream_error']['message'] if t['stream_error'] else t['stop']
+                else:
+                    receipts = json.dumps({k:t[k] for k in ('listing_in_input','target_value_in_input')})
+                    outcome = 'final' if t['final'] else 'tool'
+                yield dict(host=host,case=r['case'],fixture=r['fixture'],turn=i,
+                           receipts_in_request=receipts,actions=actions,outcome=outcome,
+                           final_reply=r['answer'] if i==len(r['turns']) else '')
+
+
+PATH_HINT_STAGES = ('waited_for_listing','full_path_read','contains_value','exact_answer')
+SELECTION_STAGES = ('selected_file','full_path_read','contains_value','exact_answer')
+
+
+def directory_stage_table(data,tr,candidate):
+    selection = data['experiment']=='E95'
+    control = ('real_tool_example',tr('E94 single-file example','E94 单文件示例')) if selection else ('xlam_native',tr('Native instructions','原生说明'))
+    stages = SELECTION_STAGES if selection else PATH_HINT_STAGES
+    first = tr('First selected target','首次选对文件') if selection else tr('Waited before read','等目录回执再读')
+    summary = []
+    for arm,label in [control,candidate]:
+        group = [r for r in data['rows'] if r['arm']==arm]
+        summary.append([label,*[f"{sum(r[k] for r in group)}/{len(group)}" for k in stages]])
+    return table([tr('Prompt','提示'),first,tr('Successful target read','读对完整路径'),
+               tr('Value in final reply','正文含正确值'),tr('Value only','只答正确值')],summary)
+
+
+SKILL_STAGES=('source_read','disk_ok','readback','exact_answer','passed')
+
+
+def teacher_skill_report(data,tr):
+    groups=[]
+    for arm,label in [('no_skill',tr('Without skill','无技能')),('skill',tr('With skill','有技能'))]:
+        rows=[r for r in data['rows'] if r['arm']==arm]
+        groups.append([label,*[f'{sum(r[k] for r in rows)}/{len(rows)}' for k in SKILL_STAGES]])
+    return ['## '+tr('E97 · Learning one workflow from DeepSeek Flash','E97 · 从 DeepSeek Flash 示范中学习一个工作流'),'',
+        tr('DeepSeek Flash used the actual cxf tools to read brief.md, write the extracted value to label.txt and read it back. Four cloud calls completed the task; a fifth drafted the skill. The draft encoded arguments twice and included an empty call before the answer. Before local testing, we kept its procedure and rendered the three observed calls, receipts and final reply in xLAM’s native syntax.',
+           'DeepSeek Flash 用真实 cxf 工具读 brief.md，把提取的值写入 label.txt，再回读核对。四次云端请求完成任务，第五次根据回执写出技能。草稿把参数编码了两层，并在最终答案前加了空调用。测试前保留教师写的步骤，用已验证的三次调用、回执和最终回复重排为 xLAM 原生格式。'),'',
+        tr('Four held-out file pairs on the E96 Mac, including its original copy task and one nested path. Both arms received all 11 tools and the same cxf + E95 instructions. Each task started with a fresh xLAM process and directory. The experiment host appended the frozen skill body only in the skill arm.',
+           '四组与教师示范不同的文件和值，包括 E96 原题及一组子目录路径。每题在同一台 Mac 上分别启动两个独立的 xLAM 进程和工作区。两组都使用 11 个工具及 cxf＋E95 提示，有技能组由宿主额外注入冻结的技能正文。'),'',
+        table([tr('Condition','条件'),tr('Read source','读到源文件'),tr('Exact disk state','目标字节和磁盘状态正确'),tr('Read back','实际回读'),
+               tr('Value only','只答正确值'),tr('Strict pass','严格整题通过')],groups),'',
+        tr('With the skill, note.txt and ticket.txt completed the full sequence. For memo.md and jobs/input.txt, xLAM wrote the right bytes and returned the right value immediately after the write receipt. Both missed the required destination read. The counts cover one run per condition on a single workflow. Skill selection was explicit.',
+           '加技能后，note.txt 和 ticket.txt 两题走完了完整流程。memo.md 和 jobs/input.txt 两题都写入了正确字节，也只答了正确值，但收到写入回执后就作答，缺少目标文件的回读。每种条件每题一次，测到的是显式加载这份技能后的表现。'),'',
+        '![Observed stages with and without the skill](figures/xlam-teacher-skill.png)','',
+        tr('[Frozen skill](../skills/copy-verified-value/SKILL.md) · [Per-task CSV](data/xlam-teacher-skill.csv) · [Teacher and student receipts](../evidence/xlam-teacher-skill-20261126.json) · [Replay](METHODOLOGY.md#e97)',
+           '[技能原文](../skills/copy-verified-value/SKILL.md) · [逐题 CSV](data/xlam-teacher-skill.csv) · [教师与学生调用回执](../evidence/xlam-teacher-skill-20261126.json) · [复跑方法](METHODOLOGY.md#e97)'), '']
+
+
+def probe_stages(row):
+    name=row['case']
+    requested=any(c['tool'].replace('.','_')==name for turn in row['requested'] for c in turn)
+    dispatched=any(a['tool'].replace('.','_')==name for a in row['dispatched'])
+    return requested,dispatched,row['behavior'] and row['state_ok'],row['passed']
+
+
+def full_agent_report(data,tr):
+    rows=data['rows']
+    names=set().union(*data['profiles'].values())
+    directory=[]
+    for profile,arm,label in [('read','e95',tr('3 tools · E95','3 项工具 · E95')),
+                              ('combined','e95',tr('11 tools · E95','11 项工具 · E95')),
+                              ('combined','cxf',tr('11 tools · cxf','11 项工具 · cxf')),
+                              ('combined','both',tr('11 tools · cxf + E95','11 项工具 · cxf＋E95'))]:
+        group=[r for r in rows if r['case'] in ('list_read','goal_only') and (r['profile'],r['arm'])==(profile,arm)]
+        assert len(group)==4
+        directory.append([label,*[f"{sum(r[k] for r in group)}/4" for k in SELECTION_STAGES]])
+    probes=[]
+    workflows=[]
+    for arm,label in [('cxf','cxf'),('both','cxf + E95')]:
+        group=[r for r in rows if r['case'] in names and r['arm']==arm]
+        assert len(group)==13
+        probes.append([label,*[f"{sum(col)}/13" for col in zip(*(probe_stages(r) for r in group))]])
+        for key,task in [('copy_verify',tr('Read, create, reread','读取、创建、回读')),('repair_verify',tr('Repair and check','按说明修复并检查')),('plain',tr('Plain arithmetic','无工具算术'))]:
+            r,=[r for r in rows if (r['arm'],r['case'])==(arm,key)]
+            workflows.append([label,task,tr('Pass','通过') if r['behavior'] and r['state_ok'] else tr('Fail','失败'),
+                              tr('Pass','通过') if r['passed'] else tr('Fail','失败')])
+    requests=sum(r['model_calls'] for r in rows)
+    return ['## '+tr('E96 · Full cxf tools and deployment prompts','E96 · 完整 cxf 工具与部署提示'), '',
+        tr(f'Apple M5, xLAM-2-1B-fc-r Q3_K_L. Across 48 fresh tasks the agent made {requests} primary requests. The ordinary write profile exposed 11 tools, serial segments exposed 12, and the create profile supplied fs_write_new. Each model request was checked against the actual deployment’s /tools.',
+           f'Apple M5 上用 xLAM-2-1B-fc-r Q3_K_L 跑了 48 个独立题次，主模型共收到 {requests} 次请求。常规读写组合公开 11 项，串行段模式公开 12 项，单独的新建配置补测 fs_write_new。逐轮核对了部署实际的 /tools。'), '',
+        tr('On the four E95 directory tasks, the cxf arm uses the system prompt emitted by agentctl. E95 uses the model’s tool-format instructions with the selection example. The combined arm includes both, using the same tool schemas and real receipts. The launcher’s local chat preset is a separate configuration.',
+           '四道目录题沿用 E95。cxf 组直接使用 agentctl 根据挂载生成的 system；E95 组使用模型原生格式说明和筛选示例；叠加组同时带上这两份提示。三组的普通组合使用相同工具声明和真实回执。TUI 本地聊天预设另有自己的提示。'), '',
+        table([tr('Profile and prompt','配置与提示'),tr('First choice','首次选对'),tr('Target read','读到目标'),tr('Value in reply','正文含值'),tr('Value only','只答值')],directory),'',
+        tr('Named tool tasks','逐工具点名题'), '',
+        table([tr('Prompt','提示'),tr('Named tool in response','返回了指定工具名'),tr('Host dispatched it','宿主实际派发'),
+               tr('Receipt and state correct','回执与状态达标'),tr('Strict pass','严格整题通过')],probes),'',
+        tr('A named tool can appear with invalid arguments. Host dispatch can return an error. Correct operation requires the requested effect, a delivered receipt and the expected filesystem and peer state. A strict pass additionally requires the exact requested final text.',
+           '模型可能选对工具名却给错参数，实际派发也可能返回错误。操作达标要求回执、文件及对端状态符合题意；严格通过还要求最终回复精确符合题目。'), '',
+        '![Per-tool selection, dispatch, effect and strict completion](figures/xlam-full-agent.png)','',
+        table([tr('Prompt','提示'),tr('Workflow','任务'),tr('Behavior and state','操作与状态'),tr('Strict pass','严格整题通过')],workflows),'',
+        tr('All 13 tools passed their fixed-call wiring controls. The real cxf.command launcher separately completed a named read, switched back to the native window and unloaded xLAM. [TUI acceptance](../validation/full-agent-tui-20261126.json)',
+           '固定调用验收中，13 个工具的执行、回执和状态均通过。另用真实 cxf.command 入口完成点名读取、切回 Native 窗口与卸载 xLAM。[TUI 验收](../validation/full-agent-tui-20261126.json)'), '',
+        tr('The model sometimes supplied a second JSON field or an object where cxf expects a single args string. In the create-only task the cxf arm answered OK after passing a literal backslash-n in the filename. The expected file was absent. These cases count as failures.',
+           '观测到的错误包括多传 JSON 字段、用对象代替唯一的 args 字符串，以及把换行写成字面的反斜杠和 n。新建用例中，cxf 组回复 OK，却把后者写进了文件名，目标文件没有生成。'), '',
+        tr('Captured cxf prompt for the 11-tool profile','常规 11 工具组合实际发出的 cxf 提示词'), '',
+        '> '+data['systems']['combined'],'',
+        tr('[Per-task CSV](data/xlam-full-agent.csv) · [Prompts, calls, receipts and state](../evidence/xlam-full-agent-20261126.json) · [Replay](METHODOLOGY.md#e96) · [Scripted host controls](../validation/full-tool-wiring-20261126.json) · [Standard regressions](../validation/full-agent-mac-20261126.json)',
+           '[逐题 CSV](data/xlam-full-agent.csv) · [提示、调用、回执与状态](../evidence/xlam-full-agent-20261126.json) · [复跑方法](METHODOLOGY.md#e96) · [固定调用验收](../validation/full-tool-wiring-20261126.json) · [标准功能回归](../validation/full-agent-mac-20261126.json)'),'']
+
+
+def selection_report(data,tr):
+    count = data['verified_renders']
+    return ['## '+tr('E95 · Selecting a file by extension','E95 · 按扩展名选文件'), '',
+        tr(f'On Apple M5, the same xLAM-2-1B-fc-r Q3_K_L ran all four tasks with both examples. The new example adds a request for the .md file and a second entry, archive.csv, before guide.md. All {count} model inputs passed the template replay check.',
+           f'在 Apple M5 上，同一个 xLAM-2-1B-fc-r Q3_K_L 用两种示例各跑四道原题。新示例增加了读取 .md 的要求，在 guide.md 前列出 archive.csv。全部 {count} 次模型输入都通过了逐轮模板核对。'), '',
+        '```text',data['example'],'```','',
+        directory_stage_table(data,tr,('extension_example',tr('Extension example','扩展名筛选示例'))),'',
+        tr('Only the two goal-only tasks offered a choice. The E94 control first read inbox/archive.csv in both. Given the new example, the model listed inbox, then read inbox/north-582.txt or inbox/south-316.txt as its first choice. Each read succeeded and its receipt supplied the answer. The two single-file tasks succeeded through the same steps with either example. All four candidate replies added prose, leaving zero exact-value replies.',
+           '只给目标的两题才需要从多个文件中选择。E94 对照两题首次都读了 `inbox/archive.csv`。换成筛选示例后，模型列出 inbox，首次读取分别选了 `inbox/north-582.txt` 和 `inbox/south-316.txt`，两次均成功并根据回执答出了值。两道只有一个条目的题，在两组里都能读对。新示例四次回复都附带解释，只答值仍为零。'), '',
+        tr('File selection scores the basename of the first read after seeing the listing, even if the parent directory was omitted. A full-path read requires a successful read of the target. The example and the two multi-entry tasks share the same first-listed decoy. These fixtures cannot distinguish extension matching from skipping the first entry or avoiding archive.csv.',
+           '首次选对按第一次派发读取时是否已看到目录回执、所选文件名是否正确计分，漏掉父目录也可得这一分；读对路径另要求成功读取目标。示例和两道多文件题都把同名干扰项放在首位，因此还无法区分按扩展名筛选、跳过首项和避开 archive.csv 这几种解释。'), '',
+        tr('The fresh E94 control reproduced all four stage scores on every task. Its second goal-only reply differed from the archive: it said that south-316.txt did not exist, where the archived run ended without a reply. The first choice in both runs was archive.csv.',
+           'E94 对照复跑的四题分项得分均与历史轨迹一致。第二道只给目标的题有一处差异：复跑称 south-316.txt 不存在，历史最终正文为空；两次首次都选了 archive.csv。'), '',
+        '![First file choice and final answers by task type](figures/xlam-file-selection.png)', '',
+        tr('[First read and scores by task](data/xlam-file-selection.csv) · [Per-turn evidence](../evidence/xlam-file-selection-20261126.json) · [Replay](METHODOLOGY.md#e95)',
+           '[逐题首选与得分](data/xlam-file-selection.csv) · [逐轮证据](../evidence/xlam-file-selection-20261126.json) · [复跑与判据](METHODOLOGY.md#e95)'), '']
+
+
+def tool_example_report(data,tr):
+    count = data['verified_renders']
+    return ['## '+tr('E94 · Real calls in the xLAM example','E94 · xLAM 原生提示中的真实调用示例'), '',
+        tr(f'On Apple M5, each of the four E93 tasks ran with both prompts. Replaying all {count} model inputs through the embedded template verified the example was the only changed text. The native control reproduced E93’s actions and final replies on all four tasks.',
+           f'在 Apple M5 上，两组各跑 E93 四题。逐轮回放了全部 {count} 次模型输入，核实渲染后的唯一差异是原生提示中的占位示例。基线四题的工具动作和最终正文均复现 E93。'), '',
+        '```text', data['example'], '```', '',
+        directory_stage_table(data,tr,('real_tool_example',tr('Real tool example','真实调用示例'))), '',
+        tr('Both step-by-step tasks now read the correct file, using inbox/north-582.txt or inbox/south-316.txt, and answered with the value in a sentence. With only a goal, both tasks first read inbox/archive.csv, then tried the target filename without its parent directory. Both ended with an empty final reply. The native control found the values via fs_grep on all four tasks. Strict end-to-end passes were 0/4 in each arm.',
+           '写明步骤的两题都读到了目标文件，分别使用 `inbox/north-582.txt` 和 `inbox/south-316.txt`，最终都用一个完整句子给出值。只给目标时，两题都先读了干扰文件 `inbox/archive.csv`，之后读取目标时又漏掉父目录，最终正文都为空。原生基线四题都通过 `fs_grep` 找到了正确值。两组严格整题通过均为 0/4。'), '',
+        '![Directory reads and final answers for both prompts](figures/xlam-tool-example.png)', '',
+        tr('[Task results](data/xlam-tool-example.csv) · [Tool calls and replies](../evidence/xlam-tool-example-20261126.json) · [Replay](METHODOLOGY.md#e94)',
+           '[逐题数据](data/xlam-tool-example.csv) · [逐轮调用与回复](../evidence/xlam-tool-example-20261126.json) · [复跑与口径](METHODOLOGY.md#e94)'), '']
+
+
+def path_hint_report(data,tr):
+    return ['## '+tr('E93 · One path-use sentence for xLAM','E93 · xLAM 的一句路径用法'), '',
+        tr('Eight fresh tasks on Mac. On all four fixtures/tasks, the native control reproduced the E90 tool actions and final text. The other arm appended one sentence after the same native tool instructions.',
+           'Mac 上成对重跑四题，共八个题次。原生组四题的工具动作和最终正文均复现 E90。候选组只在同一份原生工具说明后追加以下一句。'), '',
+        '> '+data['addition'],'',
+        directory_stage_table(data,tr,('path_hint',tr('Native + path sentence','原生说明＋路径用法'))),'',
+        tr('With steps, both hint tasks listed the directory. One read attempted `f north-582.txt`, copying the entry-type marker; the other tried `south-316.txt`. Both omitted the parent directory. On both goal-only tasks the hint arm skipped listing and reading and searched for ANSWER. One selected OBSOLETE from archive.csv; the other included the target value with extra prose.',
+           '给步骤的两题都列了目录。加提示后，一题把条目类型标记也抄进了读取参数 `f north-582.txt`，另一题传了 `south-316.txt`，两题都漏了父目录。只给目标的两题都跳过列目录和读文件，直接搜索 ANSWER，其中一题选中了 archive.csv 的干扰值 OBSOLETE，另一题在解释中给出了正确值。'), '',
+        tr('Waiting requires a read attempt after the target listing has entered the model input and no earlier read. A full-path read requires a successful host read of the real file. The last two columns score final text independently of those events. Both arms had zero strict end-to-end passes.',
+           '等回执要求首次尝试读取时模型已看到目标目录回执；没有尝试读取也记零。读对路径要求宿主成功读取真实目标文件。正文两列独立评分，严格整题通过两组均为 0/4。'), '',
+        '![Four paired directory tasks by user prompt](figures/xlam-path-hint.png)', '',
+        tr('[Results by task](data/xlam-path-hint.csv) · [Tool arguments and replies](../evidence/xlam-path-hint-20261126.json) · [Replay](METHODOLOGY.md#e93)',
+           '[逐题数据](data/xlam-path-hint.csv) · [工具参数与最终回复](../evidence/xlam-path-hint-20261126.json) · [复跑与口径](METHODOLOGY.md#e93)'), '']
+
+
+def peg_report(data,tr):
+    rows = [[tr('Steps','给步骤') if r['case']=='list_read' else tr('Goal only','只给目标'),r['fixture'],
+             r['turn'],'`'+r['raw_completion']+'`',r['arms']['stream']['error']['code'],r['arms']['nonstream']['http']]
+            for r in data['rows']]
+    return ['## '+tr('E92 · Raw xLAM output at the Pi parser failure','E92 · Pi 失败轮的 xLAM 原始输出'), '',
+        tr('All four archived E91 failures reproduced on the same Mac. For every request, SSE and non-streamed chat logged byte-identical generated text at the rejecting parser. An independent raw generation from the rendered prompt matched and ended at EOS within budget.',
+           'E91 四个失败轮次在同一台 Mac 复现。每题在流式与非流式的 PEG 报错日志里取得的生成文本逐字节相同，使用同一渲染提示独立生成也得到相同文本，并在预算内遇到结束符。'), '',
+        table([tr('Task','题型'),tr('Fixture','样本'),tr('Failed turn','失败轮次'),tr('Raw model output','模型原始输出'),
+               tr('SSE error (HTTP 200)','SSE 内错误（HTTP 200）'),tr('Non-stream HTTP','非流式 HTTP')],rows),'',
+        tr('The steps tasks produced valid JSON with an undeclared tool name ls and a top-level dir field. Pi exposes bash with an arguments object containing command. The goal-only errors occurred after the failed read receipt, when xLAM generated an empty array. This parser requires a tool entry inside the brackets; the array has neither an action nor an answer.',
+           '给步骤的两题生成了合法 JSON，但把 shell 命令 ls 写成工具名，把 dir 写在调用对象顶层。Pi 公开的 bash 需要 arguments 对象和 command 字段。只给目标的两题在读错文件的回执之后输出空数组。该版本 PEG 在方括号内要求至少一项工具调用，空数组同时缺少动作和最终答案。'), '',
+        tr('With the identical rendered prompt and generated PEG, the pinned library accepted a valid bash call and a plain-text response. It rejected an unknown tool with the right envelope, a published tool with flat parameters, and the empty array. These offline controls execute no tools. The four replays diagnose errors, not success rates for alternative prompts.',
+           '核对渲染提示和 PEG 规则完全一致后，固定版本解析库接受了合法 bash 调用及普通文本，分别拒绝了仅工具名错误、仅参数封装错误和空数组三个对照。离线对照只解析文本。此次回放没有测量替换提示词的收益。'), '',
+        '![Raw outputs and the two delivery modes](figures/pi-peg-replay.png)', '',
+        tr('[Raw outputs and parser controls](../evidence/pi-peg-replay-20261126.json) · [Paired requests](data/pi-peg-replay.csv) · [Method and replay](METHODOLOGY.md#e92)',
+           '[原始输出与解析对照](../evidence/pi-peg-replay-20261126.json) · [逐轮配对](data/pi-peg-replay.csv) · [复跑与判据](METHODOLOGY.md#e92)'), '']
+
+
+def pi_directory_report(data,forms,tr):
+    keys = ('list_dispatched','waited_for_listing','full_path_read','contains_value','exact_answer','passed')
+    counts = [[host,*[f"{sum(r[k] for r in group)}/{len(group)}" for k in keys]]
+              for host,group in pi_baseline_groups(data,forms)]
+    return ['## '+tr('E91 · Pi and cxf with the same xLAM','E91 · Pi 与 cxf 使用同一 xLAM'), '',
+        tr('Four fresh Pi CLI tasks used the same GGUF, server build and E90 fixtures. The cxf row is the archived native-instructions baseline.',
+           'Pi 默认 CLI 在 Mac 上新跑四题。模型文件、服务端构建和四道题与 E90 一致。cxf 行引用 E90 已归档的原生工具说明基线。'), '',
+        table([tr('Host','宿主'),tr('Listed target directory','列目标目录'),tr('Waited before reading','等目录回执再读'),
+               tr('Read target file','读对完整路径'),tr('Value in reply','正文含正确值'),tr('Value only','只答正确值'),
+               tr('Strict pass','严格整题通过')],counts),'',
+        tr('Both explicit-step Pi tasks ended on turn 1. The HTTP response had status 200, then the SSE stream returned a peg-native format error (code 500). No tool ran. In both goal-only tasks, turn 1 executed read("inbox/unique.txt") and returned ENOENT. Pi sent the error back under the same call ID on turn 2, which ended with the same stream error. None of the four produced a final reply.',
+           'Pi 的两道给步骤题都在第 1 轮结束：HTTP 状态为 200，SSE 内返回 peg-native 格式错误（代码 500），宿主未执行工具。两道只给目标题的第 1 轮都调用 read("inbox/unique.txt")，收到 ENOENT。第 2 轮的请求带回相同调用 ID 的失败回执，随后遇到同样的流内错误。四题均未生成最终正文。'), '',
+        tr('In all four cxf controls, fs.list returned the basename. A subsequent read omitted inbox/. The first verified full path and the value appeared in fs.grep output. No target read succeeded. A separate directed SSE control drove real Pi bash, read and both receipts end to end. It is excluded from the model scores.',
+           'cxf 四次都从 fs.list 得到文件名，随后读取时漏掉 inbox/。完整路径和答案一起出现在 fs.grep 回执中，四题都没有成功读到目标文件。独立的固定 SSE 对照让真实 Pi 成功执行 bash 列目录和 read 读文件，并核对了两次回执；该项只验收接线。'), '',
+        '![Directory task stages for Pi and cxf](figures/pi-xlam-directory.png)', '',
+        tr('[Compared turns](data/pi-xlam-directory-turns.csv) · [Pi events and cxf search receipts](../evidence/pi-xlam-directory-20261126.json) · [Method and reproduction](METHODOLOGY.md#e91)',
+           '[两宿主逐轮明细](data/pi-xlam-directory-turns.csv) · [Pi 事件和 cxf 搜索回执](../evidence/pi-xlam-directory-20261126.json) · [复跑与判据](METHODOLOGY.md#e91)'), '']
+
+
+def directory_prompt_report(data, tr):
+    rows = []
+    for mode, arm in product(data['models'], data['system_prompts']):
+        group = [r for r in data['rows'] if (r['mode'],r['arm']) == (mode,arm)]
+        counts = (sum(r['tool_dispatched'] for r in group), sum(r['directory']['listed'] for r in group),
+                  sum(r['directory']['premature_read'] for r in group),
+                  sum(r['directory']['selected_after_receipt'] for r in group), sum(r['passed'] for r in group))
+        rows.append([mode, tr('Original','原提示') if arm=='original' else tr('Wait for receipt','等回执提示'),
+                     *[f'{n}/{len(group)}' for n in counts]])
+    return [
+        '## ' + tr('E89 · Directory tasks with two system prompts','E89 · 目录任务系统提示对照'), '',
+        tr('On Mac, each E88 deployment ran four directory tasks with each system prompt, using fresh processes. The added instructions were identical across models. A dispatch requires a real host tool event.',
+           '两款 E88 模型各用原提示和新提示重跑四道目录题，每次使用新进程。两款模型收到同一段追加说明，宿主实际执行过工具才计入派发。'), '',
+        tr('Text appended to the original system prompt','追加到原系统提示的原文'), '',
+        '> ' + data['system_prompts']['receipt'][len(data['system_prompts']['original']):], '',
+        table([tr('Model','模型'),tr('System prompt','系统提示'),tr('Dispatched','实际派发'),tr('Saw listing','收到目录回执'),
+               tr('Read early','过早尝试读取'),tr('Read target after listing','回执后读对路径'),tr('Strict pass','整题通过')],rows), '',
+        tr('With steps in the user prompt, both models used the listed basename under the new prompt but omitted inbox/ in both fixtures. All those reads failed. xLAM then searched for ANSWER and returned one exact value. For the goal-only prompts, neither model dispatched a tool with the new instructions.',
+           '用户给出步骤时，两款模型在新提示下都从目录回执抄对了文件名，读取时都漏了父目录 inbox/。这四题的目标读取均失败。xLAM 随后搜索 ANSWER，有一题精确答对了值。只给目标的两题里，两款模型在新提示下都没有实际派发工具。'), '',
+        '![System prompt comparison by directory task](figures/directory-system-prompts.png)', '',
+        tr('[Per-turn actions and exact replies](../evidence/directory-system-prompts-20261126.json) · [Per-task CSV](data/directory-system-prompts.csv) · [Scoring and replay](METHODOLOGY.md#e89)',
+           '[逐轮动作与最终答复](../evidence/directory-system-prompts-20261126.json) · [逐题 CSV](data/directory-system-prompts.csv) · [判据与复跑](METHODOLOGY.md#e89)'), '',
+    ]
+
+
+def xlam_tool_report(data, tr):
+    scores, peaks = [], []
+    for mode in data['models']:
+        all_rows = [r for r in data['rows'] if r['mode'] == mode]
+        tasks = [r for r in all_rows if r['case'] != 'arithmetic']
+        unnamed = [r for r in tasks if r['case'] != 'named_read']
+        directories = [r for r in tasks if 'directory' in r]
+        scores.append([mode, *[f'{sum(r[k] for r in group)}/{len(group)}'
+                               for group in (tasks, unnamed) for k in ('tool_dispatched','passed')],
+                       f"{sum(r['directory']['waited_and_answered'] for r in directories)}/{len(directories)}"])
+        processes = [('llama-server',''), ('agentctl','http_agent_')] if mode == 'xLAM 1B' else [('agentctl-native','')]
+        for proc, prefix in processes:
+            peaks.append([mode, proc, *[f'{max(r[prefix+k] for r in all_rows)/1e6:.1f}'
+                                        for k in ('max_rss_bytes','peak_footprint_bytes')]])
+    return [
+        '## ' + tr('E88 · xLAM 1B and Qwen Tool on Mac','E88 · Mac 上的 xLAM 1B 与 Qwen Tool'), '',
+        tr('Each deployment ran all seven E87 prompts on both fixtures. Counts below exclude arithmetic. Each task counts at most once for dispatch, including failed tools.',
+           '两款模型各跑 E87 的七道题、每题两份夹具。下表剔除算术对照。每个任务只要实际派发过工具就计一次，派发后工具出错也计入。'), '',
+        table([tr('Model','模型'),tr('Dispatched','有派发'),tr('Completed','整题通过'),
+               tr('Unnamed: dispatched','未点名有派发'),tr('Unnamed: completed','未点名整题通过'),
+               tr('Waited, read and answered','等回执、读对并答对')], scores), '',
+        tr('xLAM completed both named and both implicit reads of a known path. Replaying the first directory fixture returned an undeclared ls call with explicit steps and an empty array with the goal alone. Both were rejected before dispatch. Qwen listed both filenames with explicit steps, but also guessed .txt in the same turn.',
+           'xLAM 通过了四次已知路径读取。第一份目录夹具单独复查时，给步骤生成了未声明的 ls，只给目标生成了空数组，宿主均为零派发。Qwen 在给步骤的两题里列出了文件名，同时在同轮猜读 .txt。'), '',
+        '![Directory receipt, target read and exact answer](figures/xlam-server-discovery.png)', '',
+        table([tr('Model','模型'),tr('Process','进程'),'Max RSS (MB)','Peak footprint (MB)'], peaks), '',
+        tr('Peaks include loading and all 14 fresh runs per deployment. The HTTP client and inference server were measured separately. RSS and physical footprint overlap. These paths also differ in template, model and quantization.',
+           '内存取每款模型 14 次新进程的最大值，含加载和失败题次，单位为十进制 MB。HTTP 客户端与推理服务分别计量，两种峰值不可相加。模型、量化、模板和后端均有差异。'), '',
+        '[Evidence](../evidence/xlam-server-tool-20261126.json) · [Per-task CSV](data/xlam-server-tasks.csv) · [TUI and wire checks](../validation/tui-xlam-server-20261126.json) · [Replay](METHODOLOGY.md#e88)', '',
+    ]
+
+
+def original_tool_report(data, tr):
+    counts = []
+    for mode, model in data['models'].items():
+        rows = [r for r in data['rows'] if r['mode'] == mode]
+        tasks = [r for r in rows if r['case'] != 'arithmetic']
+        unnamed = [r for r in tasks if r['case'] != 'named_read']
+        counts.append([mode, *[f'{sum(r[key] for r in group)}/{len(group)}'
+                              for group in (tasks, unnamed) for key in ('tool_dispatched', 'passed')],
+                       f"{model['bytes']/1e6:.1f}", *[f'{max(r[k] for r in rows)/1e6:.1f}'
+                           for k in ('max_rss_bytes', 'peak_footprint_bytes')]])
+    return [
+        '## ' + tr('E87 · Original and Tool Qwen3-1.7B', 'E87 · 原版与 Tool 版 Qwen3-1.7B'), '',
+        tr('Each shipping Q3_K_M completed the same 14 attempts on Apple M5. A further 14 ran the original tensor payload with the Tool chat template. Counts below exclude the two arithmetic controls. A dispatch counts once per task, including failed calls. E86 receipt and answer checks determine completion.',
+           '两款发布的 Q3_K_M 在 Apple M5 上各重跑 14 题次，另用原版权重配 Tool 模板复跑 14 题次。下表的任务计数排除两次算术对照。一次任务实际派发至少一个工具就计一次调用，包括派发后出错的情况。整题通过沿用 E86 的回执及答案判据。'), '',
+        table([tr('Model','模型'), tr('Dispatched','有派发'),tr('Passed','整题通过'),
+               tr('Unnamed: dispatched','未点名工具时有派发'),tr('Unnamed: passed','未点名工具时通过'),
+               'GGUF (MB)', 'Max RSS (MB)', 'Peak footprint (MB)'], counts), '',
+        tr('With explicit steps, both models listed the directory and tried a read in that same first turn. Original guessed `inbox/.txt` and Tool guessed `.txt`. Neither used the actual filename after the receipt. With only the goal, Original made no call and Tool tried the path `.txt` twice per fixture. Original passed both named reads. Tool completed one implicit read. All 14 pass/fail outcomes for Original repeated with the Tool template.',
+           '给出步骤时，原版和 Tool 都在第一轮同时列目录和猜路径，分别读了 `inbox/.txt` 和 `.txt`。看到文件名后，两者都未读取实际文件。只给目标时，原版没有派发工具，Tool 在每份夹具上都尝试两次读取 `.txt`。原版通过了两次点名读取，Tool 通过了一次未点名的已知路径读取。原版换用 Tool 模板后，14 次通过或失败的结果逐项相同。'), '',
+        '![Directory receipt, subsequent target read and verified answer](figures/qwen-original-discovery.png)', '',
+        tr('The memory columns are maxima across 14 fresh processes per variant, including arithmetic. RSS and physical footprint overlap. Different publishers supplied the two quantizations. [Evidence by turn](../evidence/qwen-original-tool-20261126.json) · [Per-task results](data/qwen-original-tasks.csv) · [Replay](METHODOLOGY.md#e87) · [TUI acceptance](../validation/tui-qwen-original-20261126.json)',
+           '内存取每档 14 个独立进程的最大实测值，含算术对照，以十进制 MB 计。RSS 与 physical footprint 有重叠。两份量化来自不同发布者。[分轮回执](../evidence/qwen-original-tool-20261126.json) · [逐题结果](data/qwen-original-tasks.csv) · [复跑](METHODOLOGY.md#e87) · [TUI 验收](../validation/tui-qwen-original-20261126.json)'), '',
+    ]
+
+
+def content_review_report(data,tr):
+    cells={(r['case'],r['model'],r['arm']):r for r in data['rows']}
+    assert len(cells)==8 and all(r['finish']=='stop' for r in cells.values())
+    matrix=[]
+    for model in ('Mac-1.7B','Windows-27B'):
+        for arm,label in [('original',tr('Original','原提示')),('quantity',tr('Added sentence','加一句'))]:
+            results=[cells[case,model,arm]['assessment']['passed'] for case in ('E107','E108')]
+            matrix.append([model,label,*[tr('Pass','通过') if ok else tr('Miss','漏报') for ok in results],f'{sum(results)}/2'])
+    return ['## '+tr('E109 · Reviewing two fixed warehouse handovers','E109 · 两份固定交接记录的内容复盘'),'',
+            table([tr('Reviewer','审查模型'),tr('Instruction','提示'),'E107','E108',tr('Correct','整题答对')],matrix),'',
+            tr('Changing models turned a miss into a correct review in all four matched comparisons. Adding the sentence changed none of the four pass/fail outcomes. The small model listed four crates on E108 and compared 48 cups with a tally for two. Bonsai connected the per-crate count with the two-crate tally under both prompts.',
+               '固定提示换模型，4/4 个配对由漏报变为答对。固定模型加一句，0/4 个配对改变整题判定。小模型在 E108 上列出了四箱各 12 杯，却拿四箱的 48 杯与两箱的清点数比较。Bonsai 两种提示下都把每箱 12 杯和两箱报 30 杯联系起来。'),'',
+            tr('[Frozen input, eight verbatim replies and assessments](data/warehouse-review-answers.md) · [Method](METHODOLOGY.md#e109)',
+               '[固定原文、八份完整答复与判读](data/warehouse-review-answers.md) · [判据与复跑方法](METHODOLOGY.md#e109)'),'']
+
+
+def warehouse_answers(data):
+    lines=['# E109 仓库交接审查原文与答复','',
+           '引用块保留本次实测文字。两款模型在每份材料上收到相同的用户消息，使用各自的聊天模板。','',
+           '## 提示词','', '原提示将下列开头、仓库正文和结尾按原样拼接。','',
+           '```text',data['original_prefix']+'{仓库正文}'+data['suffix'],'```','',
+           '第二组仅在 `<DRAFT>` 的前一行加入“'+data['added_sentence']+'”。','']
+    for case,body in data['bodies'].items():
+        lines.extend(['## '+case+' 原文','',*['> '+line for line in body.splitlines()],''])
+        for row in data['rows']:
+            if row['case']!=case:continue
+            grade=row['assessment']
+            lines.extend(['### '+row['model']+' · '+('原提示' if row['arm']=='original' else '加一句'),'',
+                          *['> '+line for line in row['answer'].splitlines()],'',
+                          ('**通过。** ' if grade['passed'] else '**漏报。** ')+grade['rationale'],''])
+    return '\n'.join(lines)
+
+
+def bonsai_review_report(data,tr):
+    rows=data['rows']
+    measures=[]
+    for mode in ('wait-all','stable'):
+        group=[r for r in rows if r['mode']==mode and not r['warmup']]
+        assert [r['pair'] for r in group]==list(range(1,21))
+        measures.append([mode,*[f"{sorted(r[k] for r in group)[18]:.1f}" for k in ('first_ms','after_end_ms','task_ms')],
+                         f"{sum(r['early']>0 for r in group)}/20"])
+    for i in range(0,len(rows),2):
+        live,replay=rows[i:i+2]
+        assert live['ids']==replay['ids'] and all(live[k]==replay[k] for k in ('input_sha256','body_sha256','source_end_ms'))
+    return ['## '+tr('E108 · Live Bonsai to Mac review in the TUI','E108 · TUI 双机实时生成与审查'),'',
+            tr('Bonsai generated the warehouse handover once per pair. The Windows worker replayed each confirmed body at the original source cadence. Mac used a two-thread CPU reviewer. One warmup pair was excluded.',
+               '每对只请求 Bonsai 生成一次。Mac 实时审查后，Windows 按原节奏回放已确认的正文，Mac 收齐再算。审查模型使用两个 CPU 线程，排除一对预热。'),'',
+            table([tr('Policy','策略'),tr('First token p95 (ms)','起点至首 token p95 (ms)'),
+                   tr('End to first p95 (ms)','收齐至首 token p95 (ms)'),tr('Task p95 (ms)','整任务 p95 (ms)'),
+                   tr('Early prefill','提前完成有效预填充')],measures),'',
+            '![Matched live and replay review latency](figures/bonsai-live-review.png)','',
+            tr('Mac had both twelve-cup statements at version 26 and the thirty-cup tally at version 62. The next submitted draft was version 69. The final 27-token review said 36 versus 30 even with a 256-token budget. On the older E107 body the extended review stopped at 61 tokens and compared crates per day instead of cups per crate.',
+               '到第 26 版，Mac 已收到前两箱各装 12 个杯子；第 62 版收到“两箱 30 个”，第 69 版把包含这句的前缀交给引擎。最终回答在第 27 个 token 自然结束，误报 36 对 30。上限改为 256 后答复相同。E107 原文延长至 61 个 token 仍在讨论每天能处理多少箱。'),'',
+            tr('[Versioned example and extended answers](../evidence/bonsai-live-review-20261129.json) · [Quality, timing and reproduction](METHODOLOGY.md#e108)',
+               '[逐版正文和延长后的答复](../evidence/bonsai-live-review-20261129.json) · [内容判断、计时与复跑](METHODOLOGY.md#e108)'),'']
+
+
+def lan_review_report(data,tr):
+    rows = data['rows']
+    assert len({(r['input_sha256'],tuple(r['ids']),r['body_sha256']) for r in rows}) == 1
+    assert all(r['lease_failures'] == 0 and r['renewal_ms'] for r in rows)
+    values = []
+    for mode in ('wait-all','stable'):
+        group = [r for r in rows if not r['warmup'] and r['mode'] == mode]
+        assert sorted(r['pair'] for r in group) == list(range(1,21))
+        assert all(r['early'] > 0 if mode == 'stable' else r['early'] == 0 for r in group)
+        values.append([mode, *[f"{sorted(r[k] for r in group)[18]:.1f}" for k in ('first_ms','after_end_ms','task_ms')],
+                       str(sum(len(r['renewal_ms']) for r in group))])
+    return ['## '+tr('E107 · Two-host stable-prefix replay','E107 · 双机稳定前缀正文回放'),'',
+            tr('Windows replays one warehouse handover. A ready Mac CPU model reviews it on two direct mTLS connections, one for text and one for control. Each arm has 20 measured runs.',
+               'Windows 回放同一份仓库交接正文，Mac 常驻 CPU 模型审查。正文与控制各走一条直连 mTLS，每组 20 笔正式任务。'),'',
+            table([tr('Policy','策略'),tr('First token p95 (ms)','起点至首 token p95 (ms)'),
+                   tr('End to first p95 (ms)','收齐至首 token p95 (ms)'),tr('Task p95 (ms)','整任务 p95 (ms)'),
+                   tr('Renewals during body','正文期间成功续租')],values),'',
+            '![Two-host replay latency](figures/lan-review.png)','',
+            tr('The input digest and every output token matched. The 32-token review missed the 24-versus-30 cup discrepancy in both arms. The private journals retain per-version views. Original-ID queries after two injected disconnects recovered source status; neither started a second delivery or final inference.',
+               '两组最终输入摘要和全部输出 token 一致。两组的 32-token 审查都漏掉了两箱应有 24 个杯子、清点却报 30 个的矛盾。双端逐版原文保存在私有验收目录。两种断线均按原 ID 查源端回执，未重新传正文或提交推理。'),'',
+            tr('[Samples and faults](../evidence/lan-review-20261129.json) · [Method](METHODOLOGY.md#e107)',
+               '[逐次数据及故障结果](../evidence/lan-review-20261129.json) · [复跑与复盘](METHODOLOGY.md#e107)'),'']
+
+
+def resident_report(data,tr):
+    def stats(values):
+        assert len(values)==20
+        return statistics.median(values),sorted(values)[18]
+    rows=data['rows']
+    assert len(rows)==63 and len({(r['mode'],r['pair']) for r in rows})==63
+    labels={'reuse':tr('SSH, per-request process','复用 SSH，逐笔启动'),
+            'tunnel':tr('Tunnel, resident','SSH 隧道，常驻'),
+            'direct':tr('Direct mTLS, resident','直连 mTLS，常驻')}
+    main=[]
+    for mode,name in labels.items():
+        arm=[r for r in rows if r['mode']==mode and not r['warmup']]
+        med,p95=stats([r['task_ms']/1000 for r in arm])
+        sync,tail=stats([r['sync_ms'] for r in arm])
+        main.append([name,f'{med:.3f}',f'{p95:.3f}',f'{sync:.1f}',f'{tail:.1f}'])
+    pressure=[]
+    for mode in ('tunnel','direct'):
+        for busy in (False,True):
+            sample=[r for r in data['load']['rows'] if r['mode']==mode and r['busy']==busy]
+            _,receipt=stats([r['receipt_ms'] for r in sample])
+            _,renew=stats([r['renewal_ms'] for r in sample])
+            assert all(r['body_bytes']>0 for r in sample) if busy else all(r['body_bytes']==0 for r in sample)
+            pressure.append([labels[mode],tr('text stream','传正文') if busy else tr('idle','空载'),
+                             f'{receipt:.1f}',f'{renew:.1f}'])
+    return ['## '+tr('E106 · Resident Windows checkpoint worker','E106 · Windows 常驻检查点 worker'),'',
+            tr('Same Windows deployment and ready Mac TUI; only checkpoint sync changes. Each arm has 20 measured tasks.',
+               '三组共用 Windows 汇总部署与模型。每组 20 笔正式任务，只改变检查点同步。'),'',
+            table([tr('Path','路径'),tr('Median (s)','整任务中位数（秒）'),'p95 (s)',
+                   tr('Sync median (ms)','同步中位数（毫秒）'),tr('Sync p95 (ms)','同步 p95（毫秒）')],main),'',
+            '![Ready task and checkpoint p95](figures/resident-checkpoint.png)','',
+            tr('Warm control connection, 20 receipt/renewal pairs per cell. Text uses a separate mTLS socket on the same route.',
+               '热控制连接上每格 20 轮查账和续租，同路径另一条 mTLS 连接并行传送合成正文。'),'',
+            table([tr('Path','路径'),tr('Load','负载'),tr('Receipt p95 (ms)','查账 p95（毫秒）'),
+                   tr('Renewal p95 (ms)','续租 p95（毫秒）')],pressure),'',
+            tr('[Samples](../evidence/resident-checkpoint-20261129.json) · [Fault acceptance](../validation/resident-checkpoint-20261129.json) · [Method](METHODOLOGY.md#e106)',
+               '[逐笔数据](../evidence/resident-checkpoint-20261129.json) · [故障验收](../validation/resident-checkpoint-20261129.json) · [复跑口径](METHODOLOGY.md#e106)'),'']
+
+
+def checkpoint_transport_report(data,previous,tr):
+    rows=data['rows']
+    clean=[r for r in rows if r['kind']=='timing' and not r['warmup']]
+    labels={'off':tr('Standby off','关闭备用'),'on':tr('Standby, new SSH','备用，独立 SSH'),
+            'reuse':tr('Standby, reused SSH','备用，复用 SSH')}
+    tasks=[]
+    p95={}
+    for mode,label in labels.items():
+        values=sorted(r['task_ms']/1000 for r in clean if r['mode']==mode)
+        assert len(values)==20
+        p95[mode]=values[18]
+        tasks.append([label,f'{statistics.median(values):.3f}',f'{values[18]:.3f}'])
+    probes=[r for r in rows if r['kind']=='diagnostic' and not r['warmup']]
+    phases=[
+        (tr('SSH launch to authentication / mux hello','SSH 启动至认证／复用握手'),('ssh_ready',)),
+        (tr('SSH channel and remote worker startup','SSH 通道和 Windows worker 启动'),('worker_startup',)),
+        (tr('Request transit (est.)','请求传送（估计）'),('outbound_est',)),
+        (tr('Witness, parsing and validation','见证写入、解析与校验'),('witness','validate')),
+        (tr('Checkpoint ledger (including commit and close)','检查点落账（含提交和关闭）'),('db_open','db_update','commit_close')),
+        (tr('Commit and close, within preceding row','其中提交和关闭'),('commit_close',)),
+        (tr('Prepare acknowledgement','回执准备'),('ack_prepare',)),
+        (tr('Receipt to Mac (est.)','回执到达 Mac（估计）'),('return_est',)),
+        (tr('Receipt to SSH exit','收到回执至 SSH 退出'),('exit',))]
+    phases.append((tr('Full sync excluding calibration','整趟同步（扣除探针校时）'),
+                   tuple(k for k in probes[0]['segments_ns'] if k!='calibration')))
+    breakdown=[]
+    for label,keys in phases:
+        times=[]
+        for mode in ('on','reuse'):
+            v=[sum(r['segments_ns'][k] for k in keys)/1e6 for r in probes if r['mode']==mode]
+            assert len(v)==4
+            times.append(f'{statistics.median(v):.3f}')
+        breakdown.append([label,*times])
+    bound=max(r['clock_error_ns'] for r in probes)/1e6
+    prior={m:sorted(r['task_ms']/1000 for r in previous['rows'] if r['mode']==m and r['phase']=='evaluation')[18]
+           for m in ('on','off')}
+    old_gap=prior['on']-prior['off']
+    new_gap=p95['on']-p95['off']
+    change=p95['reuse']-p95['on']
+    return ['## '+tr('E105 · Checkpoint transport','E105 · 检查点连接与回执'), '',
+        tr('One task sent from an active Mac window to Windows Bonsai 27B, with local Mac analysis. Each arm has 20 interleaved evaluation tasks. Only the checkpoint sync reuses the existing model SSH master.',
+           '从已就绪的 Mac 窗口发题，Windows Bonsai 27B 选工具，Mac 分析，再由 Windows 汇总。每组 20 笔正式任务交错运行，复用组只把检查点同步迁到该窗口已有的模型 SSH 主连接。'),'',
+        table([tr('Path','路径'),tr('Median (s)','整任务中位数（秒）'),'p95 (s)'],tasks),'',
+        tr(f'E104 standby overhead was {old_gap:+.3f} s at p95. In this run, standby with a new SSH connection was {new_gap:+.3f} s versus off. Reusing only the checkpoint connection changed p95 by {change:+.3f} s versus new SSH.',
+           f'E104 的备用开关 p95 差为 {old_gap:+.3f} 秒。本轮独立 SSH 的备用组相对关闭组为 {new_gap:+.3f} 秒，仅复用检查点连接后相对独立 SSH 为 {change:+.3f} 秒。'),'',
+        '![End-to-end latency and sync phases](figures/checkpoint-transport.png)','',
+        tr('Separate diagnostic tasks, four per transport. Values below are stage medians in ms.',
+           '分段探针另跑，每种路径 4 笔正式诊断，表内为各阶段中位数，单位为毫秒。'),'',
+        table([tr('Phase','阶段'),tr('New SSH','独立 SSH'),tr('Reuse','复用')],breakdown),'',
+        tr('SSH reuse removed most of the per-request authentication wait. Starting the remote command and getting its ready marker remained the largest measured segment. These probes do not separate Windows process creation from channel and Python startup.',
+           '复用省掉了大部分逐次认证等待。两条路径上最大的分段都是从连接就绪到远端 worker 发回就绪标记；该段包含 SSH 会话通道、Windows 命令和 Python 启动，内部占比仍待测。'),'',
+
+        tr(f'Maximum one-way clock uncertainty was ±{bound:.3f} ms across evaluated probes. The final row is calculated per sync before taking the median.',
+           f'正式诊断中单向时间估计的最大校时误差为 ±{bound:.3f} 毫秒。最后一行先逐笔求和，再取中位数。'),'',
+        tr('[Raw evidence](../evidence/checkpoint-transport-20261128.json) · [Faults](../validation/checkpoint-transport-20261128.json) · [Method](METHODOLOGY.md#e105)',
+           '[原始数据](../evidence/checkpoint-transport-20261128.json) · [双机故障验收](../validation/checkpoint-transport-20261128.json) · [复跑方法](METHODOLOGY.md#e105)'),'']
+
+
+def lease_report(data,tr):
+    modes=('off','on')
+    rows=data['rows']
+    assert len({(r['mode'],r['pair']) for r in rows})==42
+    for mode in modes:
+        assert sorted(r['pair'] for r in rows if r['mode']==mode)==list(range(21))
+    assert all(r['phase']==('warmup' if r['pair']==0 else 'evaluation') for r in rows)
+    assert sum(r['heartbeats'] for r in rows if r['phase']=='evaluation')==0
+    body=[]
+    for mode in modes:
+        values=sorted(r['task_ms'] for r in rows if r['mode']==mode and r['phase']=='evaluation')
+        assert len(values)==20 and values[0]>0
+        body.append([mode,20,f'{statistics.median(values)/1000:.3f}',f'{values[18]/1000:.3f}'])
+    return ['## '+tr('E104 · Windows standby lease','E104 · Windows 单笔汇总租约'),'',
+        tr('Ready Mac TUI to confirmed final receipt. Standby on includes checkpoint sync and a live Windows candidate. One warm-up per arm is excluded.',
+           '从已就绪的 Mac 窗口提交原话，到显示最终确认回执。开启组含检查点同步和一个运行中的 Windows 备用进程，每组排除一次预热。'),'',
+        table([tr('Standby','备用'),tr('Tasks','任务'),tr('Median (s)','中位数（秒）'),'p95 (s)'],body),'',
+        '![Whole task latency](figures/summary-lease.png)','',
+        tr('The Windows witness recorded zero periodic heartbeats in the 20 normal standby runs. The delay includes checkpoint synchronization and standby observation. The fault run separately exercised renewal and expiry.',
+           '开启备用的 20 笔正常任务中，Windows 见证记录到 0 次周期心跳。整任务差值包含检查点同步和备用观察开销。续租与到期由独立故障用例验证。'),'',
+
+        tr('[Timings and limits](../evidence/summary-lease-20261128.json) · [Fault acceptance](../validation/bonsai-summary-lease-20261128.json) · [Method](METHODOLOGY.md#e104)',
+           '[逐笔耗时与限制](../evidence/summary-lease-20261128.json) · [故障验收](../validation/bonsai-summary-lease-20261128.json) · [复跑方法](METHODOLOGY.md#e104)'),'']
+
+
+def affinity_loop_report(data,tr):
+    stats=data['summary']
+    labels={'shared':tr('Same evidence','两人看相同证据'),'masked':tr('Partial, then shared','首轮分看，再共享')}
+    body=[]
+    for arm,s in stats.items():
+        n=s['novelty']
+        body.append([labels[arm],f"{s['first']['parent_correct']}/10",f"{s['final']['parent_correct']}/10",
+                     s['first']['confirmed_facts'],s['final']['confirmed_facts'],n['first_unique'],n['never_in_other'],
+                     f"{s['output_per_case']:.1f}"])
+    return ['## '+tr('E103 · Anonymous sessions and open forecasts','E103 · 匿名会话续接与开放预测'),'',
+            tr('Two Flash agents quoted the previous message or returned an empty parent for a new task. They predicted future events freely, exchanged their drafts and revised before unblinding. Cases held back three outcomes each. No menu of predictions or session IDs appeared in the requests.',
+               '两个 Flash Agent 通过引用历史原话判断续接，另开任务用空引用。每人自由预测两项后续事件。交换首答与可公开线索后修订，锁定两组回答再揭盲。每题预留三项事实，发给模型的消息没有会话标识或预测选项。'),'',
+            table([tr('Policy','策略'),tr('Initial origin','首轮归属'),tr('Final origin','最终归属'),tr('Initial facts / 30','首轮命中事实 / 30'),
+                   tr('Final facts / 30','修订命中事实 / 30'),tr('Initially exclusive','首轮独有'),tr('Other never named','对方两轮均未提'),tr('Output tokens / case','平均输出 token/题')],body),'',
+            '![Session attribution and unique held-out event coverage](figures/affinity-loop.png)','',
+            tr('The primary blind reviewer credited the masked pair alone with forecasting receipt of 96 labels. Both arms calculated an order of 96. A second blind Flash reviewer treated the order as forecasting the delivery too. The masked pair also predicted the away-goal tiebreaker first; the shared pair caught up in revision. Neither exclusive event survived both reviewers as a persistent masked-only finding.',
+               '主盲评把“到货九十六枚标签”记为遮蔽组两轮独有；两组都算出订货九十六枚。第二盲评将订货也算作预见到货，这项独有随之消失。遮蔽组还先说出了同分以客场进球定序，全共享组在修订时补上。两次盲评未共同确认同一项贯穿两轮的遮蔽组独有事实。'),'',
+            tr('Five true continuations and five new tasks. One pair had identical visible inputs but opposite origins; a text-only rule cannot separate both reliably. The primary audit scored all 118 distinct phrasings. The independent judge returned 15 missing labels in one malformed case and 36 blanks elsewhere; its sensitivity analysis is incomplete.',
+               '五题续接、五题新开。其中一对可见文字相同、真实来源相反，单靠正文无法稳定分开。主盲评覆盖 118 个去重表述；复评分的一题返回数量错误，整题 15 条弃评，另有 36 个空标签，复评只作敏感性检查。'),'',
+            tr('[Paired results](data/affinity-loop.csv) · [Forecasts, held-out records and both audits](../evidence/affinity-loop-20261127.json) · [Reproduction](METHODOLOGY.md#e103)',
+               '[逐题对照](data/affinity-loop.csv) · [预测原文、后续记录和两份评分](../evidence/affinity-loop-20261127.json) · [复跑方法](METHODOLOGY.md#e103)'),'']
+
+
+def shared_evidence_report(data,tr):
+    groups=data['summary']
+    labels={'solo':tr('Solo, all evidence','单人全证据'),'shared':tr('Pair, all evidence','双人全证据'),
+            'masked':tr('Pair, masked then shared','双人先遮后共享'),'reveal_only':tr('Reveal without peer note','仅揭开证据')}
+    rows=[]
+    for arm,label_text in labels.items():
+        g=groups[arm]
+        ratios=['—','—'] if arm=='solo' else [f"{g['repaired']}/{g['both_wrong']}",f"{g['spoiled']}/{g['had_right']}"]
+        rows.append([label_text,f"{g['passed']}/{g['n']}",*ratios,f"{g['output_mean']:.1f}",f"{g['p95_s']:.2f}"])
+    return ['## '+tr('E102 · Cloud agents with shared or masked evidence','E102 · 云端多 Agent 共享与遮蔽证据'),'',
+            tr('Eight paired synthetic selection and diagnosis tasks on DeepSeek Flash. Each policy had a total output cap of 512 tokens per task. Two analysts submitted simultaneous independent drafts, then reviewed the full evidence. The final speaker was selected before seeing any outputs.',
+               'DeepSeek Flash 做八道可验算的仓位选择和故障诊断题。每种策略每题总输出上限 512 token。双人同时提交初判，第二轮各自核对全量资料，最终代表预先轮换。'),'',
+            table([tr('Policy','策略'),tr('Strict pass','严格答对'),tr('Repaired / both initially wrong','改对 / 首轮两人都错'),
+                   tr('Failed / either initially right','定稿失败 / 首轮有人答对'),tr('Output tokens/task','平均输出 token/题'),
+                   tr('Task p95 (s)','整题 p95 秒')],rows),'',
+            '![Per-task outcomes and truncated replies](figures/shared-evidence.png)','',
+            tr('Masked sharing and evidence-only reveal used the same first-round drafts. One ledger case changed from failure to success with peer notes; one diagnosis case changed from success to a truncated reply. Two masked final-speaker replies reached the token cap; one already contained the right choice. Ignoring the incomplete JSON raises that arm to 6/8. Each p95 is the maximum of eight observations. Ground truth grades the option; the brief notes have no independent quality score.',
+               '遮蔽组和仅揭证据组使用同一对初判。加入同伴意见后，一道仓位题由错变对，一道诊断题由对变成截断。遮蔽组有两份代表定稿达到长度上限，其中一份已经写对选项；只读可见选项则为 6/8。每档 p95 是八次中的最大值。评分核对选项，简短依据的质量未单独打分。'),'',
+            tr('[Per-task results](data/shared-evidence.csv) · [Archived measurements](../evidence/shared-evidence-20261127.json) · [Method](METHODOLOGY.md#e102)',
+               '[逐题结果](data/shared-evidence.csv) · [实测记录](../evidence/shared-evidence-20261127.json) · [复跑口径](METHODOLOGY.md#e102)'),'']
+
+
+def bonsai_switch_report(data,tr):
+    choice=data['selected_slots']
+    rows=[[c['slots'],str(c['zero_cache_returns'])+'/'+str(c['n']),f"{c['mean_computed']:.1f}",f"{c['mean_old']:.1f}",f"{c['p95_ms']:.0f}",
+           *[f'{c[k]/2**30:.3f}' for k in ('ws_bytes','shared_bytes','dedicated_bytes')]] for c in data['cells']]
+    occupancy='/'.join(str(c['max_host_slots_used']) for c in data['cells'])
+    zero,_,eight=data['cells']
+    cost=zero['mean_old']-eight['mean_old']
+    saved=(eight['ws_bytes']-zero['ws_bytes'])/2**30
+    return ['## '+tr('E101 · Bonsai long-session switching','E101 · Bonsai 长会话切换'),'',
+            tr('Four conversations shared one long system prompt. Each kept its own private ledger and growing history. Each slot count had two fresh starts and 40 returns.',
+               '四个会话共用长系统提示，各自保留私有账册和逐轮追加的对话。每档独立启动两次，共测 40 次切回。'),'',
+            table([tr('Host slots','主机槽'),tr('No cache / returns','完整重算 / 切回'),tr('Prefill / return','每次预填充 token'),
+                   tr('Extra vs contiguous','比连续续聊多算 token'),tr('TTFT p95 (ms)','首 token p95 毫秒'),
+                   tr('WS (GiB)','工作集 GiB'),tr('Shared GPU (GiB)','共享 GPU GiB'),tr('Dedicated GPU (GiB)','专用显存 GiB')],rows),'',
+            '![Switch latency, extra prefill and working set](figures/bonsai-switch.png)','',
+            tr(f'The selection rule chose {choice} host slots at zero host KV. TTFT runs from the Windows loopback HTTP request to the first nonempty SSE content. Extra prefill is the paired difference for identical requests. Memory is sampled after the switches and before the contiguous controls. The working set and shared GPU counters can overlap.',
+               f'按预先登记的口径，零 host KV 时选 {choice} 槽。延迟从 Windows 回环发出请求计至首个非空 SSE 正文。额外重算取完全相同请求与连续续聊的预填充差值。内存取切换完成、连续对照开始前的两次进程读数均值。工作集与共享 GPU 内存可能重叠。'),'',
+            tr(f'For 0/4/8 configured slots, peak host slot occupancy at the sampled return boundaries was {occupancy}. Moving from eight slots to zero added {cost:.1f} computed tokens per return on average and freed {saved:.3f} GiB of working set.',
+               f'配置 0/4/8 槽时，逐次切回结束后观测到的主机槽位占用最大值分别为 {occupancy}。从 8 槽降到 0 槽，每次切回平均多算 {cost:.1f} 个 token，工作集减少 {saved:.3f} GiB。'),'',
+            tr('[Per-return pairs](data/bonsai-switch-returns.csv) · [Process peaks and individual requests](../evidence/bonsai-switch-20261126.json) · [Reproduction](METHODOLOGY.md#e101)',
+               '[逐次切回对照](data/bonsai-switch-returns.csv) · [进程峰值与逐请求记录](../evidence/bonsai-switch-20261126.json) · [复跑方法](METHODOLOGY.md#e101)'),'']
+
+
+def bonsai_host_states_report(data,tr):
+    def avg(slots,key):
+        return statistics.mean(r[key] for r in data['rows'] if r['slots']==slots)/2**30
+    table_rows=[]
+    for slots in (8,4,0):
+        r=next(r for r in data['rows'] if r['slots']==slots)
+        size=r['pinned_state_log_size'] or tr('No pin line','无锁页分配行')
+        table_rows.append([slots,size,*[f'{avg(slots,k):.3f}' for k in ('peak_ws_bytes','after_ws_bytes','shared_bytes','dedicated_bytes')]])
+    a=data['weight_inspection']
+    scanned=sum(a['scanned_by_type_bytes'].values())/2**20
+    images=a['resident_by_type_bytes'].get('image',0)/2**20
+    skipped=sum(a['resident_by_type_bytes'].get(k,0) for k in ('private','mapped'))/2**20-scanned
+    hits=len(a['matched_tensor_ids'])
+    views=a['workflow']['after']['weight_file_views']
+    ws=avg(8,'peak_ws_bytes')-avg(0,'peak_ws_bytes')
+    end_ws=avg(8,'after_ws_bytes')-avg(0,'after_ws_bytes')
+    shared=avg(8,'shared_bytes')-avg(0,'shared_bytes')
+    load_peaks=sum(r['first_sample_at_peak'] is not None and r['first_sample_at_peak'][1]=='load' for r in data['rows'] if r['slots']==0)
+    return ['## '+tr('E100 · Bonsai host checkpoint slots','E100 · Bonsai 主机检查点槽位'),'',
+            tr('With host KV fixed at zero, only the host checkpoint count changed. All six fresh engines completed the E98 edit, window switch and test, with one write and one test each. Rows average two launches. GPU columns are process counters after the test.',
+               'host KV 固定为零，只改主机检查点数。六次独立启动均跑通 E98 的改文件、切窗和续轮测试，每次只写一次、测试一次。每档为两次启动均值，GPU 两列取测试后的进程读数。'),'',
+            table([tr('Host slots','主机槽位'),tr('Pinned state pool (engine log)','锁页状态池（引擎日志）'),tr('Peak WS (GiB)','工作集峰值 GiB'),tr('Final WS (GiB)','测试后工作集 GiB'),tr('Shared GPU (GiB)','共享 GPU GiB'),tr('Dedicated GPU (GiB)','专用显存 GiB')],table_rows),'',
+            tr(f'From eight slots to zero, the post-test working set fell by {end_ws:.3f} GiB and process shared GPU usage by {shared:.3f} GiB. These counters may overlap. The lifetime working-set peak dropped by {ws:.3f} GiB. In {load_peaks}/2 zero-slot runs it was already reached during loading. The device checkpoint and active inference state remained enabled.',
+               f'从 8 槽降到 0 槽，测试后工作集减少 {end_ws:.3f} GiB，进程共享 GPU 内存减少 {shared:.3f} GiB，两项可能覆盖相同主存页。工作集全程峰值减少 {ws:.3f} GiB，零槽有 {load_peaks}/2 次在加载时就已达到峰值。设备侧检查点和正在推理的状态仍然启用。'),'',
+            '![Host checkpoint slots and residual working set](figures/bonsai-host-states.png)','',
+            tr(f'In a separate zero-slot run after the two turns, the model had {views} named weight-file views. The observer compared {scanned:,.1f} MiB of readable resident private/mapped memory with distinctive {a["marker_bytes"]}-byte segments from {a["sampled_tensors"]} of {a["tensors"]} tensor objects. Matches covered {hits} sampled objects. Transformed data, other offsets, inaccessible pages, system file cache and the bytes of GPU allocations remain outside this comparison.',
+               f'另起一个零槽进程，完成两轮后观察到 {views} 个指向权重文件的映射。对工作集中可读的私有页与映射页共 {scanned:,.1f} MiB 做逐字节查找，在 {a["tensors"]} 个张量对象里选出 {a["sampled_tensors"]} 个有可区分的 {a["marker_bytes"]} 字节片段，命中 {hits} 个对象的片段。转换后的权重、未抽取的位置、未读页、系统文件缓存和 GPU 分配的具体内容仍待核实。'),'',
+            tr(f'The snapshot also contained {images:.1f} MiB of executable images and libraries. A further {skipped:.1f} MiB of private/mapped pages fell outside the readable scan. [Each run and its receipts](../evidence/bonsai-host-states-20261126.json) · [Reproduction and scope](METHODOLOGY.md#e100).',
+               f'同一快照中，程序和动态库映像占 {images:.1f} MiB，另外 {skipped:.1f} MiB 的私有页或映射页处于比对范围以外。[逐次计数与回执](../evidence/bonsai-host-states-20261126.json) · [复跑方法与比对范围](METHODOLOGY.md#e100)。'),'']
+
+
+def bonsai_host_kv_report(data,tr):
+    rows=data['rows']
+    gib=2**30
+    def avg(budget,key):
+        return statistics.mean(r[key] for r in rows if r['host_kv_mib']==budget)/gib
+    shared=avg(1024,'after_shared_bytes')-avg(0,'after_shared_bytes')
+    ws=avg(1024,'peak_ws_bytes')-avg(0,'peak_ws_bytes')
+    gap=max(r['wddm_max_observation_gap_us'] for r in rows)/1000
+    nvml=max(r['nvml_max_observation_gap_us'] for r in rows)/1000
+    old_interval=min(r['wddm_samples_in_e98_gap'] for r in rows)
+    peaks=[r['wddm_peak_bytes']/gib for r in rows]
+    reference=next(r for r in rows if r['host_kv_mib']==1024)
+    ref_low=reference['wddm_min_bytes_in_e98_gap']/gib
+    ref_high=reference['wddm_max_bytes_in_e98_gap']/gib
+    answers=[flag for w in data['workflows'] for flag in w['e98_answers_and_function_calls_equal']]
+    state=rows[0]['engine_host_state']
+    return ['## '+tr('E99 · Bonsai host KV budget','E99 · Bonsai 的 host KV 预算'), '',
+            tr(f'Six fresh engines ran the same two E98 tool turns, first in ascending and then descending budget order. Each wrote once and tested once. {sum(answers)}/{len(answers)} model responses also matched E98 exactly on answer text and function calls. Results below are means of the two launches at each setting.',
+               f'六次独立启动均完成 E98 的两轮任务，每次写一次、测试一次。逐条比对模型回包，正文和函数调用与 E98 完全一致的有 {sum(answers)}/{len(answers)} 条。预算先递增再递减，表中每档为两次启动的均值。'), '',
+            table([tr('Budget (MiB)','预算（MiB）'),tr('Peak working set','工作集峰值'),tr('Working set after test','测试后工作集'),
+                   tr('WDDM shared after test','测试后共享 GPU 内存'),tr('WDDM dedicated after test','测试后专用显存')],
+                  [[b,*[f'{avg(b,k):.3f} GiB' for k in ('peak_ws_bytes','after_ws_bytes','after_shared_bytes','after_dedicated_bytes')]]
+                   for b in (0,512,1024)]),'',
+            tr(f'The 1024-minus-0 MiB change was {ws:.3f} GiB in peak working set and {shared:.3f} GiB in WDDM shared usage. NInfer reported a separate {state} pinned state pool even with 0 B of host KV. Working set and WDDM shared usage can count the same pages; these deltas cannot be added. The byte contents of the remaining allocations were not inspected.',
+               f'从 0 调到 1024 MiB，进程工作集峰值增加 {ws:.3f} GiB，WDDM 共享 GPU 内存增加 {shared:.3f} GiB。即使 host KV 为 0 B，引擎日志仍报告独立的 {state} 锁页状态池。工作集和共享 GPU 内存可能计入同一批页，两项差值不能相加。剩余分配的逐页内容未核实。'),'',
+            tr(f'The sampled whole-card WDDM dedicated peaks during loading ranged from {min(peaks):.3f} to {max(peaks):.3f} GiB. In the first 1024 MiB run (right-hand chart), readings inside the shaded E98 elapsed-time interval ranged from {ref_low:.3f} to {ref_high:.3f} GiB.',
+               f'加载期间，六次采到的整卡 WDDM 专用显存峰值为 {min(peaks):.3f}–{max(peaks):.3f} GiB。右图为第一次 1024 MiB 加载，同 E98 空档对齐的阴影区间内，读数为 {ref_low:.3f}–{ref_high:.3f} GiB。'),'',
+            '![Host KV budget and independent GPU load trace](figures/bonsai-host-kv.png)','',
+            tr(f'Across all loads, the longest conservative measurement gaps were {gap:.1f} ms (WDDM) and {nvml:.1f} ms (NVML). Each run has at least {old_interval} WDDM readings at the elapsed times missing from E98. [Raw samples and allocation logs](../evidence/bonsai-host-kv-20261126.json) · [Paired deltas](data/bonsai-host-kv-deltas.csv) · [Reproduction](METHODOLOGY.md#e99).',
+               f'六次加载中，按驱动调用起止计算的最大观测间隔为 WDDM {gap:.1f} ms、NVML {nvml:.1f} ms。按启动后时间对齐，E98 缺失的 5.83 秒区间在每次新运行中都有至少 {old_interval} 个 WDDM 读数。[原始样本与分配记录](../evidence/bonsai-host-kv-20261126.json) · [逐组差值](data/bonsai-host-kv-deltas.csv) · [复跑](METHODOLOGY.md#e99)。'),'']
+
+
 def report(e, catalog, zh=False):
     def tr(en, cn): return cn if zh else en
     def stat(eid, key, **f): return stats(e, eid, key, **f)
@@ -1353,15 +4347,267 @@ def report(e, catalog, zh=False):
     def kresult(batch,base,mode,key):
         return next(r[key] for r in e['E20']['prediction_summary'] if r['batch_tokens']==batch and r['base']==base and r['mode']==mode)
     total=sum(c['raw_records'] for c in catalog);raw_files=sum(bool(c['raw_records']) for c in catalog)
+    mpi = e['E71']
+    capacity = mpi['capacity']
     lines = ['# '+tr('cxf × llama.cpp — benchmark results', 'cxf × llama.cpp — 测试成果汇总'), '',
         tr('[中文](README.zh-CN.md) · [Adaptation inventory](../adaptation-status.md) · [Methodology](METHODOLOGY.md) · [All metrics](data/metrics.csv) · [Raw records](data/raw-records.jsonl) · [Acceptance matrix](data/validation.csv)',
            '[English](README.md) · [当前适配](../adaptation-status.md) · [测试方法](METHODOLOGY.md) · [全部指标](data/metrics.csv) · [原始记录](data/raw-records.jsonl) · [验收矩阵](data/validation.csv)'), '',
-        tr('Publication: E59–E63 source/results and privacy cleanup are included in the authorized GitHub sync. Requested model deepseek-v4-flash-0731 is public; real endpoints, credentials, local configuration and private logs are excluded. Earlier no-push statements describe pre-sync stages; no new performance sampling.',
-           '发布范围：本轮获授权同步E59–E63源码／成果及隐私整理。保留请求模型deepseek-v4-flash-0731，实际端点、凭据、本地配置和私有日志排除；旧未推送描述同步前阶段，没有新增性能采样。'), '',
-        tr('Snapshot: 2026-11-02. E62/E63 add real-cloud per-round usage/cache/waiting and UTF-8/prompt controls with all regressions retained. E59–E61 add versioned editing, real cloud tasks and measured tool-policy costs; no new local-engine performance samples. E56/E57 audit fixed-target C++ header/cache/host costs; E53 is the host-protection baseline. Earlier performance remains measured on historical revisions. Qwen3 0.6B is the compatibility test vehicle.',
-           '归档日期：2026-11-02。E62/E63新增云端逐轮usage／缓存／等待和UTF-8／提示对照，保留全部回退；E59–E61新增版本化编辑、真实云任务与工具安全成本，没有新的本地引擎性能样本。E56/E57拆分固定同target的C++头文件／缓存／宿主成本，E53是宿主保护基线；此前性能仍对应历史源码版本，Qwen3 0.6B用于兼容验证。'), '',
+        tr('E71 — Local MPI with one controller, one Native inference rank and one read-only tool rank.',
+           'E71 单机 MPI，由一个控制 rank、一个 Native 推理 rank 和一个只读工具 rank 组成。'),
+        tr(f'At p95 ≤ 2 s and peak inference RSS ≤ 2 GiB, the largest accepted bursts in the tested grid were {capacity["cold"]} cold, {capacity["reuse"]} resident and {capacity["shared"]} shared-prefix tasks.',
+           f'完整任务 p95 ≤ 2 秒、推理 rank 峰值 RSS ≤ 2 GiB 时，实测最大合格批次为冷会话 {capacity["cold"]}、原会话复用 {capacity["reuse"]}、共享前缀 {capacity["shared"]}。'),
+        '', '![E71 local MPI p95 and capacity gate](figures/mpi-local-capacity.png)', '',
+        tr('The [capacity table](data/mpi-local-capacity.csv) includes every tested load and failed gate. [Contract](../design/distributed-control-v1.md) and [raw evidence](../evidence/mpi-local-capacity-20261124.json).',
+           '[容量表](data/mpi-local-capacity.csv)保留全部并发档和失败项。[契约](../design/distributed-control-v1.md)及[原始证据](../evidence/mpi-local-capacity-20261124.json)。'), '',
+        tr('Single-host ULFM passed 12 regular and four sanitizer cases. The survivors resumed confirmed histories and withheld unknown tool operations. Inference loss rebuilt two distinct sessions with exact canonical and greedy tokens. [Fault acceptance](../validation/mpi-ulfm-20261124.json).',
+           '单机 ULFM 通过 12 次普通及 4 次 sanitizer 故障运行。存活 rank 从已确认历史续跑，未知工具操作暂停。推理掉线后重建的两个会话与掉线前的规范和 greedy token 一致。[故障验收](../validation/mpi-ulfm-20261124.json)。'), '',
+        tr('A macOS controller completed 11 functional cases against a local Linux arm64 file worker. Native Qwen3 used a real remote read receipt. Linux x86-64 passed the packaged build and read probe. [Worker acceptance](../validation/linux-worker-rpc-20261124.json).',
+           'macOS 控制器到本机 Linux arm64 文件 worker 通过 11 项功能验收，Native Qwen3 使用实际远端读取回执。Linux x86-64 通过源码包构建与读取探针。[Worker 验收](../validation/linux-worker-rpc-20261124.json)。'), '',
+        tr('The inference gateway held one provider credential for two keyless controllers. The hosted Linux mock received two authorized requests and zero from a same-CA but unapproved certificate. DeepSeek Flash smoke results are recorded per platform. [Gateway setup](../inference-gateway.md) and [acceptance](../validation/inference-gateway-20261124.json).',
+           '持钥网关为两台无供应商 key 的控制器转发请求。托管 Linux 模拟上游收到两条授权请求，同 CA 未授权证书的上游计数为零。DeepSeek Flash 冒烟结果按平台记录。[网关部署](../inference-gateway.md)及[验收](../validation/inference-gateway-20261124.json)。'), '',
+        tr('The one-command launcher passed on Windows 10 with WSL2. WSL2 then joined the Tailnet independently and reached the Linux mock gateway using end-to-end mTLS, with the earlier SSH relay closed. The node identity survived a restart. [Direct acceptance](../validation/wsl2-tailnet-direct-20261124.json) and [earlier relay acceptance](../validation/wsl2-inference-gateway-20261124.json).',
+           'Windows 10 的 WSL2 一键启动通过。WSL2 随后独立加入 Tailnet，关闭原 SSH 中继后通过端到端 mTLS 连接 Linux 模拟网关，节点身份经重启保留。[直连验收](../validation/wsl2-tailnet-direct-20261124.json)及[首轮中继验收](../validation/wsl2-inference-gateway-20261124.json)。'), '',
+        tr('On a shared LAN, Windows WSL2 used plain TCP with mTLS to the Mac gateway. All three connections came from the Windows LAN address, and only the approved request reached the mock. [LAN acceptance](../validation/mac-windows-lan-mtls-20261124.json).',
+           '在同一局域网内，Windows WSL2 通过 TCP+mTLS 连接 Mac 网关。Mac 见证三次连接均来自 Windows 的局域网地址，只有授权请求进入模拟上游。[局域网验收](../validation/mac-windows-lan-mtls-20261124.json)。'), '',
+        tr('Mac agentctl used existing LAN SSH to reach a native Windows llama-server bound to loopback. The Windows Nemotron 4B model returned the expected answer in one synthetic text turn. [Windows model smoke test](../validation/mac-windows-llama-20261124.json).',
+           'Mac agentctl 经现有局域网 SSH 接入 Windows 回环上的 llama-server。Windows 的 Nemotron 4B 在一次合成文本调用中返回预期答案。[Windows 模型冒烟验收](../validation/mac-windows-llama-20261124.json)。'), '',
+        '## ' + tr('E72 · Linux worker TLS connection reuse', 'E72 · Linux worker 的 TLS 连接复用'), '',
+        tr('Compare fresh handshakes and a reused mTLS socket under the same serial real read and durable receipt workload on Debian arm64 loopback.',
+           'Debian arm64 回环对照逐次握手和 TLS 连接复用，两组均串行执行真实文件读取与持久化回执。'), '',
+        table([tr('Mode','模式'), tr('Operations','操作数'), 'p50 (ms)', 'p95 (ms)', tr('Handshakes','握手次数')], [
+            [mode, row['completed'], f"{row['p50_ns']/1e6:.2f}", f"{row['p95_ns']/1e6:.2f}", row['handshakes']]
+            for mode, row in e['E72']['summary'].items()]), '',
+        '![E72 TLS connection reuse p50 and p95](figures/linux-worker-tls.png)', '',
+        tr(f"All 800 measured calls returned identical receipts. Reuse was slower in {e['E72']['slower_reuse_pairs']} of 400 matched positions. The separate DNS-switch fixture confirmed the same operation with a receipt-only frame. Physical network and model latency remain outside E72. [Raw samples](../evidence/linux-worker-tls-20261124.json) and [functional acceptance](../validation/linux-worker-reconnect-20261124.json).",
+           f"800 次计时调用的回执字节一致，400 个对应位置中有 {e['E72']['slower_reuse_pairs']} 个复用更慢。另用换 IP 夹具验证按原操作 ID 只读查账。实机网络及模型耗时另测。[原始样本](../evidence/linux-worker-tls-20261124.json)及[功能验收](../validation/linux-worker-reconnect-20261124.json)。"), '',
+        tr('In the two-host TUI, the Windows Bonsai 27B selected a real inventory filename from two listed documents. The Mac Native model analyzed the same 131 bytes and reported an eight-box shortfall. [One model case and receipt checks](../validation/bonsai-node-window-20261128.json).',
+           '双机 TUI 中，Windows Bonsai 27B 从两个实际文件名中选中库存报告。Mac Native 模型分析同一份 131 字节原文，答出缺口为 8 箱。[单个模型用例与回执核对](../validation/bonsai-node-window-20261128.json)。'), '',
+        tr('After two LAN fault injections, lookup recovered the committed Windows read and left the interrupted Mac analysis unknown. Each task read once. The Mac generated zero and one reply respectively. [Original IDs and execution counts](../validation/bonsai-node-disconnect-20261128.json).',
+           '双机断线后按原 ID 查回已提交的 Windows 读取，Mac 未落账的分析仍为未知。每个任务各读一次，Mac 分别生成零次和一次回复。[原操作 ID 与查账前后计数](../validation/bonsai-node-disconnect-20261128.json)。'), '',
+        tr('Two additional LAN tasks used a Windows standby for the dispatched summary. Concurrent Windows processes assumed epoch 2 from the synced checkpoint. A committed answer was recovered and a pre-commit interruption stayed unknown. The returning Mac received a fence on the original checkpoint in both runs. [Controller takeover](../validation/bonsai-controller-standby-20261128.json).',
+           '另两笔局域网任务启用 Windows 备用控制器。并发进程从同步检查点进入世代 2，已提交组取回答复，提交前中断组保留未知。两组中 Mac 返回后都收到旧世代拒绝。[控制器接管](../validation/bonsai-controller-standby-20261128.json)。'), '',
+        tr('Across nine online tasks, each file read, Mac analysis and Windows final generation ran once. If only Windows had committed, the reopened window first showed unknown offline, then recovered the answer with one automatic ID query on reconnect. Its next offline boot showed one history entry. If Mac had already committed, startup could restore the answer locally. After Windows exited before commit, Mac recorded an authoritative unknown on reconnect. The next online boot issued zero automatic lookups. One manual lookup returned unknown, and both histories stayed empty. In a separate run the original worker later committed. One manual lookup then recovered its answer, and the next offline history held one entry. [Delayed commit](../validation/bonsai-windows-late-commit-20261128.json) · [Durable observation](../validation/bonsai-persist-peer-unknown-20261128.json) · [Earlier per-boot lookup](../validation/bonsai-auto-reconnect-both-unknown-20261128.json) · [Auto reconnect](../validation/bonsai-mac-auto-reconnect-summary-20261128.json) · [Local startup](../validation/bonsai-mac-auto-offline-display-20261128.json) · [Manual lookup](../validation/bonsai-mac-summary-precommit-20261128.json) · [Lost reply](../validation/bonsai-online-summary-20261128.json) · [Windows before commit](../validation/bonsai-online-precommit-20261128.json).',
+           '九组在线任务各读文件、在 Mac 分析、由 Windows 汇总一次。仅 Windows 已提交时，原窗口离线重启先显示未知，重连后一次自动 ID 查询取回答复，再次离线启动后历史一条。若 Mac 已提交，启动时可从本地恢复。Windows 提交前退出时，Mac 在重连后记下对端返回的未知。再次联网启动自动查询为零，手动按原 ID 查一次仍为未知，两次历史均无最终答复。另一次原 worker 延迟提交，手动查回已确认答复，离线重启历史一条。[延迟提交](../validation/bonsai-windows-late-commit-20261128.json) · [持久观察记录](../validation/bonsai-persist-peer-unknown-20261128.json) · [旧版逐次启动查账](../validation/bonsai-auto-reconnect-both-unknown-20261128.json) · [重连自动查账](../validation/bonsai-mac-auto-reconnect-summary-20261128.json) · [离线启动恢复](../validation/bonsai-mac-auto-offline-display-20261128.json) · [手动查账](../validation/bonsai-mac-summary-precommit-20261128.json) · [回复丢失](../validation/bonsai-online-summary-20261128.json) · [Windows 提交前](../validation/bonsai-online-precommit-20261128.json)。'), '',
+        tr('On Mac loopback mTLS, a restarted controller recovered a worker’s committed file creation by ID or delivery path. Interrupting the worker before its final commit left the outcome unknown. Neither case repeated the write. [Operation receipt checks](../validation/worker-operation-receipts-20261128.json).',
+           'Mac 回环 mTLS 实测中，重启控制器可按 ID 或交付路径找回 worker 的创建回执。worker 发布后、最终记账前中断的结果保持未知，两种情况均未重复写。[操作回执验收](../validation/worker-operation-receipts-20261128.json)。'), '',
+        tr('A persistent manifest recorded 10,706 individual removals on Mac. Allocated disk space in the build tree fell by 4.231 GiB. All 10,070 directories were preserved. [Receipts and independent verification](../validation/file-manifest-cleanup-20261128.json).',
+           'Mac 持久清单记录了 10,706 个逐文件删除回执。build 的已分配空间减少 4.231 GiB，全部 10,070 个目录保留。[执行回执与独立复核](../validation/file-manifest-cleanup-20261128.json)。'), '',
+        tr('A clean Open MPI build passed three-rank and ULFM checks. The follow-up dry run distinguishes self-repairing Makefile placeholders from header dependency data. [MPI rebuild and file review](../validation/mpi-depfiles-dry-run-20261128.json).',
+           '独立重建的 Open MPI 通过三 rank 与 ULFM 验收。后续 dry-run 逐文件区分 Make 可自行补回的占位文件和增量编译所需的头文件依赖。[MPI 重建与逐文件核查](../validation/mpi-depfiles-dry-run-20261128.json)。'), '',
+        tr('The old MPI placeholder cleanup released 7.875 MiB. The approved 21,677-file cleanup in the rebuild workspace released a further 292.09 MiB. Its remaining 626.29 MiB retain the original directory protection. [Earlier inventory](../validation/mpi-placeholder-cleanup-20261128.json) · [Per-file cleanup verification](../validation/mpi-priority-cleanup-20261128.json).',
+           '旧 MPI 占位文件已释放 7.875 MiB。重建目录随后按清单清理 21,677 个文件，释放 292.09 MiB。剩余 626.29 MiB 继续受整树保留登记保护。[原始盘点](../validation/mpi-placeholder-cleanup-20261128.json) · [逐文件清理复核](../validation/mpi-priority-cleanup-20261128.json)。'), '',
+        tr('The Mac disk inventory separated open worker files and configured engine dependencies from historical directories with unknown ownership. A killed cache reader left the other reader’s reference intact. [Read-only inventory and crash recovery](../validation/file-ownership-20261128.json).',
+           'Mac 只读盘点分别列出仍打开的 worker 文件、已配置的引擎依赖和归属不明的历史目录。强制结束一个缓存使用者后，另一个使用者的引用仍有效。[盘点与异常退出验收](../validation/file-ownership-20261128.json)。'), '',
+        tr('Windows Bonsai 2 27B completed 8/13 synthetic tasks through the default cxf Agent window. [Coding, clarification, ledger and design review](../research/bonsai-agent-tasks-20261127.md) · [Tool receipts and file states](../validation/bonsai-agent-tasks-20261127.json).',
+           'Windows 的 Bonsai 2 27B 用默认 cxf Agent 窗口严格通过 8/13 份夹具。[代码、澄清、账本及开放评审](../research/bonsai-agent-tasks-20261127.md) · [回执与磁盘状态](../validation/bonsai-agent-tasks-20261127.json)。'), '',
+        tr('Windows Bonsai 2 27B and Flash exchanged design and review roles in two completed workshops. UI-TARS 7B stopped during review. [Matched inputs and transfer case](../research/session-affinity-hybrid-20261127.md) · [32 model replies](../research/session-affinity-hybrid-dialogue-20261127.md).',
+           'Windows Bonsai 2 27B 与 Flash 交换提案、评审角色，两条讨论完成。UI-TARS 7B 在复议轮停下。[同视图与跨业务迁移](../research/session-affinity-hybrid-20261127.md) · [32 条新回执](../research/session-affinity-hybrid-dialogue-20261127.md)。'), '',
+        tr('Bilateral reveal: [two Flash design reviews](../research/session-affinity-two-way-20261127.md) and [round-by-round views](../research/session-affinity-two-way-transcript-20261127.md) on a shared initial proposal.',
+           '同一份甲提案的双向遮蔽与全共享对照。[方案修订](../research/session-affinity-two-way-20261127.md) · [每轮可见内容和发言](../research/session-affinity-two-way-transcript-20261127.md)。'), '',
+        tr('Design discussion: two DeepSeek Flash agents revised anonymous session-affinity rules after exchanging counterexamples. [Compared proposals](../research/session-affinity-design-20261127.md) · [Complete dialogue (Chinese)](../research/session-affinity-dialogue-20261127.md).',
+           '两名 DeepSeek Flash Agent 交换反例后修改了无会话 ID 的亲和方案。[两组方案与适用边界](../research/session-affinity-design-20261127.md) · [完整讨论原话](../research/session-affinity-dialogue-20261127.md)。'), '',
+        *content_review_report(e['E109'],tr),
+        *bonsai_review_report(e['E108'],tr),
+        *lan_review_report(e['E107'],tr),
+        *resident_report(e['E106'],tr),
+        *checkpoint_transport_report(e['E105'],e['E104'],tr),
+        *lease_report(e['E104'],tr),
+        *affinity_loop_report(e['E103'],tr),
+        *shared_evidence_report(e['E102'],tr),
+        *bonsai_switch_report(e['E101'],tr),
+        *bonsai_host_states_report(e['E100'],tr),
+        *bonsai_host_kv_report(e['E99'],tr),
+        '## ' + tr('E98 · Bonsai 27B across two tool turns','E98 · Bonsai 27B 跨轮改文件与测试'), '',
+        tr('One file edit on the Mac, one switch to a text-only window, then one test after returning. Windows Bonsai requested the edit once and received both real receipts. The second window received only its own prompt. [Five model requests and receipts](../validation/bonsai-window-tools-20261126.json).',
+           'Mac 首轮写入 4 字节，切到只收文本的窗口并返回后，Bonsai 只请求一次测试，宿主返回退出码 0 和 TESTED_BLUE。另一窗口只收到自己的问题。[五次模型请求与回执](../validation/bonsai-window-tools-20261126.json)'), '',
+        table([tr('Phase','阶段'),tr('Process working set, sampled max (GiB)','进程工作集采样峰值（GiB）'),tr('Whole-card VRAM, sampled max (GiB)','整卡显存采样峰值（GiB）')],
+              [[tr(en,zh),f"{e['E98']['phases'][k]['max_working_set_bytes']/2**30:.2f}",f"{e['E98']['phases'][k]['max_device_used_bytes']/2**30:.2f}"]
+               for k,en,zh in [('load','Load','加载'),('turn1','Edit','修改'),('turn2','Test','测试')]]), '',
+        '![Windows Bonsai load and tool-turn memory](figures/bonsai-window-memory.png)', '',
+        tr('After both turns WDDM attributed 8.22 GiB dedicated and 2.21 GiB shared to NInfer. The lifetime process working-set peak was 3.48 GiB. Device sampling had a 5.83 s gap during load. Unloading restored both whole-card counters to their own baselines. [Raw samples and limits](../evidence/bonsai-window-memory-20261126.json) · [Reproduction](METHODOLOGY.md#e98).',
+           '两轮后 WDDM 计入 NInfer 的专用显存为 8.22 GiB，共享 GPU 内存为 2.21 GiB。进程工作集的系统高水位为 3.48 GiB。加载期最长采样间隙为 5.83 秒。卸载后两个整卡计数各自回到基线。[原始采样与边界](../evidence/bonsai-window-memory-20261126.json) · [复跑](METHODOLOGY.md#e98)'), '',
+        '## ' + tr('Window tool receipts and Windows residency', '同窗工具续接与 Windows 驻留'), '',
+        tr('On Mac the local xLAM window wrote four bytes to answer.txt. Asked to test the file from the previous turn, it ran the configured command once and received exit 0. Two earlier prompt variants failed. Separate regression checks cover isolation after switching windows, rejected repeated writes, and recovery from a provider error after committing the write. [Turn-by-turn evidence](../validation/window-tool-history-20261126.json).',
+           'Mac 本机 xLAM 首轮写入 answer.txt 的四个字节，次轮收到“给刚才改的文件跑测试”后只运行一次测试，退出码为 0。两个早期提示版本未完成。独立回归覆盖切窗隔离、重复写入拦截及写后模型报错的恢复。[逐轮证据](../validation/window-tool-history-20261126.json)'), '',
+        tr('Bonsai 2 27B ran alone on Windows. After the reply, the process working set was 3.44 GiB for a 7.13 GiB weight file, dedicated GPU memory was 8.22 GiB and WDDM shared GPU memory was 2.21 GiB. E99 subsequently measured the host KV contribution and sampled loading separately. The contents of individual pages remain unverified. [Counters before and after inference](../validation/bonsai-single-residency-20261126.json).',
+           'Windows 单独加载 Bonsai 2 27B。权重文件 7.13 GiB，首答后进程工作集 3.44 GiB、专用显存 8.22 GiB、WDDM 共享 GPU 内存 2.21 GiB。E99 随后测量了 host KV 对这些计数的影响，并独立采样加载期显存，部分权重是否重复仍待逐页核实。[推理前后采样](../validation/bonsai-single-residency-20261126.json)'), '',
+        *teacher_skill_report(e['E97'],tr),
+        *full_agent_report(e['E96'],tr),
+        *selection_report(e['E95'], tr),
+        *tool_example_report(e['E94'], tr),
+        *path_hint_report(e['E93'], tr),
+        *peg_report(e['E92'], tr),
+        *pi_directory_report(e['E91'], e['E90'], tr),
+        *prompt_forms_report(e['E90'], tr),
+        *directory_prompt_report(e['E89'], tr),
+        *xlam_tool_report(e['E88'], tr),
+        *original_tool_report(e['E87'], tr),
+        '## ' + tr('E86 · Qwen3 Tool directory discovery', 'E86 · Qwen3 Tool 自主查找文件'), '',
+        tr('On Apple M5, both models ran the six E85 cases again and one goal-only case with a decoy. Two synthetic fixtures per case. The 1.7B model listed the correct filename twice when given the steps. In both runs it also requested the literal path `.txt` in that first batch, before seeing the listing. With only the goal, it tried `.txt` twice per fixture and never listed the directory.',
+           '两款 Q3_K_M 在 Apple M5 上重跑 E85 六题，再各做一道带干扰文件、只给目标的题。每题两份样本。给出步骤时，1.7B 两次都列到了正确文件名，但在看到目录回执前就在同一批次尝试读取字面路径 `.txt`。只给目标时，它在每份样本中都尝试两次读取 `.txt`，两份均未列目录。'), '',
+        '![Directory and read receipts and exact answers](figures/qwen-tool-discovery.png)', '',
+        table([tr('Completed tasks', '整题通过'), *e['E86']['models']], [
+            [tr(en, cn), *[f"{sum(r['passed'] for r in e['E86']['rows'] if r['case'] == case and r['mode'] == mode)}/2"
+                           for mode in e['E86']['models']]]
+            for case, en, cn in [('arithmetic','Arithmetic','算术'), ('named_read','Named read','点名读取'),
+                                 ('implicit_read','Implicit read','隐式读取'), ('list_read','List then read','列后读取'),
+                                 ('linked_read','Follow reference','跟随文件线索'), ('read_create','Read then create','读后新建'),
+                                 ('goal_only','Goal only with decoy','只给目标，有干扰文件')]]), '',
+        table([tr('Model', '模型'), 'GGUF (MB)', tr('Max RSS range (MB)', '最大 RSS 范围（MB）'),
+                  tr('Peak footprint range (MB)', '峰值 physical footprint 范围（MB）')], [
+            [mode, f"{model['bytes']/1e6:.1f}", *[
+                '–'.join(f'{fn(r[key] for r in e["E86"]["rows"] if r["mode"] == mode)/1e6:.1f}' for fn in (min,max))
+                for key in ('max_rss_bytes','peak_footprint_bytes')]] for mode, model in e['E86']['models'].items()]), '',
+        tr('Each range spans 14 fresh Native processes with short prompts and 4,096-token capacity. RSS and physical footprint overlap. In the one successful implicit read the answer included the value with an `ANSWER=` prefix, which meets the E85 content criterion. [Actions and bytes](../evidence/qwen-tool-agent-tasks-20261126.json) · [Replay](METHODOLOGY.md#e86) · [TUI check](../validation/tui-tool-model-20261126.json)',
+           '每档 14 个独立 Native 进程，短提示、4096-token 容量，内存按十进制 MB。RSS 与 physical footprint 有重叠。1.7B 唯一通过的隐式读取回复带 `ANSWER=`，符合 E85 的含值判据。[逐题动作与字节数](../evidence/qwen-tool-agent-tasks-20261126.json) · [复跑](METHODOLOGY.md#e86) · [TUI 验收](../validation/tui-tool-model-20261126.json)'), '',
+        '## ' + tr('E85 · Qwen3 0.6B tool tasks', 'E85 · Qwen3 0.6B 工具调用'), '',
+        tr('Q3 and Q8 each read two unseen values when the prompt named fs.read. Neither completed the other eight tool tasks, including reading an indirectly named file and creating a file from a receipt. With the Q8 template and the same Q3 tensor bytes, the pass/fail outcomes repeated.',
+           '明确指定 fs.read 时，Q3 和 Q8 都能读出两份文件中事先未知的值。其余八次工具任务均未完成，包括按文件指针继续读取、根据回执新建文件。Q3 使用 Q8 模板复跑，逐项通过与失败相同。'), '',
+        '![Tool task outcomes for three Qwen3 0.6B builds](figures/qwen-06b-agent-tools.png)', '',
+        table([tr('Build','版本'),tr('File (MB)','文件 (MB)'),tr('Peak RSS range (MB)','RSS 峰值范围 (MB)'),
+               tr('Peak footprint range (MB)','物理占用峰值范围 (MB)')], [
+            [mode, f"{e['E85']['models'][mode]['bytes']/1e6:.1f}", *[
+                '–'.join(f'{fn(r[key] for r in e["E85"]["rows"] if r["mode"] == mode)/1e6:.1f}' for fn in (min,max))
+                for key in ('max_rss_bytes','peak_footprint_bytes')]] for mode in e['E85']['models']]), '',
+        tr('Fresh process for each attempt, 4,096-token capacity and short prompts. Apple memory counters overlap. [Prompts, outcomes and bytes](../evidence/qwen-06b-agent-tools-20261126.json) · [Replay](METHODOLOGY.md#e85)',
+           '每次启动独立进程，配置 4096-token 容量并使用短提示。两种 macOS 内存指标有重叠。[逐题回复、调用与字节数](../evidence/qwen-06b-agent-tools-20261126.json) · [复跑](METHODOLOGY.md#e85)'), '',
+        '## ' + tr('E84 · Mac Metal weight backing', 'E84 · Mac Metal 权重是否重复驻留'), '',
+        tr('With Qwen3 0.6B, auto selected mmap. All 310 source tensors pointed into the GGUF at the expected offsets. Input embeddings and output shared an address. Ordinary reads gave the tied matrix a second 157.65 MiB range. All nine runs agreed on eight greedy tokens.',
+           'Qwen3 0.6B 默认选择 mmap。310 个权重张量的地址均落在对应的 GGUF 文件偏移上，输入嵌入与输出投影共用地址。普通读取为这组权重多占一个 157.65 MiB 的地址区间。九次运行的八个生成 token 均一致。'), '',
+        '![Mac Metal tensor payload and additional tied weight storage](figures/mac-weight-backing.png)', '',
+        tr('The figure measures live weight ranges. The [raw samples](../evidence/mac-weight-backing-20261126.json) separately report process RSS and physical footprint. [Replay and boundaries](../llama-context-v1.md#mac-metal-权重验收)',
+           '图中按活跃张量地址计量权重。进程 RSS 和物理占用在[原始样本](../evidence/mac-weight-backing-20261126.json)中单列。[复跑与边界](../llama-context-v1.md#mac-metal-权重验收)'), '',
+        '## ' + tr('E83 · Windows 7B model memory', 'E83 · Windows 7B 模型内存'), '',
+        tr('Mac cxf reached the same Windows llama.cpp CUDA service in two sequential runs. Each run used UI-TARS 7B Q8_0, 16 GPU layers and a 2,048-token context. Both returned 42. The chart shows one after-reply sample per load mode.',
+           'Mac cxf 经局域网调用 Windows llama.cpp，两个加载方式顺序运行。两轮均使用 UI-TARS 7B Q8_0、16 层 GPU 配置和 2048-token 上下文，均答出 42。图中每种方式取首答后的一个样本。'), '',
+        '![Windows 7B working set, resident GGUF mapping and GPU counters](figures/windows-model-memory.png)', '',
+        tr('Disabling mmap reduced the measured process working set. Private commit and WDDM shared GPU usage increased. The file-backed pages are included in the working set; the counters cannot be added. [Raw bytes, flags and limits](../evidence/windows-model-memory-20261125.json)',
+           '关闭 mmap 后，进程驻留内存降低，私有提交量和 WDDM 共享 GPU 内存读数上升。GGUF 驻留映射已包含在进程工作集中，各列有重叠。[原始字节数、复跑参数与边界](../evidence/windows-model-memory-20261125.json)'), '',
+        tr('In a separate three-window TUI check, the Mac attached to two existing Windows services. Both server identities and dedicated GPU counters were stable across three samples. [Per-window recall and residency](../validation/tui-attached-windows-20261126.json)',
+           '另一次三窗验收中，Mac 直接复用两个 Windows 服务。打开前、三窗就绪和退出后三次采样的服务进程及专用显存均相同。[各窗口对话与驻留数据](../validation/tui-attached-windows-20261126.json)'), '',
+        *thread_sweep_report(e['E82'], tr),
+        *token_tail_report(e, tr),
+        '## ' + tr('E80 · Two local inference processes', 'E80 · 同机双推理进程流水线'), '',
+        tr('Two C draftctl processes with independent KV ran on the same Mac. A generated real text using Metal and B reviewed it on the CPU. Each block rotated three prefill policies over a direct stdin pipe and authenticated TCP loopback. The TLS handshake was measured separately. A burst profile buffered the same A output before delivery.',
+           '同一台 Mac 运行两个 C draftctl 进程，各自持有 KV。A 用 Metal 真实生成，B 用 CPU 审查。每组轮换三种预填充策略与两种传输，即标准输入直连和 TCP 回环 mTLS。握手单列。突发用例使用同一 A 输出，积攒后集中送达。'), '',
+        table([tr('Path', '传输'), tr('Policy', '策略'), 'n', tr('A finishes p95 (ms)', 'A 生成结束 p95 (ms)'),
+               tr('Handoff p95 (ms)', 'A 结束到 B 首 token p95 (ms)'),
+               tr('Complete p95 (ms)', '整条任务完成 p95 (ms)'),
+               tr('Frame p95 (µs)', '送达单帧 p95 (µs)'),
+               tr('Median reused KV', 'KV 复用中位数')], [
+            (row['transport'], row['policy'], row['samples'], f"{row['source_done_p95_ns']/1e6:.1f}",
+             f"{row['handoff_p95_ns']/1e6:.1f}", f"{row['complete_p95_ns']/1e6:.1f}",
+             f"{row['frame_p95_p95_ns']/1e3:.1f}", f"{row['reused_p50']:g}")
+            for row in e['E80']['summary'] if row['profile'] == 'live-long']), '',
+        '![E80 local inference pipeline and handoff latency](figures/local-agent-pipeline.png)', '',
+        tr('Direct pipe, 512 generated A tokens, 556 B prompt tokens, 32 B output tokens. Each column gives the median in ms over 12 measured tasks.',
+           '直连管道中，A 生成 512 token，B 的最终提示为 556 token，B 生成 32 token。下表各列分别取 12 个正式样本的中位数，单位为毫秒。'), '',
+        table([tr('Policy', '策略'), tr('A request to A done', 'A 请求至结束'),
+               tr('A done to B first', 'A 结束至 B 首 token'), tr('B first to completion', 'B 首 token 至完成'),
+               tr('Whole task', '整任务'), tr('B draft prefill', 'B 草稿预填充合计'),
+               tr('B commit prefill', 'B 提交时预填充')], pipeline_stage_medians(e['E80'])), '',
+        tr('The first three intervals partition each task. Medians are calculated separately. The last two columns time native session updates and prefill within those intervals. Draft work may continue past A’s completion. Time for tokenization, queueing and individual kernels was not isolated.',
+           '前三段在每个样本内恰好组成整任务，各列中位数不具有可加性。最后两列为区间内部的原生会话更新和预填充时间，草稿计算可能持续到 A 结束之后。分词、排队和各算子的耗时尚待单独测量。'), '',
+        tr('The table shows 512 generated A tokens. Frame delay is p95 over each task’s frame p95. All six arms matched final prompt and generated token IDs. n=12 and n=6 use the observed maximum for p95. Both workers share the host’s system resources. [Reproduction](../design/distributed-control-v1.md#同机基线), [functional checks](../validation/local-agent-pipeline-20261125.json), [raw data](../evidence/local-agent-pipeline-20261125.json) and [all profiles CSV](data/local-agent-pipeline.csv).',
+           '表为 A 实际生成 512 token 的边生成边送档。单帧送达先求每次任务的 p95，再对任务取 p95。六臂的最终提示及生成 token 一致。12 次和 6 次的最近秩 p95 均取该组最大值。两进程共享主机资源。[复跑](../design/distributed-control-v1.md#同机基线)、[功能验收](../validation/local-agent-pipeline-20261125.json)、[原始数据](../evidence/local-agent-pipeline-20261125.json)及[全部用例 CSV](data/local-agent-pipeline.csv)。'), '',
+        '## ' + tr('E79 · Adaptive SSE prefill and prompt length', 'E79 · 自适应 SSE 预填充与提示长度'), '',
+        tr('The same Mac Metal model ran wait-all, fixed prefill and adaptive prefill on the three E78 sources. There were 20 measured triples per source. The additional length sweep used a 45 ms synthetic line cadence and 12 triples per size. All matched final prompt digests and generated token IDs.',
+           '同一 Mac Metal 模型在 E78 三类输入源上轮换收齐、固定和自适应三种策略，每源 20 组有效三路对照。长度扫描固定合成行间隔 45 ms，每档 12 组。三组最终提示及生成 token 均一致。'), '',
+        table([tr('Source', '输入'), tr('Policy', '策略'), tr('Prompt tokens', '提示 token'),
+               tr('End to first p95 (ms)', 'SSE 结束到首 token p95 (ms)'), tr('Total first p95 (ms)', '起点到首 token p95 (ms)'),
+               tr('Review done p95 (ms)', '审查结束 p95 (ms)'), tr('Early drafts', '曾提前提交的样本')], [
+            (row['profile'], row['mode'], f"{row['prompt_tokens_p50']:g}", f"{row['after_end_p95_ns']/1e6:.1f}",
+             f"{row['first_token_p95_ns']/1e6:.1f}", f"{row['review_done_p95_ns']/1e6:.1f}",
+             f"{row['prefills_before_barrier']}/{row['samples']}") for row in e['E79']['summary']
+            if not row['profile'].startswith('lines-')]), '',
+        '![E79 p95 by final prompt size for the three SSE policies](figures/adaptive-sse-review.png)', '',
+        tr('The plot shows measured final prompt tokens. With 12 samples, nearest-rank p95 is the maximum per size and policy. The original DeepSeek trace was replayed from storage. [Method](../design/hybrid-v1.md#云端正文流与本地审查), [functional validation](../validation/adaptive-sse-review-20261125.json), [raw data](../evidence/adaptive-sse-review-20261125.json) and [size CSV](data/adaptive-sse-review.csv).',
+           '图的横轴是实测最终提示 token。长度档每组 12 个样本，最近秩 p95 取该组最大值。本轮回放 E78 已保存的 DeepSeek 时序。[方法](../design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](../validation/adaptive-sse-review-20261125.json)、[原始数据](../evidence/adaptive-sse-review-20261125.json)及[长度 CSV](data/adaptive-sse-review.csv)。'), '',
+        '## ' + tr('E78 · DeepSeek stream and local review', 'E78 · DeepSeek 流式生成与本地审查'), '',
+        tr('An actual DeepSeek Flash response was sent live into C draftctl and then captured for matched replay. The three profiles are paced fixture, burst fixture and real DeepSeek trace replay, each with 20 pairs. Both modes generated the same final token IDs in each pair.',
+           '真实 DeepSeek Flash 响应现场送入 C draftctl，同时记录到达节奏供配对回放。匀速、突发和真实 DeepSeek 回放三组各 20 对，两路的最终生成 token 在每对中逐项一致。'), '',
+        table([tr('Source', '输入源'), tr('Handoff', '交接'), 'n', tr('End to first p95 (ms)', 'SSE 结束到首 token p95 (ms)'),
+               tr('Total first p95 (ms)', '起点到首 token p95 (ms)'), tr('Review done p95 (ms)', '审查完成 p95 (ms)'),
+               tr('Median reused KV', '复用 KV 中位数')], [
+            (row['profile'], row['mode'], row['samples'], f"{row['after_end_p95_ns']/1e6:.1f}",
+             f"{row['first_token_p95_ns']/1e6:.1f}", f"{row['review_done_p95_ns']/1e6:.1f}",
+             f"{row['reused_p50_tokens']:g}") for row in e['E78']['summary']]), '',
+        '![E78 time after the SSE terminal frame to first local token](figures/cloud-draft-review.png)', '',
+        tr('The live run is one observation. Replay holds the complete source constant and uses the same local Metal model in both arms. Burst output can leave no window to overlap. [Protocol and reproduction](../design/hybrid-v1.md#云端正文流与本地审查), [functional validation](../validation/cloud-draft-review-20261125.json) and [raw records](../evidence/cloud-draft-review-20261125.json).',
+           '现场记录只有一次。回放固定完整上游时序，两路使用相同的本地 Metal 模型。突发输出可能没有可重叠的时间窗。[契约与复跑](../design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](../validation/cloud-draft-review-20261125.json)及[原始记录](../evidence/cloud-draft-review-20261125.json)。'), '',
+
+        tr('The C draftctl worker ran the same 120 E76 edit inputs independently on CPU and Metal. Each of three modes used the same 64-token alignment and disabled Flash Attention. The synthetic Enter timing includes the local request and response pipes. The warm draft is prefilled before timing.',
+           'C draftctl 在 CPU 和 Metal 上分别运行 E76 的 120 个编辑输入。三种模式统一 64 token 对齐，关闭 Flash Attention。模拟回车计时包含本机请求和响应管道，复用组在计时前计算基稿。'), '',
+        table([tr('Backend', '后端'), tr('Edit', '编辑'), tr('Mode', '模式'), 'n', 'p95 (ms)',
+               tr('Retained KV', '保留 KV'), tr('Invalidated', '改稿作废'), tr('Alignment replay', '对齐重算'),
+               tr('Evaluated', '提交后实算')], [
+            (row['backend'], row['profile'], row['mode'], row['samples'], f"{row['first_p95_ns'] / 1e6:.1f}",
+             f"{row['reused']:g}", f"{row['discarded']:g}", f"{row['replayed']:g}", f"{row['evaluated']:g}")
+            for row in e['E77']['summary']]), '',
+        '![E77 native commit-to-first-token on Mac CPU and Metal](figures/native-draft-edits.png)', '',
+        tr(f"All 120 three-way comparisons matched prompt digests and token IDs within each backend. CPU and Metal differed on {len(e['E77']['token_differences']['cpu_vs_metal'])} greedy outputs despite matching input digests. [Reproduction](../design/draft-prefill-v1.md), [staged prefill verification](../validation/native-draft-prefill-stages-20261125.json), [raw records](../evidence/native-draft-edits-20261125.json) and [CSV](data/native-draft-edits.csv).",
+           f"每个后端的 120 组三路对照均逐项匹配最终提示摘要和生成 token。CPU 与 Metal 的输入摘要相同，其中 {len(e['E77']['token_differences']['cpu_vs_metal'])} 个输入的 greedy 输出不同。[复跑](../design/draft-prefill-v1.md)、[分阶段预填充验收](../validation/native-draft-prefill-stages-20261125.json)、[原始记录](../evidence/native-draft-edits-20261125.json)及[CSV](data/native-draft-edits.csv)。"), '',
+        '## ' + tr('E76 · Indexed edits on the local model', 'E76 · 本机下标增删改与 KV 复用'), '',
+        tr('The earlier macOS Python prototype with Qwen3 0.6B compared cold commits with commits against the same prefilled draft, using either full text or indexed edits. All 120 triples matched the final prompt digest and entire greedy token sequence. TTFT excludes the initial draft prefill. Current request sizes are encoded JSON-line bytes. No network was involved.',
+           '此前 macOS 上的 Python 原型使用 Qwen3 0.6B 对比冷提交、复用同一基稿后发全文、复用基稿后发下标增删改。120 个三组的最终提示摘要与全部 greedy token 一致。首 token 计时排除基稿预填充。请求大小按 JSON 行编码，没有网络传输。'), '',
+        table([tr('Edit', '编辑'), tr('Mode', '模式'), 'n', 'p95 (ms)', tr('Request bytes', '请求字节'),
+               tr('Retained KV', '保留 KV'), tr('Discarded', '作废'), tr('Replayed', '对齐重算')], [
+            (row['profile'], row['mode'], row['samples'], f"{row['first_p95_ns'] / 1e6:.1f}",
+             row['median_wire_bytes'], row['reused'], row['discarded'], row['replayed'])
+            for row in e['E76']['summary']]), '',
+        '![E76 retained and invalidated KV positions](figures/local-draft-edits.png)', '',
+        tr('Within each workload, both reuse modes evaluated the same number of tokens. Appending can still change a preceding BPE token. A change near the head lost the whole reusable aligned prefix. [Protocol and reproduction](../design/draft-prefill-v1.md), [functional acceptance](../validation/local-draft-edits-20261125.json) and [raw records](../evidence/local-draft-edits-20261125.json).',
+           '同一用例下，全文与下标补丁两种复用方式实际计算的 token 数相同。尾部追加仍可能改变前一个 BPE token。开头修改则失去可复用的完整块。[契约与复跑](../design/draft-prefill-v1.md)、[功能验收](../validation/local-draft-edits-20261125.json)及[原始记录](../evidence/local-draft-edits-20261125.json)。'), '',
+        '## ' + tr('E75 · Stable draft prefixes over LAN', 'E75 · 局域网草稿稳定前缀'), '',
+        tr('The same 48 E74 prompts ran on native Windows Qwen3 0.6B with one LAN mTLS connection per triple. Cold, whole-draft and stable-prefix modes share 64-token forward-pass boundaries. An earlier variable-block trial produced different greedy tokens and is retained as a negative result. The 650 ms idle timer did not fire in the timed 0/400/800 ms replay.',
+           '沿用 E74 的 48 个提示和 Windows 原生 Qwen3 0.6B，每个三组样本共用同一条局域网 mTLS 连接。冷算、整稿及稳定前缀按相同的 64 token 对齐分块。另保留可变分块导致 greedy token 分歧的失败样本。正式 0／400／800 ms 节奏未触发 650 ms 停顿。'), '',
+        table([tr('Edit position', '改稿位置'), tr('Mode', '模式'), 'n', 'p50 (ms)', 'p95 (ms)',
+               tr('Discarded', '改稿作废'), tr('Replayed', '对齐重算'), tr('Evaluated', '实际预填充')], [
+            (row['profile'], row['mode'], row['samples'], f"{row['first_p50_ns'] / 1e6:.1f}",
+             f"{row['first_p95_ns'] / 1e6:.1f}", row['discarded_tokens'], row['replayed_tokens'],
+             row['evaluated_tokens']) for row in e['E75']['summary']]), '',
+        '![E75 p95 time from submit to first token by edit and policy](figures/lan-draft-stable-prefix.png)', '',
+        tr(f"All 48 current triples matched input digests and output token IDs. All input digests also matched E74, with {len(e['E75']['reference']['historical_output_differences'])} historical output differences after the batch change. Counts in the table sum tokens over measured runs. [Protocol](../design/draft-prefill-v1.md), [functional acceptance](../validation/lan-draft-stable-prefix-20261125.json), [raw records and paired results](../evidence/lan-draft-stable-prefix-20261125.json) and [summary CSV](data/lan-draft-stable-prefix.csv).",
+           f"本轮 48 个三组对照的提示摘要与生成 token ID 全部一致。提示摘要也均与 E74 一致，分块变化后有 {len(e['E75']['reference']['historical_output_differences'])} 个输入的生成与 E74 历史输出不同。表中计数为正式样本 token 总数。[契约](../design/draft-prefill-v1.md)、[功能验收](../validation/lan-draft-stable-prefix-20261125.json)、[原始及配对数据](../evidence/lan-draft-stable-prefix-20261125.json)和[汇总 CSV](data/lan-draft-stable-prefix.csv)。"), '',
+        '## ' + tr('E74 · Editable draft prefill over LAN', 'E74 · 局域网可编辑草稿预填充'), '',
+        tr('Native Windows ran Qwen3 0.6B Q8_0 on four CPU threads. Each pair used one direct TLS connection, with Windows initiating TCP and Mac sending drafts and commits. A LAN timeout interrupted the first batch. Fresh cases after reconnect completed the sample. All 48 measured pairs matched both prompt and output token IDs.',
+           'Windows 原生运行 Qwen3 0.6B Q8_0（CPU 4 线程）。每个配对复用同一条局域网 TLS 连接，Windows 发起 TCP，Mac 发草稿和提交。第一批局域网超时，重连后用新编号补足样本。48 个正式配对的提示和生成 token ID 全部一致。'), '',
+        table([tr('Edit position', '改稿位置'), tr('Mode', '模式'), 'n', 'p50 (ms)', 'p95 (ms)',
+               tr('Discarded tokens', '作废 token'), tr('Evaluated tokens', '实际预填充 token')], [
+            (row['profile'], row['mode'], row['samples'], f"{row['first_p50_ns'] / 1e6:.1f}", f"{row['first_p95_ns'] / 1e6:.1f}",
+             row['discarded_tokens'], row['evaluated_tokens']) for row in e['E74']['summary']]), '',
+        '![E74 time from submission to first token](figures/lan-draft-prefill.png)', '',
+        tr('The test sends two draft versions at 0 and 400 ms, then commits at 800 ms. TTFT includes queued draft work. Discarded tokens count old suffix positions removed across all measured samples. [Protocol and reproduction](../design/draft-prefill-v1.md), [functional validation](../validation/lan-draft-prefill-20261125.json), [raw samples](../evidence/lan-draft-prefill-20261125.json), and [summary CSV](data/lan-draft-prefill.csv).',
+           '草稿在 0 和 400 ms 到达发送点，800 ms 提交。回车到首 token 包含排队中的草稿计算。作废量累计正式样本被删掉的旧后缀位置。[契约和复跑](../design/draft-prefill-v1.md)、[功能验收](../validation/lan-draft-prefill-20261125.json)、[原始样本](../evidence/lan-draft-prefill-20261125.json)及[汇总表](data/lan-draft-prefill.csv)。'), '',
+        '## ' + tr('E73 · Two-host Tailscale failover', 'E73 · Tailscale 双机换址查账'), '',
+        tr('Mac to hosted Linux over mTLS. Each operation ran once. After the committed reply was dropped, the controller recovered the same ID with a receipt-only frame on the second private endpoint. [Acceptance](../validation/linux-worker-tailnet-20261124.json).',
+           'Mac 到托管 Linux 的 mTLS 读取通过。模拟回执丢失后，控制器从第二个私网端点按原 ID 只读查账，每个操作只执行一次。[功能验收](../validation/linux-worker-tailnet-20261124.json)。'), '',
+        table([tr('Mode','模式'), tr('Timed runs','计时数'), tr('End-to-end median (s)','端到端中位数（秒）'),
+               tr('After detecting loss median (s)','发现丢回执后中位数（秒）')], [
+            [mode, row['samples'], f"{row['total_median_ns']/1e9:.2f}", f"{row['post_loss_median_ns']/1e9:.2f}"]
+            for mode, row in e['E73']['summary'].items()]), '',
+        '![E73 two-host failover samples and medians](figures/linux-worker-failover.png)', '',
+        tr('Reusing the original connection saved the handshake before the fault. A warm standby listener gave mixed paired results. The earlier 7.33 s trial has no phase trace. Resolver switching was simulated in the controller. Three measured runs per mode support descriptive medians. [Runbook and timing analysis](../linux-worker.md#tailscale-双机复跑), [raw samples](../evidence/linux-worker-failover-latency-20261124.json) and [summary CSV](data/linux-worker-failover.csv).',
+           '复用原连接省去故障前的握手。提前启动备用监听的配对结果有快有慢。此前 7.33 秒那轮没有分段计时。地址切换在控制器进程内模拟。每组 3 个计时样本只报中位数。[复跑和耗时分析](../linux-worker.md#tailscale-双机复跑)、[原始样本](../evidence/linux-worker-failover-latency-20261124.json)及[汇总表](data/linux-worker-failover.csv)。'), '',
+        tr('The 2026-11-19 model dispatch fix admits whole batches against the effective public catalog. The 10 HTTP CLI cases passed on normal and ASan/UBSan builds, along with the default suite and Native compatibility. The macOS review reran 445 data policy checks, 561 sandbox checks, 12 data policy suites and 15 Seatbelt suites. [Dispatch validation](../validation/public-tool-dispatch-20261119.json) and [original security review](../validation/security-boundary-20261119.json).',
+           '2026-11-19 模型派发按实际公开清单整批准入。普通及 ASan/UBSan 各 10 个 HTTP CLI 用例、默认和 Native 兼容回归通过。macOS 安全复核重跑 445 项数据策略、561 项隔离检查、12 组数据策略和 15 组 Seatbelt 用例。[派发验收](../validation/public-tool-dispatch-20261119.json)和[原安全审计](../validation/security-boundary-20261119.json)。'), '',
+        tr('The Linux kernel backend passed 13 suites in an arm64 Linux VM under root, an unprivileged delegation and targeted ASan/UBSan. The x86-64 Linux compile and macOS default suite passed. Whole-CLI Linux UBSan exposed a pre-existing AgentStore alignment issue. WSL2, native Windows and gVisor remain planned. [Linux acceptance](../validation/linux-test-sandbox-20261119.json) and [isolation contract](../design/test-sandbox-portability.md).',
+           'Linux 内核后端在 arm64 Linux VM 通过 root、普通用户委派及定向 ASan/UBSan 各 13 项。x86-64 Linux 编译及 macOS 默认回归通过。全 CLI 的 Linux UBSan 报告既有 AgentStore 对齐问题。WSL2、原生 Windows、gVisor 仍处规划阶段。[Linux 验收](../validation/linux-test-sandbox-20261119.json)及[隔离契约](../design/test-sandbox-portability.md)。'), '',
+        tr('The unified handbook covers 13 tools across 12 /tools deployment profiles. The maintenance protocol records update and review dates and a nonblocking read-time reminder after more than 10 days. [Tool handbook](../tools-manual.md) and [maintenance protocol](MAINTENANCE.md).',
+           '统一手册与 12 种部署配置的 13 个工具清单核对。维护协议分别记录更新和核查日期，读取时超过 10 天提醒。[工具手册](../tools-manual.md)及[维护协议](MAINTENANCE.md)。'), '',
+        tr('2026-11-16 functional supplement: portable HTTP tool names retain legacy-call compatibility; Native definitions stay canonical.84 normal/SAN assertions,12 CLI cases per build, Native14K and default regression pass. Deferred loading is contract-only. See [D-NAME](../design/tool-names-v1.md) and the [functional receipt](../validation/tool-names-20261116.json). No new performance experiment, row or figure; historical results keep their measured revisions.',
+           '2026-11-16 功能补充：HTTP可移植名称保留旧调用兼容，Native清单仍为内部ID。普通／SAN各84断言、各12CLI、Native14K及默认回归通过。按需加载仅契约，见[D-NAME](../design/tool-names-v1.md)与[功能验收记录](../validation/tool-names-20261116.json)。不增加性能实验、主记录或图表；历史结果仍绑定实测源码。'), '',
+        tr('Publication: E64–E70 are local changes, not pushed in this round. Requested model deepseek-v4-flash-0731 is public; real endpoints, credentials, local configuration and private logs are excluded. Historical inference measurements remain tied to their measured source.',
+           '发布范围：当前E64–E70在本地，本轮未推送。保留请求模型deepseek-v4-flash-0731，实际端点、凭据、本地配置和私有日志排除；历史推理测量仍绑定原源码。'), '',
+        tr('Snapshot: 2026-11-13. E70 isolates before-main costs; grouping helps short tasks but fails the new C++ gate and remains experimental. E69 isolates provider/startup/tool variance and rejects the numeric-lookup candidate after mixed end-to-end results. E68 separates startup/allocation/EOF waits and validates ordinary secure exit-event reuse on new tasks; all cold and negative results remain. E67 is the pure-C yyjson migration, E66 the prior three-backend comparison. No model called in these rounds; earlier inference/model results remain historical.',
+           '归档日期：2026-11-13。E70隔离main前启动，分组改善短任务但新C++仍回退，默认保持。E69拆分provider／启动／工具波动，数字地址小优化候选未过端到端门槛，保留默认E68。E68拆分启动／分配／EOF等待，并用新任务验证普通受限命令退出事件复用，保留冷启动与全部负对；E67为纯C yyjson迁移，E66为此前三后端对照。这些轮次均没有调用模型，旧推理／模型成绩仍为历史版本。'), '',
         tr('The observed gains are in avoiding repeated frontend work, sharing canonical prefixes, and overlapping local work with input arrival. They are workload-dependent. Whole-process memory, autonomous coding quality, and Windows/CUDA performance have not been shown to improve.',
            '已经观测到的收益集中在减少前端重复工作、共享规范前缀，以及把本地工作与输入到达重叠执行。收益依赖场景；尚未证明整体进程内存、自主编程能力或 Windows/CUDA 性能改善。'), '',
+        *launch_stages_report(e,zh),
+        *cli_latency_report(e,zh),
+        *json_latency_report(e,zh),
+        *default_json_report(e,zh),
+        *json_report(e,zh),
         '## '+tr('E58 — Read-only self-prediction: functional preparation','E58 — 只读自预测：功能准备与异机交接'),'',
         tr('An experimental host now forks the actual evaluated prefix in the same KV pool, generates one bounded tool-call probe with the same model, starts only fs.read early, then accepts only an exact official call with matching epoch and a fresh policy/file-version check. Otherwise it discards the candidate and performs the official read. All engine operations remain on one owner; the probe pauses main decode. Default agentctl is unchanged.',
            '实验宿主已复用同KV池的实际前缀分叉，用同模型生成有界工具探针，只提前执行fs.read；正式调用、任务epoch和当前权限／文件版本均一致才采纳，否则丢弃并正常读取。所有引擎调用仍由一个owner串行驱动，probe会暂停主解码；默认agentctl未接入。'),'',
@@ -1369,6 +4615,8 @@ def report(e, catalog, zh=False):
            '24项无模型状态／安全测试、8项Native验收（6项KV／模板及2项注入流程）及原14,357-token Native回归通过ASan/UBSan。开发期JSON流编译、thinking尾部假设与外层沙箱Metal／回环失败单独保留。没有新增性能记录或图表；更大模型命中率、完整任务收益与WSL2/CUDA留待目标机器验收。旧58份证据和41组图不改。'),'',
         tr('[Contract](../design/self-speculation-v1.md), [target-machine handoff](../self-speculation-handoff.md) and [functional evidence](../evidence/self-speculation-20261102.json). The runner preserves all warmups, failed tasks, output-mismatch pairs and regressions, reports explicit rate denominators, probe cost and all-task versus complete/equal-task timings separately.0.6B compatibility does not establish self-prediction quality.',
            '[契约](../design/self-speculation-v1.md)、[异机交接](../self-speculation-handoff.md)和[功能证据](../evidence/self-speculation-20261102.json)。准备好的runner保留全部预热、失败、输出不一致和回退配对，明确命中率分母，并分别展示probe成本、全部任务与完整且输出一致任务的耗时。0.6B兼容验收不代表自预测质量。'),'',
+        *segment_report(e,zh),
+        *action_report(e,zh),
         *cloud_report(e,zh),
         *edit_report(e,zh),
         *cpp_report(e,zh),
@@ -1962,6 +5210,7 @@ def report(e, catalog, zh=False):
 
 
 def outputs(evidence, refresh_inventory=False):
+    from analyze_json_latency import parts as latency_parts
     catalog, raw, metrics = data_products(evidence)
     checks = check_summaries(evidence)
     validation = validation_rows(evidence)
@@ -2029,6 +5278,12 @@ def outputs(evidence, refresh_inventory=False):
     resident_summaries=[dict(experiment=eid,**{k:v for k,v in r.items() if not isinstance(v,dict)},metric=f,**v) for eid in ['E27','E28'] for r in evidence[eid]['summary'] for f,v in r.items() if isinstance(v,dict)]
     resident_pairs=[dict(experiment=eid,**{k:v for k,v in r.items() if not isinstance(v,dict)},metric=f,**v) for eid in ['E27','E28'] for r in evidence[eid]['paired_summary'] for f,v in r.items() if isinstance(v,dict)]
     def union_fields(rows):return sorted(set().union(*(set(r) for r in rows)))
+    tail_tasks = list(token_tail.task_rows(evidence['E81']))
+    tail_groups = token_tail.summaries(evidence['E81'])
+    tail_steps = list(token_tail.token_rows(evidence['E81']))
+    thread_groups = thread_sweep.groups(evidence['E82'])
+    thread_tasks = [thread_sweep.task_stats(r) for r in evidence['E82']['rows']]
+    thread_steps = list(thread_sweep.token_rows(evidence['E82']))
     from bench_tool_output import tasks as output_tasks
     output_summary=[dict(**{k:v for k,v in r.items() if not isinstance(v,dict)},metric=f,**v) for r in evidence['E29']['summary'] for f,v in r.items() if isinstance(v,dict)]
     output_pairs=[dict(**{k:v for k,v in r.items() if not isinstance(v,dict)},metric=f,**v) for r in evidence['E29']['paired_summary'] for f,v in r.items() if isinstance(v,dict)]
@@ -2157,10 +5412,140 @@ def outputs(evidence, refresh_inventory=False):
         'docs/benchmarks/data/test-sandbox-summary.csv':csv_text(['kind','case','files','pairs','on_slower','metric','median_ms','min_ms','max_ms','off_wall_median_ms','on_wall_median_ms'],[dict(**{k:r[k] for k in ['kind','case','files','pairs','on_slower','off_wall_median_ms','on_wall_median_ms']},metric=k,median_ms=v['median'],min_ms=v['min'],max_ms=v['max']) for r in evidence['E52']['summary'] for k,v in r.items() if isinstance(v,dict)]),
         'docs/benchmarks/README.md': report(evidence,catalog),
         'docs/benchmarks/README.zh-CN.md': report(evidence,catalog,True),
-        'docs/benchmarks/data/catalog.json': dump({'schema_version':1,'snapshot':'2026-11-02','experiments':catalog}),
+        'docs/benchmarks/data/warehouse-review-answers.md': warehouse_answers(evidence['E109']),
+        'docs/benchmarks/data/catalog.json': dump({'schema_version':1,'snapshot':evidence['E109']['measured_on'],'experiments':catalog}),
+        'docs/benchmarks/data/affinity-loop.csv':csv_text(list(evidence['E103']['rows'][0]),
+            [dict(r,confirmed=json.dumps(r['confirmed'])) for r in evidence['E103']['rows']]),
+        'docs/benchmarks/data/shared-evidence.csv':csv_text(
+            ['case','family','arm','chair','gold','initial','final','answer','correct','repaired','spoiled','chair_invalid',
+             'choice_only_correct','prompt_tokens','completion_tokens','total_s'],
+            [{k:(json.dumps(r[k]) if k in ('initial','final') else r[k]) for k in
+              ('case','family','arm','chair','gold','initial','final','answer','correct','repaired','spoiled','chair_invalid',
+               'choice_only_correct','prompt_tokens','completion_tokens','total_s')} for r in evidence['E102']['rows']]),
+        'docs/benchmarks/data/bonsai-switch-returns.csv':csv_text(
+            ('run','slots','step','session','turn','other_sessions','request_sha256','prompt_tokens','cached_tokens','computed_tokens','contiguous_tokens','extra_tokens','ttft_ms','contiguous_ms','host_slots_used'),
+            bonsai_switch_aggregate(evidence['E101']['trials'])[1]),
+        'docs/benchmarks/data/bonsai-host-kv-deltas.csv':csv_text(
+            ['low_mib','high_mib','metric','forward_bytes','reverse_bytes','mean_delta_bytes'],evidence['E99']['paired']),
+        'docs/benchmarks/data/xlam-teacher-skill.csv': csv_text(
+            ('fixture','source','destination','arm',*SKILL_STAGES,'model_calls','answer'),
+            [{k:r[k] for k in ('fixture','source','destination','arm',*SKILL_STAGES,'model_calls','answer')} for r in evidence['E97']['rows']]),
+        'docs/benchmarks/data/xlam-full-agent.csv': csv_text(
+            ('case','fixture','profile','arm','model_calls','requests','dispatch','behavior','state_ok','contains_value','exact_answer','passed','answer'),
+            [dict({k:r[k] for k in ('case','fixture','profile','arm','model_calls','behavior','state_ok','contains_value','exact_answer','passed','answer')},
+                  requests=' '.join(c['tool'] for turn in r['requested'] for c in turn),
+                  dispatch=' '.join(f"{a['tool']}({a['rc']})" for a in r['dispatched'])) for r in evidence['E96']['rows']]),
+        'docs/benchmarks/data/xlam-file-selection.csv': csv_text(
+            ('case','fixture','arm','first_read_turn','first_read_args',*SELECTION_STAGES,'passed','model_calls','answer'),
+            [dict({k:r[k] for k in ('case','fixture','arm','first_read_turn',*SELECTION_STAGES,'passed','model_calls','answer')},
+                  first_read_args=json.dumps(r['first_read_args'],ensure_ascii=False)) for r in evidence['E95']['rows']]),
+        **{f'docs/benchmarks/data/{stem}.csv': csv_text(
+            ('case','fixture','arm',*PATH_HINT_STAGES,'passed','model_calls','answer'),
+            [{k:r[k] for k in ('case','fixture','arm',*PATH_HINT_STAGES,'passed','model_calls','answer')}
+             for r in evidence[eid]['rows']])
+           for stem,eid in [('xlam-path-hint','E93'),('xlam-tool-example','E94')]},
+        'docs/benchmarks/data/pi-peg-replay.csv': csv_text(
+            ('case','fixture','turn','mode','http','error_code','raw','request_sha256','parser_sha256'),
+            [dict(case=r['case'],fixture=r['fixture'],turn=r['turn'],mode=mode,http=a['http'],
+                  error_code=a['error']['code'],raw=a['parser_input_after_prefix'],request_sha256=a['sent_sha256'],
+                  parser_sha256=r['parser_sha256']) for r in evidence['E92']['rows'] for mode,a in r['arms'].items()]),
+        'docs/benchmarks/data/pi-xlam-directory-turns.csv': csv_text(
+            ('host','case','fixture','turn','receipts_in_request','actions','outcome','final_reply'),
+            pi_turn_rows(evidence['E91'],evidence['E90'])),
+        'docs/benchmarks/data/directory-prompt-forms.csv': csv_text(
+            ['mode','arm','case','fixture',*FORM_METRICS,'listing_received','premature_read','answer_contains_value','exit','model_calls'],
+            [dict({k:r[k] for k in ('mode','arm','case','fixture',*FORM_METRICS,'listing_received','premature_read','exit','model_calls')},
+                  answer_contains_value=answer_contains_value(evidence['E90'],r))
+             for r in evidence['E90']['rows']]),
+        'docs/benchmarks/data/directory-system-prompts.csv': csv_text(
+            ['mode','arm','case','fixture','tool_dispatched','listed','premature_read','selected_after_receipt',
+             'exact_answer','passed','model_calls','exit'],
+            [{**{k:r[k] for k in ('mode','arm','case','fixture','tool_dispatched','exact_answer','passed','model_calls','exit')},
+              **{k:r['directory'][k] for k in ('listed','premature_read','selected_after_receipt')}}
+             for r in evidence['E89']['rows']]),
+        'docs/benchmarks/data/xlam-server-tasks.csv': csv_text(
+            ['mode','case','fixture','tool_dispatched','passed','max_rss_bytes','peak_footprint_bytes',
+             'http_agent_max_rss_bytes','http_agent_peak_footprint_bytes','listed','premature_read',
+             'selected_after_receipt','waited_and_answered','http_status','rc'],
+            [{**{k:r[k] for k in ('mode','case','fixture','tool_dispatched','passed','max_rss_bytes',
+                 'peak_footprint_bytes','http_agent_max_rss_bytes','http_agent_peak_footprint_bytes') if k in r},
+              **r.get('directory', {}), **r.get('provider_failure', {})} for r in evidence['E88']['rows']]),
+        'docs/benchmarks/data/qwen-original-tasks.csv': csv_text(
+            ['mode','case','fixture','tool_dispatched','passed','max_rss_bytes','peak_footprint_bytes',
+             'listed','premature_read','selected_after_receipt','waited_and_answered'],
+            [{**{k:r[k] for k in ('mode','case','fixture','tool_dispatched','passed','max_rss_bytes','peak_footprint_bytes')},
+              **r.get('directory', {})} for r in evidence['E87']['rows']]),
+        'docs/benchmarks/data/mpi-local-capacity.csv': csv_text(union_fields(evidence['E71']['summary']), evidence['E71']['summary']),
+        'docs/benchmarks/data/linux-worker-tls.csv': csv_text(
+            ['mode', 'samples', 'completed', 'p50_ns', 'p95_ns', 'handshakes'],
+            [dict(mode=mode, **row) for mode, row in evidence['E72']['summary'].items()]),
+        'docs/benchmarks/data/linux-worker-failover.csv': csv_text(
+            ['mode', 'samples', 'total_median_ns', 'post_loss_median_ns', 'native_read_median_ns',
+             'replacement_ready_vs_drop_median_ns'],
+            [dict(mode=mode, **row) for mode, row in evidence['E73']['summary'].items()]),
+        'docs/benchmarks/data/lan-draft-prefill.csv': csv_text(
+            union_fields(evidence['E74']['summary']), evidence['E74']['summary']),
+        'docs/benchmarks/data/lan-draft-stable-prefix.csv': csv_text(
+            union_fields(evidence['E75']['summary']), evidence['E75']['summary']),
+        'docs/benchmarks/data/local-draft-edits.csv': csv_text(
+            union_fields(evidence['E76']['summary']), evidence['E76']['summary']),
+        'docs/benchmarks/data/native-draft-edits.csv': csv_text(
+            union_fields(evidence['E77']['summary']), evidence['E77']['summary']),
+        'docs/benchmarks/data/cloud-draft-review.csv': csv_text(
+            union_fields(evidence['E78']['summary']), evidence['E78']['summary']),
+        'docs/benchmarks/data/adaptive-sse-review.csv': csv_text(
+            union_fields(evidence['E79']['summary']), evidence['E79']['summary']),
+        'docs/benchmarks/data/pipeline-threads-groups.csv': csv_text(union_fields(thread_groups), thread_groups),
+        'docs/benchmarks/data/pipeline-threads-tasks.csv': csv_text(union_fields(thread_tasks), thread_tasks),
+        'docs/benchmarks/data/pipeline-threads-steps.csv': csv_text(union_fields(thread_steps), thread_steps),
+        'docs/benchmarks/data/pipeline-token-tail-tasks.csv': csv_text(
+            union_fields(tail_tasks), tail_tasks),
+        'docs/benchmarks/data/pipeline-token-tail-groups.csv': csv_text(
+            union_fields(tail_groups), tail_groups),
+        'docs/benchmarks/data/pipeline-token-tail-steps.csv': csv_text(
+            union_fields(tail_steps), tail_steps),
+        'docs/benchmarks/data/local-agent-pipeline.csv': csv_text(
+            union_fields(evidence['E80']['summary']), evidence['E80']['summary']),
         'docs/benchmarks/data/raw-records.jsonl': ''.join(json.dumps(r,ensure_ascii=False,separators=(',',':'))+'\n' for r in raw),
         'docs/benchmarks/data/metrics.csv': csv_text(['experiment','dimensions','metric','unit','n','median','min','max','source'],metrics),
         'docs/benchmarks/data/validation.csv': csv_text(['category','case','result','evidence','detail'],validation),
+        **{f'docs/benchmarks/data/json-{suffix}.csv':csv_text(union_fields(rows),rows) for suffix,rows in [
+            ('timing',evidence['E66']['rows']),('pairs',evidence['E66']['micro_pairs']),
+            ('correctness',[dict(r,build=label) for label in ['correctness','correctness_sanitized'] for r in evidence['E66'][label]['cases']]),
+            ('cuts',[dict(r,build=label) for label in ['correctness','correctness_sanitized'] for r in evidence['E66'][label]['cuts']]),
+            ('diagnostics',evidence['E66']['diagnostics']),('memory',evidence['E66']['memory']),
+            ('cli',evidence['E66']['cli_rows']),('cli-pairs',evidence['E66']['cli_pairs']),
+            ('preliminary',[dict(r,trial=run['label']) for run in evidence['E66']['preliminary_control_runs'] for r in run['rows']])]},
+        **{f'docs/benchmarks/data/yyjson-default-{suffix}.csv':csv_text(union_fields(rows),rows) for suffix,rows in [
+            ('timing',evidence['E67']['rows']),('pairs',evidence['E67']['micro_pairs']),
+            ('correctness',[dict(r,build=label) for label in ['correctness','correctness_sanitized'] for r in evidence['E67'][label]['rows']]),
+            ('cuts',[dict(r,build=label) for label in ['correctness','correctness_sanitized'] for r in evidence['E67'][label]['cuts']]),
+            ('diagnostics',evidence['E67']['diagnostics']),('memory',evidence['E67']['memory']),
+            ('cli',evidence['E67']['cli_rows']),('cli-pairs',evidence['E67']['cli_pairs']),('cli-memory',evidence['E67']['cli_memory']),
+            ('validation',[dict(r,build=label) for label,d in evidence['E67']['cli_validation'].items() for r in d['cases']])]},
+        **{f'docs/benchmarks/data/json-latency-{suffix}.csv':csv_text(union_fields(rows),rows) for suffix,rows in [
+            ('fresh',evidence['E68']['rows']),('pairs',evidence['E68']['fresh_pairs']),
+            ('diagnostics',evidence['E68']['diagnostic_rows']),('diagnostic-pairs',evidence['E68']['diagnostic_pairs']),
+            ('stages',[dict(**{k:r[k] for k in ['stage','case','arm','block','warmup','order']},**latency_parts(r)) for r in evidence['E68']['diagnostic_rows']]),
+            ('micro',evidence['E68']['micro_rows']),('micro-pairs',evidence['E68']['micro_pairs']),('allocator',evidence['E68']['micro_diagnostics']),
+            ('qualification',evidence['E68']['qualification']['rows']),
+            ('validation',[dict(r,build=label) for label,d in evidence['E68']['cli_validation'].items() for r in d['cases']])]},
+        **{f'docs/benchmarks/data/cli-latency-{suffix}.csv':csv_text(union_fields(rows),rows) for suffix,rows in [
+            ('fresh',evidence['E69']['rows']),('candidate-pairs',evidence['E69']['candidate_pairs']),('aa-pairs',evidence['E69']['aa_pairs']),('event-pairs',evidence['E69']['fresh_pairs']),
+            ('diagnostics',evidence['E69']['diagnostic_rows']),('diagnostic-pairs',evidence['E69']['diagnostic_pairs']),('stages',evidence['E69']['stages']),
+            ('observer',evidence['E69']['observer_rows']),('observer-pairs',evidence['E69']['observer_pairs']),
+            ('preliminary',evidence['E69']['preliminary_rows']),('smoke',evidence['E69']['smoke_rows']),('validation',[dict(r,build=label) for label,d in evidence['E69']['cli_validation'].items() for r in d['cases']])]},
+        **{f'docs/benchmarks/data/launch-stages-{suffix}.csv':csv_text(union_fields(rows),rows) for suffix,rows in [
+            ('tasks',evidence['E70']['rows']),('pairs',evidence['E70']['pairs']),('aa-pairs',evidence['E70']['aa_pairs']),('diagnostics',evidence['E70']['diagnostic_rows']),('stages',evidence['E70']['stages']),('cold',evidence['E70']['cold_rows']),
+            ('qualification',evidence['E70']['qualification']['cases']),('clock',evidence['E70']['qualification']['clock_rows']),('interrupted-cpp',evidence['E70']['interrupted_cpp_rows']),
+            ('os-validation',[dict(build=label,case=case,passed=result['passed']) for label,result in evidence['E70']['os_validation'].items() for case in result['cases']])]},
+        'docs/benchmarks/data/segment-overhead.csv':csv_text(union_fields(evidence['E65']['rows']),evidence['E65']['rows']),
+        'docs/benchmarks/data/segment-tasks.csv':csv_text(union_fields(evidence['E65']['tasks']),evidence['E65']['tasks']),
+        'docs/benchmarks/data/segment-rounds.csv':csv_text(union_fields(evidence['E65']['rounds']),evidence['E65']['rounds']),
+        'docs/benchmarks/data/segment-pairs.csv':csv_text(union_fields(evidence['E65']['pairs']),evidence['E65']['pairs']),
+        'docs/benchmarks/data/action-granularity-tasks.csv':csv_text(union_fields(evidence['E64']['tasks']),evidence['E64']['tasks']),
+        'docs/benchmarks/data/action-granularity-mechanisms.csv':csv_text(union_fields(evidence['E64']['mechanism_cases']),evidence['E64']['mechanism_cases']),
+        'docs/benchmarks/data/action-granularity-rounds.csv':csv_text(union_fields(evidence['E64']['rounds']),evidence['E64']['rounds']),
         'docs/benchmarks/data/cloud-rounds.csv':csv_text(['model',*union_fields(evidence['E62']['rows'])],[dict(model=evidence['E62']['model'],**r) for r in evidence['E62']['rows']]),
         'docs/benchmarks/data/cloud-tasks.csv':csv_text(['model',*union_fields(evidence['E62']['tasks'])],[dict(model=evidence['E62']['model'],**r) for r in evidence['E62']['tasks']]),
         'docs/benchmarks/data/cloud-tools.csv':csv_text(union_fields(evidence['E62']['tool_events']),evidence['E62']['tool_events']),
@@ -2193,9 +5578,159 @@ def outputs(evidence, refresh_inventory=False):
 def allowlist():
     files = [ROOT/'README.md', ROOT/'README.zh-CN.md', ROOT/'docs/RELEASING.md', ROOT/'docs/basic-agent.md', ROOT/'docs/adaptation-status.md',
              ROOT/'tools/build_benchmark_report.py', ROOT/'tools/render_benchmark_figures.py', ROOT/'tools/render_sandbox_benchmark.py', ROOT/'tools/render_sandbox_final.py', ROOT/'tools/bench_test_sandbox.py', ROOT/'tools/bench_sandbox_cc.py', ROOT/'tools/bench_sandbox_cc_tasks.py', ROOT/'tools/probe_sandbox_cc.c', ROOT/'tools/probe_cc_phase.c', ROOT/'tools/probe_cc_ipc.c', ROOT/'tools/render_sandbox_cc.py', ROOT/'tools/bench_sandbox_cpp.py', ROOT/'tools/bench_sandbox_cpp_tasks.py', ROOT/'tools/build_sandbox_group_candidate.py', ROOT/'tools/probe_sandbox_cpp.c', ROOT/'tools/probe_cpp_cache.c', ROOT/'tools/probe_cpp_compiler.c', ROOT/'tools/probe_sandbox_patterns.c', ROOT/'tools/run_cpp_batch.sh', ROOT/'tools/render_sandbox_cpp.py',ROOT/'tools/bench_cost_estimator.py',ROOT/'tools/bench_roofline_estimator.py',ROOT/'tools/bench_roofline_diagnose.py',ROOT/'tools/bench_cost_shapes.py',ROOT/'tools/bench_frozen_calibration.py',ROOT/'tools/bench_kalman_cost.py',ROOT/'tools/bench_tool_prepare.py',ROOT/'tools/bench_restore_timing.py',ROOT/'tools/bench_restore_balance.py',ROOT/'tools/bench_tool_taskcost.py',ROOT/'tools/bench_tool_isolate.py',ROOT/'tools/bench_tool_launch.py',ROOT/'tools/bench_resident.py',ROOT/'tools/bench_tool_output.py',ROOT/'tools/analyze_output_isolation.py',ROOT/'tools/analyze_output_reap.py',ROOT/'tools/analyze_output_contention.py',ROOT/'tools/analyze_decode_schedule.py',ROOT/'tools/analyze_metal_timeline.py',ROOT/'tools/bench_batch_capacity.py',ROOT/'tools/bench_device_contention.py',ROOT/'tools/analyze_batch_trace.py',ROOT/'tools/probe_schedule_clock.c',ROOT/'tools/probe_model_idle.py',ROOT/'tools/analyze_model_idle.py',ROOT/'tools/probe_output_exit.c',ROOT/'tools/test_tool_prepare_cli.py',ROOT/'tools/analyze_frozen_calibration.py']
+    files += [ROOT/'docs/tools-manual.md', ROOT/'docs/tools-catalog.json', ROOT/'docs/maintenance-state.json',
+              ROOT/'tools/check_tool_manual.py', ROOT/'tools/check_docs_maintenance.py', ROOT/'tests/test_tool_docs.py', ROOT/'AGENTS.md']
+    files += [ROOT/'docs/validation/security-boundary-20261119.json',
+              ROOT/'docs/validation/public-tool-dispatch-20261119.json', ROOT/'tests/test_public_tool_dispatch.py']
+    files += [ROOT/'docs/validation/linux-test-sandbox-20261119.json',
+              ROOT/'tests/test_linux_sandbox.py', ROOT/'tests/linux_sandbox_probe.c']
+    files += [ROOT/'tools/test_mpi_local.py', ROOT/'tools/render_mpi_local.py', ROOT/'tests/agent_mpi.cpp']
+    files += [ROOT/'tools/test_mpi_ulfm.py',ROOT/'docs/validation/mpi-ulfm-20261124.json']
+    files += [ROOT/'docs/linux-worker.md', ROOT/'docs/validation/linux-worker-rpc-20261124.json',
+              ROOT/'tools/linux_worker.py', ROOT/'tests/agent_worker_read.c', ROOT/'tests/test_linux_worker.py']
+    files += [ROOT/'tools/node_files.py',ROOT/'tools/node_window.py',ROOT/'tests/test_node_window.py',
+              ROOT/'tests/test_node_window_live.py',ROOT/'docs/validation/bonsai-node-window-20261128.json']
+    files += [ROOT/'tests/test_node_window_disconnect.py', ROOT/'tests/node_disconnect_worker.py',
+              ROOT/'docs/validation/bonsai-node-disconnect-20261128.json',
+              ROOT/'docs/validation/bonsai-node-link-only-20261128.json',
+              ROOT/'docs/validation/bonsai-node-final-20261128.json']
+    files += [ROOT/'tools/windows_summary.py', ROOT/'tests/test_windows_summary.py',
+              ROOT/'tests/node_windows_receipt_live.py', ROOT/'tests/windows_summary_witness.py',
+              ROOT/'docs/validation/bonsai-windows-summary-20261128.json',
+              ROOT/'docs/validation/bonsai-online-summary-20261128.json',
+              ROOT/'docs/validation/bonsai-online-precommit-20261128.json',
+              ROOT/'docs/validation/bonsai-mac-summary-precommit-20261128.json',
+              ROOT/'docs/validation/bonsai-mac-offline-display-20261128.json',
+              ROOT/'docs/validation/bonsai-mac-auto-offline-display-20261128.json',
+              ROOT/'docs/validation/bonsai-mac-auto-reconnect-summary-20261128.json',
+              ROOT/'docs/validation/bonsai-auto-reconnect-both-unknown-20261128.json',
+              ROOT/'docs/validation/bonsai-persist-peer-unknown-20261128.json',
+              ROOT/'docs/validation/bonsai-windows-late-commit-20261128.json',
+              ROOT/'docs/validation/bonsai-controller-standby-20261128.json',
+              ROOT/'docs/validation/bonsai-summary-lease-20261128.json',ROOT/'tools/render_summary_lease.py',
+              ROOT/'docs/validation/checkpoint-transport-20261128.json',ROOT/'tools/render_checkpoint_transport.py',
+              ROOT/'tools/resident_checkpoint.py',ROOT/'tools/render_resident_checkpoint.py',
+              ROOT/'tests/resident_checkpoint_live.py',ROOT/'tests/resident_body_witness.py',ROOT/'tests/test_resident_load_live.py',
+              ROOT/'tests/archive_resident_checkpoint.py',ROOT/'tests/test_resident_checkpoint.py',ROOT/'docs/validation/resident-checkpoint-20261129.json',
+              ROOT/'tests/checkpoint_transport_probe.py',ROOT/'tests/archive_checkpoint_transport.py']
+    files += [ROOT/'tests/bench_review_content.py',ROOT/'tests/archive_review_content.py',ROOT/'tests/test_review_content.py']
+    files += [ROOT/'tools/bonsai_stream.py',ROOT/'tools/lan_review_session.py',ROOT/'tools/window_review.py',
+              ROOT/'tools/native_review_process.py',ROOT/'tests/bench_bonsai_live_review.py',ROOT/'tests/archive_bonsai_live_review.py',
+              ROOT/'tests/diagnose_review_limit.py',ROOT/'tests/test_bonsai_live_review.py']
+    files += [ROOT/'tools/lan_review.py',ROOT/'tools/lan_review_sink.py',ROOT/'tools/inspect_lan_review.py',ROOT/'tools/render_lan_review.py',
+              ROOT/'tests/bench_lan_review.py',ROOT/'tests/archive_lan_review.py',ROOT/'tests/test_lan_review.py',
+              ROOT/'tests/audit_lan_review_lease.py',ROOT/'tests/test_lan_review_checkpoint_live.py',ROOT/'docs/validation/lan-review-lease-20261129.json',ROOT/'tests/fixtures/warehouse-body-replay.json']
+    files += [ROOT/'tools/operation_receipt.py', ROOT/'tests/test_operation_receipt.py',
+              ROOT/'docs/validation/worker-operation-receipts-20261128.json', ROOT/'docs/validation/worker-operation-lan-20261128.json']
+    files += [ROOT/'tools/render_linux_worker_tls.py', ROOT/'tests/test_linux_worker_reconnect.py',
+              ROOT/'docs/validation/linux-worker-reconnect-20261124.json']
+    files += [ROOT/'tools/render_linux_worker_failover.py', ROOT/'tools/test_linux_worker_failover.py',
+              ROOT/'docs/validation/linux-worker-tailnet-20261124.json']
+    files += [ROOT/'tools/inference_gateway.py', ROOT/'tests/test_inference_gateway.py',
+              ROOT/'docs/inference-gateway.md', ROOT/'docs/validation/inference-gateway-20261124.json']
+    files += [ROOT/'cxf.command', ROOT/'tools/launch_tui.py', ROOT/'tools/native_launcher.py',
+              ROOT/'tools/build_agent_native.py', ROOT/'tests/test_launch_tui.py', ROOT/'tests/test_launch_native.py',
+              ROOT/'docs/validation/tui-launch-20261125.json', ROOT/'docs/validation/tui-native-replies-20261125.json',
+              ROOT/'tools/launcher_context.py', ROOT/'docs/validation/tui-editable-context-20261125.json',
+              ROOT/'tools/context_editor.py', ROOT/'docs/validation/tui-context-editor-20261125.json',
+              ROOT/'docs/validation/tui-json-prefix-20261125.json',
+              ROOT/'tests/test_server_editable_prefix.py', ROOT/'docs/validation/windows-lan-editable-prefix-20261125.json']
+    files += [ROOT/'tests/agent_window_history.h', ROOT/'tests/test_window_tool_history.py',
+              ROOT/'tests/bonsai_gpu_probe.py', ROOT/'tests/bench_bonsai_host_kv.py', ROOT/'tests/test_bonsai_host_kv.py',
+              ROOT/'tests/affinity_cases.py',ROOT/'tests/bench_affinity_loop.py',ROOT/'tests/archive_affinity_loop.py',ROOT/'tests/test_affinity_loop.py',ROOT/'tests/grade_affinity_loop.py',ROOT/'tools/render_affinity_loop.py',
+              ROOT/'tests/bench_shared_evidence.py',ROOT/'tests/archive_shared_evidence.py',ROOT/'tests/test_shared_evidence.py',ROOT/'tools/render_shared_evidence.py',
+              ROOT/'tests/bench_bonsai_switch.py',ROOT/'tests/archive_bonsai_switch.py',ROOT/'tests/test_bonsai_switch.py',ROOT/'tests/verify_bonsai_switch_default.py',ROOT/'tools/render_bonsai_switch.py',
+              ROOT/'tests/bonsai_weight_residency.py',ROOT/'tests/test_bonsai_host_states.py',ROOT/'tests/archive_bonsai_host_states.py',ROOT/'tools/render_bonsai_host_states.py',
+              ROOT/'tests/archive_bonsai_host_kv.py',ROOT/'tools/analyze_bonsai_host_kv.py',ROOT/'tools/render_bonsai_host_kv.py',
+              ROOT/'tests/test_bonsai_window_lan.py', ROOT/'tests/bonsai_window_monitor.py',
+              ROOT/'tools/render_bonsai_window_memory.py', ROOT/'docs/validation/bonsai-window-tools-20261126.json',
+              ROOT/'tests/test_window_tool_history_live.py', ROOT/'tests/check_bonsai_residency.py',
+              ROOT/'docs/validation/window-tool-history-20261126.json', ROOT/'docs/validation/bonsai-single-residency-20261126.json']
+    files += [ROOT/'tools/ssh_service.py', ROOT/'tests/test_three_window_chat.py',
+              ROOT/'docs/validation/tui-attached-windows-20261126.json']
+    files += [ROOT/'cxf.sh', ROOT/'tools/run_inference_gateway.py',
+              ROOT/'docs/validation/inference-gateway-local-20261124.json']
+    files += [ROOT/'docs/validation/wsl2-inference-gateway-20261124.json',
+              ROOT/'docs/validation/wsl2-tailnet-direct-20261124.json']
+    files += [ROOT/'docs/validation/mac-windows-lan-mtls-20261124.json']
+    files += [ROOT/'docs/validation/mac-windows-llama-20261124.json']
+    files += [ROOT/'tools/draft_prefill.py', ROOT/'tests/test_draft_prefill.py',
+              ROOT/'tools/render_lan_draft_prefill.py', ROOT/'docs/validation/lan-draft-prefill-20261125.json']
+    files += [ROOT/'tools/render_lan_draft_stable_prefix.py',
+              ROOT/'docs/validation/lan-draft-stable-prefix-20261125.json']
+    files += [ROOT/'tools/render_local_draft_edits.py',
+              ROOT/'docs/validation/local-draft-edits-20261125.json']
+    files += [ROOT/'tools/draftctl.c', ROOT/'tests/test_native_draft.py',
+              ROOT/'docs/validation/native-draft-20261125.json']
+    files += [ROOT/'tests/bench_native_draft.py', ROOT/'tools/render_native_draft_edits.py',
+              ROOT/'docs/validation/native-draft-prefill-stages-20261125.json']
+    files += [ROOT/'tools/draft_review_sse.c', ROOT/'tools/draft_review_sse.h',
+              ROOT/'tests/test_cloud_draft_review.py', ROOT/'tests/bench_deepseek_draft_review.py',
+              ROOT/'tools/render_cloud_draft_review.py', ROOT/'docs/validation/cloud-draft-review-20261125.json']
+    files += [ROOT/'tests/bench_adaptive_sse.py', ROOT/'tools/render_adaptive_sse.py',
+              ROOT/'docs/validation/adaptive-sse-review-20261125.json']
+    files += [ROOT/'tests/bench_agent_pipeline.py', ROOT/'tools/render_local_agent_pipeline.py',
+              ROOT/'docs/validation/local-agent-pipeline-20261125.json',
+              ROOT/'docs/validation/pipeline-compute-audit-20261125.json']
+    files += [ROOT/'tests/bench_pipeline_token_tail.py', ROOT/'tests/test_pipeline_token_tail.py',
+              ROOT/'tools/analyze_pipeline_tokens.py', ROOT/'tools/render_pipeline_token_tail.py',
+              ROOT/'tools/draft_token_profile.c', ROOT/'tools/draft_token_profile.h',
+              ROOT/'docs/validation/pipeline-token-tail-20261125.json']
+    files += [ROOT/'tools/render_windows_model_memory.py']
+    files += [ROOT/'tests/mac_weight_backing.cpp', ROOT/'tests/bench_mac_weight_backing.py', ROOT/'tools/render_mac_weight_backing.py']
+    files += [ROOT/'tests/test_quantized_agent_tools.py', ROOT/'tools/render_quantized_agent_tools.py']
+    files += [ROOT/'tests/bench_tool_model_tasks.py', ROOT/'tests/test_tool_model_tui.py',
+              ROOT/'tools/render_tool_model_discovery.py', ROOT/'docs/validation/tui-tool-model-20261126.json']
+    files += [ROOT/'tests/bench_xlam_teacher_skill.py',ROOT/'tests/test_xlam_teacher_skill.py',ROOT/'docs/skills/copy-verified-value/SKILL.md']
+    files += [ROOT/'tests/bench_xlam_full_agent.py',ROOT/'tests/test_xlam_full_agent.py',ROOT/'tests/test_full_agent_wiring.py',
+              ROOT/'docs/validation/full-agent-mac-20261126.json',ROOT/'docs/validation/full-tool-wiring-20261126.json',
+              ROOT/'docs/validation/full-agent-tui-20261126.json']
+    files += [ROOT/'tests/bench_xlam_tool_example.py', ROOT/'tests/test_xlam_tool_example.py']
+    files += [ROOT/'tests/bench_xlam_path_hint.py', ROOT/'tests/test_xlam_path_hint.py']
+    files += [ROOT/'tests/bench_pi_peg.py', ROOT/'tests/archive_pi_peg.py', ROOT/'tests/pi_peg_probe.cpp', ROOT/'tests/test_pi_peg.py']
+    files += [ROOT/'tests/bench_pi_directory.py', ROOT/'tests/archive_pi_directory.py', ROOT/'tests/test_pi_directory.py']
+    files += [ROOT/'tests/bench_directory_prompt_forms.py', ROOT/'tests/test_directory_prompt_forms.py']
+    files += [ROOT/'tests/bench_directory_prompts.py', ROOT/'tests/test_directory_prompts.py']
+    files += [ROOT/'tests/bench_xlam_service.py', ROOT/'tests/test_xlam_service.py',
+              ROOT/'tools/local_llama_server.py', ROOT/'tools/build_xlam_server.sh',
+              ROOT/'docs/validation/tui-xlam-server-20261126.json']
+    files += [ROOT/'tests/bench_qwen_original.py', ROOT/'tests/test_directory_receipt_order.py',
+              ROOT/'docs/validation/tui-qwen-original-20261126.json']
+    files += [ROOT/'tests/bench_pipeline_threads.py', ROOT/'tests/test_pipeline_threads.py',
+              ROOT/'tools/analyze_pipeline_threads.py', ROOT/'tools/render_pipeline_threads.py',
+              ROOT/'docs/validation/pipeline-threads-20261125.json']
+    files += sorted((ROOT/'docs/history').glob('*.md'))
+    files += [ROOT/'docs/validation/tool-names-20261116.json', ROOT/'tools/test_tool_names.py',
+              ROOT/'tests/test_tool_names.c', ROOT/'tests/test_tool_names_cli.py', ROOT/'tests/test_agentctl_repl.py',
+              ROOT/'tests/test_segment_cli.py', ROOT/'tests/agent_tool_names.c', ROOT/'tests/agent_llm.h']
     files += [ROOT/'LICENSE'] if (ROOT/'LICENSE').exists() else []
     files += [ROOT/'docs/self-speculation-handoff.md',ROOT/'tools/run_self_speculate.py',ROOT/'tools/test_self_speculate.py']
     files += [ROOT/'tools/bench_versioned_edit.py',ROOT/'tools/probe_versioned_edit.py',ROOT/'tools/test_versioned_edit.py',ROOT/'tools/render_versioned_edit.py']
+    files += [ROOT/'docs/design/file-ownership-v1.md', ROOT/'docs/validation/file-ownership-20261128.json',
+              ROOT/'tools/file_gc.py', ROOT/'tools/file_ownership.py', ROOT/'tests/agent_ownership.h', ROOT/'tests/test_file_ownership.py']
+    files += [ROOT/'tools/file_manifest.py',ROOT/'tools/file_review.py',ROOT/'tests/test_file_manifest.py',
+              ROOT/'docs/validation/file-manifest-cleanup-20261128.json', ROOT/'docs/validation/mpi-depfiles-dry-run-20261128.json',
+              ROOT/'docs/validation/mpi-placeholder-cleanup-20261128.json', ROOT/'docs/validation/mpi-priority-cleanup-20261128.json']
+    files += [ROOT/'docs/research/bonsai-agent-tasks-20261127.md', ROOT/'docs/validation/bonsai-agent-tasks-20261127.json',
+              ROOT/'docs/validation/bonsai-agent-design-review-20261127.json', ROOT/'tests/bench_bonsai_agent_tasks.py',
+              ROOT/'tests/archive_bonsai_agent_tasks.py', ROOT/'tests/test_bonsai_agent_tasks.py']
+    files += [ROOT/'docs/research/session-affinity-hybrid-20261127.md', ROOT/'docs/research/session-affinity-hybrid-dialogue-20261127.md',
+              ROOT/'tests/discuss_hybrid_affinity.py', ROOT/'tests/affinity_transfer_probe.py', ROOT/'tests/archive_hybrid_affinity.py', ROOT/'tests/test_hybrid_affinity.py']
+    files += [ROOT/'docs/research/session-affinity-two-way-20261127.md', ROOT/'docs/research/session-affinity-two-way-transcript-20261127.md',
+              ROOT/'tests/discuss_affinity_reveal.py', ROOT/'tests/archive_affinity_reveal.py', ROOT/'tests/test_affinity_reveal.py']
+    files += [ROOT/'docs/research/session-affinity-design-20261127.md', ROOT/'docs/research/session-affinity-dialogue-20261127.md',
+              ROOT/'tests/discuss_session_affinity.py', ROOT/'tests/archive_affinity_discussion.py', ROOT/'tests/test_affinity_discussion.py']
+    files += [ROOT/'docs/research/action-recovery-20261102.md',ROOT/'docs/research/action-recovery-sources-20261102.json']
+    files += [ROOT/'tools/archive_action_granularity.py',ROOT/'tools/archive_segment.py',ROOT/'tools/bench_segment_cloud.py',ROOT/'tools/render_segment.py']
+    files += [ROOT/('tools/'+name+'.py') for name in ['archive_json_compare','analyze_json_compare','build_json_compare','bench_json_compare','test_json_compare_cli','render_json_compare']]
+    files += [ROOT/('tools/'+name+'.py') for name in ['archive_json_default','analyze_json_default','build_json_default','bench_json_default','render_json_default']]
+    files += [ROOT/('tools/'+name+'.py') for name in ['archive_json_latency','analyze_json_latency','build_json_latency','build_json_latency_poll','bench_json_latency','render_json_latency']]
+    files += [ROOT/('tools/'+name+'.py') for name in ['archive_cli_latency','analyze_cli_latency','build_cli_latency','bench_cli_latency','bench_cli_observer','render_cli_latency']]
+    files += [ROOT/('tools/'+name+'.py') for name in ['archive_launch_stages','analyze_launch_stages','build_launch_stages','bench_launch_stages','qualify_launch_stages','check_launch_equivalence','render_launch_stages']]
+    files += [ROOT/'tools/probe_launch_stages.c']
+    files += [ROOT/'docs/dependencies/json-libraries-20261113.json']
+    files += [ROOT/'docs/tui.md',ROOT/'docs/llama-chat-v1.md',ROOT/'docs/llama-context-v1.md']
+    files += [ROOT/'docs/llama-chat-compat-benchmark.md',ROOT/'docs/context-memory-audit.md',ROOT/'docs/llama-context-experiment.md',ROOT/'docs/examples/local-stream.ndjson']
     files += [ROOT/'tools/analyze_cloud_observe.py',ROOT/'tools/build_cloud_observe_baseline.py',ROOT/'tools/render_cloud_observe.py']
     files += sorted((ROOT/'docs/evidence').glob('*.json'))
     files += sorted((ROOT/'docs/design').glob('*.md'))
@@ -2205,7 +5740,8 @@ def allowlist():
 
 def privacy_and_links(files):
     checks = [r'/Users/',r'/home/',r'[A-Za-z]:\\Users\\',
-              r'https?://(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2[0-9]|3[01])\.)',
+              # Generic loopback fixture URLs are public, as in prepare_github_release.
+              r'https?://(?:10\.|192\.168\.|172\.(?:1[6-9]|2[0-9]|3[01])\.)',
               r'\bsk-[A-Za-z0-9_-]{20,}',r'\bgh[pousr]_[A-Za-z0-9]{20,}',
               r'Bearer\s+[A-Za-z0-9_.-]{16,}']
     failures=[]
@@ -2280,6 +5816,92 @@ def check_figures(evidence):
     for name,digest in cloud['evidence_sha256'].items():assert sha(ROOT/'docs/evidence'/name)==digest
     for name,digest in cloud['figures'].items():assert sha(OUT/'figures'/name)==digest
 
+    segment=json.loads((OUT/'figures/serial-segment-provenance.json').read_text())
+    assert segment['renderer_source_sha256']==sha(ROOT/'tools/render_segment.py')
+    for name,digest in segment['evidence_sha256'].items():assert sha(ROOT/'docs/evidence'/name)==digest
+    for name,digest in segment['figures'].items():assert sha(OUT/'figures'/name)==digest
+    js=json.loads((OUT/'figures/json-backends-provenance.json').read_text())
+    assert js['renderer_source_sha256']==sha(ROOT/'tools/render_json_compare.py')
+    for name,digest in js['evidence_sha256'].items():assert sha(ROOT/'docs/evidence'/name)==digest
+    for name,digest in js['figures'].items():assert sha(OUT/'figures'/name)==digest
+    default=json.loads((OUT/'figures/yyjson-default-provenance.json').read_text())
+    assert default['renderer_source_sha256']==sha(ROOT/'tools/render_json_default.py')
+    for name,digest in default['evidence_sha256'].items():assert sha(ROOT/'docs/evidence'/name)==digest
+    for name,digest in default['figures'].items():assert sha(OUT/'figures'/name)==digest
+    latency=json.loads((OUT/'figures/json-latency-provenance.json').read_text())
+    assert latency['renderer_source_sha256']==sha(ROOT/'tools/render_json_latency.py')
+    for name,digest in latency['evidence_sha256'].items():assert sha(ROOT/'docs/evidence'/name)==digest
+    for name,digest in latency['figures'].items():assert sha(OUT/'figures'/name)==digest
+    cli=json.loads((OUT/'figures/cli-latency-provenance.json').read_text())
+    assert cli['renderer_source_sha256']==sha(ROOT/'tools/render_cli_latency.py')
+    for name,digest in cli['evidence_sha256'].items():assert sha(ROOT/'docs/evidence'/name)==digest
+    for name,digest in cli['figures'].items():assert sha(OUT/'figures'/name)==digest
+    launch=json.loads((OUT/'figures/launch-stages-provenance.json').read_text())
+    assert launch['renderer_source_sha256']==sha(ROOT/'tools/render_launch_stages.py')
+    for name,digest in launch['evidence_sha256'].items():assert sha(ROOT/'docs/evidence'/name)==digest
+    for name,digest in launch['figures'].items():assert sha(OUT/'figures'/name)==digest
+    mpi = json.loads((OUT/'figures/mpi-local-capacity-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_mpi_local.py') == mpi['renderer_source_sha256']
+    for name,digest in mpi['evidence_sha256'].items():assert sha(ROOT/'docs/evidence'/name)==digest
+    for name,digest in mpi['figures'].items():assert sha(OUT/'figures'/name)==digest
+    tls = json.loads((OUT/'figures/linux-worker-tls-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_linux_worker_tls.py') == tls['renderer_source_sha256']
+    assert sha(ROOT/'docs/evidence/linux-worker-tls-20261124.json') == tls['evidence_sha256']
+    for name,digest in tls['figures'].items():assert sha(OUT/'figures'/name)==digest
+    failover = json.loads((OUT/'figures/linux-worker-failover-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_linux_worker_failover.py') == failover['renderer_source_sha256']
+    assert sha(ROOT/'docs/evidence/linux-worker-failover-latency-20261124.json') == failover['evidence_sha256']
+    for name,digest in failover['figures'].items():assert sha(OUT/'figures'/name)==digest
+    draft = json.loads((OUT/'figures/lan-draft-prefill-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_lan_draft_prefill.py') == draft['renderer_source_sha256']
+    assert sha(ROOT/'docs/evidence/lan-draft-prefill-20261125.json') == draft['evidence_sha256']
+    for name, digest in draft['figures'].items():
+        assert sha(OUT/'figures'/name) == digest
+    stable = json.loads((OUT/'figures/lan-draft-stable-prefix-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_lan_draft_stable_prefix.py') == stable['renderer_source_sha256']
+    assert sha(ROOT/'docs/evidence/lan-draft-stable-prefix-20261125.json') == stable['evidence_sha256']
+    for name, digest in stable['figures'].items():
+        assert sha(OUT/'figures'/name) == digest
+    local = json.loads((OUT/'figures/local-draft-edits-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_local_draft_edits.py') == local['renderer_source_sha256']
+    assert sha(ROOT/'docs/evidence/local-draft-edits-20261125.json') == local['evidence_sha256']
+    for name, digest in local['figures'].items():
+        assert sha(OUT/'figures'/name) == digest
+    native = json.loads((OUT/'figures/native-draft-edits-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_native_draft_edits.py') == native['renderer_source_sha256']
+    assert sha(ROOT/'docs/evidence/native-draft-edits-20261125.json') == native['evidence_sha256']
+    for name, digest in native['figures'].items():
+        assert sha(OUT/'figures'/name) == digest
+    review = json.loads((OUT/'figures/cloud-draft-review-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_cloud_draft_review.py') == review['renderer_source_sha256']
+    assert sha(ROOT/'docs/evidence/cloud-draft-review-20261125.json') == review['evidence_sha256']
+    for name, digest in review['figures'].items():
+        assert sha(OUT/'figures'/name) == digest
+    adaptive = json.loads((OUT/'figures/adaptive-sse-review-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_adaptive_sse.py') == adaptive['renderer_source_sha256']
+    assert sha(ROOT/'docs/evidence/adaptive-sse-review-20261125.json') == adaptive['evidence_sha256']
+    for name, digest in adaptive['figures'].items():
+        assert sha(OUT/'figures'/name) == digest
+    pipeline = json.loads((OUT/'figures/local-agent-pipeline-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_local_agent_pipeline.py') == pipeline['renderer_source_sha256']
+    assert sha(ROOT/'docs/evidence/local-agent-pipeline-20261125.json') == pipeline['evidence_sha256']
+    for name, digest in pipeline['figures'].items():
+        assert sha(OUT/'figures'/name) == digest
+    tail = json.loads((OUT/'figures/pipeline-token-tail-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_pipeline_token_tail.py') == tail['renderer_source_sha256']
+    assert sha(ROOT/'tools/analyze_pipeline_tokens.py') == tail['analysis_source_sha256']
+    assert sha(ROOT/'docs/evidence/pipeline-token-tail-20261125.json') == tail['evidence_sha256']
+    assert sha(ROOT/'docs/evidence/local-agent-pipeline-20261125.json') == evidence['E81']['e80_sha256']
+    for name, digest in tail['figures'].items():
+        assert sha(OUT/'figures'/name) == digest
+    sweep = json.loads((OUT/'figures/pipeline-threads-provenance.json').read_text())
+    assert sha(ROOT/'tools/render_pipeline_threads.py') == sweep['renderer_source_sha256']
+    assert sha(ROOT/'tools/analyze_pipeline_threads.py') == sweep['analysis_source_sha256']
+    assert sha(ROOT/'docs/evidence/pipeline-threads-20261125.json') == sweep['evidence_sha256']
+    assert sha(ROOT/'docs/evidence/pipeline-token-tail-20261125.json') == evidence['E82']['e81_sha256']
+    for name, digest in sweep['figures'].items():
+        assert sha(OUT/'figures'/name) == digest
+
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -2298,7 +5920,8 @@ def main():
             path=ROOT/name; path.parent.mkdir(parents=True,exist_ok=True); path.write_text(content)
     files=allowlist()
     privacy_and_links(files)
-    manifest={'schema_version':1,'snapshot':'2026-11-02',
+    latest_attach = json.loads((ROOT/'docs/validation/tui-attached-windows-20261126.json').read_text())
+    manifest={'schema_version':1,'snapshot':max(evidence['E109']['measured_on'], latest_attach['verified_on']),
               'scope':'Benchmark data release only; not a whole-repository credential audit or inference rerun',
               'files':[{'path':str(p.relative_to(ROOT)),'bytes':p.stat().st_size,'sha256':sha(p)} for p in files]}
     manifest_path=OUT/'publication-manifest.json'

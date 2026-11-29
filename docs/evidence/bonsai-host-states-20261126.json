@@ -1,0 +1,557 @@
+{
+  "experiment": "E100",
+  "measured_on": "2026-11-26",
+  "scope": "Windows Bonsai E98 two-turn fixture with host KV fixed at zero. Two fresh starts per host checkpoint setting and one separate literal-weight inspection.",
+  "hardware": "Windows 10 x64, GeForce RTX 3080 Laptop GPU, 16 GiB WDDM, NVIDIA 581.95",
+  "model": "Ternary-Bonsai-2-27B-ninfer-v3-mtponly.ninfer",
+  "model_sha256": "0dcd852124b88d53cb3feaa8b4886dd0471d21c3390800c21f1832cd002ee77e",
+  "engine_sha256": "cd6be5e8ca872a1044aaab4c219be38d2787ee852429e2dd9b073e635dcf5d3f",
+  "weight_file_bytes": 7654217216,
+  "host_state_flag": "--host-state-slots N          pinned host checkpoint states (default 8)",
+  "e99_sha256": "113d5ca8669e578683d24e93bdc6e513574fbdc5399b10169fc79201a255a5f7",
+  "e98_fixture_sha256": "ea937e097ff21b8586b15618fe35e486f6708212c4b7288fed77bdf474951016",
+  "measured_sources_sha256": {
+    "tests/check_bonsai_residency.py": "3d0b6f148751c3565520e1a4a92a1b22a3bc7b46f46e2367c6cffd5a9d1d23b2",
+    "tests/bonsai_window_monitor.py": "cb08015663cb093bda8f3f4392c2eba436977e2e4c852656917f82fd8f0141f4",
+    "tests/test_bonsai_window_lan.py": "f7e77055b37d6bedc9dfa564dc9c8ba33e8b880cf05f6a352dcb33b066bda800",
+    "tests/bench_bonsai_host_kv.py": "d38ec25fd3f3ae68206f3293b73eb59c7568e976c8297c0d0982f8047998f424",
+    "tests/bonsai_gpu_probe.py": "1a101867e8a525a5dfccb2851e630084f6fa2b30ad2f2ab3104e02a295f1e18d",
+    "tools/launch_tui.py": "9074442552bbff44e3b9147f5a1085c84a8f71d2c734f87bed5a930c2b9ecb41",
+    "build/agentctl": "0c8b0d84d0596bbcea348d076f4e56ecad92fdc060e9d99a979e23af7345fb10"
+  },
+  "inspection_sources_sha256": {
+    "tests/check_bonsai_residency.py": "3d0b6f148751c3565520e1a4a92a1b22a3bc7b46f46e2367c6cffd5a9d1d23b2",
+    "tests/bonsai_window_monitor.py": "83c781d32aeb26c7ba0dfdee1da97b47a5d3de2d5293bc329f31991dbfa03e1f",
+    "tests/test_bonsai_window_lan.py": "c4f65a861c91a238fa5a03bec04397a10eba793452423815314e4b90481d7050",
+    "tests/bench_bonsai_host_kv.py": "d38ec25fd3f3ae68206f3293b73eb59c7568e976c8297c0d0982f8047998f424",
+    "tests/bonsai_gpu_probe.py": "1a101867e8a525a5dfccb2851e630084f6fa2b30ad2f2ab3104e02a295f1e18d",
+    "tools/launch_tui.py": "9074442552bbff44e3b9147f5a1085c84a8f71d2c734f87bed5a930c2b9ecb41",
+    "build/agentctl": "0c8b0d84d0596bbcea348d076f4e56ecad92fdc060e9d99a979e23af7345fb10",
+    "tests/bonsai_weight_residency.py": "a6137bfa933dcd7d748b339b540f8fe49ba3e9a046db85ca7e971ead6e1dec5a"
+  },
+  "rows": [
+    {
+      "run": 1,
+      "kind": "host_state_slots",
+      "slots": 8,
+      "host_kv_mib": 0,
+      "pinned_state_log_size": "1.15 GiB",
+      "cache_log": "context cache | 1 active + 1 cached device states | host 8 states, 0 B KV | private 2 | shared 0 | anchors 2",
+      "peak_ws_bytes": 2660769792,
+      "first_sample_at_peak": [
+        77671,
+        "turn2"
+      ],
+      "ready": {
+        "engine_processes": 1,
+        "working_set_bytes": 2615980032,
+        "private_working_set_bytes": 2468470784,
+        "private_commit_bytes": 11617976320,
+        "weight_file_views": 0,
+        "device_used_mib": 9089,
+        "dedicated_gpu_bytes": 8819068928,
+        "shared_gpu_bytes": 1302331392
+      },
+      "after": {
+        "engine_processes": 1,
+        "working_set_bytes": 2623012864,
+        "private_working_set_bytes": 2473222144,
+        "private_commit_bytes": 11624509440,
+        "weight_file_views": 0,
+        "device_used_mib": 9089,
+        "dedicated_gpu_bytes": 8819068928,
+        "shared_gpu_bytes": 1302331392
+      },
+      "after_ws_bytes": 2623012864,
+      "shared_bytes": 1302331392,
+      "dedicated_bytes": 8819068928,
+      "load_us": 69796279,
+      "owned_exited": true,
+      "nvml_before_bytes": 949399552,
+      "nvml_unloaded_bytes": 932917248,
+      "checks": {
+        "first_wrote_blue": true,
+        "switched_back": true,
+        "first_request_retained": true,
+        "paired_write_in_second": true,
+        "window_isolation": true,
+        "successful_writes": 1,
+        "second_write_attempts": 0,
+        "second_test_dispatches": 1,
+        "paired_test_receipt": true,
+        "final_bytes": "BLUE"
+      },
+      "completion_requests": 5,
+      "receipts": [
+        [
+          [
+            "fs.write_apply",
+            "answer.txt\nBLUE",
+            "wrote 4\n"
+          ]
+        ],
+        [
+          [
+            "test.run",
+            "",
+            "#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE"
+          ]
+        ]
+      ],
+      "capture_sha256": "b14205669646154ede7c10e633f9a76f5cf1010c05db1b92482a3d8cdc6f2f77"
+    },
+    {
+      "run": 2,
+      "kind": "host_state_slots",
+      "slots": 4,
+      "host_kv_mib": 0,
+      "pinned_state_log_size": "587.3 MiB",
+      "cache_log": "context cache | 1 active + 1 cached device states | host 4 states, 0 B KV | private 2 | shared 0 | anchors 2",
+      "peak_ws_bytes": 2046308352,
+      "first_sample_at_peak": [
+        73828,
+        "turn2"
+      ],
+      "ready": {
+        "engine_processes": 1,
+        "working_set_bytes": 2001559552,
+        "private_working_set_bytes": 1854042112,
+        "private_commit_bytes": 10996371456,
+        "weight_file_views": 0,
+        "device_used_mib": 9092,
+        "dedicated_gpu_bytes": 8817860608,
+        "shared_gpu_bytes": 685768704
+      },
+      "after": {
+        "engine_processes": 1,
+        "working_set_bytes": 2008576000,
+        "private_working_set_bytes": 1858777088,
+        "private_commit_bytes": 11002695680,
+        "weight_file_views": 0,
+        "device_used_mib": 9092,
+        "dedicated_gpu_bytes": 8817860608,
+        "shared_gpu_bytes": 685768704
+      },
+      "after_ws_bytes": 2008576000,
+      "shared_bytes": 685768704,
+      "dedicated_bytes": 8817860608,
+      "load_us": 68987882,
+      "owned_exited": true,
+      "nvml_before_bytes": 933113856,
+      "nvml_unloaded_bytes": 933638144,
+      "checks": {
+        "first_wrote_blue": true,
+        "switched_back": true,
+        "first_request_retained": true,
+        "paired_write_in_second": true,
+        "window_isolation": true,
+        "successful_writes": 1,
+        "second_write_attempts": 0,
+        "second_test_dispatches": 1,
+        "paired_test_receipt": true,
+        "final_bytes": "BLUE"
+      },
+      "completion_requests": 5,
+      "receipts": [
+        [
+          [
+            "fs.write_apply",
+            "answer.txt\nBLUE",
+            "wrote 4\n"
+          ]
+        ],
+        [
+          [
+            "test.run",
+            "",
+            "#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE"
+          ]
+        ]
+      ],
+      "capture_sha256": "5bd52f636ab871b46e0e4c59728ddc33aad71dc117dbd5fdb93c8687d87ae626"
+    },
+    {
+      "run": 3,
+      "kind": "host_state_slots",
+      "slots": 0,
+      "host_kv_mib": 0,
+      "pinned_state_log_size": null,
+      "cache_log": "context cache | 1 active + 1 cached device states | host 0 states, 0 B KV | private 2 | shared 0 | anchors 2",
+      "peak_ws_bytes": 1494708224,
+      "first_sample_at_peak": [
+        71282,
+        "load"
+      ],
+      "ready": {
+        "engine_processes": 1,
+        "working_set_bytes": 1384431616,
+        "private_working_set_bytes": 1236942848,
+        "private_commit_bytes": 10375733248,
+        "weight_file_views": 0,
+        "device_used_mib": 9094,
+        "dedicated_gpu_bytes": 8816652288,
+        "shared_gpu_bytes": 69206016
+      },
+      "after": {
+        "engine_processes": 1,
+        "working_set_bytes": 1391378432,
+        "private_working_set_bytes": 1241628672,
+        "private_commit_bytes": 10381963264,
+        "weight_file_views": 0,
+        "device_used_mib": 9094,
+        "dedicated_gpu_bytes": 8816652288,
+        "shared_gpu_bytes": 69206016
+      },
+      "after_ws_bytes": 1391378432,
+      "shared_bytes": 69206016,
+      "dedicated_bytes": 8816652288,
+      "load_us": 74869458,
+      "owned_exited": true,
+      "nvml_before_bytes": 933638144,
+      "nvml_unloaded_bytes": 935866368,
+      "checks": {
+        "first_wrote_blue": true,
+        "switched_back": true,
+        "first_request_retained": true,
+        "paired_write_in_second": true,
+        "window_isolation": true,
+        "successful_writes": 1,
+        "second_write_attempts": 0,
+        "second_test_dispatches": 1,
+        "paired_test_receipt": true,
+        "final_bytes": "BLUE"
+      },
+      "completion_requests": 5,
+      "receipts": [
+        [
+          [
+            "fs.write_apply",
+            "answer.txt\nBLUE",
+            "wrote 4\n"
+          ]
+        ],
+        [
+          [
+            "test.run",
+            "",
+            "#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE"
+          ]
+        ]
+      ],
+      "capture_sha256": "11a25d18f9094f001d53b9d78da321d8816e35c2ce36c34375e3b263d8acfe84"
+    },
+    {
+      "run": 4,
+      "kind": "host_state_slots",
+      "slots": 0,
+      "host_kv_mib": 0,
+      "pinned_state_log_size": null,
+      "cache_log": "context cache | 1 active + 1 cached device states | host 0 states, 0 B KV | private 2 | shared 0 | anchors 2",
+      "peak_ws_bytes": 1494327296,
+      "first_sample_at_peak": [
+        65360,
+        "load"
+      ],
+      "ready": {
+        "engine_processes": 1,
+        "working_set_bytes": 1385857024,
+        "private_working_set_bytes": 1238339584,
+        "private_commit_bytes": 10375294976,
+        "weight_file_views": 0,
+        "device_used_mib": 9094,
+        "dedicated_gpu_bytes": 8816652288,
+        "shared_gpu_bytes": 69206016
+      },
+      "after": {
+        "engine_processes": 1,
+        "working_set_bytes": 1392766976,
+        "private_working_set_bytes": 1242988544,
+        "private_commit_bytes": 10381549568,
+        "weight_file_views": 0,
+        "device_used_mib": 9094,
+        "dedicated_gpu_bytes": 8816652288,
+        "shared_gpu_bytes": 69206016
+      },
+      "after_ws_bytes": 1392766976,
+      "shared_bytes": 69206016,
+      "dedicated_bytes": 8816652288,
+      "load_us": 69031115,
+      "owned_exited": true,
+      "nvml_before_bytes": 935866368,
+      "nvml_unloaded_bytes": 935866368,
+      "checks": {
+        "first_wrote_blue": true,
+        "switched_back": true,
+        "first_request_retained": true,
+        "paired_write_in_second": true,
+        "window_isolation": true,
+        "successful_writes": 1,
+        "second_write_attempts": 0,
+        "second_test_dispatches": 1,
+        "paired_test_receipt": true,
+        "final_bytes": "BLUE"
+      },
+      "completion_requests": 5,
+      "receipts": [
+        [
+          [
+            "fs.write_apply",
+            "answer.txt\nBLUE",
+            "wrote 4\n"
+          ]
+        ],
+        [
+          [
+            "test.run",
+            "",
+            "#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE"
+          ]
+        ]
+      ],
+      "capture_sha256": "6250a428b4c8b048922c22ae1f6843bd472ac86cd5d629326dafa45eb398c37e"
+    },
+    {
+      "run": 5,
+      "kind": "host_state_slots",
+      "slots": 4,
+      "host_kv_mib": 0,
+      "pinned_state_log_size": "587.3 MiB",
+      "cache_log": "context cache | 1 active + 1 cached device states | host 4 states, 0 B KV | private 2 | shared 0 | anchors 2",
+      "peak_ws_bytes": 2044973056,
+      "first_sample_at_peak": [
+        75110,
+        "turn2"
+      ],
+      "ready": {
+        "engine_processes": 1,
+        "working_set_bytes": 2000109568,
+        "private_working_set_bytes": 1852592128,
+        "private_commit_bytes": 10991403008,
+        "weight_file_views": 0,
+        "device_used_mib": 9094,
+        "dedicated_gpu_bytes": 8817860608,
+        "shared_gpu_bytes": 685768704
+      },
+      "after": {
+        "engine_processes": 1,
+        "working_set_bytes": 2007236608,
+        "private_working_set_bytes": 1857437696,
+        "private_commit_bytes": 10997964800,
+        "weight_file_views": 0,
+        "device_used_mib": 9094,
+        "dedicated_gpu_bytes": 8817860608,
+        "shared_gpu_bytes": 685768704
+      },
+      "after_ws_bytes": 2007236608,
+      "shared_bytes": 685768704,
+      "dedicated_bytes": 8817860608,
+      "load_us": 69279667,
+      "owned_exited": true,
+      "nvml_before_bytes": 935866368,
+      "nvml_unloaded_bytes": 935866368,
+      "checks": {
+        "first_wrote_blue": true,
+        "switched_back": true,
+        "first_request_retained": true,
+        "paired_write_in_second": true,
+        "window_isolation": true,
+        "successful_writes": 1,
+        "second_write_attempts": 0,
+        "second_test_dispatches": 1,
+        "paired_test_receipt": true,
+        "final_bytes": "BLUE"
+      },
+      "completion_requests": 5,
+      "receipts": [
+        [
+          [
+            "fs.write_apply",
+            "answer.txt\nBLUE",
+            "wrote 4\n"
+          ]
+        ],
+        [
+          [
+            "test.run",
+            "",
+            "#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE"
+          ]
+        ]
+      ],
+      "capture_sha256": "aa25a41fd617c70ef07ab130dfa912bb94b802b9e6be459155d7f8034b76c1af"
+    },
+    {
+      "run": 6,
+      "kind": "host_state_slots",
+      "slots": 8,
+      "host_kv_mib": 0,
+      "pinned_state_log_size": "1.15 GiB",
+      "cache_log": "context cache | 1 active + 1 cached device states | host 8 states, 0 B KV | private 2 | shared 0 | anchors 2",
+      "peak_ws_bytes": 2662948864,
+      "first_sample_at_peak": [
+        74282,
+        "turn2"
+      ],
+      "ready": {
+        "engine_processes": 1,
+        "working_set_bytes": 2618155008,
+        "private_working_set_bytes": 2470637568,
+        "private_commit_bytes": 11612876800,
+        "weight_file_views": 0,
+        "device_used_mib": 9094,
+        "dedicated_gpu_bytes": 8819068928,
+        "shared_gpu_bytes": 1302331392
+      },
+      "after": {
+        "engine_processes": 1,
+        "working_set_bytes": 2625204224,
+        "private_working_set_bytes": 2475405312,
+        "private_commit_bytes": 11619368960,
+        "weight_file_views": 0,
+        "device_used_mib": 9094,
+        "dedicated_gpu_bytes": 8819068928,
+        "shared_gpu_bytes": 1302331392
+      },
+      "after_ws_bytes": 2625204224,
+      "shared_bytes": 1302331392,
+      "dedicated_bytes": 8819068928,
+      "load_us": 69481996,
+      "owned_exited": true,
+      "nvml_before_bytes": 935866368,
+      "nvml_unloaded_bytes": 935866368,
+      "checks": {
+        "first_wrote_blue": true,
+        "switched_back": true,
+        "first_request_retained": true,
+        "paired_write_in_second": true,
+        "window_isolation": true,
+        "successful_writes": 1,
+        "second_write_attempts": 0,
+        "second_test_dispatches": 1,
+        "paired_test_receipt": true,
+        "final_bytes": "BLUE"
+      },
+      "completion_requests": 5,
+      "receipts": [
+        [
+          [
+            "fs.write_apply",
+            "answer.txt\nBLUE",
+            "wrote 4\n"
+          ]
+        ],
+        [
+          [
+            "test.run",
+            "",
+            "#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE"
+          ]
+        ]
+      ],
+      "capture_sha256": "1180e50825b0044afdf012eb9641d80c829c3459df4be722a11f3df9848a755b"
+    }
+  ],
+  "weight_inspection": {
+    "workflow": {
+      "kind": "host_state_slots",
+      "slots": 0,
+      "host_kv_mib": 0,
+      "pinned_state_log_size": null,
+      "cache_log": "context cache | 1 active + 1 cached device states | host 0 states, 0 B KV | private 2 | shared 0 | anchors 2",
+      "peak_ws_bytes": 1494421504,
+      "first_sample_at_peak": [
+        68718,
+        "load"
+      ],
+      "ready": {
+        "engine_processes": 1,
+        "working_set_bytes": 1385988096,
+        "private_working_set_bytes": 1238470656,
+        "private_commit_bytes": 10382274560,
+        "weight_file_views": 0,
+        "device_used_mib": 9094,
+        "dedicated_gpu_bytes": 8816652288,
+        "shared_gpu_bytes": 69206016
+      },
+      "after": {
+        "engine_processes": 1,
+        "working_set_bytes": 1392967680,
+        "private_working_set_bytes": 1243189248,
+        "private_commit_bytes": 10388516864,
+        "weight_file_views": 0,
+        "device_used_mib": 9094,
+        "dedicated_gpu_bytes": 8816652288,
+        "shared_gpu_bytes": 69206016
+      },
+      "after_ws_bytes": 1392967680,
+      "shared_bytes": 69206016,
+      "dedicated_bytes": 8816652288,
+      "load_us": 69588052,
+      "owned_exited": true,
+      "nvml_before_bytes": 935866368,
+      "nvml_unloaded_bytes": 894251008,
+      "checks": {
+        "first_wrote_blue": true,
+        "switched_back": true,
+        "first_request_retained": true,
+        "paired_write_in_second": true,
+        "window_isolation": true,
+        "successful_writes": 1,
+        "second_write_attempts": 0,
+        "second_test_dispatches": 1,
+        "paired_test_receipt": true,
+        "final_bytes": "BLUE"
+      },
+      "completion_requests": 5,
+      "receipts": [
+        [
+          [
+            "fs.write_apply",
+            "answer.txt\nBLUE",
+            "wrote 4\n"
+          ]
+        ],
+        [
+          [
+            "test.run",
+            "",
+            "#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE"
+          ]
+        ]
+      ],
+      "capture_sha256": "fb5898bdde85328e884b6b2a17e168605f62fbefa5342839094b634c147e89eb"
+    },
+    "tensors": 786,
+    "sampled_tensors": 687,
+    "marker_bytes": 256,
+    "anchor_count": 116,
+    "matched_tensor_ids": {},
+    "verified_first_span_bytes": {},
+    "resident_by_type_bytes": {
+      "private": 1143107584,
+      "mapped": 303104,
+      "image": 249507840
+    },
+    "image_group_bytes": {
+      "engine": 69652480,
+      "other_images": 10924032,
+      "nvidia_cuda": 168931328
+    },
+    "eligible_by_type_bytes": {
+      "private": 1096970240,
+      "mapped": 303104
+    },
+    "scanned_by_type_bytes": {
+      "private": 1096970240,
+      "mapped": 303104
+    },
+    "working_set_snapshot_bytes": 1392918528
+  },
+  "final_engine_count": 0,
+  "final_device": "646, 16384, 581.95",
+  "limits": [
+    "One Windows machine, short synthetic tasks, two loads per setting. These results do not measure eviction under multi-session load.",
+    "Working set and WDDM shared may count the same pages. Engine sizes are rounded log values.",
+    "Known literals are sampled from tensor objects. Coverage is limited to resident, readable, ordinary private and mapped pages of the test child after the two turns. Device allocations, transformed weights, unsampled tensor regions and the OS file cache are outside the byte comparison."
+  ]
+}

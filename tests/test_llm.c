@@ -309,6 +309,45 @@ static cxf_result roundtrip_action(const char *resp, uint32_t resp_len,
 
 static void test_transport(void) {
     static char out[512];
+    /* Numeric fast path and hostname fallback must preserve wire bytes. Other
+     * addresses remain denied before a connection, not converted into aliases. */
+    {
+        const char *hosts[] = {"127.0.0.1", "localhost"};
+        static const char body[] = "{\"choices\":[{\"message\":{\"content\":\"pong\"}}]}";
+        char response[256],scratch[1024],want[512],request[512];
+        int size=snprintf(response,sizeof response,"HTTP/1.1 200 OK\r\nContent-Length: %u\r\nConnection: close\r\n\r\n%s",(unsigned)(sizeof body-1),body);
+        for(unsigned i=0;i<2;i++){
+            LbSrv srv;AgentLlmCfg c;cfg_fixture(&c);strcpy(c.host,hosts[i]);
+            CHECK(lb_start(&srv,response,(uint32_t)size,1u));c.port=srv.port;
+            CHECK(agent_llm_chat(&c,"hi",2,scratch,sizeof scratch,out,sizeof out,&g_n)==CXF_OK);
+            CHECK(g_n==4&&!memcmp(out,"pong",4));uint32_t got=lb_body(&srv,request,sizeof request);
+            uint32_t wn=agent_llm_build_request(&c,"hi",2,want,sizeof want);
+            CHECK(wn==got&&!memcmp(want,request,wn));CHECK(lb_stop(&srv));
+        }
+        const char *denied[]={"192.0.2.1","::1","127.1","127.0.0.1.example","example.invalid"};
+        for(unsigned i=0;i<5;i++){
+            AgentLlmCfg c;cfg_fixture(&c);strcpy(c.host,denied[i]);g_n=99;memset(out,0x5a,sizeof out);
+            CHECK(agent_llm_chat(&c,"hi",2,scratch,sizeof scratch,out,sizeof out,&g_n)!=CXF_OK);
+            CHECK(!g_n&&(unsigned char)out[0]==0x5a);
+        }
+    }
+    /* Even syntactically complete JSON is not admissible if transport filled
+     * its raw capacity: EOF was not established. All three data/control modes. */
+    {
+        static const char body[] = "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"pong\"}}]}";
+        char resp[512],scratch[512];
+        int size=snprintf(resp,sizeof resp,"HTTP/1.1 200 OK\r\nContent-Length: %u\r\n\r\n%s",(unsigned)(sizeof body-1),body);
+        for (unsigned mode=0;mode<3;mode++) {
+            LbSrv srv;AgentLlmCfg c;cfg_fixture(&c);
+            CHECK(lb_start(&srv,resp,(uint32_t)size,1u));c.port=srv.port;
+            memset(out,0x5a,sizeof out);g_n=99;cxf_result rc;
+            if(mode==0)rc=agent_llm_chat(&c,"hi",2,scratch,(uint32_t)size,out,sizeof out,&g_n);
+            else if(mode==1)rc=agent_llm_chat_action(&c,"hi",2,scratch,(uint32_t)size,out,sizeof out,&g_n);
+            else rc=agent_llm_chat_text(&c,"hi",2,scratch,(uint32_t)size,out,sizeof out,&g_n);
+            CHECK(rc==CXF_ERR_RANGE&&g_n==0&&(unsigned char)out[0]==0x5a);
+            CHECK(lb_stop(&srv));
+        }
+    }
     /* --- Content-Length 路径 --- */
     {
         static const char body[] = "{\"choices\":[{\"message\":{\"content\":\"pong\"}}]}";

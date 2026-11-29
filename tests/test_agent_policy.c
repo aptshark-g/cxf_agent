@@ -31,7 +31,7 @@ int main(void){
         CHECK(basic_edit_exec(&basic,args,(uint32_t)strlen(args),out,sizeof out,&n)!=CXF_OK);
         snprintf(path,sizeof path,"%s/%s",root,names[i]);FILE *f=fopen(path,"r");CHECK(f);CHECK(fgets(out,sizeof out,f)&&!strcmp(out,"ordinary old line\n"));fclose(f);CHECK(!unlink(path));
     }
-    const char *bad[]={"../a","a/../b","a/./b","a//b","/tmp/a","a/","a\rb",".git/a","dir/.env.prod"};
+    const char *bad[]={"../a","a/../b","a/./b","a//b","/tmp/a","a/","a\rb",".git/a","dir/.env.prod","state/.cxf-ownership/window.lease"};
     for(unsigned i=0;i<sizeof bad/sizeof bad[0];i++)CHECK(!agent_policy_path(NULL,root,bad[i],(uint32_t)strlen(bad[i]),false));
     const char *good[]={"monkey.txt","keyboard.c","agentctl.example.json","ordinary.txt"};
     for(unsigned i=0;i<sizeof good/sizeof good[0];i++)CHECK(agent_policy_path(NULL,root,good[i],(uint32_t)strlen(good[i]),false));

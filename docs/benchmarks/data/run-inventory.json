@@ -9,6 +9,55 @@
   ],
   "runs": [
     {
+      "directory": "build/action-granularity-fixtures-final-20261102",
+      "classification": "validation_failed",
+      "reason": "Outer loopback bind denied or fixture used write_new outside create deployment; original failures preserved, no performance samples",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/action-granularity-fixtures-final2-20261102",
+      "classification": "validation_or_probe",
+      "reason": "E64 synthetic mechanism/source qualification or1 upstream payload diagnostic; private traces and response contents excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/action-granularity-fixtures-first-20261102",
+      "classification": "validation_failed",
+      "reason": "Outer loopback bind denied or fixture used write_new outside create deployment; original failures preserved, no performance samples",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/action-granularity-fixtures-san-20261102",
+      "classification": "validation_or_probe",
+      "reason": "E64 synthetic mechanism/source qualification or1 upstream payload diagnostic; private traces and response contents excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/action-granularity-live-20261102",
+      "classification": "official",
+      "reason": "Preserved in public evidence E64",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/action-granularity-payload-probe-20261102",
+      "classification": "validation_or_probe",
+      "reason": "E64 synthetic mechanism/source qualification or1 upstream payload diagnostic; private traces and response contents excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/action-granularity-source-20261102",
+      "classification": "validation_or_probe",
+      "reason": "E64 synthetic mechanism/source qualification or1 upstream payload diagnostic; private traces and response contents excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
       "directory": "build/basic-agent-live-j7kvvv9q",
       "classification": "historical_capability_probe",
       "reason": "Failure summarized in E12; private raw logs/config excluded",
@@ -18,7 +67,192 @@
       "jsonl_record_counts": {}
     },
     {
+      "directory": "build/cli-latency-before-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-candidate-normal-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-candidate-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-correctness-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-correctness-san-20261113",
+      "classification": "failed_or_superseded",
+      "reason": "Started before build completed; missing probe; completed serial rerun qualifies",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-correctness-san-final-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-diag-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-diag-candidate-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-diag-v2-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-diagnose-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 72
+      }
+    },
+    {
+      "directory": "build/cli-latency-diagnose-candidate-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 72
+      }
+    },
+    {
+      "directory": "build/cli-latency-diagnose-v2-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 72
+      }
+    },
+    {
+      "directory": "build/cli-latency-final-normal-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-fresh-20261113",
+      "classification": "official",
+      "reason": "Preserved in public evidence E69",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 176
+      }
+    },
+    {
+      "directory": "build/cli-latency-observer-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 36
+      }
+    },
+    {
+      "directory": "build/cli-latency-replay-check-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-smoke-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 8
+      }
+    },
+    {
+      "directory": "build/cli-latency-validation-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cli-latency-validation-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E69 synthetic provider/startup/tool controls or correctness; configs and raw logs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
       "directory": "build/cloud-observe-agentctl-san.dSYM",
+      "classification": "validation_or_probe",
+      "reason": "E62/E63 source qualification or synthetic correctness; no private traces/configuration content included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cloud-observe-clean-final-results-20261102",
+      "classification": "validation_or_probe",
+      "reason": "E62/E63 source qualification or synthetic correctness; no private traces/configuration content included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cloud-observe-clean-final-source-20261102",
+      "classification": "validation_or_probe",
+      "reason": "E62/E63 source qualification or synthetic correctness; no private traces/configuration content included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cloud-observe-clean-results-20261102",
+      "classification": "validation_or_probe",
+      "reason": "E62/E63 source qualification or synthetic correctness; no private traces/configuration content included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/cloud-observe-clean-source-20261102",
       "classification": "validation_or_probe",
       "reason": "E62/E63 source qualification or synthetic correctness; no private traces/configuration content included",
       "artifact_names": [],
@@ -290,6 +524,399 @@
       "jsonl_record_counts": {}
     },
     {
+      "directory": "build/json-cli-overhead-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 42
+      }
+    },
+    {
+      "directory": "build/json-cli-overhead-repeat-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 42
+      }
+    },
+    {
+      "directory": "build/json-cli-san-validation-final-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-cli-san-validation-release-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-cli-validation-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-cli-validation-final-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-cli-validation-release-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-20261113-design",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-diagnostic-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-diagnostic-final-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-diagnostic-qualified-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-diagnostic-release-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-measured-20261113",
+      "classification": "superseded_control",
+      "reason": "E66 retains all numeric rows outside main summaries: owner-allocation control correction or short correctness-process overlap at start",
+      "artifact_names": [
+        "diagnostics.jsonl",
+        "memory.jsonl",
+        "timing.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "diagnostics.jsonl": 48,
+        "memory.jsonl": 144,
+        "timing.jsonl": 1056
+      }
+    },
+    {
+      "directory": "build/json-compare-measured-final-20261113",
+      "classification": "superseded_control",
+      "reason": "E66 retains all numeric rows outside main summaries: owner-allocation control correction or short correctness-process overlap at start",
+      "artifact_names": [
+        "diagnostics.jsonl",
+        "memory.jsonl",
+        "timing.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "diagnostics.jsonl": 48,
+        "memory.jsonl": 144,
+        "timing.jsonl": 1056
+      }
+    },
+    {
+      "directory": "build/json-compare-measured-isolated-20261113",
+      "classification": "official",
+      "reason": "Preserved in public evidence E66",
+      "artifact_names": [
+        "diagnostics.jsonl",
+        "memory.jsonl",
+        "timing.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "diagnostics.jsonl": 48,
+        "memory.jsonl": 144,
+        "timing.jsonl": 1056
+      }
+    },
+    {
+      "directory": "build/json-compare-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-san-final-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-san-qualified-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-san-release-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-timing-final-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-timing-first-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-timing-qualified-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-timing-release-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-timing-second-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-timing-stateless-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-compare-timing-third-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E66 build/correctness/copy/memory/actual CLI auxiliary evidence; no private logs/configs or dependency binaries included",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-before-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-correctness-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-correctness-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-diagnosis-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 90
+      }
+    },
+    {
+      "directory": "build/json-latency-diagnosis-warm-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 45
+      }
+    },
+    {
+      "directory": "build/json-latency-diagnostic-20261113",
+      "classification": "failed_or_superseded",
+      "reason": "E68 allocator-macro build failure or missing observer due to wrong object substitution; not mechanism proof",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-diagnostic-v2-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-diagnostic-v3-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-event-normal-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-event-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-fresh-20261113",
+      "classification": "official",
+      "reason": "Preserved in public evidence E68",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 88
+      }
+    },
+    {
+      "directory": "build/json-latency-fresh-smoke-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 4
+      }
+    },
+    {
+      "directory": "build/json-latency-micro-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 264
+      }
+    },
+    {
+      "directory": "build/json-latency-micro-quiet-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 264
+      }
+    },
+    {
+      "directory": "build/json-latency-poll-replay-check-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-qualify-20261113",
+      "classification": "failed_or_superseded",
+      "reason": "E68 allocator-macro build failure or missing observer due to wrong object substitution; not mechanism proof",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-qualify-v3-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-smoke-20261113",
+      "classification": "failed_or_superseded",
+      "reason": "E68 allocator-macro build failure or missing observer due to wrong object substitution; not mechanism proof",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 1
+      }
+    },
+    {
+      "directory": "build/json-latency-smoke-v3-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 10
+      }
+    },
+    {
+      "directory": "build/json-latency-validation-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/json-latency-validation-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E68 diagnostic/observer/cold-start controls, micro replay, new-task smoke or correctness; raw logs/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
       "directory": "build/kalman-cost-final-20261031",
       "classification": "official",
       "reason": "Preserved in public evidence E20",
@@ -390,6 +1017,160 @@
       ],
       "jsonl_record_counts": {
         "kv-worker.jsonl": 2
+      }
+    },
+    {
+      "directory": "build/launch-stages-base-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-before-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-build-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-build-v2-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-build-v3-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-cold-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 42
+      }
+    },
+    {
+      "directory": "build/launch-stages-cpp-final-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 66
+      }
+    },
+    {
+      "directory": "build/launch-stages-cpp-fresh-20261113",
+      "classification": "included_auxiliary",
+      "reason": "E70 primary rows include66 new fixed-target C++ task controls",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 4
+      }
+    },
+    {
+      "directory": "build/launch-stages-custom-fixed-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-diagnose-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 66
+      }
+    },
+    {
+      "directory": "build/launch-stages-diagnose-grouped-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 66
+      }
+    },
+    {
+      "directory": "build/launch-stages-final-base-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-final-grouped-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-final-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-fresh-20261113",
+      "classification": "official",
+      "reason": "Preserved in public evidence E70",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 132
+      }
+    },
+    {
+      "directory": "build/launch-stages-grouped-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-qualification-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/launch-stages-smoke-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E70 startup/profile/cold/signing or security controls; private traces and binaries excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 6
       }
     },
     {
@@ -1387,6 +2168,48 @@
       }
     },
     {
+      "directory": "build/segment-agentctl-san.dSYM",
+      "classification": "validation_or_probe",
+      "reason": "E65 serial-segment functional, sanitizer or failed fixture/build stage; private traces/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/segment-cli-final-20261102",
+      "classification": "validation_or_probe",
+      "reason": "E65 serial-segment functional, sanitizer or failed fixture/build stage; private traces/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/segment-cli-first-20261102",
+      "classification": "incomplete_failed",
+      "reason": "Outer sandbox denied loopback bind; host retry retains default tool OS isolation",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/segment-cli-host-20261102",
+      "classification": "validation_or_probe",
+      "reason": "E65 serial-segment functional, sanitizer or failed fixture/build stage; private traces/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/segment-cli-san-20261102",
+      "classification": "validation_or_probe",
+      "reason": "E65 serial-segment functional, sanitizer or failed fixture/build stage; private traces/configs excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/segment-cloud-20261102",
+      "classification": "official",
+      "reason": "Preserved in public evidence E65",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
       "directory": "build/stream-dev1-20261030",
       "classification": "development_or_superseded",
       "reason": "Kept out of final aggregates; metadata inventory only",
@@ -2058,6 +2881,113 @@
       "jsonl_record_counts": {
         "rows.jsonl": 35
       }
+    },
+    {
+      "directory": "build/yyjson-default-before-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/yyjson-default-cli-first-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/yyjson-default-cli-memory-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 18
+      }
+    },
+    {
+      "directory": "build/yyjson-default-correctness-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/yyjson-default-correctness-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/yyjson-default-e2e-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [
+        "rows.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "rows.jsonl": 132
+      }
+    },
+    {
+      "directory": "build/yyjson-default-micro-20261113",
+      "classification": "official",
+      "reason": "Preserved in public evidence E67",
+      "artifact_names": [
+        "diagnostics.jsonl",
+        "memory.jsonl",
+        "timing.jsonl"
+      ],
+      "jsonl_record_counts": {
+        "diagnostics.jsonl": 16,
+        "memory.jsonl": 48,
+        "timing.jsonl": 272
+      }
+    },
+    {
+      "directory": "build/yyjson-default-normal-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/yyjson-default-normal-final-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/yyjson-default-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/yyjson-default-san-final-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/yyjson-default-validation-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
+    },
+    {
+      "directory": "build/yyjson-default-validation-san-20261113",
+      "classification": "validation_or_probe",
+      "reason": "E67 pure-C build, allocator/correctness, security, CLI or memory auxiliary data; private raw files excluded",
+      "artifact_names": [],
+      "jsonl_record_counts": {}
     }
   ]
 }

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-24",
+  "source_sha256": {
+    "tools/inference_gateway.py": "bf7e3aea08a1081aa575d4fb1691daa8a9902d8d995b7e79e432ed0cdff3628e",
+    "tests/test_inference_gateway.py": "08f04f2bba5c10f892f3a9cefbde99f3d65a58e8d6ac729bdc69be2a628cf96c"
+  },
+  "local_regression": {
+    "two_keyless_cli_identities": true,
+    "cloud_egress_deny": true,
+    "same_ca_unauthorized_and_missing_certificates": true,
+    "wrong_server_san": true,
+    "request_and_reply_bounds": true,
+    "upstream_errors_no_redirect_or_credential_echo": true
+  },
+  "two_host_mock": {
+    "gateway_platform": "hosted Ubuntu 24.04 x86_64, unprivileged process",
+    "controller_paths": {
+      "macOS": "local HTTP bridge, across the existing Tailnet with mTLS to Linux",
+      "Linux": "local HTTP bridge, loopback mTLS to the co-located Linux gateway"
+    },
+    "keyless_controllers": ["macOS", "Linux"],
+    "fresh_linux_cxf_build": true,
+    "approved_upstream_calls": 2,
+    "unauthorized_upstream_calls": 0,
+    "unauthorized_certificate": "valid signature from the trusted client CA, fingerprint not approved"
+  },
+  "real_upstream": {
+    "provider": "DeepSeek",
+    "model": "deepseek-flash",
+    "thinking": false,
+    "stream": false,
+    "gateway_max_output_tokens": 32,
+    "credential": "same temporary credential in the Linux gateway only; supplied over stdin after decryption on Linux",
+    "controllers": {
+      "Linux": {
+        "response_accepted": true,
+        "executed_calls": 1,
+        "exact_marker_matched": false,
+        "note": "The exact marker gate failed. CLI statistics confirmed one successful model call with returned output and no retry. The prompt was not replayed."
+      },
+      "macOS": {
+        "response_accepted": true,
+        "executed_calls": 1,
+        "exact_marker_matched": true,
+        "note": "A distinct numeric prompt succeeded through the restarted temporary Linux gateway."
+      }
+    }
+  },
+  "cleanup": {
+    "temporary_forward_removed": true,
+    "temporary_gateway_and_bridges_stopped": true,
+    "one_time_envelope_removed": true,
+    "linux_system_dns_hash_unchanged": true
+  },
+  "limits": [
+    "One synthetic text request per platform. This is an authenticated transport and model compatibility smoke test.",
+    "Security groups and system DNS remained unchanged. The fixture used a temporary Tailnet TCP forward.",
+    "Streaming, provider switching, rolling credential revocation, cumulative node quotas and gateway failover were outside this test."
+  ]
+}

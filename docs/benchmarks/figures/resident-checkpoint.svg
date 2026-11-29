@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="820" height="382" preserveAspectRatio="xMinYMin meet" viewBox="0 0 820 382" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="820" height="382"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-382)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="820" height="382" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="24" y="346" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,692) scale(1,-1)">Checkpoint worker residency on a two-host LAN</text>
+			<text x="24" y="318" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,636) scale(1,-1)">20 measured tasks per arm. Windows dials back to the Mac on both resident paths.</text>
+			<text x="24" y="283" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,566) scale(1,-1)">Whole task p95 (s)</text>
+			<text x="24" y="253" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,506) scale(1,-1)">SSH / new worker</text>
+			<rect x="174" y="251" width="490.0" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(38%,45%,53%); fill-rule: evenodd;"/>
+			<text x="683" y="253" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,506) scale(1,-1)">7.156</text>
+			<text x="24" y="224" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,448) scale(1,-1)">Tunnel / resident</text>
+			<rect x="174" y="222" width="452.83652794670047" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(25%,50%,58%); fill-rule: evenodd;"/>
+			<text x="683" y="224" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,448) scale(1,-1)">6.613</text>
+			<text x="24" y="195" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,390) scale(1,-1)">Direct / resident</text>
+			<rect x="174" y="193" width="467.26671510399" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,45%,34%); fill-rule: evenodd;"/>
+			<text x="683" y="195" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,390) scale(1,-1)">6.824</text>
+			<text x="24" y="146" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,292) scale(1,-1)">Checkpoint p95 (ms)</text>
+			<text x="24" y="116" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,232) scale(1,-1)">SSH / new worker</text>
+			<rect x="174" y="114" width="490.0" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(38%,45%,53%); fill-rule: evenodd;"/>
+			<text x="683" y="116" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,232) scale(1,-1)">525.918</text>
+			<text x="24" y="87" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,174) scale(1,-1)">Tunnel / resident</text>
+			<rect x="174" y="85" width="22.87710905433667" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(25%,50%,58%); fill-rule: evenodd;"/>
+			<text x="683" y="87" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,174) scale(1,-1)">24.554</text>
+			<text x="24" y="58" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,116) scale(1,-1)">Direct / resident</text>
+			<rect x="174" y="56" width="22.055928085730102" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,45%,34%); fill-rule: evenodd;"/>
+			<text x="683" y="58" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,116) scale(1,-1)">23.673</text>
+			<text x="24" y="20" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,40) scale(1,-1)">Task timing starts at a ready window. Receipt lookup and final model generation use the existing transport.</text>
+		</g>
+	</g>
+</svg>

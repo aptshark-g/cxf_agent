@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "local_date": "2026-11-28",
+  "platform": "macOS 26.5.1 arm64",
+  "captured_at": "2026-11-28T08:18:08+08:00",
+  "build_inventory": {
+    "root": "build",
+    "command": "./cxf.sh gc --dry-run --json",
+    "unit": "allocated bytes from st_blocks, hard links counted once",
+    "total_bytes": 10390581248,
+    "du_kib": 10147052,
+    "allocated_bytes": {
+      "reclaimable": 0,
+      "active": 446464,
+      "retained": 0,
+      "configured": 236290048,
+      "orphan": 0,
+      "unknown": 10153844736
+    },
+    "entries_by_status": {
+      "reclaimable": 0,
+      "active": 51,
+      "retained": 0,
+      "configured": 2,
+      "orphan": 0,
+      "unknown": 1172
+    },
+    "configured": [
+      {
+        "path": "llama.cpp-b10938",
+        "allocated_bytes": 219652096
+      },
+      {
+        "path": "xlam-b10938/cmake/bin",
+        "allocated_bytes": 16637952
+      }
+    ],
+    "largest_unknown": [
+      {
+        "path": "mpi-local-deps",
+        "allocated_bytes": 630374400
+      },
+      {
+        "path": "github-prep-20261101",
+        "allocated_bytes": 504143872
+      },
+      {
+        "path": "kimi-headless",
+        "allocated_bytes": 474628096
+      },
+      {
+        "path": "test-sandbox-20261101",
+        "allocated_bytes": 370311168
+      },
+      {
+        "path": "sandbox-cc-20261101",
+        "allocated_bytes": 349954048
+      }
+    ],
+    "open_by_top_level": {
+      "worker-failover-container": {
+        "paths": 47,
+        "allocated_bytes": 356352,
+        "processes": [
+          "com.apple.Virtualization.Virtua"
+        ]
+      },
+      "cxf-linux-worker-dns-20261124.tar.gz": {
+        "paths": 1,
+        "allocated_bytes": 45056,
+        "processes": [
+          "com.apple.Virtualization.Virtua"
+        ]
+      },
+      "cxf-linux-worker-20261124.tar.gz": {
+        "paths": 1,
+        "allocated_bytes": 40960,
+        "processes": [
+          "com.apple.Virtualization.Virtua"
+        ]
+      },
+      "kimi-headless": {
+        "paths": 1,
+        "allocated_bytes": 4096,
+        "processes": [
+          "NotificationCenter"
+        ]
+      },
+      ".": {
+        "paths": 1,
+        "allocated_bytes": 0,
+        "processes": [
+          "com.apple.Virtualization.Virtua"
+        ]
+      }
+    },
+    "open_probe": "macOS lsof (current uid)",
+    "cxf_live_reference_paths": 0,
+    "issues": [],
+    "gc_bytes_deleted": 0
+  },
+  "verified": {
+    "crash_reconciliation": "Two independent readers held one cache. SIGKILL released exactly one lease. A fresh process found the other reference and the killed task directory. The final release made the created cache eligible.",
+    "inherited_descriptor": "A child kept its inherited lease after its parent closed the journal. Concurrent read-only inventory observers did not count as users.",
+    "conservative_inventory": "Checked legacy hits, modified and replaced files, nested deliveries, partial scans, hard links and a torn journal. A user process opening an unregistered file was observed only during its open interval.",
+    "actual_window": "The real TUI used a fixture provider, real writes and macOS test.run. The confirmed delivery remained protected. Window and sandbox directories resolved to absent after close.",
+    "native_cache": "The real launcher cache lifecycle used a fixture compiler. Both installed artifacts were referenced on reuse and eligible on release.",
+    "real_kv": "Qwen3-0.6B-Q8_0 with llama.cpp b10938 passed 15 KV correctness cases, cleanup and disk-budget rejection. The real worker registered two private directories; both were absent after close.",
+    "benchmark_delivery": "An injected backend startup failure left the benchmark output folder protected. Its task directory resolved to absent.",
+    "state_protection": "C path-policy and sandbox suites passed 446 and 569 checks respectively, including the ownership ledger path."
+  },
+  "reproduction": [
+    "make test",
+    "python3 -B tests/test_file_ownership.py",
+    "make test-repl",
+    "make test-docs",
+    "./cxf.sh gc --dry-run",
+    "./cxf.sh gc --dry-run --registered --json"
+  ],
+  "limits": [
+    "Directory rows exclude independently classified descendants. APFS allocated bytes do not predict physical bytes freed.",
+    "Current-user macOS handles and mappings only. There can be unrecorded legacy or remote dependencies.",
+    "A reservation before a write protects its path without claiming the write succeeded.",
+    "The sandboxed model run could not create a Metal command queue. The reported real-model verification used host Metal access. No inference performance or Windows behavior was measured."
+  ],
+  "source_sha256": {
+    "tools/file_ownership.py": "06d753516af7be9e15ef521a8e3a75595afd756a08678f46708976e8bacd8878",
+    "tools/file_gc.py": "e2680b41a72dc12b583671c29a74c7014ca3e678e800e872dc85233a2b7cdd83",
+    "tools/native_launcher.py": "d5afb6ca1a991d2d33cc298e3799604fda8b45beed4379aaaee32bd4d1f6210c",
+    "tools/launch_tui.py": "b476c20b6ad0cb623036fb2b4eb0fb4fa62c35cf3327c6e43ad6938dab53975d",
+    "tests/agent_ownership.h": "adbbf47daff5a2c42109864f907cc5f1dca537dbfc59294926fa392b7aea878e",
+    "tests/agentctl.c": "37b65b4b3429b585faa2892b6f530338755c1842ba79776263bac02112f631e4",
+    "tests/agent_policy.c": "47fd1d2b31f283a24a26e4140b00fcac5d4b341bf04cfe744a32422e3130bc5d",
+    "tests/agent_sandbox.c": "3a17c33627cc39b0a6ea534be88b6c55e731bfbf0cb44cb1ced4cd21efcb92a4",
+    "tests/agent_kv_worker.cpp": "718af28e7df26aa18e5f64b362b3297d826f06a84fbe2c87084d678864aa4969",
+    "tests/bench_bonsai_agent_tasks.py": "435a4e626f4e6027b44b13debdc5560597ef8ca55efa4f0ed3baa51d693b0363",
+    "tests/test_file_ownership.py": "89b163427ab223baa3032f34910934cb784787f620f5adaa03ec348a5670b48b",
+    "tests/test_window_tool_history.py": "baed5f3244da8c63a8d8f8eaac712fada9c3ed2e5d7443d51a6e33288872f15e",
+    "tests/test_launch_tui.py": "a38e064cd8511f6f73fd79e5251ffd9bab0f3528122889af451c0b16178ba5c4",
+    "tests/test_bonsai_agent_tasks.py": "4dfee0c4bac7720d4480ac4187840d458ed67a5c8ae98e4b84281b0ae5ca54a3",
+    "tests/test_agent_policy.c": "87f394d0f74a16605f37758e32b6abaf57c827ad47d42aa8cf0beb6f7a9a1ffa",
+    "tests/test_agent_sandbox.c": "fbf1ecba728eb06e078829ad4a98b51d7165eaf69a4e9d9a219e4587b9bca79b",
+    "cxf.sh": "2f26f0af4c4abad91cb08e38da2786d97bfa2841cb015993392b2b8b319a3d64"
+  }
+}

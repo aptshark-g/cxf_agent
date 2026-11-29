@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "case": "windows-summary-standby",
+  "runs": {
+    "confirmed": {
+      "case": "standby-confirmed",
+      "question": "去 Windows 找一份文件，交给 Mac 分析",
+      "window": "win-27b",
+      "task": "0355c0b27f2b5d7e598ffa8a189f76c9-1",
+      "summary_op": "6489f850d34c43bbee04a2a13bab3b787e23fba8c62c5c5ea978980e1fe753ba",
+      "analysis_op": "8580441c11a195f19c2945bc7221f5409f8583d7640358c97961d619a3186039",
+      "read_op": "cc5c973e0677979cb8a3b933a5526c8594350cc0ede9de73becd1915dd44d96a",
+      "primary": "bonsai2-27b",
+      "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+      "checkpoint_bytes": 621,
+      "recovered_bytes": 653,
+      "checkpoint_fields": [
+        "action",
+        "analysis_sha256",
+        "deployment",
+        "file_sha256",
+        "model",
+        "node",
+        "op",
+        "parent_op",
+        "policy",
+        "read_op",
+        "task"
+      ],
+      "admissions": 1,
+      "windows_controllers": 2,
+      "epoch_before": 1,
+      "epoch_after": 2,
+      "owner": "windows-standby",
+      "mac_offline": {
+        "controller_stopped": true,
+        "file_route_closed": true,
+        "model_route_closed": true
+      },
+      "mac_before": "unknown",
+      "standby_status": "confirmed",
+      "mac_after": "confirmed",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+      "windows_events": [
+        {
+          "event": "request",
+          "action": "sync",
+          "op": "6489f850d34c43bbee04a2a13bab3b787e23fba8c62c5c5ea978980e1fe753ba"
+        },
+        {
+          "event": "request",
+          "action": "run",
+          "op": "6489f850d34c43bbee04a2a13bab3b787e23fba8c62c5c5ea978980e1fe753ba"
+        },
+        {
+          "event": "model_request",
+          "op": "6489f850d34c43bbee04a2a13bab3b787e23fba8c62c5c5ea978980e1fe753ba",
+          "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f"
+        },
+        {
+          "event": "model_reply",
+          "op": "6489f850d34c43bbee04a2a13bab3b787e23fba8c62c5c5ea978980e1fe753ba",
+          "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+        },
+        {
+          "event": "committed_without_delivery",
+          "op": "6489f850d34c43bbee04a2a13bab3b787e23fba8c62c5c5ea978980e1fe753ba",
+          "pid": 36168,
+          "status": "confirmed",
+          "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+        },
+        {
+          "event": "request",
+          "action": "id",
+          "op": "6489f850d34c43bbee04a2a13bab3b787e23fba8c62c5c5ea978980e1fe753ba"
+        },
+        {
+          "event": "lookup_reply",
+          "op": "6489f850d34c43bbee04a2a13bab3b787e23fba8c62c5c5ea978980e1fe753ba",
+          "status": "confirmed",
+          "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+        }
+      ],
+      "primary_selection_calls": 3,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "history_final_entries": 1,
+      "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b",
+      "primary_sync_after_return": {
+        "epoch": 2,
+        "status": "fenced",
+        "extra_runs": 0
+      },
+      "transcript_sha256": {
+        "initial": "beee3212f6e4c774910ea481fde871077eb34050ec03defee003c95568fb43f8",
+        "returning_mac": "ed5a78f66cc4ca3abb1704b8e1375f38d223ab166f292ec07ba8469d8f684e52"
+      }
+    },
+    "unknown": {
+      "case": "standby-unknown",
+      "question": "去 Windows 找一份文件，交给 Mac 分析",
+      "window": "win-27b",
+      "task": "c76ffebc676446e5088cc79d6249a32b-1",
+      "summary_op": "5ddd0543840e6826e519054764d6543e7544a665d743fca320aadd5004b1ae11",
+      "analysis_op": "2f755c5172e0357dbf266b467b1c4ffed796e152bef7211acb3bda09cd9dc79c",
+      "read_op": "750d9471c759adaceb9deaea303b2fd8cdce24819393f3d3830e49c20ce35650",
+      "primary": "bonsai2-27b",
+      "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+      "checkpoint_bytes": 621,
+      "recovered_bytes": 0,
+      "checkpoint_fields": [
+        "action",
+        "analysis_sha256",
+        "deployment",
+        "file_sha256",
+        "model",
+        "node",
+        "op",
+        "parent_op",
+        "policy",
+        "read_op",
+        "task"
+      ],
+      "admissions": 1,
+      "windows_controllers": 2,
+      "epoch_before": 1,
+      "epoch_after": 2,
+      "owner": "windows-standby",
+      "mac_offline": {
+        "controller_stopped": true,
+        "file_route_closed": true,
+        "model_route_closed": true
+      },
+      "mac_before": "unknown",
+      "standby_status": "unknown",
+      "mac_after": "unknown",
+      "answer_sha256": null,
+      "windows_events": [
+        {
+          "event": "request",
+          "action": "sync",
+          "op": "5ddd0543840e6826e519054764d6543e7544a665d743fca320aadd5004b1ae11"
+        },
+        {
+          "event": "request",
+          "action": "run",
+          "op": "5ddd0543840e6826e519054764d6543e7544a665d743fca320aadd5004b1ae11"
+        },
+        {
+          "event": "model_request",
+          "op": "5ddd0543840e6826e519054764d6543e7544a665d743fca320aadd5004b1ae11",
+          "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f"
+        },
+        {
+          "event": "model_reply",
+          "op": "5ddd0543840e6826e519054764d6543e7544a665d743fca320aadd5004b1ae11",
+          "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+        },
+        {
+          "event": "precommit_exit",
+          "op": "5ddd0543840e6826e519054764d6543e7544a665d743fca320aadd5004b1ae11",
+          "status": "unknown",
+          "has_answer": false
+        },
+        {
+          "event": "request",
+          "action": "id",
+          "op": "5ddd0543840e6826e519054764d6543e7544a665d743fca320aadd5004b1ae11"
+        },
+        {
+          "event": "lookup_reply",
+          "op": "5ddd0543840e6826e519054764d6543e7544a665d743fca320aadd5004b1ae11",
+          "status": "unknown",
+          "answer_sha256": null
+        }
+      ],
+      "primary_selection_calls": 3,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "history_final_entries": 0,
+      "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b",
+      "primary_sync_after_return": {
+        "epoch": 2,
+        "status": "fenced",
+        "extra_runs": 0
+      },
+      "transcript_sha256": {
+        "initial": "a66b41d8f6821590f50283cb7704cabf9756872019c91d15b0a3a77666a226da",
+        "returning_mac": "cb8ada5c8470d8d75a67f3e65025913eff266991e6ffc07a0f1479c9e83cf4bf"
+      }
+    }
+  },
+  "source_sha256": {
+    "tools/node_window.py": "d9bb57bc5c7f17883d6a50a0adb3ca29ab5400f61c5d1292a5f780620ed2e44a",
+    "tools/windows_summary.py": "41548abc4b88de76bd0d58e51d8ee326b809d4bac9db293fcd08e0f77947dca9",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tools/launch_tui.py": "9bec0d39d0b595f7c206425a038b0cf54d8d7e847e7e77dc24fea58d66bfb2c4",
+    "tests/windows_summary_witness.py": "50f4cc4d6d9cf2519263e99aa2dc5aa69a525a4332b969ea654f36b9857a6fb6",
+    "tests/node_windows_receipt_live.py": "74b323ba4fa680ef9e64a27bb2f59d7df7d751c9b6ca708d7533fd15f72392e6",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/agentctl.c": "b717115aa3574796fcfc8de19e3fc15df8dce508136d15b090879a7989985bb7"
+  },
+  "current_rerun_script_sha256": "b357c056b31eaa065980039f3040ab6bd613fea8d7c1b37ade9bf2ce0b573881",
+  "mac_controller_binary_sha256": "770f5a1b92b161fa0ae58149fca9c0f6d64d0d683b48538c72a49824c4012524",
+  "mac_native_binary_sha256": "b8fccba770fc5333f1f6e58de8a2f9977c3b31df768d70e5b27b5d1b0724c717",
+  "confirmed_run_cli_repair": {
+    "initial_sha256": "1f4a8011de695d80d16a1ad52909b28f8eab6f3609c7df391f8dd58753d87888",
+    "recovery_sha256": "41548abc4b88de76bd0d58e51d8ee326b809d4bac9db293fcd08e0f77947dca9"
+  },
+  "method": [
+    "Two independent physical Mac and Windows LAN runs, one natural-language submission each. The Mac TUI synchronized a compact checkpoint from its ledger and sent one run. Each Windows worker generated one actual Bonsai reply. The positive worker committed without delivering it. The negative worker exited before committing it.",
+    "The original Mac test controller was terminated and its dedicated file and model routes were verified closed. An independent management connection started two Windows-native CLI processes. Windows obtained the operation ID from its own synced checkpoint list. The processes concurrently took over the same logical standby role in epoch 2 and returned identical results without reading the original file or generating text.",
+    "An independent read of Windows SQLite measured the serialized checkpoint and recovered receipt. The reopened Mac TUI issued one ID lookup. In a separate probe Mac resubmitted only the same checkpoint metadata and received fenced at epoch 2. Unit tests exercised stale runs, concurrent claims, missing stores and mismatching receipts.",
+    "In the confirmed case the initial standby CLI entry was missing and did not consume the takeover. Its entry point was corrected inside the isolated deployment after checking that the dispatcher and storage code were byte-identical. Acceptance continued on the original durable operation. The unknown case used the corrected entry from startup.",
+    "After adding handling for malformed SQLite payload types, a separately fingerprinted final CLI ran on Windows against each original ID and returned the same epoch and outcome. Neither the task nor the inference was resubmitted. The source_sha256 field identifies the two-host scenario code; final_cli_checks identifies this additional revision."
+  ],
+  "limits": [
+    "The Mac test controller and application routes were offline; both hosts remained powered for observation. Explicit promotion fences one summary operation on one Windows deployment. This does not elect a cluster leader or recover a lost Windows host.",
+    "Mac receipts, worker receipts and the Windows standby checkpoint have different roles. Byte counts are serialized records only; SQLite pages, transport overhead and latency are not measured. Co-resident standby processes are trusted under the same OS account."
+  ],
+  "final_cli_checks": {
+    "confirmed": {
+      "op": "6489f850d34c43bbee04a2a13bab3b787e23fba8c62c5c5ea978980e1fe753ba",
+      "status": "confirmed",
+      "epoch": 2,
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+      "source_sha256": "f23e9fcc05a490a9b5e5c71f56826b2cd44d2d1a59124279b10c89260a1612d0"
+    },
+    "unknown": {
+      "op": "5ddd0543840e6826e519054764d6543e7544a665d743fca320aadd5004b1ae11",
+      "status": "unknown",
+      "epoch": 2,
+      "answer_sha256": null,
+      "source_sha256": "f23e9fcc05a490a9b5e5c71f56826b2cd44d2d1a59124279b10c89260a1612d0"
+    }
+  }
+}

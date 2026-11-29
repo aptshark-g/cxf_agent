@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-TUI",
+  "verified_on": "2026-11-26",
+  "platform": "Windows WDDM, RTX 3080 Laptop GPU (16 GiB), reached over LAN SSH",
+  "engine": "NInfer",
+  "model": "Ternary-Bonsai-2-27B-ninfer-v3-mtponly.ninfer",
+  "setup": "Bonsai alone, 16K context and KV capacity, k8v4, one slot, 1024 MiB host KV budget, MTP enabled. Inference request made on Windows loopback.",
+  "measurements": {
+    "weight_file_bytes": 7654217216,
+    "before_gpu_mib": 490,
+    "context": 16384,
+    "host_kv_budget_mib": 1024,
+    "concurrency": 1,
+    "ready": {
+      "engine_processes": 1,
+      "working_set_bytes": 3694465024,
+      "private_working_set_bytes": 3546841088,
+      "private_commit_bytes": 12691075072,
+      "weight_file_views": 0,
+      "device_used_mib": 8898,
+      "dedicated_gpu_bytes": 8821174272,
+      "shared_gpu_bytes": 2376073216
+    },
+    "reply": "42",
+    "after_reply": {
+      "engine_processes": 1,
+      "working_set_bytes": 3694919680,
+      "private_working_set_bytes": 3547099136,
+      "private_commit_bytes": 12691353600,
+      "weight_file_views": 0,
+      "device_used_mib": 8898,
+      "dedicated_gpu_bytes": 8821174272,
+      "shared_gpu_bytes": 2376073216
+    },
+    "after_unload_gpu_mib": 490,
+    "owned_process_exited": true
+  },
+  "limits": "Two steady-state samples. Working set and WDDM GPU counters may overlap. Private commit is virtual, and host KV budget is a limit. Driver memory and system file cache were not individually attributed; transient load peaks were not measured.",
+  "replay": "python tests/check_bonsai_residency.py --install <NInfer deployment root>",
+  "sources_sha256": {
+    "tests/check_bonsai_residency.py": "bfebfff300e60a7d2c647ee9d450a1f524859cc70a2d841a58ed70df7c00fb33"
+  }
+}

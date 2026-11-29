@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="900" height="423" preserveAspectRatio="xMinYMin meet" viewBox="0 0 900 423" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="900" height="423"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-423)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="900" height="423" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="44" y="382" style="font-family: Helvetica-Bold; font-size: 26px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,764) scale(1,-1)">Worker failover over Tailscale</text>
+			<text x="44" y="354" style="font-family: Helvetica; font-size: 14px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,708) scale(1,-1)">E73  |  macOS to Linux  |  Second read through confirmed receipt</text>
+			<path d="M 245,107 L 245,315 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="241.386" y="84" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,168) scale(1,-1)">0</text>
+			<path d="M 326.714286,107 L 326.714286,315 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="323.10028571428575" y="84" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,168) scale(1,-1)">1</text>
+			<path d="M 408.428571,107 L 408.428571,315 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="404.81457142857147" y="84" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,168) scale(1,-1)">2</text>
+			<path d="M 490.142857,107 L 490.142857,315 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="486.52885714285713" y="84" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,168) scale(1,-1)">3</text>
+			<path d="M 571.857143,107 L 571.857143,315 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="568.2431428571429" y="84" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,168) scale(1,-1)">4</text>
+			<path d="M 653.571429,107 L 653.571429,315 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="649.9574285714285" y="84" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,168) scale(1,-1)">5</text>
+			<path d="M 735.285714,107 L 735.285714,315 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="731.6717142857142" y="84" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,168) scale(1,-1)">6</text>
+			<path d="M 817,107 L 817,315 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="813.386" y="84" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,168) scale(1,-1)">7</text>
+			<text x="44" y="282" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,564) scale(1,-1)">Fresh TLS, cold standby</text>
+			<circle cx="574.2022509285714" cy="280" r="5" style="stroke: rgb(21%,37%,53%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="510.8270206428571" cy="287" r="5" style="stroke: rgb(21%,37%,53%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="585.7463923537143" cy="294" r="5" style="stroke: rgb(21%,37%,53%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 574.202251,273 L 574.202251,301 Z" style="stroke: rgb(21%,37%,53%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<text x="584.2022509285714" y="301" style="font-family: Helvetica; font-size: 13px;fill: rgb(21%,37%,53%); stroke:none;" transform="translate(0,602) scale(1,-1)">4.03</text>
+			<text x="44" y="231" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,462) scale(1,-1)">Reuse TLS, cold standby</text>
+			<circle cx="445.0013934285714" cy="229" r="5" style="stroke: rgb(3%,49%,46%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="413.08121264628573" cy="236" r="5" style="stroke: rgb(3%,49%,46%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="483.0771283502857" cy="243" r="5" style="stroke: rgb(3%,49%,46%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 445.001393,222 L 445.001393,250 Z" style="stroke: rgb(3%,49%,46%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<text x="455.0013934285714" y="250" style="font-family: Helvetica; font-size: 13px;fill: rgb(3%,49%,46%); stroke:none;" transform="translate(0,500) scale(1,-1)">2.45</text>
+			<text x="44" y="180" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,360) scale(1,-1)">Fresh TLS, warm standby</text>
+			<circle cx="560.5080432177143" cy="178" r="5" style="stroke: rgb(21%,37%,53%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="616.5113306394286" cy="185" r="5" style="stroke: rgb(21%,37%,53%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="757.9290901428571" cy="192" r="5" style="stroke: rgb(21%,37%,53%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 616.511331,171 L 616.511331,199 Z" style="stroke: rgb(21%,37%,53%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<text x="626.5113306394286" y="199" style="font-family: Helvetica; font-size: 13px;fill: rgb(21%,37%,53%); stroke:none;" transform="translate(0,398) scale(1,-1)">4.55</text>
+			<text x="44" y="129" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,258) scale(1,-1)">Reuse TLS, warm standby</text>
+			<circle cx="441.53372171085715" cy="127" r="5" style="stroke: rgb(3%,49%,46%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="443.1087747822857" cy="134" r="5" style="stroke: rgb(3%,49%,46%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="479.1564531428571" cy="141" r="5" style="stroke: rgb(3%,49%,46%); stroke-linecap: butt; stroke-width: 1.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 443.108775,120 L 443.108775,148 Z" style="stroke: rgb(3%,49%,46%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<text x="453.1087747822857" y="148" style="font-family: Helvetica; font-size: 13px;fill: rgb(3%,49%,46%); stroke:none;" transform="translate(0,296) scale(1,-1)">2.42</text>
+			<text x="457.86400000000003" y="56" style="font-family: Helvetica; font-size: 14px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,112) scale(1,-1)">Elapsed time (seconds)</text>
+			<text x="44" y="22" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,44) scale(1,-1)">Three timed runs per mode. Dots show runs and bars show medians. Warmup retained in the archive.</text>
+		</g>
+	</g>
+</svg>

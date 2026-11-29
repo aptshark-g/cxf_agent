@@ -1,3 +1,6 @@
+#if defined(__linux__) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -1022,6 +1025,7 @@ static cxf_result store_init(cxf_world *w, void *st) {
        final_h 显式置空而不是靠模块状态的零初始化 —— "0 号槽位恰好等于空"
        是一个实现细节，不该被两个地方的初始化共同依赖。 */
     s->final_h = cxf_handle_make(0, 0);
+    s->tool_receipt = NULL;
     s->stall_ticks = 0;
     s->stall_max = 0;
     s->stat_stalled = 0;
@@ -2461,6 +2465,13 @@ static void recycle_tick(cxf_world *w, void *st, cxf_arena *frame) {
                             s->copy_ops++;
                         }
                     }
+                }
+                if (s->tool_receipt) {
+                    /* The parent append may relocate the blob arena. Reacquire both spans. */
+                    in = blob_data(s,args_h,&in_len);
+                    if (done) res = blob_data(s,res_h,&res_len);
+                    s->tool_receipt(cap_name,in,in_len,done ? res : rhbuf,
+                                    done ? res_len : rhlen,done);
                 }
                 if (!ok && status[prow] != WI_FAILED) {   /* 汇聚写不下：父节点判失败 */
                     item_fail(s, prow, CXF_ERR_FULL);

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DRAFT",
+  "date": "2026-11-25",
+  "protocol_regression": {
+    "passed": true,
+    "suites": 2,
+    "cases": [
+      "UTF-8 boundary changes, stable token prefix, and suffix-only evaluation",
+      "Strictly increasing draft versions and same-version final commit",
+      "Stale, conflicting, invalid-text and duplicate commit rejection",
+      "Heartbeat has no model operations",
+      "Only commit triggers generation and cold/warm fixture token IDs match",
+      "Same-CA unapproved certificate and incorrect server name rejected",
+      "Reconnect requires a new begin and starts with no retained KV"
+    ],
+    "standalone_probes": [
+      "Mac terminal fixture typed, backspaced, submitted and exited",
+      "Reverse TCP peer that stalls before TLS reaches the handshake deadline"
+    ]
+  },
+  "live": {
+    "controller": "macOS",
+    "worker": "native Windows x86-64",
+    "tcp_initiator": "Windows",
+    "tls_client": "Mac",
+    "direct_mac_tcp_dial": "timed_out",
+    "direct_windows_tcp_dial_over_lan": true,
+    "windows_lan_peer_witnessed_at_mac": true,
+    "ssh_in_data_path": false,
+    "tailnet_used": false,
+    "system_dns_or_firewall_changed": false,
+    "vendor_api_key_used": false,
+    "measured_pairs_matched": 48,
+    "warmup_pairs_matched": 4,
+    "evidence": "docs/evidence/lan-draft-prefill-20261125.json",
+    "source_runs": 2,
+    "interrupted_pair": {
+      "profile": "middle-edit",
+      "pair": 14,
+      "resubmitted": false
+    },
+    "terminal": "typed a prompt, edited it with Backspace, submitted, streamed and exited with Esc",
+    "worker_cpu": "Intel Core i7-10870H",
+    "windows_llama_cpu_dll_sha256": "5f14fd712f94c409f23179e4259b564eccff63aac0704a088b85f68d7b2196db",
+    "worker_and_test_listener_closed": true,
+    "windows_temporary_staging_removed": true
+  },
+  "rejected_engine_candidate": {
+    "native_windows_llama_server": "LM Studio CUDA build 0.3.0-dev e4b9af0",
+    "model": "NVIDIA Nemotron 3 Nano 4B Q4_K_M",
+    "setting": "n_predict=0, cache_prompt=true, one slot",
+    "observed_sampled_tokens_per_draft": [
+      1,
+      1,
+      1
+    ],
+    "evaluated_prompt_tokens_by_revision": [
+      370,
+      370,
+      379
+    ],
+    "cached_prefix_tokens_used_by_revision": [
+      0,
+      0,
+      0
+    ],
+    "decision": "Use the llama.cpp eval API with full-attention Qwen3 for the acceptance."
+  },
+  "method_trials": [
+    {
+      "status": "excluded_before_publication",
+      "reason": "Trial sent a third draft on the submit tick. Corrected script emits drafts only at 0 and 400 ms and a single commit at 800 ms."
+    }
+  ]
+}

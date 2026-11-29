@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="975" height="360" preserveAspectRatio="xMinYMin meet" viewBox="0 0 975 360" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="975" height="360"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-360)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="975" height="360" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="25" y="320" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,640) scale(1,-1)">Anonymous sessions | Forecasts before the reveal</text>
+			<text x="25" y="292" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,584) scale(1,-1)">10 paired cases, DeepSeek Flash. Session attribution uses the designated speaker; forecasts pool both agents.</text>
+			<text x="25" y="245" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,490) scale(1,-1)">Session attribution</text>
+			<text x="25" y="222" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,444) scale(1,-1)">Correct cases / 10</text>
+			<text x="25" y="183" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,366) scale(1,-1)">Shared / initial</text>
+			<rect x="145" y="181" width="255" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,94%); fill-rule: evenodd;"/>
+			<rect x="145" y="181" width="178.5" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,42%,45%); fill-rule: evenodd;"/>
+			<text x="411" y="183" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,366) scale(1,-1)">7</text>
+			<text x="25" y="149" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,298) scale(1,-1)">Shared / revised</text>
+			<rect x="145" y="147" width="255" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,94%); fill-rule: evenodd;"/>
+			<rect x="145" y="147" width="178.5" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,42%,45%); fill-rule: evenodd;"/>
+			<text x="411" y="149" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,298) scale(1,-1)">7</text>
+			<text x="25" y="115" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,230) scale(1,-1)">Partial / initial</text>
+			<rect x="145" y="113" width="255" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,94%); fill-rule: evenodd;"/>
+			<rect x="145" y="113" width="153.0" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,33%,16%); fill-rule: evenodd;"/>
+			<text x="411" y="115" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,230) scale(1,-1)">6</text>
+			<text x="25" y="81" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,162) scale(1,-1)">Partial / revised</text>
+			<rect x="145" y="79" width="255" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,94%); fill-rule: evenodd;"/>
+			<rect x="145" y="79" width="127.5" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,33%,16%); fill-rule: evenodd;"/>
+			<text x="411" y="81" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,162) scale(1,-1)">5</text>
+			<text x="497" y="245" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,490) scale(1,-1)">Held-out events forecast</text>
+			<text x="497" y="222" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,444) scale(1,-1)">Distinct case-events / 30</text>
+			<text x="497" y="183" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,366) scale(1,-1)">Shared / initial</text>
+			<rect x="617" y="181" width="255" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,94%); fill-rule: evenodd;"/>
+			<rect x="617" y="181" width="102.0" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,42%,45%); fill-rule: evenodd;"/>
+			<text x="883" y="183" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,366) scale(1,-1)">12</text>
+			<text x="497" y="149" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,298) scale(1,-1)">Shared / revised</text>
+			<rect x="617" y="147" width="255" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,94%); fill-rule: evenodd;"/>
+			<rect x="617" y="147" width="127.5" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,42%,45%); fill-rule: evenodd;"/>
+			<text x="883" y="149" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,298) scale(1,-1)">15</text>
+			<text x="497" y="115" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,230) scale(1,-1)">Partial / initial</text>
+			<rect x="617" y="113" width="255" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,94%); fill-rule: evenodd;"/>
+			<rect x="617" y="113" width="76.5" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,33%,16%); fill-rule: evenodd;"/>
+			<text x="883" y="115" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,230) scale(1,-1)">9</text>
+			<text x="497" y="81" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,162) scale(1,-1)">Partial / revised</text>
+			<rect x="617" y="79" width="255" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(92%,94%,94%); fill-rule: evenodd;"/>
+			<rect x="617" y="79" width="127.5" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,33%,16%); fill-rule: evenodd;"/>
+			<text x="883" y="81" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,162) scale(1,-1)">15</text>
+			<text x="25" y="25" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,50) scale(1,-1)">Two cases have identical observable inputs and different hidden origins. Event counts use the primary blind review.</text>
+		</g>
+	</g>
+</svg>

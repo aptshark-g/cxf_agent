@@ -1,5 +1,15 @@
 # 原生聊天／工具提供者 v1
 
+E87 对照原版 Qwen3-1.7B 与 Tool 版的 Q3_K_M。复用 E86 的七道题、两份夹具、工具权限和推理设置。每个工具任务分别统计宿主实际派发和整题通过。目录题另要求读取动作发出时，模型本轮输入已经包含实际文件名的成功目录回执，最终回答前也已收到目标文件的内容。若发行版模板不同，另以 Tool 模板和原版权重检验模板影响。
+
+E86 在 Mac 上用同一个 Native Agent 比较 Qwen3-1.7B Tool 与 0.6B 的 Q3_K_M。六道 E85 原题保留提示、夹具和回执判据。另加一道只给目标的题，在 inbox 放一个 .txt 和一个干扰文件，分别核对目录回执、随后读取的路径和最终回答。TUI 切窗单独验收。每题独立进程记录 macOS 最大 RSS 和峰值 physical footprint。
+
+2026-11-25 [可编辑对话窗口](tui.md#编辑对话上下文)可提供完整的文本角色消息，使用现有 Native 模板和前缀一致性检查。只有该次宿主调用使用这组消息。Agent 工具调用继续按原有过程渲染和派发。
+
+Windows 局域网验收使用同一 GGUF 和六种编辑。WSL2 内的 cxf Native 逐个比较冷热路径提交的 token ID，并核对检查点保留量。Windows 原生服务另验 Mac 窗口的真实回复，以及 llama-server 在同一 slot 上报告的预填充量和生成 ID。两端分别建立冷算基线。[实测数据与复跑](validation/windows-lan-editable-prefix-20261125.json)
+
+2026-11-16 名称边界：HTTP 的可移植工具别名由 [D-NAME](design/tool-names-v1.md) 维护；Native 的工具清单、visitor 与模板输入继续使用内部 ID。动态工具定义加载仍待实现，不能与现有工具输出提前预填充混称。
+
 E58实验宿主新增agent_native_prepare_thinking显式模式：仍用上游Qwen3模板，thinking标识进入解析缓存；默认prepare/chat_action继续false。8项Native验收（含2项注入流程）及14K Native ASan/UBSan回归通过。真实自预测宿主与跨机测量入口见[D-SPEC](design/self-speculation-v1.md)，默认agentctl未接入，性能仍待测。
 
 E55当前CLI工具环境补充：--test-toolchain BIN_DIR与--test-sdk SDK_DIR是成对的部署绑定，不增加文件／网络权限；未修改聊天、token或KV语义。Native14K／Stream／输出SAN回归通过，推理性能未重测；边界与测试见[D-EXEC](design/test-sandbox-v1.md)。
@@ -56,7 +66,7 @@ cxf 核心仍是 C；C++ 桥只依赖固定 b10938 的 libllama-common，不另�
 桥只持有 session、前一轮 generation header 起点的字节／token 检查点、该前缀的
 SHA-256 和解析参数。检查点选择独立特殊 token `<|im_start|>` 的起点，避免 BPE
 跨普通文本边界。新一轮先验证已知前缀，再只分词检查点之后的模板后缀，明确 replace。
-前缀验证失败（问题、system、tools、摘要或模板改动）显式从零重建并计数；不猜 LCP。
+Agent 工具路径在检查点前缀验证失败时从零重建并计数。可编辑的文本对话在相同的驻留 Native 会话内另有一条路径：旧检查点字节匹配时沿用快速路径；失配时，对新渲染内容分词，与旧检查点内已求值的 token ID 从头逐个比较，保留到首个差异为止。生成尾部不在这次比较的范围内。编辑和预览不运行模型。验收要求格式等价、追加、前中后改稿分别与清空会话冷算的结果对齐，并记录本轮实际预填充数。`rebuilds` 仍计完整检查点失配次数。
 这里保留 O(n) 的模板／前缀哈希校验，换取安全接入；省掉的是重复全文分词和引擎前缀匹配。
 临时完整渲染不等于持久的第二套 canonical 历史，也不能声称完全消除瞬时内存副本。
 
@@ -72,6 +82,8 @@ SHA-256 和解析参数。检查点选择独立特殊 token `<|im_start|>` 的�
 
 agentctl 原生路径显式选择，默认 HTTP 不改；原生不需要 URL 或 key。
 模型加载一次，任务边界重置 session，REPL 的 model/reload 不得假装已换本地模型。
+`/threads` 可在任务边界经 owner 调用上游运行时线程接口；`/max-tokens` 只改下一次生成预算。
+模型、KV context、batch 与 GPU 层数仍在启动时固定，`/native` 展示这些边界，不提供隐式重建。
 不上传本地配置、凭据、模型或测试日志；新仓库暂不推送，上传前做独立检查。
 
 实施修正：既有 WorkItem 把 FULL 当作“扩大输出缓冲并重新执行”。原生 CLI 内部
@@ -115,8 +127,7 @@ build/native-chat-local/agentctl-native --repl \
 
 可选参数：`--llama-context`（4096）、`--llama-max-tokens`（512）、
 `--llama-gpu-layers`（99；0 表示 CPU）、`--llama-threads`（4）。
-模型／部署参数在启动时固定；REPL 普通输入各自为独立任务，不能把上一个任务的 KV
-当作自动会话记忆。原生参数缺少 `--llama-model` 会拒绝，不会意外转去 HTTP。
+模型／部署参数在启动时固定。直接启动 REPL 默认每轮独立。启动器启用 `--agent-history` 时，Native 与 HTTP 按相同顺序读取先前用户消息、工具调用、配对回执和助手回复，再接本轮记录。Native 在模板渲染后验证可复用的 token 前缀。[窗口契约](tui.md#同一窗口的跨轮工具任务)原生参数缺少 `--llama-model` 会拒绝，不会意外转去 HTTP。
 
 ## 验收结果与剩余开销
 

@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DRAFT",
+  "date": "2026-11-25",
+  "platform": "macOS arm64 Apple M5",
+  "libllama": {
+    "build": "b10938",
+    "commit": "f1e44dcc11d8802d107bd7331a3d3fd3e6f57b93"
+  },
+  "model": {
+    "name": "Qwen3-0.6B-Q8_0",
+    "sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed"
+  },
+  "sources_sha256": {
+    "tools/draftctl.c": "c9892f45d707d757f344c088c64ff5f47efb31b2dfa908990d6543ac649872f1",
+    "tools/draft_prefill.py": "8a6174f2967bc5218f5c1fddf199070389049ea4ad195376313caab219cd02b2",
+    "tests/test_native_draft.py": "9dbc69e8bc590f79c622fd8db671c4ed762ae3cb91784ee924d0d09d03556b75",
+    "include/cxf/llama.h": "cbb4762255dad2945e41922f70650900b5a43ae6fe893a23701419380b6cc5fc",
+    "src/llama.c": "44c09c6fdc649829bd54f1764aeb012471351cb2bfa57219bac98fdf1db58bcf",
+    "src/llama_internal.h": "8e07f5bdbf554805569b0c23058bb2cfb74065299d8211f6ffda51831bbb8bb7",
+    "Makefile": "15abcf8986afcb7936c70b665ed60a1b3c39585dc252e8a575327966cc8b76fd",
+    "tools/test_llama_context.py": "5b10ed8e5cfcda502eb961f9f44d25a3929663b17fd869f914dc743fca08d649"
+  },
+  "direct_binary_passed": true,
+  "terminal_passed": true,
+  "ttft_measured": false,
+  "sanitizers": [
+    "AddressSanitizer",
+    "UndefinedBehaviorSanitizer"
+  ],
+  "backends": {
+    "cpu": {
+      "engine": {
+        "binding": "cxf-libllama-b10938",
+        "architecture": "qwen3",
+        "flash_attention": "disabled",
+        "threads": 4,
+        "gpu_layers": 0,
+        "batch": 64
+      },
+      "cases": {
+        "append": {
+          "reused": 320,
+          "discarded": 0,
+          "replayed": 2,
+          "evaluated": 15
+        },
+        "tail-bpe": {
+          "reused": 320,
+          "discarded": 2,
+          "replayed": 4,
+          "evaluated": 14
+        },
+        "middle-delete": {
+          "reused": 128,
+          "discarded": 171,
+          "replayed": 29,
+          "evaluated": 208
+        },
+        "middle-replace": {
+          "reused": 128,
+          "discarded": 169,
+          "replayed": 31,
+          "evaluated": 209
+        },
+        "head-replace": {
+          "reused": 0,
+          "discarded": 319,
+          "replayed": 3,
+          "evaluated": 333
+        }
+      },
+      "protocol": [
+        "ordered_unicode",
+        "stale_base",
+        "atomic_invalid_batch",
+        "pending_suffix_promotion",
+        "idempotent_pause",
+        "legacy_snapshot",
+        "literal_special_marker",
+        "duplicate_commit"
+      ],
+      "binary_sha256": "dff93f52586378d161b1a709291c10574d5629773d632fc6808001e9119711c8"
+    },
+    "metal": {
+      "engine": {
+        "binding": "cxf-libllama-b10938",
+        "architecture": "qwen3",
+        "flash_attention": "disabled",
+        "threads": 4,
+        "gpu_layers": 99,
+        "batch": 64
+      },
+      "cases": {
+        "append": {
+          "reused": 320,
+          "discarded": 0,
+          "replayed": 2,
+          "evaluated": 15
+        },
+        "tail-bpe": {
+          "reused": 320,
+          "discarded": 2,
+          "replayed": 4,
+          "evaluated": 14
+        },
+        "middle-delete": {
+          "reused": 128,
+          "discarded": 171,
+          "replayed": 29,
+          "evaluated": 208
+        },
+        "middle-replace": {
+          "reused": 128,
+          "discarded": 169,
+          "replayed": 31,
+          "evaluated": 209
+        },
+        "head-replace": {
+          "reused": 0,
+          "discarded": 319,
+          "replayed": 3,
+          "evaluated": 333
+        }
+      },
+      "protocol": [
+        "ordered_unicode",
+        "stale_base",
+        "atomic_invalid_batch",
+        "pending_suffix_promotion",
+        "idempotent_pause",
+        "legacy_snapshot",
+        "literal_special_marker",
+        "duplicate_commit"
+      ],
+      "binary_sha256": "dff93f52586378d161b1a709291c10574d5629773d632fc6808001e9119711c8"
+    },
+    "sanitized": {
+      "engine": {
+        "binding": "cxf-libllama-b10938",
+        "architecture": "qwen3",
+        "flash_attention": "disabled",
+        "threads": 4,
+        "gpu_layers": 0,
+        "batch": 64
+      },
+      "cases": {
+        "append": {
+          "reused": 320,
+          "discarded": 0,
+          "replayed": 2,
+          "evaluated": 15
+        },
+        "tail-bpe": {
+          "reused": 320,
+          "discarded": 2,
+          "replayed": 4,
+          "evaluated": 14
+        },
+        "middle-delete": {
+          "reused": 128,
+          "discarded": 171,
+          "replayed": 29,
+          "evaluated": 208
+        },
+        "middle-replace": {
+          "reused": 128,
+          "discarded": 169,
+          "replayed": 31,
+          "evaluated": 209
+        },
+        "head-replace": {
+          "reused": 0,
+          "discarded": 319,
+          "replayed": 3,
+          "evaluated": 333
+        }
+      },
+      "protocol": [
+        "ordered_unicode",
+        "stale_base",
+        "atomic_invalid_batch",
+        "pending_suffix_promotion",
+        "idempotent_pause",
+        "legacy_snapshot",
+        "literal_special_marker",
+        "duplicate_commit"
+      ],
+      "binary_sha256": "a9a1a1f8abcd559566733594edf41be1e97088748b79668ad799e3395c276e4a"
+    }
+  },
+  "existing_c_context_regression": {
+    "passed": true,
+    "suites": 5
+  },
+  "negative_result": {
+    "case": "Native draft candidate with b10938 CPU Flash Attention enabled",
+    "observed": "ASan reported a heap write past a CPU Flash Attention buffer.",
+    "resolution": "Disable Flash Attention for draftctl contexts. Final CPU, Metal and sanitized CPU suites passed."
+  },
+  "scope": "Native Mac local runtime. The Python terminal is an optional stdio frontend. The earlier remote worker and E75/E76 evidence describe the prototypes."
+}

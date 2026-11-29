@@ -1,0 +1,17 @@
+mode,arm,case,fixture,tool_dispatched,listed,premature_read,selected_after_receipt,exact_answer,passed,model_calls,exit
+xLAM 1B,original,list_read,1,False,False,False,False,False,False,1,1
+xLAM 1B,receipt,list_read,1,True,True,False,False,True,False,4,0
+Qwen 1.7B Tool,receipt,list_read,1,True,True,False,False,False,False,3,0
+Qwen 1.7B Tool,original,list_read,1,True,True,True,False,False,False,5,0
+Qwen 1.7B Tool,original,goal_only,1,True,False,True,False,False,False,3,0
+Qwen 1.7B Tool,receipt,goal_only,1,False,False,False,False,False,False,1,0
+xLAM 1B,receipt,goal_only,1,False,False,False,False,False,False,1,1
+xLAM 1B,original,goal_only,1,False,False,False,False,False,False,1,1
+Qwen 1.7B Tool,original,list_read,2,True,True,True,False,False,False,5,0
+Qwen 1.7B Tool,receipt,list_read,2,True,True,False,False,False,False,3,0
+xLAM 1B,receipt,list_read,2,True,True,False,False,False,False,5,0
+xLAM 1B,original,list_read,2,False,False,False,False,False,False,1,1
+xLAM 1B,original,goal_only,2,False,False,False,False,False,False,1,1
+xLAM 1B,receipt,goal_only,2,False,False,False,False,False,False,1,1
+Qwen 1.7B Tool,receipt,goal_only,2,False,False,False,False,False,False,1,0
+Qwen 1.7B Tool,original,goal_only,2,True,False,True,False,False,False,3,0

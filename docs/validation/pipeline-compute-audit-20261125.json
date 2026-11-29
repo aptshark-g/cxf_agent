@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "machine": {
+    "system": "Darwin",
+    "arch": "arm64",
+    "release": "25.5.0",
+    "tls": "LibreSSL 2.8.3"
+  },
+  "compiler": "Apple clang 21.0.0, arm64, -O2",
+  "model": {
+    "name": "Qwen3-0.6B-Q8_0",
+    "sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed"
+  },
+  "backend": "llama.cpp b10938, f1e44dcc11d8802d107bd7331a3d3fd3e6f57b93",
+  "draftctl_sha256": "9cd136b06ff70d4e436fa84c693336b47f7ca6402c40b1be978113dff74156b9",
+  "http_cli_sha256": "0d4a71456f6844f3da97f31bfd6114112ba126acc4010e944bedf5f9c2551b08",
+  "pipeline_test_sources_sha256": {
+    "tests/bench_agent_pipeline.py": "94cc7ac75d224ec9f6b897d5a30fb6c11ac5851b9903dd013b5cf72ddb76188d",
+    "tools/draftctl.c": "48a38628d03e6d63de1f4b09575d53e892775618eceb9503d144949ab979bde2",
+    "tools/draft_review_sse.c": "99b4a54026e303aec17bb7f8f1f38736bff806de8414f72128c30d4120920429",
+    "tools/draft_review_sse.h": "90ce48eab6f8c8663e94268eebc9babc52c012b8a1b75984d11d8a8c8bea7cda",
+    "src/llama.c": "44c09c6fdc649829bd54f1764aeb012471351cb2bfa57219bac98fdf1db58bcf",
+    "Makefile": "9065c9f6807ef657b71dab2ecb7f3eeed9e869023418e40adfc5f0e15687aaf9",
+    "tests/test_cloud_draft_review.py": "fae9028f5f7d94ac55dee99b3cdd2e95fb7032cf70018fce9abdaa0a606a023d",
+    "tests/test_linux_worker.py": "04aa5b6cedcb0cc4c58bc80ce1b949af7ff5a65a0dab59d47b6566a9e58e8bb4"
+  },
+  "additional_test_sources_sha256": {
+    "tests/test_native_draft.py": "23c7c611ce350425fe7e5e4e3923574b43ef4f818dd07b247711561e24fadb96",
+    "tests/test_public_tool_dispatch.py": "bc4759bf11415cd4582c97bb23585639b0ab45657c67f813ae58623007edb889"
+  },
+  "http": {
+    "fixture": "loopback Chat Completions",
+    "cli_cases_passed": 10
+  },
+  "native_draft": {
+    "backends": [
+      {
+        "binding": "cxf-libllama-b10938",
+        "architecture": "qwen3",
+        "flash_attention": "disabled",
+        "threads": 4,
+        "gpu_layers": 0,
+        "batch": 64
+      },
+      {
+        "binding": "cxf-libllama-b10938",
+        "architecture": "qwen3",
+        "flash_attention": "disabled",
+        "threads": 4,
+        "gpu_layers": 99,
+        "batch": 64
+      }
+    ],
+    "compared": [
+      "cold",
+      "snapshot",
+      "edits"
+    ],
+    "edit_profiles": [
+      "append",
+      "tail-bpe",
+      "middle-delete",
+      "middle-replace",
+      "head-replace"
+    ],
+    "protocol": [
+      "ordered_unicode",
+      "stale_base",
+      "atomic_invalid_batch",
+      "pending_suffix_promotion",
+      "idempotent_pause",
+      "legacy_snapshot",
+      "literal_special_marker",
+      "duplicate_commit"
+    ],
+    "staged_prefill": [
+      "tail_enter",
+      "middle_pause",
+      "unexpected_middle"
+    ]
+  },
+  "pipeline_smoke": {
+    "blocks": 4,
+    "arms_per_block": 6,
+    "profiles": {
+      "burst": {
+        "source_tokens": 512,
+        "prompt_sha256": "465bbcbd33cf359611cb13cc76358d598b470ae0f6c90104cc121bc88317f59b",
+        "generated_tokens": 32,
+        "generated_ids_sha256": "9ec22162feae6ba7d75e06791e8c7ede4ded3bbedea8db2dfd6be8dbbd02fa68"
+      },
+      "live-short": {
+        "source_tokens": 128,
+        "prompt_sha256": "46b2c7f9fd02320e97d2f23b501f3ea0f9392bc8f2cc9363e68dd52b16100fdd",
+        "generated_tokens": 32,
+        "generated_ids_sha256": "39ed5a622efed1a01f5b70ddc69e802238f7eac541e38cf8bdba41b342c3a49a"
+      }
+    },
+    "missing_terminal": [
+      "pipe",
+      "mtls"
+    ],
+    "over_budget_rejected": true
+  },
+  "disassembly": {
+    "host_symbol": "cxf_llama_greedy",
+    "arm64_loop": [
+      "ldr s0",
+      "ldr s1",
+      "fcmp",
+      "csel"
+    ],
+    "library_symbol": "ggml_vec_dot_q8_0_q8_0_generic",
+    "arm64_instruction": "sdot.4s",
+    "library_sha256": "22a058995a1fde987fd54e5b331e0aeb8dfa2f4362dbce61f811d3fd1f58326c"
+  },
+  "latency_source": {
+    "experiment": "E80",
+    "evidence": "docs/evidence/local-agent-pipeline-20261125.json",
+    "sha256": "88f3d67c3b2a894ccfc1f6f0a08586ded5bb42a4aa31c0ce9bd5bb07d14b4623"
+  },
+  "limits": [
+    "Smoke cases check token and failure semantics on one Mac. Timing tables come exclusively from the archived E80 binary.",
+    "Disassembly establishes instructions present. Kernel selection, cycle shares, physical KV allocation, RSS, other operating systems and multi-session saturation were not profiled.",
+    "The restricted shell denied the loopback bind and the initial draft worker closed before ready. Both suites passed when run with local host access."
+  ]
+}

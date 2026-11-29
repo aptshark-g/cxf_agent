@@ -1,0 +1,182 @@
+{
+  "date": "2026-11-25",
+  "kind": "functional",
+  "contracts": [
+    "D-CHAT",
+    "D-TUI",
+    "D-DIST"
+  ],
+  "model": "Qwen3-0.6B-Q8_0.gguf",
+  "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+  "transport": "Mac controller over existing LAN SSH with host-key verification. The Windows service listened on loopback. The WSL2 resident C REPL received complete edited message arrays on SSH stdin and returned individual receipts to the Mac. No KV tensors crossed the LAN.",
+  "windows_server": {
+    "platform": "Windows 10 22H2 x86_64, RTX 3080 Laptop GPU",
+    "backend": "LM Studio bundled llama.cpp CUDA12 AVX2 2.32.0, e4b9af0",
+    "binary_sha256": "37adb83b6bd067824d0c641512a080572358d360fb33f2b56a246f7d9316dee4",
+    "gpu_process_confirmed": true,
+    "context": 1024,
+    "slots": 1,
+    "max_generated": 24,
+    "method": "Real cxf Mac service window request plus six independent slot comparisons. The server rendered and tokenized each message array. Each pair received identical prompt IDs, the base was seeded before the warm turn, and cache_prompt=false forced the cold comparison. Checked cold prompt_n against input length and compared every generated ID. The slot may reuse tokens across the generation-header boundary.",
+    "service_reply": "13",
+    "cases": [
+      {
+        "case": "same",
+        "retained": 44,
+        "prefilled": 1,
+        "cold": 45,
+        "generated": 3,
+        "generated_ids_equal": true
+      },
+      {
+        "case": "append",
+        "retained": 41,
+        "prefilled": 23,
+        "cold": 64,
+        "generated": 2,
+        "generated_ids_equal": true
+      },
+      {
+        "case": "system",
+        "retained": 3,
+        "prefilled": 42,
+        "cold": 45,
+        "generated": 4,
+        "generated_ids_equal": true
+      },
+      {
+        "case": "middle",
+        "retained": 16,
+        "prefilled": 29,
+        "cold": 45,
+        "generated": 3,
+        "generated_ids_equal": true
+      },
+      {
+        "case": "tail",
+        "retained": 34,
+        "prefilled": 11,
+        "cold": 45,
+        "generated": 10,
+        "generated_ids_equal": true
+      },
+      {
+        "case": "shorten",
+        "retained": 23,
+        "prefilled": 4,
+        "cold": 27,
+        "generated": 9,
+        "generated_ids_equal": true
+      }
+    ]
+  },
+  "wsl_native": {
+    "platform": "Windows host, WSL2 Ubuntu 24.04 x86_64, i7-10870H CPU",
+    "compiler": "GCC 13.3.0",
+    "backend": "llama.cpp b10938, f1e44dcc11d8802d107bd7331a3d3fd3e6f57b93",
+    "upstream_runtime_archive_sha256": "adbd216b2453b79e3874a406bee21e59d1b0ba06df567102ab8a69aa3dd200dd",
+    "test_binary_sha256": "9b7e0362a142a80e540bfdbba6cf63cb9e5a0f45580b1aa1f182f5b96499b683",
+    "agentctl_sha256": "269dc4c3bda65d7479544f10b1b89579dc8465dae60ceefc856240f4dccb1fb4",
+    "threads": 4,
+    "context": 4096,
+    "max_generated_in_oracle": 64,
+    "method": "C fixture compares committed prompt and output IDs against a freshly reset session for each edit. Retained tokens cannot extend past the validated checkpoints. Separately, 12 Mac-originated messages (base then edit for each case) ran in one ordinary-user WSL REPL. Each edited receipt matched the C fixture counters.",
+    "cases": [
+      {
+        "case": "same",
+        "retained": 38,
+        "prefilled": 7,
+        "cold": 45,
+        "generated": 2,
+        "generated_and_prompt_ids_equal": true,
+        "mac_received_reply": "13"
+      },
+      {
+        "case": "append",
+        "retained": 38,
+        "prefilled": 26,
+        "cold": 64,
+        "generated": 1,
+        "generated_and_prompt_ids_equal": true,
+        "mac_received_reply": "8"
+      },
+      {
+        "case": "system",
+        "retained": 3,
+        "prefilled": 42,
+        "cold": 45,
+        "generated": 3,
+        "generated_and_prompt_ids_equal": true,
+        "mac_received_reply": "13."
+      },
+      {
+        "case": "middle",
+        "retained": 16,
+        "prefilled": 29,
+        "cold": 45,
+        "generated": 2,
+        "generated_and_prompt_ids_equal": true,
+        "mac_received_reply": "13"
+      },
+      {
+        "case": "tail",
+        "retained": 34,
+        "prefilled": 11,
+        "cold": 45,
+        "generated": 9,
+        "generated_and_prompt_ids_equal": true,
+        "mac_received_reply": "6 + 8 = 14."
+      },
+      {
+        "case": "shorten",
+        "retained": 20,
+        "prefilled": 7,
+        "cold": 27,
+        "generated": 8,
+        "generated_and_prompt_ids_equal": true,
+        "mac_received_reply": "2 + 2 = 4."
+      }
+    ]
+  },
+  "mac_control": {
+    "platform": "Apple M5, macOS arm64 Metal",
+    "backend": "b10938",
+    "test_binary_sha256": "e00192a14986d98e75682dc3870bb06d6d2666d9b2d8100542662537d43dc0ab",
+    "counts_match_wsl": true,
+    "method": "Rebuilt test, compared warm and cold IDs locally and checked all six workload counts against WSL. Cross-platform generated ID arrays were not compared."
+  },
+  "portability": {
+    "wsl_process_checks": 11,
+    "mac_process_checks": 11,
+    "issues": [
+      "Initial Linux C11 build lacked O_CLOEXEC and declarations for POSIX process APIs. The module now requests POSIX.1-2008.",
+      "A process regression read an uninitialized owner descriptor. Its empty descriptor is now zero-initialized.",
+      "Initial Mac sandboxed Metal initialization failed. The same test binary passed with Metal access.",
+      "The exploratory SSH receiver tried to parse the REPL banner as JSON, and a buffered readiness observer missed a GPU service ready line. The recorded runs retained the actual reply rows and confirmed readiness, GPU PID and listener closure."
+    ]
+  },
+  "cleanup": {
+    "test_listener_closed": true,
+    "owned_remote_stages_removed": true,
+    "security_group_or_system_dns_changed": false
+  },
+  "limits": "Short synthetic edits and one GGUF. Native C on WSL2 CPU and on macOS Metal, native Windows CUDA through its service API. Different cache boundaries and output-token accounting. No Windows-native cxf executable, LAN mTLS editing protocol, typing-time prefill, throughput or p95 result is established by this test.",
+  "replay": [
+    "Use a dedicated one-slot Windows llama-server with this GGUF, --alias cxf-qwen-test --host 127.0.0.1 --port 18529 --ctx-size 1024 --parallel 1 --n-gpu-layers 99 --reasoning off. Forward a Mac loopback port via authenticated LAN SSH to that Windows loopback port.",
+    "On Mac: python3 -B tests/test_server_editable_prefix.py --port \"$LOCAL_PORT\" --model cxf-qwen-test",
+    "On WSL2 or macOS with the pinned SDK and matching runtime: python3 -B tools/build_agent_native.py --test-editable-prefix --sdk \"$CXF_LLAMA_SDK\" --runtime \"$CXF_LLAMA_RUNTIME\" --model \"$CXF_LLAMA_MODEL\" --out \"$FRESH_BUILD_DIR\"",
+    "Full chat and tool acceptance remains available with --test in an appropriately provisioned environment."
+  ],
+  "sources_sha256": {
+    "src/llama.c": "67b8d83163c1d0cf99784ec5a40cb0e99956b119fa5902c1636f3bec39b80e14",
+    "src/process.c": "246447b2fd0b6a2d4ea788172ff7bdc8ecc5b7d063df3fe6d37220676df01d23",
+    "tests/test_process.c": "f687f6aee18832cb65ac5666f02ffd195a3338c3f111e946a33f425912752203",
+    "tests/agent_native.cpp": "e6a009effc3e2be2faf340b086956cb50915f91c43e91c34cc26c12ce5f6d89c",
+    "tests/agentctl.c": "f4ee3e17c617a31046e1c6677c19b2e6da2364b50187a86885f9ad14b4f6017e",
+    "tests/test_native_chat.c": "7a7344238f285638a490b17d157270837f42cd594573a1abc461809f4ec2b80c",
+    "tests/test_server_editable_prefix.py": "2b824c22a98b8ac2ebce20b3f73d3b0c32b36200c5dc6535eb8c12f8ff5eeb0a",
+    "tools/build_agent_native.py": "9b56849ef67b15e2323fff7fe4ccce009fed89a93555d8dd1aee7a74379f008e",
+    "tools/launch_tui.py": "effb7795e01b6429fd81c93c5936091eeff4b04196f81c5dd15969cff6bcb327",
+    "tools/launcher_context.py": "43b9d5bd9fb8ef1ae412e80931bece2e1632f1b1f0364ee5efbc1a88bf3f7681"
+  }
+}

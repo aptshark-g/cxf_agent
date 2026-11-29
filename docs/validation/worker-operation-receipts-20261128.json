@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-28",
+  "platform": "Darwin arm64",
+  "transport": "loopback TCP + mTLS",
+  "cases": {
+    "restarted_controller_and_worker": {
+      "task": "task-123",
+      "node": "worker-a",
+      "policy_version": "deliverable.create/v1",
+      "id_and_path_match": true,
+      "file_identity_checked": true,
+      "retention": "keep",
+      "bytes": 13,
+      "sha256": "102653ba0f083a8ddc4f7262f4129438b6d1921e349b7638f8b2bf82b349f0a6"
+    },
+    "committed_reply_lost": {
+      "first_controller_status": "unknown",
+      "recovered": "confirmed",
+      "create_frames_from_original_controller": 1,
+      "subsequent_queries": 4,
+      "recreated_after_move": false,
+      "worker_also_deduplicated": true
+    },
+    "path_history_pages": {
+      "receipts": 33,
+      "page_sizes": [
+        32,
+        1
+      ]
+    },
+    "scope_and_id_conflicts": {
+      "existing_file_preserved": true,
+      "unauthorized_peer_denied": true,
+      "symlink_preserved": true,
+      "same_id_different_task_refused": true,
+      "concurrent_single_receipt": true
+    },
+    "published_before_final_commit": {
+      "worker_receipt": "unknown",
+      "file_was_published": true,
+      "recreated_after_move": false
+    }
+  },
+  "source_sha256": {
+    "tools/operation_receipt.py": "04ba8964d4071b588042d388f9cbd5c0ef222fa5e163452b289ca3c7667036cf",
+    "tools/file_ownership.py": "7f738e9feecc680b8e855c8967a0e6ac854450df9fc1760be5e082a2d628763c",
+    "tools/inference_gateway.py": "44bc1d925614118cf4075ac3ac46cbccf04878f781b855ad3209baf30bec52ac",
+    "tools/linux_worker.py": "db065c997174d4e02b1e1bdf7b0617774d836efd209bfbc3084dc4259abcb0c4",
+    "cxf.sh": "753071086004d8afa22f979c93dee50a77f350f03e355aef6029da3888c33956",
+    "tests/test_operation_receipt.py": "a6309d62467305b41637f5c1be12d4da7591ff0b701e79a72079a7126e9573c0"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-24",
+  "platform": "Debian 13 Linux arm64 in a local Docker VM; isolated loopback",
+  "method": "The test changes system-resolver fixture answers from one actual Linux loopback address to another. The first server exits immediately before returning an already durable receipt. The second server reuses the same certificate, epoch, file root and SQLite ledger. The resolver fixture observes a stale address before switching. The suite separately exercises the real OS resolver with localhost.",
+  "cases": {
+    "lost_receipt_after_address_change": {
+      "passed": true,
+      "recovery_ns": 798305042,
+      "wire_commands": [
+        "CXR1",
+        "CXQ1"
+      ],
+      "worker_addresses": [
+        "127.0.0.2",
+        "127.0.0.3"
+      ],
+      "dns_answers": [
+        "127.0.0.2",
+        "127.0.0.2",
+        "127.0.0.2",
+        "127.0.0.3"
+      ],
+      "read_executions_for_operation": 1,
+      "original_confirmed_receipt_matches": true
+    },
+    "address_change_before_write": {
+      "passed": true,
+      "wire_commands": [
+        "CXR1"
+      ]
+    },
+    "pending_and_missing_queries_no_replay": {
+      "passed": true
+    },
+    "connection_frame_cap_reconnects": {
+      "passed": true
+    },
+    "single_frame_legacy_fallback": {
+      "passed": true
+    },
+    "dns_hostname_and_san_check": {
+      "passed": true
+    }
+  },
+  "regression": {
+    "linux_worker_bridge_cases": 11,
+    "reconnect_cases": 6,
+    "docs_tests": 14,
+    "live_tool_catalog_profiles": 12,
+    "package_x86_64_build_and_read": true,
+    "default_suite": true,
+    "macos_bridge_used_system_resolver": true
+  },
+  "limits": [
+    "DNS answer change is injected. Physical NIC address change, DNS propagation, NAT and two-host recovery are pending.",
+    "Fault dwell was controlled by the fixture. Recorded recovery time is a sample, not an SLO.",
+    "The x86_64 repackage check builds and invokes the native executor. End-to-end mTLS was tested on arm64."
+  ],
+  "latency_evidence": "docs/evidence/linux-worker-tls-20261124.json",
+  "source_sha256": {
+    "tools/linux_worker.py": "db065c997174d4e02b1e1bdf7b0617774d836efd209bfbc3084dc4259abcb0c4",
+    "tests/test_linux_worker_reconnect.py": "9e236a3af8304f16fa8f6eedef9af6653b9fad5df3dd425bc24f7ee759a639de",
+    "tests/test_linux_worker.py": "04aa5b6cedcb0cc4c58bc80ce1b949af7ff5a65a0dab59d47b6566a9e58e8bb4",
+    "tests/agentctl.c": "2a5b3823e626948323ec6d8c2cad03aa950d0a1b0252766be453dcbceb8b2571",
+    "Makefile": "a32e629db3df775b4beaa6c3abf67206e635d96f7a3537a6b2363289976dd057"
+  },
+  "package": {
+    "filename": "cxf-linux-worker-dns-20261124.tar.gz",
+    "sha256": "02fc575eb90d78762d00ff3720bd702aeaf4217cf9c7a69f9c104eaf34c799fd",
+    "bytes": 42974
+  }
+}

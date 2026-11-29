@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "kind": "functional",
+  "contract": "D-TUI",
+  "host": "Apple M5, macOS, arm64",
+  "model": "Qwen3-0.6B-Q8_0.gguf",
+  "llama_cpp": "b10938",
+  "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+  "native_binary_sha256": "eaee5a50491c53e680591ac51af41c75969e8c90271240139283c7f68da38328",
+  "validation": {
+    "finder_native_first_reply": true,
+    "resident_switch_and_review": true,
+    "unavailable_backend_recovery": true,
+    "native_cache_hit_and_invalidation": true,
+    "gateway_readiness_without_provider_call": true
+  },
+  "finder": {
+    "observation": "User-supplied Terminal output following a new Finder launch",
+    "entry": "cxf.command",
+    "window": "local",
+    "cache": "hit",
+    "input": "6加7等于几",
+    "reply": "6加7等于13。",
+    "llm_calls": 1,
+    "failed": 0,
+    "metal_diagnostics_in_answer": false
+  },
+  "initial_failure": "Before adding a general chat instruction and separating Native diagnostics, the first Finder trial returned None. and displayed Metal pipeline logs.",
+  "acceptance": [
+    "tests/test_launch_tui.py covers first-run service and gateway selection, isolation of input, preload/select/return, retained worker task counter, failed switch, offline default recovery, keyless demo, output-free preferences and cache invalidation/failed rebuild.",
+    "tests/test_launch_native.py drives cxf.command through a PTY with the actual GGUF, checks the Chinese sum and Paris, switches to a simulated mTLS gateway and returns, and restarts to verify a cache hit and another real first reply.",
+    "tests/test_inference_gateway.py checks authenticated health, a rejected client and incorrect server SAN, zero upstream calls during the probes and legacy launcher cleanup."
+  ],
+  "replay": [
+    "make test-repl test-inference-gateway",
+    "python3 -B tests/test_launch_native.py --sdk \"$CXF_LLAMA_SDK\" --runtime \"$CXF_LLAMA_RUNTIME\" --model \"$CXF_LLAMA_MODEL\""
+  ],
+  "limits": [
+    "This records functional behavior on this Mac and model. No paid provider call, multi-machine KV scheduling, or latency benchmark was part of this acceptance.",
+    "Backend views retain recent inputs/outputs for display within one launcher process. Each submitted task has independent C agent context."
+  ],
+  "sources_sha256": {
+    "cxf.command": "6ac85bd2ee3eaa18235ec363fd53425e21b28a6004276335ef6a36219effd5b6",
+    "cxf.sh": "df81e290123b3ddd37f3265cb36848c7f627be0a7e65ad561ebfcd80337cb6b1",
+    "tools/launch_tui.py": "12ab6cf94388edae8c89180f28f802ab5c23efc77b5280662217c5484fd4519a",
+    "tools/native_launcher.py": "404cf20d2fef4246f54442225d66f808d448f77d0abfae66d33107e2ae766725",
+    "tools/build_agent_native.py": "58f9b7053b0da88c755f6f81f94ced65118e387adef00b67db8d7655b7326c26",
+    "tests/agentctl.c": "d96c1bceb4a4d160d75af204c1197d34fd9ff21963ca280d162230c12a853c9f",
+    "tools/inference_gateway.py": "06ff8b726585622eaaa0d2e512960b51dc327b8efc880902b2ec89d0d84b4357",
+    "tools/run_inference_gateway.py": "47e91b3bcd1b0453edf1d9ad361ccf107eee204b7459646db08adc3e54a00eae",
+    "tests/test_launch_native.py": "de9e7f25156d47ed171284391def8e27babd8863a373fa41d001f083daceb4bb",
+    "tests/test_launch_tui.py": "dfc28ff51a0cee858c130f42d11d3651a10d35577599ad7ba2e66ab34a0ea2f2",
+    "tests/test_inference_gateway.py": "24bac5065b199ad3df100aff825f210606b9833186bb0b20ac369cc10b0a9050"
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "case": "auto-reconnect-both-unknown",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "window": "win-27b",
+  "task": "a4220a9d4fbb556e80d2d0e9468ebfee-1",
+  "read_op": "438d1f5fe579587ab1556d9e7f47a21e94bf5202b8e9b9d0ca1dff1dc85fc074",
+  "analysis_op": "638b3749f2d9fcfdf8b7a0bed375a8a31b0dc560e73aba762bd8f38da39e8680",
+  "summary_op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d",
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "file_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+  "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+  "analysis_online": true,
+  "worker_exit": {
+    "event": "worker_exit",
+    "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d",
+    "action": "run",
+    "code": 1,
+    "stdout_bytes": 0,
+    "mac_status": "unknown"
+  },
+  "windows_events": [
+    {
+      "event": "request",
+      "action": "run",
+      "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d"
+    },
+    {
+      "event": "model_request",
+      "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d",
+      "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f"
+    },
+    {
+      "event": "model_reply",
+      "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+      "answer_bytes": 74
+    },
+    {
+      "event": "precommit_exit",
+      "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d",
+      "status": "unknown",
+      "has_answer": false
+    },
+    {
+      "event": "request",
+      "action": "id",
+      "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d"
+    },
+    {
+      "event": "lookup_reply",
+      "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d",
+      "status": "unknown",
+      "has_answer": false
+    },
+    {
+      "event": "request",
+      "action": "id",
+      "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d"
+    },
+    {
+      "event": "lookup_reply",
+      "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d",
+      "status": "unknown",
+      "has_answer": false
+    }
+  ],
+  "stages": {
+    "worker_exit_before_controller_restart": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 0,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1
+    },
+    "unknown-first-lookup": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 1,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1
+    },
+    "unknown-second-lookup": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 2,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1
+    },
+    "second_window_stopped": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 2,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1
+    }
+  },
+  "final_answer": null,
+  "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b",
+  "recovery": {
+    "direct_tcp_denial_errno": 1,
+    "offline_mac_status": "unknown",
+    "offline_windows_id_queries": 0,
+    "attempts": [
+      {
+        "event": "unavailable",
+        "action": "id",
+        "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d"
+      },
+      {
+        "event": "reply",
+        "status": "unknown",
+        "action": "id",
+        "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d"
+      },
+      {
+        "event": "reply",
+        "status": "unknown",
+        "action": "id",
+        "op": "7debcfe52fa33f3a398da79d5756d714f905568eadac8362f013635b000a625d"
+      }
+    ],
+    "watcher_exits": [
+      {
+        "event": "watcher_ended",
+        "phase": "unknown-first-lookup",
+        "stopped_by_shutdown": false
+      },
+      {
+        "event": "watcher_ended",
+        "phase": "unknown-second-lookup",
+        "stopped_by_shutdown": false
+      }
+    ],
+    "explicit_id_queries": 0,
+    "commands_before_watcher_exit": [],
+    "windows_queries_per_boot": [
+      1,
+      1
+    ],
+    "second_boot_online": true,
+    "history_final_entries": [
+      0,
+      0
+    ],
+    "generated_text_absent_from_all_transcripts": true,
+    "recovery_processes": [
+      {
+        "event": "spawn",
+        "binary": "ssh",
+        "policy_only": false
+      },
+      {
+        "event": "spawn",
+        "binary": "ssh",
+        "policy_only": false
+      },
+      {
+        "event": "spawn",
+        "binary": "ssh",
+        "policy_only": false
+      }
+    ]
+  },
+  "method": [
+    "One natural-language task across two physical LAN hosts. The Windows witness observed the actual Bonsai reply and retained its length and digest. Before the Windows database update it independently read the pending intent, then abruptly terminated only the dedicated summary worker. Its run channel delivered zero bytes. The controller closed before its normal fallback ID query.",
+    "The restarted TUI had direct IP denied by macOS and no SSH control socket. A failed ID query and independent journals established that Windows received no query while offline. Only the pinned receipt transport was then restored. Its response matched the original operation, task, parent, policy, deployment, model and analysis digest, with status unknown and no answer.",
+    "A test observer joined the actual recovery thread. On each boot it observed natural termination while the window was still open and before any input. Only then did the harness request window history and quit. The second boot had a working receipt channel. Each boot made one successful read-only lookup and produced zero final history entries.",
+    "The pre-crash and both restarted transcripts were checked against the digest of every byte span of the generated answer length. Neither ledger supplied a confirmed answer. File execution, snapshot delivery, Mac Native analysis, Bonsai tool selection and final generation were counted separately."
+  ],
+  "limits": [
+    "One controlled Windows worker interruption. The Windows host stayed powered for independent observation. Stopping applies to the current TUI recovery cycle; another online restart can issue a fresh read-only lookup."
+  ],
+  "source_sha256": {
+    "tools/launch_tui.py": "443cd2caaeb28bd74f43beb235e127863df53e4f98ad251f83d0f45a7a6b4824",
+    "tools/node_window.py": "94df1b0a0fc392cbb516012112214f00e7bb95069d686e6ef89f87e17f0e29b1",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tools/windows_summary.py": "bc8c8dd7fa03a17c94f11421a85b4a802463581035cecebe16c796bf01133e3a",
+    "tests/agentctl.c": "b717115aa3574796fcfc8de19e3fc15df8dce508136d15b090879a7989985bb7",
+    "tests/test_node_window_disconnect.py": "14a28b1f50f59cea475325acdec373d45bc64a4c08e535ab8850f4aaf3566676",
+    "tests/windows_summary_witness.py": "f43ebf15d01df7624e496c09c984d05009af9ce15db09018e8ae96c8c66c4b40",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/node_windows_receipt_live.py": "29911704c5dc47552b5552f00eb10eb411dda661902206f9cb15ad2e97d51c39"
+  },
+  "mac_controller_binary_sha256": "770f5a1b92b161fa0ae58149fca9c0f6d64d0d683b48538c72a49824c4012524",
+  "mac_native_binary_sha256": "b8fccba770fc5333f1f6e58de8a2f9977c3b31df768d70e5b27b5d1b0724c717",
+  "transcript_sha256": {
+    "initial": "cc41a157c294a7a294dfe55993eed705e9cdfc562359508549562f670ab7fc65",
+    "reconnected": "b8c1bd95ff178a93c4610163d69763a93f2882c7abccefe5381eecbc3da2db61",
+    "second_boot": "b8c1bd95ff178a93c4610163d69763a93f2882c7abccefe5381eecbc3da2db61"
+  }
+}

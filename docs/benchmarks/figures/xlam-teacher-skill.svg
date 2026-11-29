@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="740" height="390" preserveAspectRatio="xMinYMin meet" viewBox="0 0 740 390" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="740" height="390"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-390)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="740" height="390" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="18" y="357" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,714) scale(1,-1)">Transferring a verified file workflow to xLAM</text>
+			<text x="18" y="332" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,664) scale(1,-1)">xLAM 1B on Mac. Each row is one run with all 11 tools available.</text>
+			<text x="18" y="300" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,600) scale(1,-1)">Source file</text>
+			<text x="140" y="300" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,600) scale(1,-1)">Condition</text>
+			<text x="249.987" y="300" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,600) scale(1,-1)">Read source</text>
+			<text x="361.4585" y="300" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,600) scale(1,-1)">Exact file</text>
+			<text x="457.487" y="300" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,600) scale(1,-1)">Read back</text>
+			<text x="555.316" y="300" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,600) scale(1,-1)">Exact reply</text>
+			<text x="657.8225" y="300" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,600) scale(1,-1)">Full pass</text>
+			<text x="18" y="271" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,542) scale(1,-1)">note.txt</text>
+			<text x="140" y="271" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,542) scale(1,-1)">No skill</text>
+			<rect x="250" y="267" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="279.5235" y="271" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,542) scale(1,-1)">Yes</text>
+			<rect x="351" y="267" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="386.942" y="271" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,542) scale(1,-1)">–</text>
+			<rect x="451" y="267" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="486.942" y="271" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,542) scale(1,-1)">–</text>
+			<rect x="551" y="267" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="586.942" y="271" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,542) scale(1,-1)">–</text>
+			<rect x="647" y="267" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="682.942" y="271" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,542) scale(1,-1)">–</text>
+			<text x="140" y="248" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">With skill</text>
+			<rect x="250" y="244" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="279.5235" y="248" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">Yes</text>
+			<rect x="351" y="244" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="380.5235" y="248" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">Yes</text>
+			<rect x="451" y="244" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="480.5235" y="248" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">Yes</text>
+			<rect x="551" y="244" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="580.5235" y="248" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">Yes</text>
+			<rect x="647" y="244" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="676.5235" y="248" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">Yes</text>
+			<text x="18" y="211" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,422) scale(1,-1)">ticket.txt</text>
+			<text x="140" y="211" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,422) scale(1,-1)">No skill</text>
+			<rect x="250" y="207" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="279.5235" y="211" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,422) scale(1,-1)">Yes</text>
+			<rect x="351" y="207" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="386.942" y="211" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,422) scale(1,-1)">–</text>
+			<rect x="451" y="207" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="486.942" y="211" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,422) scale(1,-1)">–</text>
+			<rect x="551" y="207" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="586.942" y="211" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,422) scale(1,-1)">–</text>
+			<rect x="647" y="207" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="682.942" y="211" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,422) scale(1,-1)">–</text>
+			<text x="140" y="188" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,376) scale(1,-1)">With skill</text>
+			<rect x="250" y="184" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="279.5235" y="188" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,376) scale(1,-1)">Yes</text>
+			<rect x="351" y="184" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="380.5235" y="188" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,376) scale(1,-1)">Yes</text>
+			<rect x="451" y="184" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="480.5235" y="188" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,376) scale(1,-1)">Yes</text>
+			<rect x="551" y="184" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="580.5235" y="188" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,376) scale(1,-1)">Yes</text>
+			<rect x="647" y="184" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="676.5235" y="188" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,376) scale(1,-1)">Yes</text>
+			<text x="18" y="151" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,302) scale(1,-1)">memo.md</text>
+			<text x="140" y="151" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,302) scale(1,-1)">No skill</text>
+			<rect x="250" y="147" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="285.942" y="151" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,302) scale(1,-1)">–</text>
+			<rect x="351" y="147" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="386.942" y="151" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,302) scale(1,-1)">–</text>
+			<rect x="451" y="147" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="486.942" y="151" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,302) scale(1,-1)">–</text>
+			<rect x="551" y="147" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="586.942" y="151" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,302) scale(1,-1)">–</text>
+			<rect x="647" y="147" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="682.942" y="151" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,302) scale(1,-1)">–</text>
+			<text x="140" y="128" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,256) scale(1,-1)">With skill</text>
+			<rect x="250" y="124" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="279.5235" y="128" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,256) scale(1,-1)">Yes</text>
+			<rect x="351" y="124" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="380.5235" y="128" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,256) scale(1,-1)">Yes</text>
+			<rect x="451" y="124" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="486.942" y="128" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,256) scale(1,-1)">–</text>
+			<rect x="551" y="124" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="580.5235" y="128" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,256) scale(1,-1)">Yes</text>
+			<rect x="647" y="124" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="682.942" y="128" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,256) scale(1,-1)">–</text>
+			<text x="18" y="91" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,182) scale(1,-1)">jobs/input.txt</text>
+			<text x="140" y="91" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,182) scale(1,-1)">No skill</text>
+			<rect x="250" y="87" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="279.5235" y="91" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,182) scale(1,-1)">Yes</text>
+			<rect x="351" y="87" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="386.942" y="91" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,182) scale(1,-1)">–</text>
+			<rect x="451" y="87" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="486.942" y="91" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,182) scale(1,-1)">–</text>
+			<rect x="551" y="87" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="586.942" y="91" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,182) scale(1,-1)">–</text>
+			<rect x="647" y="87" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="682.942" y="91" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,182) scale(1,-1)">–</text>
+			<text x="140" y="68" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">With skill</text>
+			<rect x="250" y="64" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="279.5235" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">Yes</text>
+			<rect x="351" y="64" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="380.5235" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">Yes</text>
+			<rect x="451" y="64" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="486.942" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">–</text>
+			<rect x="551" y="64" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(53%,78%,68%); fill-rule: evenodd;"/>
+			<text x="580.5235" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">Yes</text>
+			<rect x="647" y="64" width="78" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,95%); fill-rule: evenodd;"/>
+			<text x="682.942" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">–</text>
+			<text x="18" y="22" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,44) scale(1,-1)">Read back requires a separate read of the destination after the write receipt.</text>
+		</g>
+	</g>
+</svg>

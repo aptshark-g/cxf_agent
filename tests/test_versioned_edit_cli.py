@@ -21,7 +21,7 @@ def execute(case):
             def do_POST(self):
                 body=json.loads(self.rfile.read(int(self.headers['Content-Length'])));state['bodies'].append(body);state['calls']+=1
                 try:
-                    tools=[t['function']['name'] for t in body.get('tools',[])];assert ('fs.edit' in tools)==(case!='readonly')
+                    tools=[t['function']['name'] for t in body.get('tools',[])];assert ('fs_edit' in tools)==(case!='readonly')
                     results=[m.get('content','') for m in body['messages'] if m.get('role')=='tool'];last=results[-1] if results else ''
                     if state['calls']==1:
                         if case in ['readonly','protected']:

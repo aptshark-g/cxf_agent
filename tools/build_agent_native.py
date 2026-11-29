@@ -19,6 +19,7 @@ def main():
     ap.add_argument("--runtime", type=Path, default=LOCAL / "runtime/llama-b10938")
     ap.add_argument("--model", type=Path, default=LOCAL / "models/Qwen3-0.6B-Q8_0.gguf")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--launcher-deps", action="store_true", help="emit compiler dependency files for the interactive launcher cache")
     ap.add_argument("--bench-tool-balance",action="store_true")
     ap.add_argument("--test-tool-balance",action="store_true")
     ap.add_argument("--bench-tool-taskcost",action="store_true")
@@ -39,8 +40,12 @@ def main():
     ap.add_argument("--test-tool-prepare", action="store_true")
     ap.add_argument("--bench-tool-prepare", action="store_true")
     ap.add_argument("--test", action="store_true")
+    ap.add_argument("--test-editable-prefix", action="store_true",
+                    help="run only the six real-model text-edit cold/warm comparisons")
     ap.add_argument("--build-self-speculate",action="store_true",help="experimental read-only same-model fork probe host; no model run")
     ap.add_argument("--test-long-context", action="store_true", help="extend native acceptance to a real 14K-token sequence")
+    ap.add_argument("--mpi-cxx", help="build the optional three-rank CLI with this MPI C++ compiler wrapper")
+    ap.add_argument("--mpi-ulfm", action="store_true", help="enable the local ULFM fault-injection entry")
     ap.add_argument("--sanitize", action="store_true")
     ap.add_argument("--bench-chat", action="store_true")
     ap.add_argument("--test-kv-worker", action="store_true", help="real KV snapshot/worker correctness and cancellation acceptance")
@@ -52,6 +57,10 @@ def main():
     ap.add_argument("--audit-kv-tokens", type=int, default=8192)
     ap.add_argument("--repeats", type=int, default=5)
     args = ap.parse_args()
+    if args.mpi_ulfm and not args.mpi_cxx:
+        ap.error("--mpi-ulfm requires --mpi-cxx")
+    if args.test_editable_prefix and (args.test or args.test_long_context):
+        ap.error("select either the editable-prefix suite or the full chat suite")
     if args.test_long_context:
         args.test = True
     if not 1 <= args.repeats <= 30:
@@ -105,6 +114,8 @@ def main():
     def compile_file(src, label, cpp=False, native=False):
         obj = out / (label + ".o")
         command = ["c++" if cpp else "cc", "-std=c++17" if cpp else "-std=c11"] + flags
+        if args.launcher_deps:
+            command += ["-MD", "-MF", str(obj.with_suffix(".d"))]
         if native:
             command += ["-DCXF_NATIVE_LLAMA"]
         run(command + ["-c", str(src), "-o", str(obj)])
@@ -113,7 +124,7 @@ def main():
 
     cfiles = sorted((ROOT / "src").glob("*.c"))
     cfiles += [ROOT / "tests" / n for n in ["agent_types.gen.c", "agent_caps.c", "agent_caps.gen.c",
-               "agent_fs.c", "agent_fs.gen.c", "agent_net.c", "agent.c", "agent_http.c", "agent_llm.c", "agent_policy.c", "agent_sandbox.c", "agent_basic.c"]]
+               "agent_fs.c", "agent_fs.gen.c", "agent_net.c", "agent.c", "agent_http.c", "agent_llm.c", "agent_tool_names.c", "agent_json.c", "agent_yyjson.c", "agent_policy.c", "agent_sandbox.c", "agent_basic.c", "agent_segment.c"]]
     for i, src in enumerate(cfiles):
         objects.append(compile_file(src, "base" + str(i)))
     objects.append(compile_file(args.sdk / "vendor/hash/sha256/sha256.c", "sha256"))
@@ -126,11 +137,17 @@ def main():
     ctl = compile_file(ROOT / "tests/agentctl.c", "ctl", native=True)
     config = compile_file(ROOT / "tests/agentctl_config.c", "config")
     run(["c++"] + objects + [worker, tool_prepare, ctl, config] + link + ["-pthread"] + ["-o", str(out / "agentctl-native")])
+    if args.mpi_cxx:
+        src = ROOT / "tests/agent_mpi.cpp"
+        mpi_flags = ["-DCXF_MPI_ULFM"] if args.mpi_ulfm else []
+        run([args.mpi_cxx, "-std=c++17", *flags, *mpi_flags, "-c", str(src), "-o", str(out / "mpi.o")])
+        hashes[str(src.relative_to(ROOT))] = hashlib.sha256(src.read_bytes()).hexdigest()
+        run([args.mpi_cxx] + objects + [str(out / "mpi.o")] + link + ["-pthread", "-o", str(out / "agentctl-mpi")])
     if args.build_self_speculate:
         speculate=compile_file(ROOT/"tests/agent_speculate.cpp","speculate",cpp=True)
         host=compile_file(ROOT/"tests/self_speculate_native.cpp","speculate_host",cpp=True)
         run(["c++"]+objects+[speculate,host]+link+["-pthread","-o",str(out/"self-speculate-native")])
-    if args.test:
+    if args.test or args.test_editable_prefix:
         test = compile_file(ROOT / "tests/test_native_chat.c", "test")
         ref = compile_file(ROOT / "tests/native_chat_reference.cpp", "reference", cpp=True)
         run(["c++"] + objects + [test, ref] + link + ["-o", str(out / "test_native_chat")])
@@ -246,9 +263,10 @@ def main():
             summary.append(entry)
             print(f"words={words} records={records} history={history} window={window}ms {mode}: total={entry['total_first_token_ms']['median']:.3f}ms after_submit={entry['post_submit_first_token_ms']['median']:.3f}ms restore={entry['restore_ms']['median']:.3f}ms", flush=True)
         (out / "kv-worker-summary.json").write_text(json.dumps(summary,indent=2)+'\n')
-    if args.test:
+    if args.test or args.test_editable_prefix:
+        suite = ["--editable-prefix"] if args.test_editable_prefix else []
         with (out / "stdout.txt").open("w") as stdout, (out / "engine.log").open("w") as stderr:
-            result = subprocess.run([str(out / "test_native_chat"), str(args.model), str(args.runtime)], stdout=stdout, stderr=stderr)
+            result = subprocess.run([str(out / "test_native_chat"), str(args.model), str(args.runtime), *suite], stdout=stdout, stderr=stderr)
         print((out / "stdout.txt").read_text(), end="")
         if result.returncode:
             print((out / "engine.log").read_text()[-5000:])

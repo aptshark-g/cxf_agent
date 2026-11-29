@@ -1,0 +1,14 @@
+{
+  "entry": "cxf.command",
+  "input": "scripted TUI commands",
+  "window": "tool-1.7b",
+  "model": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "model_sha256": "787d98b33a589e891bd2105e807b5003a3a80335b7b082740c89bf7f0c37aa28",
+  "native_window_opened": true,
+  "agent_task_returned": true,
+  "switched_back": true,
+  "expected": "ELM_5814",
+  "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \".txt\"}}",
+  "status": "[task] #1 ticks 6 final 51B | llm calls 3 executed 3 failed 2 capped 0（/stats 查看累计值）",
+  "scope": "Real Native inference with two registered profiles in a temporary launcher state and synthetic workspace. Memory measured separately in E86."
+}

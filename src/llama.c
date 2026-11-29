@@ -140,6 +140,12 @@ cxf_llama_params cxf_llama_default_params(void) {
     return p;
 }
 
+cxf_result cxf_llama_set_threads(cxf_llama *e, int32_t threads) {
+    if (!e || !e->ctx || threads <= 0) return CXF_ERR_RANGE;
+    llama_set_n_threads(e->ctx, threads, threads);
+    return CXF_OK;
+}
+
 void cxf_llama_close(cxf_llama *e) {
     if (!e) return;
     cxf_alloc *a = e->alloc;
@@ -153,7 +159,7 @@ void cxf_llama_close(cxf_llama *e) {
     cxf_alloc_free(a, e, sizeof *e);
 }
 
-cxf_result cxf_llama_open(const cxf_llama_params *p, cxf_llama **out) {
+cxf_result cxf_llama_open_with_attention(const cxf_llama_params *p, bool disable_flash, cxf_llama **out) {
     if (!out) return CXF_ERR_RANGE;
     *out = NULL;
     if (!p || !p->model_path || !p->context_tokens || p->context_tokens > INT32_MAX ||
@@ -161,6 +167,13 @@ cxf_result cxf_llama_open(const cxf_llama_params *p, cxf_llama **out) {
         p->batch_tokens > p->context_tokens || !p->prefill_min_tokens ||
         p->prefill_min_tokens > p->batch_tokens || p->gpu_layers < 0 || p->threads <= 0 ||
         next_owner == UINT64_MAX) return CXF_ERR_RANGE;
+    struct llama_model_params mp = llama_model_default_params();
+    switch (p->load_mode) {
+    case CXF_LLAMA_LOAD_AUTO: break;
+    case CXF_LLAMA_LOAD_MMAP: mp.load_mode = LLAMA_LOAD_MODE_MMAP; break;
+    case CXF_LLAMA_LOAD_NONE: mp.load_mode = LLAMA_LOAD_MODE_NONE; break;
+    default: return CXF_ERR_RANGE;
+    }
     cxf_alloc *a = p->alloc ? p->alloc : cxf_alloc_heap();
     cxf_llama *e = cxf_alloc_alloc(a, sizeof *e, CXF_MIN_ALIGN);
     if (!e) return CXF_ERR_NOMEM;
@@ -177,7 +190,6 @@ cxf_result cxf_llama_open(const cxf_llama_params *p, cxf_llama **out) {
         llama_backend_init();
     }
     backend_users++; e->backend_acquired = true;
-    struct llama_model_params mp = llama_model_default_params();
     mp.n_gpu_layers = p->gpu_layers;
     e->model = llama_model_load_from_file(p->model_path, mp);
     if (!e->model) { cxf_llama_close(e); return CXF_ERR_IO; }
@@ -191,6 +203,7 @@ cxf_result cxf_llama_open(const cxf_llama_params *p, cxf_llama **out) {
     cp.n_batch = p->batch_tokens; cp.n_ubatch = p->batch_tokens;
     cp.n_threads = p->threads; cp.n_threads_batch = p->threads;
     cp.kv_unified = true;
+    if (disable_flash) cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_DISABLED;
     e->ctx = llama_init_from_model(e->model, cp);
     if (!e->ctx) { cxf_llama_close(e); return CXF_ERR_IO; }
     e->batch = llama_batch_init((int32_t)p->batch_tokens, 0, 1);
@@ -202,6 +215,10 @@ cxf_result cxf_llama_open(const cxf_llama_params *p, cxf_llama **out) {
     e->owner = ++next_owner;
     *out = e;
     return CXF_OK;
+}
+
+cxf_result cxf_llama_open(const cxf_llama_params *p, cxf_llama **out) {
+    return cxf_llama_open_with_attention(p, false, out);
 }
 
 cxf_result cxf_llama_session_new(cxf_llama *e, cxf_llama_session *out) {
@@ -383,7 +400,8 @@ cxf_result cxf_llama_prefill(cxf_llama *e, cxf_llama_session h, uint64_t revisio
     return CXF_OK;
 }
 
-cxf_result cxf_llama_greedy(cxf_llama *e, cxf_llama_session h, uint64_t revision, int32_t *token) {
+cxf_result cxf_llama_greedy_timed(cxf_llama *e, cxf_llama_session h, uint64_t revision,
+                                 int32_t *token, cxf_llama_greedy_times *times) {
     Session *s = versioned(e, h, revision);
     if (!s) return CXF_ERR_BAD_HANDLE;
     if (!token) return CXF_ERR_RANGE;
@@ -396,12 +414,20 @@ cxf_result cxf_llama_greedy(cxf_llama *e, cxf_llama_session h, uint64_t revision
         if (rc != CXF_OK) return rc;
         e->stats.logits_replay_tokens++;
     }
+    uint64_t start = times ? trace_clock(false) : 0;
     const float *logits = llama_get_logits_ith(e->ctx, -1);
+    if (times) times->logits_ns = trace_clock(false) - start;
     if (!logits) return CXF_ERR_IO;
     int32_t best = 0, n = llama_vocab_n_tokens(e->vocab);
+    if (times) start = trace_clock(false);
     for (int32_t i = 1; i < n; i++) if (logits[i] > logits[best]) best = i;
     *token = best;
+    if (times) times->scan_ns = trace_clock(false) - start;
     return CXF_OK;
+}
+
+cxf_result cxf_llama_greedy(cxf_llama *e, cxf_llama_session h, uint64_t revision, int32_t *token) {
+    return cxf_llama_greedy_timed(e, h, revision, token, NULL);
 }
 
 cxf_result cxf_llama_kv_save_file(cxf_llama *e, cxf_llama_session h, uint64_t revision,
@@ -461,13 +487,19 @@ bool cxf_llama_is_eog(cxf_llama *e, int32_t token) {
     return e && token >= 0 && token < llama_vocab_n_tokens(e->vocab) && llama_vocab_is_eog(e->vocab, token);
 }
 
-cxf_result cxf_llama_tokenize(cxf_llama *e, const char *text, uint32_t bytes, bool special,
-                             int32_t *out, uint32_t cap, uint32_t *count) {
+cxf_result cxf_llama_tokenize_ex(cxf_llama *e, const char *text, uint32_t bytes, bool add_special,
+                                bool parse_special, int32_t *out, uint32_t cap, uint32_t *count) {
     if (!e || !count || bytes > INT32_MAX || cap > INT32_MAX || (bytes && !text) || (cap && !out))
         return CXF_ERR_RANGE;
-    int32_t n = llama_tokenize(e->vocab, text ? text : "", (int32_t)bytes, out, (int32_t)cap, special, true);
+    int32_t n = llama_tokenize(e->vocab, text ? text : "", (int32_t)bytes, out, (int32_t)cap,
+                               add_special, parse_special);
     *count = n < 0 ? (uint32_t)(-(int64_t)n) : (uint32_t)n;
     return n < 0 ? CXF_ERR_FULL : CXF_OK;
+}
+
+cxf_result cxf_llama_tokenize(cxf_llama *e, const char *text, uint32_t bytes, bool special,
+                             int32_t *out, uint32_t cap, uint32_t *count) {
+    return cxf_llama_tokenize_ex(e, text, bytes, special, true, out, cap, count);
 }
 
 cxf_result cxf_llama_piece(cxf_llama *e, int32_t token, char *out, uint32_t cap, uint32_t *bytes) {

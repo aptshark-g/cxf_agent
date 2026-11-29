@@ -1,0 +1,11 @@
+{
+  "renderer": "ReportLab 4.4.9",
+  "renderer_source_sha256": "006ed46d25a67e12412dc98d352701591e5792979d35266cd8218ad7fef675ce",
+  "evidence_sha256": {
+    "mpi-local-capacity-20261124.json": "2a413c65abdff7ca08d8922b64748b64cd28faeadab69a8cfe2b8d01299bec42"
+  },
+  "figures": {
+    "mpi-local-capacity.svg": "0335f55c5ed2d136f1c2c22cc42de28bbd47d8bce1f6245954188462d5934d99",
+    "mpi-local-capacity.png": "c3a245225e1e31e0cfa6348c4d9fbe5195562101b7fc8062c043f75d2b10ca7d"
+  }
+}

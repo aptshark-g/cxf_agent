@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-25",
+  "checks": {
+    "missing_terminal": [
+      "pipe",
+      "mtls"
+    ],
+    "over_budget_rejected": true
+  },
+  "smoke_blocks": 4,
+  "legacy_native_passed": true,
+  "adaptive_scheduler_passed": true,
+  "sse_edges_passed": true,
+  "sanitized": {
+    "paths": [
+      "pipe",
+      "mtls"
+    ],
+    "source_tokens": 64,
+    "same_tokens": true,
+    "truncation_accepted": false,
+    "request_limit_rejected": true
+  },
+  "binary_sha256": "4cf4a929361fb06fa3a9499e134c6400fae3966dbf596719bdadcb03fc542ca2",
+  "sanitized_binary_sha256": "fa296c823ab018ca2bb9be75d6bed294e3340b7eb28181dfbb1a202fb7adab9c",
+  "test_sha256": "94cc7ac75d224ec9f6b897d5a30fb6c11ac5851b9903dd013b5cf72ddb76188d",
+  "evidence": "docs/evidence/local-agent-pipeline-20261125.json"
+}

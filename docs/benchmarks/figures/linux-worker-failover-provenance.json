@@ -1,0 +1,9 @@
+{
+  "renderer": "ReportLab 4.4.9",
+  "renderer_source_sha256": "a3e5de05b6afe53c6180334e6daf1227f7a9b74d2957a6b8b22e84edbbe83e87",
+  "evidence_sha256": "fca4900ae2e03c2ee0b19e4a8f5878504cc4a3c4363a0e590e843f961553e777",
+  "figures": {
+    "linux-worker-failover.svg": "7c01faf47a170d62b286217ccf90c1bdb75b7918b2a43d2418e0172edd968afd",
+    "linux-worker-failover.png": "10ba841df355f6c0584389184a731b3a71225bf30b87112fc2aa59fc3f871ff7"
+  }
+}

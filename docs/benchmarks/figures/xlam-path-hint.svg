@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="710" height="300" preserveAspectRatio="xMinYMin meet" viewBox="0 0 710 300" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="710" height="300"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-300)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="710" height="300" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="20" y="265" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,530) scale(1,-1)">Adding one sentence on file paths</text>
+			<text x="20" y="241" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,482) scale(1,-1)">Two fixtures per row, with the same xLAM and host tools on Mac</text>
+			<text x="313.65999999999997" y="207" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,414) scale(1,-1)">Waited to read</text>
+			<text x="410.328" y="207" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,414) scale(1,-1)">Read full path</text>
+			<text x="505.98199999999997" y="207" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,414) scale(1,-1)">Value in reply</text>
+			<text x="609.652" y="207" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,414) scale(1,-1)">Only value</text>
+			<text x="20" y="178" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,356) scale(1,-1)">Steps in prompt</text>
+			<text x="144" y="178" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,356) scale(1,-1)">Native</text>
+			<rect x="318" y="174" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="343.324" y="178" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,356) scale(1,-1)">2 / 2</text>
+			<rect x="413" y="174" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="438.324" y="178" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,356) scale(1,-1)">0 / 2</text>
+			<rect x="508" y="174" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="533.324" y="178" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,356) scale(1,-1)">2 / 2</text>
+			<rect x="603" y="174" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="628.324" y="178" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,356) scale(1,-1)">0 / 2</text>
+			<text x="144" y="152" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,304) scale(1,-1)">Native + path sentence</text>
+			<rect x="318" y="148" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="343.324" y="152" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,304) scale(1,-1)">2 / 2</text>
+			<rect x="413" y="148" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="438.324" y="152" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,304) scale(1,-1)">0 / 2</text>
+			<rect x="508" y="148" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="533.324" y="152" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,304) scale(1,-1)">2 / 2</text>
+			<rect x="603" y="148" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="628.324" y="152" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,304) scale(1,-1)">0 / 2</text>
+			<text x="20" y="101" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,202) scale(1,-1)">Goal only</text>
+			<text x="144" y="101" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,202) scale(1,-1)">Native</text>
+			<rect x="318" y="97" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="343.324" y="101" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,202) scale(1,-1)">2 / 2</text>
+			<rect x="413" y="97" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="438.324" y="101" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,202) scale(1,-1)">0 / 2</text>
+			<rect x="508" y="97" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="533.324" y="101" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,202) scale(1,-1)">2 / 2</text>
+			<rect x="603" y="97" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="628.324" y="101" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,202) scale(1,-1)">0 / 2</text>
+			<text x="144" y="75" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,150) scale(1,-1)">Native + path sentence</text>
+			<rect x="318" y="71" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="343.324" y="75" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,150) scale(1,-1)">0 / 2</text>
+			<rect x="413" y="71" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="438.324" y="75" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,150) scale(1,-1)">0 / 2</text>
+			<rect x="508" y="71" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(77%,89%,85%); fill-rule: evenodd;"/>
+			<text x="533.324" y="75" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,150) scale(1,-1)">1 / 2</text>
+			<rect x="603" y="71" width="74" height="20" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="628.324" y="75" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,150) scale(1,-1)">0 / 2</text>
+			<text x="20" y="22" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,44) scale(1,-1)">A search result can supply the value even when no target file read succeeds.</text>
+		</g>
+	</g>
+</svg>

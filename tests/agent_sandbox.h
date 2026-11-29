@@ -12,6 +12,7 @@ typedef struct TestSandbox {
     const char *read[TEST_SANDBOX_GRANTS],*write[TEST_SANDBOX_GRANTS];
     /* Optional paired deployment bindings; environment only, never grants. */
     const char *toolchain_bin,*sdkroot;
+    const char *cgroup_root; /* Linux: deployment-owned cgroup v2 delegation. */
 } TestSandbox;
 typedef struct AgentSandboxJob {
     char profile[TEST_SANDBOX_PROFILE_CAP],tmp[AGENT_POLICY_PATH_CAP];
@@ -25,4 +26,14 @@ typedef struct AgentSandboxJob {
 cxf_result agent_sandbox_host_protect(void);
 cxf_result agent_sandbox_prepare(AgentSandboxJob *,const TestSandbox *,const char *,const char *,char *const *);
 bool agent_sandbox_cleanup(AgentSandboxJob *);
+#ifdef __linux__
+#include <sys/types.h>
+typedef struct AgentLinuxSandbox {
+    int lifetime, report;
+} AgentLinuxSandbox;
+cxf_result agent_sandbox_linux_spawn(AgentLinuxSandbox *,const AgentSandboxJob *,
+                                    const TestSandbox *,const char *,const int [2],pid_t *);
+void agent_sandbox_linux_stop(AgentLinuxSandbox *);
+cxf_result agent_sandbox_linux_finish(AgentLinuxSandbox *,int *,bool *);
+#endif
 #endif

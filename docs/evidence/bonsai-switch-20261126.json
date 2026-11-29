@@ -1,0 +1,5947 @@
+{
+  "experiment": "E101",
+  "measured_on": "2026-11-26",
+  "scope": "Four growing shared-prefix conversations on the Windows loopback Bonsai endpoint; 20 measured returns per fresh process.",
+  "hardware": "Windows 10 x64, GeForce RTX 3080 Laptop GPU, 16 GiB WDDM, NVIDIA 581.95",
+  "model": "Ternary-Bonsai-2-27B-ninfer-v3-mtponly.ninfer",
+  "model_sha256": "0dcd852124b88d53cb3feaa8b4886dd0471d21c3390800c21f1832cd002ee77e",
+  "engine_sha256": "cd6be5e8ca872a1044aaab4c219be38d2787ee852429e2dd9b073e635dcf5d3f",
+  "measured_sources_sha256": {
+    "tests/bench_bonsai_switch.py": "99b601ff1c2549b948d665871e12a8b90158441ab3c21b1609d1014f067e5a71",
+    "tests/check_bonsai_residency.py": "3d0b6f148751c3565520e1a4a92a1b22a3bc7b46f46e2367c6cffd5a9d1d23b2"
+  },
+  "order": [
+    0,
+    4,
+    8,
+    8,
+    4,
+    0
+  ],
+  "returns": "ABABCDCDACBDABABCDCD",
+  "rows": [
+    {
+      "run": 1,
+      "kind": "switching",
+      "slots": 0,
+      "p95_ms": 3218.346,
+      "mean_computed_tokens": 3147.5,
+      "mean_extra_tokens": 3119.5,
+      "peak_ws_bytes": 1491623936,
+      "ws_bytes": 1391579136,
+      "shared_bytes": 69206016,
+      "dedicated_bytes": 8816652288
+    },
+    {
+      "run": 2,
+      "kind": "switching",
+      "slots": 4,
+      "p95_ms": 3252.384,
+      "mean_computed_tokens": 3145.9,
+      "mean_extra_tokens": 3117.9,
+      "peak_ws_bytes": 2045530112,
+      "ws_bytes": 2007769088,
+      "shared_bytes": 685768704,
+      "dedicated_bytes": 8817860608
+    },
+    {
+      "run": 3,
+      "kind": "switching",
+      "slots": 8,
+      "p95_ms": 3259.819,
+      "mean_computed_tokens": 3145.9,
+      "mean_extra_tokens": 3117.9,
+      "peak_ws_bytes": 2662588416,
+      "ws_bytes": 2624823296,
+      "shared_bytes": 1302331392,
+      "dedicated_bytes": 8819077120
+    },
+    {
+      "run": 4,
+      "kind": "switching",
+      "slots": 8,
+      "p95_ms": 3260.524,
+      "mean_computed_tokens": 3145.9,
+      "mean_extra_tokens": 3117.9,
+      "peak_ws_bytes": 2662649856,
+      "ws_bytes": 2624888832,
+      "shared_bytes": 1302331392,
+      "dedicated_bytes": 8819068928
+    },
+    {
+      "run": 5,
+      "kind": "switching",
+      "slots": 4,
+      "p95_ms": 3265.548,
+      "mean_computed_tokens": 3145.9,
+      "mean_extra_tokens": 3117.9,
+      "peak_ws_bytes": 2047987712,
+      "ws_bytes": 2010226688,
+      "shared_bytes": 685768704,
+      "dedicated_bytes": 8817860608
+    },
+    {
+      "run": 6,
+      "kind": "switching",
+      "slots": 0,
+      "p95_ms": 3239.396,
+      "mean_computed_tokens": 3147.5,
+      "mean_extra_tokens": 3119.5,
+      "peak_ws_bytes": 1495298048,
+      "ws_bytes": 1394180096,
+      "shared_bytes": 69206016,
+      "dedicated_bytes": 8816652288
+    }
+  ],
+  "cells": [
+    {
+      "slots": 0,
+      "n": 40,
+      "p95_ms": 3223.424,
+      "mean_old": 3119.5,
+      "mean_computed": 3147.5,
+      "zero_cache_returns": 32,
+      "max_host_slots_used": 0,
+      "mean_contiguous": 28,
+      "peak_ws_bytes": 1493460992,
+      "ws_bytes": 1392879616,
+      "shared_bytes": 69206016,
+      "dedicated_bytes": 8816652288
+    },
+    {
+      "slots": 4,
+      "n": 40,
+      "p95_ms": 3256.432,
+      "mean_old": 3117.9,
+      "mean_computed": 3145.9,
+      "zero_cache_returns": 32,
+      "max_host_slots_used": 2,
+      "mean_contiguous": 28,
+      "peak_ws_bytes": 2046758912,
+      "ws_bytes": 2008997888,
+      "shared_bytes": 685768704,
+      "dedicated_bytes": 8817860608
+    },
+    {
+      "slots": 8,
+      "n": 40,
+      "p95_ms": 3260.524,
+      "mean_old": 3117.9,
+      "mean_computed": 3145.9,
+      "zero_cache_returns": 32,
+      "max_host_slots_used": 2,
+      "mean_contiguous": 28,
+      "peak_ws_bytes": 2662619136,
+      "ws_bytes": 2624856064,
+      "shared_bytes": 1302331392,
+      "dedicated_bytes": 8819073024
+    }
+  ],
+  "selected_slots": 0,
+  "trials": [
+    [
+      {
+        "kind": "start",
+        "slots": 0,
+        "before_gpu_mib": 492
+      },
+      {
+        "kind": "ready",
+        "capacity": {
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0,
+          "kv_capacity_pages": 256,
+          "kv_capacity_tokens": 16384,
+          "kv_page_tokens": 64,
+          "max_admitted_requests": 17,
+          "max_concurrency": 1,
+          "max_context": 16384,
+          "max_pending_requests": 16
+        },
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 1383481344,
+          "private_working_set_bytes": 1235963904,
+          "private_commit_bytes": 10374647808,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8816652288,
+          "shared_gpu_bytes": 69206016
+        }
+      },
+      {
+        "kind": "first",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 3095.882,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "first",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2817.577,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 121,
+          "device_main_kv_tokens": 7744,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "first",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2827.894,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "first",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2829.922,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 121,
+          "device_main_kv_tokens": 7744,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 2900.68,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 2902.332,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 164.301,
+        "prompt": 3900,
+        "cached": 3864,
+        "computed": 36,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 2977.739,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 2904.282,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 2931.939,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 164.991,
+        "prompt": 3900,
+        "cached": 3864,
+        "computed": 36,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 2979.51,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 3058.227,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 3062.267,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 3058.994,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 3067.985,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 3133.151,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 3135.245,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 169.156,
+        "prompt": 3987,
+        "cached": 3951,
+        "computed": 36,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 3223.424,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 3140.248,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 3145.531,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 169.011,
+        "prompt": 3987,
+        "cached": 3951,
+        "computed": 36,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 3218.346,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switched_memory",
+        "peak_ws": 1491623936,
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 1391579136,
+          "private_working_set_bytes": 1241853952,
+          "private_commit_bytes": 10381975552,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8816652288,
+          "shared_gpu_bytes": 69206016
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 2840.779,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 114.518,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 112.659,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 116.148,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 117.246,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 125.451,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2842.486,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 113.313,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 114.488,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 114.839,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 115.462,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 116.669,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2844.277,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 113.774,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 117.119,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 114.214,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 116.269,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 115.767,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2844.495,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 116.22,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 113.857,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 114.171,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 115.508,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 117.767,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "finish",
+        "exited": true,
+        "after_gpu_mib": 492
+      }
+    ],
+    [
+      {
+        "kind": "start",
+        "slots": 4,
+        "before_gpu_mib": 492
+      },
+      {
+        "kind": "ready",
+        "capacity": {
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 4,
+          "kv_capacity_pages": 256,
+          "kv_capacity_tokens": 16384,
+          "kv_page_tokens": 64,
+          "max_admitted_requests": 17,
+          "max_concurrency": 1,
+          "max_context": 16384,
+          "max_pending_requests": 16
+        },
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 1999273984,
+          "private_working_set_bytes": 1851756544,
+          "private_commit_bytes": 10994429952,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8817860608,
+          "shared_gpu_bytes": 685768704
+        }
+      },
+      {
+        "kind": "first",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 3096.624,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "first",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2911.657,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "first",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2868.735,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "first",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2871.246,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 2942.622,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 2954.166,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 143.365,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 141.714,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 2956.937,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 2946.202,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 3017.538,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 3026.659,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 3099.622,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 123,
+          "device_main_kv_tokens": 7872,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 3103.164,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 3100.355,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 3099.715,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 3177.5,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 3177.489,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 144.946,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 145.09,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 3178.99,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 3175.734,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 3252.384,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 3256.432,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switched_memory",
+        "peak_ws": 2045530112,
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 2007769088,
+          "private_working_set_bytes": 1858023424,
+          "private_commit_bytes": 11001503744,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8817860608,
+          "shared_gpu_bytes": 685768704
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 2881.308,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 145.962,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 141.506,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 145.944,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 144.163,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 145.846,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2883.378,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 147.324,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 142.688,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 144.615,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 142.964,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 141.768,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2878.947,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 140.59,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 140.496,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 143.749,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 144.328,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 144.737,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2882.072,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 140.145,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 140.112,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 141.661,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 143.795,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 145.082,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "finish",
+        "exited": true,
+        "after_gpu_mib": 492
+      }
+    ],
+    [
+      {
+        "kind": "start",
+        "slots": 8,
+        "before_gpu_mib": 492
+      },
+      {
+        "kind": "ready",
+        "capacity": {
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 8,
+          "kv_capacity_pages": 256,
+          "kv_capacity_tokens": 16384,
+          "kv_page_tokens": 64,
+          "max_admitted_requests": 17,
+          "max_concurrency": 1,
+          "max_context": 16384,
+          "max_pending_requests": 16
+        },
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 2616705024,
+          "private_working_set_bytes": 2469187584,
+          "private_commit_bytes": 11618603008,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8819077120,
+          "shared_gpu_bytes": 1302331392
+        }
+      },
+      {
+        "kind": "first",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 3027.11,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "first",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2914.486,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "first",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2871.529,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "first",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2876.365,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 2951.016,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 2953.848,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 141.639,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 143.075,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 2948.407,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 2950.867,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 3031.405,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 3029.913,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 3104.124,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 123,
+          "device_main_kv_tokens": 7872,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 3103.427,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 3105.167,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 3100.405,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 3181.801,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 3187.346,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 144.067,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 142.78,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 3184.521,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 3188.677,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 3262.593,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 3259.819,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switched_memory",
+        "peak_ws": 2662588416,
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 2624823296,
+          "private_working_set_bytes": 2475065344,
+          "private_commit_bytes": 11625697280,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8819077120,
+          "shared_gpu_bytes": 1302331392
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 2885.797,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 142.714,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 141.961,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 143.148,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 155.615,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 145.618,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2901.084,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 140.663,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 141.996,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 143.724,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 144.671,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 145.972,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2888.38,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 138.207,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 146.807,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 144.975,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 142.65,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 143.401,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2887.648,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 139.867,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 141.883,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 141.22,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 142.301,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 144.21,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "finish",
+        "exited": true,
+        "after_gpu_mib": 492
+      }
+    ],
+    [
+      {
+        "kind": "start",
+        "slots": 8,
+        "before_gpu_mib": 492
+      },
+      {
+        "kind": "ready",
+        "capacity": {
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 8,
+          "kv_capacity_pages": 256,
+          "kv_capacity_tokens": 16384,
+          "kv_page_tokens": 64,
+          "max_admitted_requests": 17,
+          "max_concurrency": 1,
+          "max_context": 16384,
+          "max_pending_requests": 16
+        },
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 2616627200,
+          "private_working_set_bytes": 2469109760,
+          "private_commit_bytes": 11612450816,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8819068928,
+          "shared_gpu_bytes": 1302331392
+        }
+      },
+      {
+        "kind": "first",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 2985.049,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "first",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2916.93,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "first",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2877.554,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "first",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2876.761,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 2954.57,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 2955.121,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 142.769,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 145.248,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 2952.74,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 2955.916,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 3033.653,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 3034.14,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 3107.993,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 123,
+          "device_main_kv_tokens": 7872,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 3104.577,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 3109.277,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 3109.49,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 3189.141,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 3191.077,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 142.295,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 143.782,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 3182.449,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 3186.504,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 3260.524,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 3267.896,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switched_memory",
+        "peak_ws": 2662649856,
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 2624888832,
+          "private_working_set_bytes": 2475143168,
+          "private_commit_bytes": 11620040704,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8819068928,
+          "shared_gpu_bytes": 1302331392
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 2888.756,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 141.061,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 143.854,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 144.256,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 144.535,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 146.333,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2887.974,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 140.126,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 144.629,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 142.964,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 146.484,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 147.938,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2887.535,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 141.757,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 146.571,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 145.487,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 149.938,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 143.561,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2891.167,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 145.657,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 140.418,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 143.003,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 146.289,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 144.714,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "finish",
+        "exited": true,
+        "after_gpu_mib": 492
+      }
+    ],
+    [
+      {
+        "kind": "start",
+        "slots": 4,
+        "before_gpu_mib": 492
+      },
+      {
+        "kind": "ready",
+        "capacity": {
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 4,
+          "kv_capacity_pages": 256,
+          "kv_capacity_tokens": 16384,
+          "kv_page_tokens": 64,
+          "max_admitted_requests": 17,
+          "max_concurrency": 1,
+          "max_context": 16384,
+          "max_pending_requests": 16
+        },
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 2001346560,
+          "private_working_set_bytes": 1853829120,
+          "private_commit_bytes": 10998640640,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8817860608,
+          "shared_gpu_bytes": 685768704
+        }
+      },
+      {
+        "kind": "first",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 3024.922,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "first",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2922.461,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "first",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2880.175,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "first",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2876.772,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 2950.574,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 2948.005,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 142.512,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 141.482,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 2956.337,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 2959.277,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 3035.018,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 3033.477,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 3110.424,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 123,
+          "device_main_kv_tokens": 7872,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 3117.384,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 3109.376,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 3112.288,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 3189.371,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 3190.478,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 144.006,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 141.502,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 3189.55,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 3188.731,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 3265.548,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 3271.167,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "switched_memory",
+        "peak_ws": 2047987712,
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 2010226688,
+          "private_working_set_bytes": 1860481024,
+          "private_commit_bytes": 11005841408,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8817860608,
+          "shared_gpu_bytes": 685768704
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 2886.291,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 143.298,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 140.951,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 140.808,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 141.637,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 142.688,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2887.711,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 140.534,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 144.181,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 142.601,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 150.26,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 142.846,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2891.476,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 140.792,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 144.539,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 141.05,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 149.005,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 144.361,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2892.149,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 140.753,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 140.138,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 143.316,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 151.018,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 125,
+          "device_main_kv_tokens": 8000,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 142.764,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 2
+        }
+      },
+      {
+        "kind": "finish",
+        "exited": true,
+        "after_gpu_mib": 492
+      }
+    ],
+    [
+      {
+        "kind": "start",
+        "slots": 0,
+        "before_gpu_mib": 492
+      },
+      {
+        "kind": "ready",
+        "capacity": {
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0,
+          "kv_capacity_pages": 256,
+          "kv_capacity_tokens": 16384,
+          "kv_page_tokens": 64,
+          "max_admitted_requests": 17,
+          "max_concurrency": 1,
+          "max_context": 16384,
+          "max_pending_requests": 16
+        },
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 1386180608,
+          "private_working_set_bytes": 1238663168,
+          "private_commit_bytes": 10374160384,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8816652288,
+          "shared_gpu_bytes": 69206016
+        }
+      },
+      {
+        "kind": "first",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 3038.692,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "first",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2850.935,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 121,
+          "device_main_kv_tokens": 7744,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "first",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2854.083,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "first",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2855.544,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 121,
+          "device_main_kv_tokens": 7744,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 2927.102,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 2930.653,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 162.817,
+        "prompt": 3900,
+        "cached": 3864,
+        "computed": 36,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 3007.354,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 2932.185,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 2933.356,
+        "prompt": 3871,
+        "cached": 0,
+        "computed": 3871,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 163.685,
+        "prompt": 3900,
+        "cached": 3864,
+        "computed": 36,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 3010.062,
+        "prompt": 3900,
+        "cached": 0,
+        "computed": 3900,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 122,
+          "device_main_kv_tokens": 7808,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 3080.613,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 3088.971,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 3089.051,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 3090.911,
+        "prompt": 3929,
+        "cached": 0,
+        "computed": 3929,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 3163.946,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 3161.576,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 166.657,
+        "prompt": 3987,
+        "cached": 3951,
+        "computed": 36,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 3239.396,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 3170.405,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 3163.597,
+        "prompt": 3958,
+        "cached": 0,
+        "computed": 3958,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 165.712,
+        "prompt": 3987,
+        "cached": 3951,
+        "computed": 36,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switch",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 3245.999,
+        "prompt": 3987,
+        "cached": 0,
+        "computed": 3987,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 126,
+          "device_main_kv_tokens": 8064,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "switched_memory",
+        "peak_ws": 1495298048,
+        "memory": {
+          "engine_processes": 1,
+          "working_set_bytes": 1394180096,
+          "private_working_set_bytes": 1244454912,
+          "private_commit_bytes": 10381299712,
+          "weight_file_views": 0,
+          "device_used_mib": 8900,
+          "dedicated_gpu_bytes": 8816652288,
+          "shared_gpu_bytes": 69206016
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 0,
+        "request_sha256": "2bd882705383eccb0508dbe0f7f6cdf61357e65cc219212abc19cc2d084cae47",
+        "answer": "A",
+        "ttft_ms": 2873.19,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 1,
+        "request_sha256": "f99a45cbb22ed54956615c142a92f6af996f9fc8035459cc194e2f6ed5539113",
+        "answer": "A",
+        "ttft_ms": 114.82,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 2,
+        "request_sha256": "e3ddb28e1b4255150bfa8a62ceda179f9f81b6a25daea688fdb097e47eea2805",
+        "answer": "A",
+        "ttft_ms": 114.771,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 3,
+        "request_sha256": "5b500106cee41e6bbdf39555c35db7ac991a43b98f0eab723bbb22a86179dcf1",
+        "answer": "A",
+        "ttft_ms": 114.7,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 4,
+        "request_sha256": "456d3a2c2fa4ca4da8e21a9eb3232500448ae2b4656fdd8d79275e395ae56d2a",
+        "answer": "A",
+        "ttft_ms": 116.824,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "A",
+        "turn": 5,
+        "request_sha256": "3addd3af3ef2388288d82707fe207baa825dc3d7c8614c7d9ebb123ffaedec18",
+        "answer": "A",
+        "ttft_ms": 118.121,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 0,
+        "request_sha256": "ff91b634683b64fbda4bb4f3970eb7273a825be347325b2a7e2cef630ef66644",
+        "answer": "B",
+        "ttft_ms": 2865.686,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 1,
+        "request_sha256": "9f9317ac8879ffefae10df357de6975b666854c21828cfc69f0f690517d94507",
+        "answer": "B",
+        "ttft_ms": 114.809,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 2,
+        "request_sha256": "77fa616835c08015fd3aaaa4c0ba42e8f714f717a1ad4a94bd238d71de5b2d5a",
+        "answer": "B",
+        "ttft_ms": 114.662,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 3,
+        "request_sha256": "a57439c4cc64b741b19dc36334c0b16fa12b9a25478a5931d889c64867630159",
+        "answer": "B",
+        "ttft_ms": 115.275,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 4,
+        "request_sha256": "144d24d0a5404f00376f00ef020e2bef613df282d6e52043a410d8ebbc2433fc",
+        "answer": "B",
+        "ttft_ms": 114.64,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "B",
+        "turn": 5,
+        "request_sha256": "7570f8c8cea3cfe51d49b40e252ddd9c594876f6f63ae7bd37aa3a1a5182afb6",
+        "answer": "B",
+        "ttft_ms": 115.955,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 0,
+        "request_sha256": "366654f071a24826dfd93cae6a70b1c7e09e63aacce8227cac4cb986f37456aa",
+        "answer": "C",
+        "ttft_ms": 2869.602,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 1,
+        "request_sha256": "c14079c4832332d90810ddd07b6635cc1cfb927c37d728e90969b7e6abffde3c",
+        "answer": "C",
+        "ttft_ms": 115.158,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 2,
+        "request_sha256": "b1df553a81edbbc48370e94d1a0200329fa4a22faff56143f2b1da7799715e73",
+        "answer": "C",
+        "ttft_ms": 114.935,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 3,
+        "request_sha256": "b840953ab8babbe8bba7b3a02402fa6a1be5e6dfd5af97b946347d7c8413a056",
+        "answer": "C",
+        "ttft_ms": 114.713,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 4,
+        "request_sha256": "bb9d8b9c72231a09426ac1803a19bd58185427b8ed0aa866f40a25fcf398831a",
+        "answer": "C",
+        "ttft_ms": 116.517,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "C",
+        "turn": 5,
+        "request_sha256": "cd7199f91819068d212c7ffcd98af3e039eea892ba52227a2d0b32b68a8839da",
+        "answer": "C",
+        "ttft_ms": 118.85,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 0,
+        "request_sha256": "be84df881067c51c08cb1d67c85bb28ad02380e596413d3dabdec33de0f0c7c5",
+        "answer": "D",
+        "ttft_ms": 2873.861,
+        "prompt": 3842,
+        "cached": 0,
+        "computed": 3842,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 124,
+          "device_main_kv_tokens": 7936,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 1,
+        "request_sha256": "7c199aba6d14cd9d58dbd4a0d3dc3cae8dfb4755d08bfdff7708106029e690ac",
+        "answer": "D",
+        "ttft_ms": 114.29,
+        "prompt": 3871,
+        "cached": 3843,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 2,
+        "request_sha256": "ba6321aafaee603c13b6e375e48db5bb9446202f041aea7fd60ec1f0f507722c",
+        "answer": "D",
+        "ttft_ms": 114.058,
+        "prompt": 3900,
+        "cached": 3872,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 61,
+          "device_main_kv_tokens": 3904,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 3,
+        "request_sha256": "58984f1b6c6523fafceb1601132148677fca51777e9bce31ed94f8e8a543d390",
+        "answer": "D",
+        "ttft_ms": 116.186,
+        "prompt": 3929,
+        "cached": 3901,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 4,
+        "request_sha256": "37be19aabf89afec0a11b10644a6af2df532635cc69a9a60bc78eed83c60ef4c",
+        "answer": "D",
+        "ttft_ms": 115.881,
+        "prompt": 3958,
+        "cached": 3930,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 62,
+          "device_main_kv_tokens": 3968,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "reference",
+        "session": "D",
+        "turn": 5,
+        "request_sha256": "55f3c052c503465b02d29aec7e0c60630b62e85b8f4a8ef866486c96ac522bba",
+        "answer": "D",
+        "ttft_ms": 116.433,
+        "prompt": 3987,
+        "cached": 3959,
+        "computed": 28,
+        "output": 2,
+        "occupancy": {
+          "device_main_kv_pages": 63,
+          "device_main_kv_tokens": 4032,
+          "device_state_slots": 2,
+          "host_kv_bytes": 0,
+          "host_state_slots": 0
+        }
+      },
+      {
+        "kind": "finish",
+        "exited": true,
+        "after_gpu_mib": 492
+      }
+    ]
+  ],
+  "engine_count_after_sweep": 0,
+  "deployment": {
+    "capacity": {
+      "device_state_slots": 2,
+      "host_kv_bytes": 0,
+      "host_state_slots": 0,
+      "kv_capacity_pages": 256,
+      "kv_capacity_tokens": 16384,
+      "kv_page_tokens": 64,
+      "max_admitted_requests": 17,
+      "max_concurrency": 1,
+      "max_context": 16384,
+      "max_pending_requests": 16
+    },
+    "reply": "42",
+    "after_sha256": "b421eb07ff55641d6d535a83c3d5963029d349b6df3064bebe5811d25551b077",
+    "normal_launcher_verified": true,
+    "unloaded": true,
+    "before_sha256": "0749324db8ce5adb0ef574261dcc669d35da92f984b4f53c678794a0e6f41d2d"
+  },
+  "preflight": "Excluded a readiness-only start at 0 slots: the earlier harness treated HTTP 503 model_loading as terminal and cleaned up without sending inference. The measured runner waits for readiness.",
+  "limits": [
+    "Two fresh processes per setting. The pooled p95 is an observed order statistic.",
+    "Windows loopback to first nonempty SSE content; four synthetic histories, one active request, existing device checkpoints and prefix policy.",
+    "Extra tokens are measured prefill minus contiguous continuation for the exact same request. WDDM shared memory can overlap the working set."
+  ]
+}

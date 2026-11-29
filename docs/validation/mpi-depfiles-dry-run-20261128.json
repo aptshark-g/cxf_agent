@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contracts": [
+    "D-DIST",
+    "D-FILES"
+  ],
+  "date": "2026-11-28",
+  "platform": "macOS arm64",
+  "mpi": {
+    "version": "5.0.9",
+    "archive_sha256": "dfb72762531170847af3e4a0f21d77d7b23cf36f67ce7ce9033659273677d80b",
+    "actual_new_library_ranks": 3,
+    "real_model_processes_mapped_to_new_lib": 3,
+    "pml": "ob1",
+    "launcher": "new prefix",
+    "model": "Qwen3-0.6B-Q8_0",
+    "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+    "gpu_layers": 99,
+    "baseline": {
+      "checks": {
+        "wrong_rank_count": true,
+        "forged_transcript_rejected": true,
+        "real_model_answer": true,
+        "real_model_tool_loop": true,
+        "failed_tool_skips_follow": true,
+        "greedy_parity": true,
+        "shared_checkpoint": true,
+        "resident_multiple_sessions": true
+      },
+      "tasks": 12
+    },
+    "ulfm_build_baseline": {
+      "checks": {
+        "wrong_rank_count": true,
+        "forged_transcript_rejected": true,
+        "real_model_answer": true,
+        "real_model_tool_loop": true,
+        "failed_tool_skips_follow": true,
+        "greedy_parity": true,
+        "shared_checkpoint": true,
+        "resident_multiple_sessions": true
+      },
+      "tasks": 12
+    },
+    "ulfm": {
+      "ulfm/normal-fault": {
+        "disabled_rejected": true,
+        "passes": 12,
+        "tool_unknown_witness_verified": 6,
+        "all_at_epoch_two": true
+      },
+      "ulfm/san-fault": {
+        "disabled_rejected": true,
+        "passes": 4,
+        "tool_unknown_witness_verified": 2,
+        "all_at_epoch_two": true
+      }
+    }
+  },
+  "depfiles": {
+    "makefiles": 356,
+    "files": 4385,
+    "rebuild_byte_exact": 2236,
+    "exact_after_prefix_normalization": 4385,
+    "incremental_recreates_exact": 2016
+  },
+  "old_install_references": {
+    "runner_scripts": 2,
+    "linked_executables": 6,
+    "incoming_workspace_symlinks": 0,
+    "observed_open_handles": 0
+  },
+  "dry_run": {
+    "eligible": 2016,
+    "eligible_allocated_bytes": 8257536,
+    "held": 2369,
+    "held_allocated_bytes": 154136576,
+    "files_removed": 0,
+    "old_tree_before_bytes": 630374400,
+    "old_tree_after_bytes": 630374400,
+    "identities_and_fingerprints_rechecked": 4385,
+    "recovery_zip_sha256": "a6b26649e3e83ec325781df7448422a993a3d90d2893e9493b56fc3ca99fc873"
+  },
+  "storage": {
+    "new_build_including_first_attempt": 962994176,
+    "failed_first_attempt": 302030848,
+    "private_review_before_final_receipt": 1425408
+  },
+  "source_sha256": {
+    "tools/build_agent_native.py": "9b56849ef67b15e2323fff7fe4ccce009fed89a93555d8dd1aee7a74379f008e",
+    "tools/test_mpi_local.py": "d7e709ecd8d356b24dbf78fb2ce302c7913b5327ce2b7204d796ae12d10bc73f",
+    "tools/test_mpi_ulfm.py": "bec135fff36451772b62f9c617f78385a0da1251c8ae40d8d91faf86d37d575e",
+    "tests/agent_mpi.cpp": "ee0834329d327de99f05e741d898c6a481cb865a21129ab5749a27f8af1636a2"
+  },
+  "source_manifests": {
+    "e71/normal/manifest.json": "dd204b5d1a5776b9d0bf03e37fbe34faf8a6cfe97d4ae3977f9cd01bcb5a77d1",
+    "ulfm/normal/manifest.json": "fcca8865002723ae3bd95b8fbdcbdf683a06d49b64d0b74ea6ff50f72dcd8172",
+    "ulfm/san/manifest.json": "3e54ac21d94849bb445c8f90233c2c068d71284ab07a7a21bac5fcf4d1f3e8b2"
+  },
+  "notes": [
+    "Only local three-rank correctness and receipt recovery were exercised. E71 capacity and latency were not remeasured.",
+    "The original recipe was recovered from config.log and build/install logs. The local tarball was extracted into a fresh directory. The two saved runner copies differ only in their build output and MPI prefix.",
+    "The independent origin probe initially requested one localhost slot for three ranks. It succeeded with localhost:3. The original model acceptance runners used their original placement.",
+    "An initial configure inside the restricted sandbox could not read kern.argmax. libtool recorded an empty command-length limit and hwloc linking failed. A fresh host build used the original options and correctly detected 786432. Both attempts were retained.",
+    "Every historical include was traced to a configured Makefile. The alternate, initially empty dependency directory used actual Automake rules in the independent rebuild. Only old contents reproduced by both a complete build and the incremental repair enter the proposed cleanup list. Old incremental build support is preserved.",
+    "The replacement build and raw audit were retained and occupy additional disk space. The recovery ZIP was built from newly generated placeholders and verified member by member. List eligibility is a point-in-time observation.",
+    "Runtime references were inspected in this checkout and its saved run artifacts, plus the current user\u2019s visible handles and launcher references. External callers are outside this observation."
+  ]
+}

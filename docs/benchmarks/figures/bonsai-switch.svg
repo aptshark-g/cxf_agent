@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="930" height="280" preserveAspectRatio="xMinYMin meet" viewBox="0 0 930 280" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="930" height="280"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-280)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="930" height="280" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="24" y="242" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,484) scale(1,-1)">Bonsai 27B | Returning to a long conversation</text>
+			<text x="24" y="216" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,432) scale(1,-1)">Four shared-prefix histories on one Windows GPU, 40 returns per setting, host KV budget 0 MiB</text>
+			<text x="24" y="174" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,348) scale(1,-1)">First token p95</text>
+			<text x="24" y="139" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,278) scale(1,-1)">0 slots</text>
+			<path d="M 70,136 L 70,149 Z" style="stroke: rgb(48%,52%,56%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="70" y="139" width="138.40700451829215" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="220" y="139" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,278) scale(1,-1)">3,223 ms</text>
+			<text x="24" y="104" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">4 slots</text>
+			<path d="M 70,101 L 70,114 Z" style="stroke: rgb(48%,52%,56%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="70" y="104" width="139.8242981802925" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="220" y="104" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">3,256 ms</text>
+			<text x="24" y="69" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,138) scale(1,-1)">8 slots</text>
+			<path d="M 70,66 L 70,79 Z" style="stroke: rgb(48%,52%,56%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="70" y="69" width="140" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="220" y="69" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,138) scale(1,-1)">3,261 ms</text>
+			<text x="324" y="174" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,348) scale(1,-1)">Extra prefill per return</text>
+			<text x="324" y="139" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,278) scale(1,-1)">0 slots</text>
+			<path d="M 370,136 L 370,149 Z" style="stroke: rgb(48%,52%,56%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="370" y="139" width="140" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="520" y="139" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,278) scale(1,-1)">3,120 tokens</text>
+			<text x="324" y="104" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">4 slots</text>
+			<path d="M 370,101 L 370,114 Z" style="stroke: rgb(48%,52%,56%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="370" y="104" width="139.92819362077256" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="520" y="104" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">3,118 tokens</text>
+			<text x="324" y="69" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,138) scale(1,-1)">8 slots</text>
+			<path d="M 370,66 L 370,79 Z" style="stroke: rgb(48%,52%,56%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="370" y="69" width="139.92819362077256" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="520" y="69" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,138) scale(1,-1)">3,118 tokens</text>
+			<text x="624" y="174" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,348) scale(1,-1)">Working set after switches</text>
+			<text x="624" y="139" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,278) scale(1,-1)">0 slots</text>
+			<path d="M 670,136 L 670,149 Z" style="stroke: rgb(48%,52%,56%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="670" y="139" width="74.29098643330406" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="820" y="139" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,278) scale(1,-1)">1.30 GiB</text>
+			<text x="624" y="104" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">4 slots</text>
+			<path d="M 670,101 L 670,114 Z" style="stroke: rgb(48%,52%,56%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="670" y="104" width="107.1524294903204" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="820" y="104" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">1.87 GiB</text>
+			<text x="624" y="69" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,138) scale(1,-1)">8 slots</text>
+			<path d="M 670,66 L 670,79 Z" style="stroke: rgb(48%,52%,56%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="670" y="69" width="140" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,54%); fill-rule: evenodd;"/>
+			<text x="820" y="69" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,138) scale(1,-1)">2.44 GiB</text>
+			<text x="24" y="22" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,44) scale(1,-1)">Extra prefill compares each return with the identical contiguous continuation. Working sets average two processes.</text>
+		</g>
+	</g>
+</svg>

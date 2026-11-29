@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "kind": "functional_and_model_case",
+  "date": "2026-11-28",
+  "contract": "D-DIST",
+  "platforms": [
+    "macOS arm64 controller and native analyzer",
+    "Windows native CUDA primary model",
+    "Windows WSL2 source filesystem"
+  ],
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "transport": "Primary model over LAN SSH. File listing, read confirmation and snapshot fetch over mTLS inside LAN SSH.",
+  "source_files_listed": 2,
+  "actions": [
+    {
+      "tool": "fs.list",
+      "argument": "windows"
+    },
+    {
+      "tool": "fs.read",
+      "argument": "windows/inventory-1adf541d4438.md"
+    },
+    {
+      "tool": "llm.local",
+      "argument": "mac/inventory-1adf541d4438.md"
+    }
+  ],
+  "primary_model_calls": 4,
+  "source_receipts": 2,
+  "analysis_receipts": 1,
+  "source_filename": "inventory-1adf541d4438.md",
+  "delivered_bytes": 131,
+  "sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+  "verified": {
+    "filename_first_seen_in_listing": true,
+    "source_and_mac_disk_hash_match": true,
+    "same_task_and_parent_read": true,
+    "restart_receipts_match": true,
+    "mac_model_reported_current_minimum_shortfall": [
+      32,
+      40,
+      8
+    ],
+    "primary_final_included_shortfall": true
+  },
+  "separate_regression": [
+    "confirmed response lost before receipt delivery",
+    "unknown dispatch without source confirmation",
+    "Mac analysis interrupted after file delivery",
+    "speculative name, hidden tool or tool batch rejected",
+    "immutable read after source edits and refusals for symlinks and incomplete text"
+  ],
+  "limits": [
+    "One synthetic inventory case; not a success-rate or speed benchmark.",
+    "WSL2 source directory and fixed Mac analysis role. Fault injection used local fixtures."
+  ],
+  "source_sha256": {
+    "tests/agentctl.c": "5b249cf7b88daa9ee2a08c29039536db0dddd4c2e50ef4f3a2136c695da2ee48",
+    "tests/agent_worker_read.c": "95ead6441139e1333ffe8b19c988c23077fe536120a6e46b0f83b275d74ed39c",
+    "tools/node_window.py": "10c3d6a924ab7006378a7c1a236703bf8e0867f0525048344e3eeae23a772d95",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tools/launch_tui.py": "cf222fa346ca5f9b6943e90052c52a7d5f725b1d09efc8dba897bce857ed9c51",
+    "tests/test_node_window_live.py": "7e42e0009cc6ef435410e64f33d694d29c8f971fd9691907564ff9e5d87b93db"
+  }
+}

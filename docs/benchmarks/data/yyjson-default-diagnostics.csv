@@ -1,0 +1,17 @@
+allocated_bytes,allocations,backend,case,correct,live_bytes,mode,peak_bytes
+0,0,0,text_ascii,True,0,before,0
+444,2,1,text_ascii,True,0,current,444
+0,0,0,text_utf8,True,0,before,0
+12655,2,1,text_utf8,True,0,current,12655
+0,0,0,one_call,True,0,before,0
+931,4,1,one_call,True,0,current,931
+0,0,0,escaped_call,True,0,before,0
+1326,4,1,escaped_call,True,0,current,1326
+0,0,0,eight_calls,True,0,before,0
+4934,18,1,eight_calls,True,0,current,4934
+0,0,0,segment_three,True,0,before,0
+2602,4,1,segment_three,True,0,current,2602
+0,0,0,metadata8k,True,0,before,0
+31025,4,1,metadata8k,True,0,current,31025
+0,0,0,metadata48k,True,0,before,0
+176977,4,1,metadata48k,True,0,current,176977

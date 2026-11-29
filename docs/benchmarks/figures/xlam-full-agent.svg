@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="790" height="452" preserveAspectRatio="xMinYMin meet" viewBox="0 0 790 452" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="790" height="452"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-452)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="790" height="452" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="18" y="424" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,848) scale(1,-1)">Where each named tool task stopped</text>
+			<text x="18" y="401" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,802) scale(1,-1)">Mac xLAM 1B, one run per tool and prompt. A filled cell means the stage passed.</text>
+			<text x="185" y="365" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,730) scale(1,-1)">cxf deployment prompt</text>
+			<text x="191.662" y="343" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,686) scale(1,-1)">Named</text>
+			<text x="267.658" y="343" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,686) scale(1,-1)">Sent</text>
+			<text x="333.658" y="343" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,686) scale(1,-1)">Effect</text>
+			<text x="402.994" y="343" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,686) scale(1,-1)">Exact</text>
+			<text x="492" y="365" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,730) scale(1,-1)">cxf + E95 tool example</text>
+			<text x="498.662" y="343" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,686) scale(1,-1)">Named</text>
+			<text x="574.658" y="343" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,686) scale(1,-1)">Sent</text>
+			<text x="640.658" y="343" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,686) scale(1,-1)">Effect</text>
+			<text x="709.994" y="343" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,686) scale(1,-1)">Exact</text>
+			<text x="18" y="318" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,636) scale(1,-1)">fs_append</text>
+			<rect x="185" y="314" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="202.385" y="318" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,636) scale(1,-1)">Yes</text>
+			<rect x="254" y="314" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="318" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,636) scale(1,-1)">–</text>
+			<rect x="323" y="314" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="318" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,636) scale(1,-1)">–</text>
+			<rect x="392" y="314" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="318" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,636) scale(1,-1)">–</text>
+			<rect x="492" y="314" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="318" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,636) scale(1,-1)">Yes</text>
+			<rect x="561" y="314" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="584.22" y="318" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,636) scale(1,-1)">–</text>
+			<rect x="630" y="314" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="318" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,636) scale(1,-1)">–</text>
+			<rect x="699" y="314" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="318" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,636) scale(1,-1)">–</text>
+			<text x="18" y="296" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,592) scale(1,-1)">fs_diff</text>
+			<rect x="185" y="292" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="202.385" y="296" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,592) scale(1,-1)">Yes</text>
+			<rect x="254" y="292" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="296" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,592) scale(1,-1)">–</text>
+			<rect x="323" y="292" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="296" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,592) scale(1,-1)">–</text>
+			<rect x="392" y="292" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="296" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,592) scale(1,-1)">–</text>
+			<rect x="492" y="292" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="296" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,592) scale(1,-1)">Yes</text>
+			<rect x="561" y="292" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="578.385" y="296" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,592) scale(1,-1)">Yes</text>
+			<rect x="630" y="292" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="296" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,592) scale(1,-1)">–</text>
+			<rect x="699" y="292" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="296" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,592) scale(1,-1)">–</text>
+			<text x="18" y="274" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,548) scale(1,-1)">fs_edit</text>
+			<rect x="185" y="270" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="202.385" y="274" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,548) scale(1,-1)">Yes</text>
+			<rect x="254" y="270" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="271.385" y="274" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,548) scale(1,-1)">Yes</text>
+			<rect x="323" y="270" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="274" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,548) scale(1,-1)">–</text>
+			<rect x="392" y="270" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="274" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,548) scale(1,-1)">–</text>
+			<rect x="492" y="270" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="274" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,548) scale(1,-1)">Yes</text>
+			<rect x="561" y="270" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="584.22" y="274" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,548) scale(1,-1)">–</text>
+			<rect x="630" y="270" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="274" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,548) scale(1,-1)">–</text>
+			<rect x="699" y="270" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="274" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,548) scale(1,-1)">–</text>
+			<text x="18" y="252" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,504) scale(1,-1)">fs_grep</text>
+			<rect x="185" y="248" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="208.22" y="252" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,504) scale(1,-1)">–</text>
+			<rect x="254" y="248" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="252" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,504) scale(1,-1)">–</text>
+			<rect x="323" y="248" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="252" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,504) scale(1,-1)">–</text>
+			<rect x="392" y="248" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="252" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,504) scale(1,-1)">–</text>
+			<rect x="492" y="248" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="515.22" y="252" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,504) scale(1,-1)">–</text>
+			<rect x="561" y="248" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="584.22" y="252" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,504) scale(1,-1)">–</text>
+			<rect x="630" y="248" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="252" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,504) scale(1,-1)">–</text>
+			<rect x="699" y="248" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="252" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,504) scale(1,-1)">–</text>
+			<text x="18" y="230" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,460) scale(1,-1)">fs_list</text>
+			<rect x="185" y="226" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="208.22" y="230" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,460) scale(1,-1)">–</text>
+			<rect x="254" y="226" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="230" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,460) scale(1,-1)">–</text>
+			<rect x="323" y="226" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="230" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,460) scale(1,-1)">–</text>
+			<rect x="392" y="226" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="230" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,460) scale(1,-1)">–</text>
+			<rect x="492" y="226" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="230" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,460) scale(1,-1)">Yes</text>
+			<rect x="561" y="226" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="578.385" y="230" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,460) scale(1,-1)">Yes</text>
+			<rect x="630" y="226" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="647.385" y="230" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,460) scale(1,-1)">Yes</text>
+			<rect x="699" y="226" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="230" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,460) scale(1,-1)">–</text>
+			<text x="18" y="208" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,416) scale(1,-1)">fs_read</text>
+			<rect x="185" y="204" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="208.22" y="208" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,416) scale(1,-1)">–</text>
+			<rect x="254" y="204" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="208" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,416) scale(1,-1)">–</text>
+			<rect x="323" y="204" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="208" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,416) scale(1,-1)">–</text>
+			<rect x="392" y="204" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="208" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,416) scale(1,-1)">–</text>
+			<rect x="492" y="204" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="208" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,416) scale(1,-1)">Yes</text>
+			<rect x="561" y="204" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="578.385" y="208" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,416) scale(1,-1)">Yes</text>
+			<rect x="630" y="204" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="208" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,416) scale(1,-1)">–</text>
+			<rect x="699" y="204" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="208" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,416) scale(1,-1)">–</text>
+			<text x="18" y="186" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,372) scale(1,-1)">fs_replace_line</text>
+			<rect x="185" y="182" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="208.22" y="186" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,372) scale(1,-1)">–</text>
+			<rect x="254" y="182" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="186" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,372) scale(1,-1)">–</text>
+			<rect x="323" y="182" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="186" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,372) scale(1,-1)">–</text>
+			<rect x="392" y="182" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="186" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,372) scale(1,-1)">–</text>
+			<rect x="492" y="182" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="186" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,372) scale(1,-1)">Yes</text>
+			<rect x="561" y="182" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="584.22" y="186" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,372) scale(1,-1)">–</text>
+			<rect x="630" y="182" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="186" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,372) scale(1,-1)">–</text>
+			<rect x="699" y="182" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="186" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,372) scale(1,-1)">–</text>
+			<text x="18" y="164" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,328) scale(1,-1)">fs_write_apply</text>
+			<rect x="185" y="160" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="202.385" y="164" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,328) scale(1,-1)">Yes</text>
+			<rect x="254" y="160" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="164" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,328) scale(1,-1)">–</text>
+			<rect x="323" y="160" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="164" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,328) scale(1,-1)">–</text>
+			<rect x="392" y="160" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="164" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,328) scale(1,-1)">–</text>
+			<rect x="492" y="160" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="164" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,328) scale(1,-1)">Yes</text>
+			<rect x="561" y="160" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="578.385" y="164" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,328) scale(1,-1)">Yes</text>
+			<rect x="630" y="160" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="164" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,328) scale(1,-1)">–</text>
+			<rect x="699" y="160" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="164" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,328) scale(1,-1)">–</text>
+			<text x="18" y="142" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,284) scale(1,-1)">fs_write_new</text>
+			<rect x="185" y="138" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="202.385" y="142" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,284) scale(1,-1)">Yes</text>
+			<rect x="254" y="138" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="271.385" y="142" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,284) scale(1,-1)">Yes</text>
+			<rect x="323" y="138" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="142" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,284) scale(1,-1)">–</text>
+			<rect x="392" y="138" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="142" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,284) scale(1,-1)">–</text>
+			<rect x="492" y="138" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="142" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,284) scale(1,-1)">Yes</text>
+			<rect x="561" y="138" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="578.385" y="142" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,284) scale(1,-1)">Yes</text>
+			<rect x="630" y="138" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="142" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,284) scale(1,-1)">–</text>
+			<rect x="699" y="138" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="142" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,284) scale(1,-1)">–</text>
+			<text x="18" y="120" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,240) scale(1,-1)">http_post</text>
+			<rect x="185" y="116" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="202.385" y="120" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,240) scale(1,-1)">Yes</text>
+			<rect x="254" y="116" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="120" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,240) scale(1,-1)">–</text>
+			<rect x="323" y="116" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="120" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,240) scale(1,-1)">–</text>
+			<rect x="392" y="116" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="120" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,240) scale(1,-1)">–</text>
+			<rect x="492" y="116" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="120" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,240) scale(1,-1)">Yes</text>
+			<rect x="561" y="116" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="584.22" y="120" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,240) scale(1,-1)">–</text>
+			<rect x="630" y="116" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="120" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,240) scale(1,-1)">–</text>
+			<rect x="699" y="116" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="120" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,240) scale(1,-1)">–</text>
+			<text x="18" y="98" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,196) scale(1,-1)">llm_local</text>
+			<rect x="185" y="94" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="202.385" y="98" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,196) scale(1,-1)">Yes</text>
+			<rect x="254" y="94" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="98" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,196) scale(1,-1)">–</text>
+			<rect x="323" y="94" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="98" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,196) scale(1,-1)">–</text>
+			<rect x="392" y="94" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="98" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,196) scale(1,-1)">–</text>
+			<rect x="492" y="94" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="98" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,196) scale(1,-1)">Yes</text>
+			<rect x="561" y="94" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="584.22" y="98" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,196) scale(1,-1)">–</text>
+			<rect x="630" y="94" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="98" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,196) scale(1,-1)">–</text>
+			<rect x="699" y="94" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="98" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,196) scale(1,-1)">–</text>
+			<text x="18" y="76" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,152) scale(1,-1)">task_segment</text>
+			<rect x="185" y="72" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="208.22" y="76" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,152) scale(1,-1)">–</text>
+			<rect x="254" y="72" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="76" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,152) scale(1,-1)">–</text>
+			<rect x="323" y="72" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="76" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,152) scale(1,-1)">–</text>
+			<rect x="392" y="72" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="76" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,152) scale(1,-1)">–</text>
+			<rect x="492" y="72" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="76" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,152) scale(1,-1)">Yes</text>
+			<rect x="561" y="72" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="584.22" y="76" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,152) scale(1,-1)">–</text>
+			<rect x="630" y="72" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="76" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,152) scale(1,-1)">–</text>
+			<rect x="699" y="72" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="76" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,152) scale(1,-1)">–</text>
+			<text x="18" y="54" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,108) scale(1,-1)">test_run</text>
+			<rect x="185" y="50" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="202.385" y="54" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,108) scale(1,-1)">Yes</text>
+			<rect x="254" y="50" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="277.22" y="54" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,108) scale(1,-1)">–</text>
+			<rect x="323" y="50" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="346.22" y="54" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,108) scale(1,-1)">–</text>
+			<rect x="392" y="50" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="415.22" y="54" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,108) scale(1,-1)">–</text>
+			<rect x="492" y="50" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="509.385" y="54" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,108) scale(1,-1)">Yes</text>
+			<rect x="561" y="50" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(28%,58%,48%); fill-rule: evenodd;"/>
+			<text x="578.385" y="54" style="font-family: Helvetica; font-size: 10px;fill: rgb(6%,20%,16%); stroke:none;" transform="translate(0,108) scale(1,-1)">Yes</text>
+			<rect x="630" y="50" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="653.22" y="54" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,108) scale(1,-1)">–</text>
+			<rect x="699" y="50" width="52" height="16" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,93%,94%); fill-rule: evenodd;"/>
+			<text x="722.22" y="54" style="font-family: Helvetica; font-size: 10px;fill: rgb(32%,38%,43%); stroke:none;" transform="translate(0,108) scale(1,-1)">–</text>
+			<text x="18" y="18" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,36) scale(1,-1)">Sent = dispatched by host. Effect = verified receipt and state. Exact = full task including final text.</text>
+		</g>
+	</g>
+</svg>

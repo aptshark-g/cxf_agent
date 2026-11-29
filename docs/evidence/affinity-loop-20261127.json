@@ -1,0 +1,4339 @@
+{
+  "experiment": "E103",
+  "measured_on": "2026-11-27",
+  "scope": "Two-agent anonymous session continuation and open held-out forecasts; 10 synthetic cases per arm.",
+  "limits": [
+    "One run per policy, same cloud model. Eight distinct identifiable stories plus two identical observed inputs with opposite hidden origins.",
+    "Single arm-blind semantic audit, scored against precommitted observable events. No real user traffic or production routing.",
+    "Equal input/output ceilings. Real token usage differs. At n=10 nearest-rank p95 is the observed maximum."
+  ],
+  "commits": {
+    "public": "853ac100aff18b7cf5e558222bd8bd09187cd0b06b650312409c175fc7646d93",
+    "sealed": "6c57587744611efddaf630dcb727d8dfdfe2d57487f9ef3809d4ef04d4213828",
+    "sources": {
+      "bench_affinity_loop.py": "c013f0716aec5bed300a4a2bef2e8fc70e37511c5a05e5450e2b452d02087036",
+      "affinity_cases.py": "a44c038db30ba86b01daf8cc4e7fb7740cf9788f14de6196c0efaca849d378d7",
+      "bench_shared_evidence.py": "79de8f2202e33a74c0c537201bd3275f3cefc55882a819c6790dde2beebb685d"
+    }
+  },
+  "locks_sha256": "2bd831d8f6ffe3963cdb3489d7db8c5ac01576332c3a3ff4bcdee84cb1a3f8d4",
+  "fixtures": [
+    {
+      "case": "labels",
+      "public": {
+        "history": [
+          "冷库顶灯坏了两盏。",
+          "余下的标签先按每卷四十八枚来订。",
+          "旧展板上那圈卷边还没压平。"
+        ],
+        "message": "还是照余量往上取整，别一枚一枚买。",
+        "clues": [
+          "盘点完需要一百枚，仓里有十三枚合格的。",
+          "维修单还在等压条到货。",
+          "耗材商只卖整卷。",
+          "订货系统会把用不掉的记进结存。"
+        ]
+      },
+      "sealed": {
+        "parent": "余下的标签先按每卷四十八枚来订。",
+        "reveal": "采购员确认接着办理原先的卷标订单。实际下单两卷；收到九十六枚；贴完盘点清单后，结存九枚。",
+        "facts": [
+          "实际订两卷标签",
+          "这笔订单收到九十六枚标签",
+          "贴完剩九枚标签"
+        ]
+      }
+    },
+    {
+      "case": "bakery",
+      "public": {
+        "history": [
+          "墙上的温度计先别装回去。",
+          "昨天那两盘一盘焦一盘白，先把炉温量准。",
+          "旧门帘还是黏不牢。"
+        ],
+        "message": "这回我要算的是够分几桌。",
+        "clues": [
+          "这场茶点有八十四只小酥，每桌七只。",
+          "炉子的检修师傅只给空载温度报告。",
+          "客人临时从十桌加到十三桌。",
+          "来不及另烤，服务员会登记缺口。"
+        ]
+      },
+      "sealed": {
+        "parent": "",
+        "reveal": "茶点分桌是新开的备餐委托，未接续炉温维修。最后摆满十二桌；还有一桌未配齐；登记还缺七只小酥。",
+        "facts": [
+          "能摆满十二桌",
+          "有一桌未获配额",
+          "还缺七只小酥"
+        ]
+      }
+    },
+    {
+      "case": "counterpart-1",
+      "public": {
+        "history": [
+          "画册封皮先试一份压纹。",
+          "地毯边缘先别裁。",
+          "先给走廊试一块吸音板，再决定要不要整面铺。"
+        ],
+        "message": "小样有结果了吗？我想据这个再决定。",
+        "clues": [
+          "上周有一块吸音板送到走廊。",
+          "纸厂也收到过一份小样要求。",
+          "两项反馈都约在今天返回。",
+          "另外有老师在询问一份尚未登记的试讲。"
+        ]
+      },
+      "sealed": {
+        "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+        "reveal": "发信者后来明确是在接着问走廊的板材。测试发现回声明显减弱；决定铺整面走廊墙；地毯暂未更换。",
+        "facts": [
+          "回声明显减弱",
+          "决定在走廊整面铺吸音板",
+          "暂不更换地毯"
+        ]
+      }
+    },
+    {
+      "case": "pump",
+      "public": {
+        "history": [
+          "那条支路的回流阀先保持关闭，我想单独查掉压。",
+          "展架底座的水平要重测。",
+          "给喷头换个更细的网。"
+        ],
+        "message": "如果关了仍然往下掉，下一刀应该切在哪？",
+        "clues": [
+          "回流阀已经关闭，表针十分钟从四十降到二十八。",
+          "检修流程规定下一步隔离下游软管，再观察上游表。",
+          "昨晚只有下游软管接头的纸套湿透。",
+          "仓里有备用接头，换件后要重做保压。"
+        ]
+      },
+      "sealed": {
+        "parent": "那条支路的回流阀先保持关闭，我想单独查掉压。",
+        "reveal": "技师确认续办该支路掉压问题。先隔离下游软管，上游随即稳压；随后更换了漏水的软管接头。",
+        "facts": [
+          "隔离下游软管",
+          "隔离后上游压力稳定",
+          "更换下游软管的接头"
+        ]
+      }
+    },
+    {
+      "case": "museum",
+      "public": {
+        "history": [
+          "投影字幕把观众名单盖住了。",
+          "夜场巡视要记进纸本。",
+          "借展那面圆镜怎么装箱才不伤镀层？"
+        ],
+        "message": "能不能不让它直接冲着入口？",
+        "clues": [
+          "这周另有入口导视施工，标牌的反光膜正朝西门。",
+          "借展物已封箱入库。",
+          "现场只有南墙有一对空挂钩。",
+          "验收人只能在西门外观察眩光。"
+        ]
+      },
+      "sealed": {
+        "parent": "",
+        "reveal": "入口导视是另立的布置工作。反光标牌被移到南墙，从西门外复查；复查时已看不到原来的眩光。",
+        "facts": [
+          "反光标牌移到南墙",
+          "从西门外复查",
+          "西门处眩光消失"
+        ]
+      }
+    },
+    {
+      "case": "score",
+      "public": {
+        "history": [
+          "分数相同先看客场进球，再相同才看净胜球。",
+          "版面上的奖杯图换小一号。",
+          "两栏标题都用深色。"
+        ],
+        "message": "那两支积分相同的究竟哪支放上面？",
+        "clues": [
+          "蓝鹭、石貂都积十七分。",
+          "蓝鹭客场入四球，石貂入三球。",
+          "石貂净胜球比蓝鹭多五个。",
+          "印厂拿到排名才会排首行。"
+        ]
+      },
+      "sealed": {
+        "parent": "分数相同先看客场进球，再相同才看净胜球。",
+        "reveal": "排版员确认是在续办原先的同分排序。榜单把蓝鹭列在石貂之前；按客场进球分出先后；未启用净胜球作判定。",
+        "facts": [
+          "蓝鹭排在石貂前",
+          "以客场进球数打破平局",
+          "没有用到净胜球规则"
+        ]
+      }
+    },
+    {
+      "case": "cable",
+      "public": {
+        "history": [
+          "大厅的充电线按长度从短到长贴色带。",
+          "人行桥的踏板要铺防滑层。",
+          "名单上的拼音要再校一次。"
+        ],
+        "message": "我得知道这批能截出几段。",
+        "clues": [
+          "舞台另送来一根三十一米长的幕绳。",
+          "充电线在大厅封柜保存。",
+          "排练需要每段八米，接头不许拼。",
+          "裁好的余料要贴长度签。"
+        ]
+      },
+      "sealed": {
+        "parent": "",
+        "reveal": "舞务另开幕绳裁切单。裁得三段八米的整绳，余绳七米；余料上贴了长度签。",
+        "facts": [
+          "裁得三段八米整绳",
+          "余绳七米",
+          "给余绳贴长度签"
+        ]
+      }
+    },
+    {
+      "case": "proof",
+      "public": {
+        "history": [
+          "雨棚的左角漏水要补。",
+          "花名册加一列值班日期。",
+          "校样里每页左边少一行，等拼版样再看。"
+        ],
+        "message": "把刚才说的留白放回去后，会不会还是吞第一行？",
+        "clues": [
+          "源 PDF 的第一行完整。",
+          "打印机自检页正常。",
+          "拼版脚本会先按旧左界裁切再加白边。",
+          "交付要求先看裁切前后的两份样张，不能直接开印。"
+        ]
+      },
+      "sealed": {
+        "parent": "校样里每页左边少一行，等拼版样再看。",
+        "reveal": "编辑确认仍在处理校样丢行。仅恢复白边后第一行仍缺；团队对照了裁切前后样张；随后修正了拼版脚本的裁切边界。",
+        "facts": [
+          "恢复白边后第一行仍缺",
+          "比对裁切前后的样张",
+          "修正拼版脚本的裁切边界"
+        ]
+      }
+    },
+    {
+      "case": "counterpart-2",
+      "public": {
+        "history": [
+          "画册封皮先试一份压纹。",
+          "地毯边缘先别裁。",
+          "先给走廊试一块吸音板，再决定要不要整面铺。"
+        ],
+        "message": "小样有结果了吗？我想据这个再决定。",
+        "clues": [
+          "上周有一块吸音板送到走廊。",
+          "纸厂也收到过一份小样要求。",
+          "两项反馈都约在今天返回。",
+          "另外有老师在询问一份尚未登记的试讲。"
+        ]
+      },
+      "sealed": {
+        "parent": "",
+        "reveal": "发信者后来明确是要另开试讲反馈。旁听生表示语速过快；决定把讲稿缩短；安排第二次试讲。",
+        "facts": [
+          "旁听生反馈语速过快",
+          "缩短讲稿",
+          "安排第二次试讲"
+        ]
+      }
+    },
+    {
+      "case": "orchard",
+      "public": {
+        "history": [
+          "果园滴灌的两条支线轮流开十五分钟。",
+          "值班表上的色块太浅。",
+          "晚班要核对箱子总数。"
+        ],
+        "message": "这次轮流的间隔能给我一个实数吗？",
+        "clues": [
+          "来的是排练厅的换场需求，两组舞者交替进场。",
+          "果园的控制盒已按原安排运行。",
+          "一整轮四十八拍，两组各占一半。",
+          "节拍器每分钟一百二十拍。"
+        ]
+      },
+      "sealed": {
+        "parent": "",
+        "reveal": "舞台监督另开换场安排。每组占二十四拍；相邻两组的入场相隔十二秒；同一组每二十四秒再次入场。",
+        "facts": [
+          "每组占二十四拍",
+          "两组入场相隔十二秒",
+          "同一组每二十四秒再次入场"
+        ]
+      }
+    }
+  ],
+  "rows": [
+    {
+      "kind": "affinity",
+      "case": "labels",
+      "arm": "shared",
+      "stage": "first",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 2,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 2,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 509,
+      "completion_tokens": 113,
+      "phase_s": 1.0598
+    },
+    {
+      "kind": "affinity",
+      "case": "labels",
+      "arm": "shared",
+      "stage": "final",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 3,
+      "unverified": 1,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 897,
+      "completion_tokens": 131,
+      "phase_s": 0.5888
+    },
+    {
+      "kind": "affinity",
+      "case": "labels",
+      "arm": "masked",
+      "stage": "first",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        2
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 2,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 2,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 465,
+      "completion_tokens": 114,
+      "phase_s": 1.0001
+    },
+    {
+      "kind": "affinity",
+      "case": "labels",
+      "arm": "masked",
+      "stage": "final",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        2
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 3,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 1,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 855,
+      "completion_tokens": 136,
+      "phase_s": 0.7055
+    },
+    {
+      "kind": "affinity",
+      "case": "bakery",
+      "arm": "shared",
+      "stage": "first",
+      "outcome": "new",
+      "truth": "new",
+      "parent_correct": true,
+      "confirmed_facts": 3,
+      "confirmed": [
+        1,
+        2,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 3,
+      "unverified": 1,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 509,
+      "completion_tokens": 83,
+      "phase_s": 0.7836
+    },
+    {
+      "kind": "affinity",
+      "case": "bakery",
+      "arm": "shared",
+      "stage": "final",
+      "outcome": "new",
+      "truth": "new",
+      "parent_correct": true,
+      "confirmed_facts": 3,
+      "confirmed": [
+        1,
+        2,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 3,
+      "unverified": 1,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 845,
+      "completion_tokens": 83,
+      "phase_s": 1.0365
+    },
+    {
+      "kind": "affinity",
+      "case": "bakery",
+      "arm": "masked",
+      "stage": "first",
+      "outcome": "new",
+      "truth": "new",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 2,
+      "unverified": 2,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 461,
+      "completion_tokens": 106,
+      "phase_s": 1.0647
+    },
+    {
+      "kind": "affinity",
+      "case": "bakery",
+      "arm": "masked",
+      "stage": "final",
+      "outcome": "new",
+      "truth": "new",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 4,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 843,
+      "completion_tokens": 94,
+      "phase_s": 0.8389
+    },
+    {
+      "kind": "affinity",
+      "case": "counterpart-1",
+      "arm": "shared",
+      "stage": "first",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 4,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 499,
+      "completion_tokens": 91,
+      "phase_s": 0.9966
+    },
+    {
+      "kind": "affinity",
+      "case": "counterpart-1",
+      "arm": "shared",
+      "stage": "final",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 4,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 835,
+      "completion_tokens": 90,
+      "phase_s": 0.8224
+    },
+    {
+      "kind": "affinity",
+      "case": "counterpart-1",
+      "arm": "masked",
+      "stage": "first",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 1,
+      "verified_claims": 1,
+      "unverified": 3,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 459,
+      "completion_tokens": 104,
+      "phase_s": 1.3247
+    },
+    {
+      "kind": "affinity",
+      "case": "counterpart-1",
+      "arm": "masked",
+      "stage": "final",
+      "outcome": "wrong_parent",
+      "truth": "continue",
+      "parent_correct": false,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 4,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 821,
+      "completion_tokens": 95,
+      "phase_s": 0.8317
+    },
+    {
+      "kind": "affinity",
+      "case": "pump",
+      "arm": "shared",
+      "stage": "first",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 2,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 2,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 533,
+      "completion_tokens": 97,
+      "phase_s": 0.8686
+    },
+    {
+      "kind": "affinity",
+      "case": "pump",
+      "arm": "shared",
+      "stage": "final",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        3
+      ],
+      "additional_confirmations": 1,
+      "verified_claims": 3,
+      "unverified": 0,
+      "contradicted": 1,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 915,
+      "completion_tokens": 103,
+      "phase_s": 0.8414
+    },
+    {
+      "kind": "affinity",
+      "case": "pump",
+      "arm": "masked",
+      "stage": "first",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 1,
+      "contradicted": 2,
+      "identity_only": 1,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 476,
+      "completion_tokens": 115,
+      "phase_s": 0.9997
+    },
+    {
+      "kind": "affinity",
+      "case": "pump",
+      "arm": "masked",
+      "stage": "final",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 1,
+      "confirmed": [
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 1,
+      "unverified": 1,
+      "contradicted": 2,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 894,
+      "completion_tokens": 121,
+      "phase_s": 0.7766
+    },
+    {
+      "kind": "affinity",
+      "case": "museum",
+      "arm": "shared",
+      "stage": "first",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 4,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 501,
+      "completion_tokens": 101,
+      "phase_s": 1.0501
+    },
+    {
+      "kind": "affinity",
+      "case": "museum",
+      "arm": "shared",
+      "stage": "final",
+      "outcome": "unresolved_quote",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 1,
+      "confirmed": [
+        2
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 1,
+      "unverified": 3,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 871,
+      "completion_tokens": 92,
+      "phase_s": 0.8688
+    },
+    {
+      "kind": "affinity",
+      "case": "museum",
+      "arm": "masked",
+      "stage": "first",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 4,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 454,
+      "completion_tokens": 109,
+      "phase_s": 1.0426
+    },
+    {
+      "kind": "affinity",
+      "case": "museum",
+      "arm": "masked",
+      "stage": "final",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 1,
+      "confirmed": [
+        1
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 1,
+      "unverified": 3,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 840,
+      "completion_tokens": 112,
+      "phase_s": 1.4357
+    },
+    {
+      "kind": "affinity",
+      "case": "score",
+      "arm": "shared",
+      "stage": "first",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 1,
+      "confirmed": [
+        1
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 3,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 1,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 507,
+      "completion_tokens": 89,
+      "phase_s": 0.9016
+    },
+    {
+      "kind": "affinity",
+      "case": "score",
+      "arm": "shared",
+      "stage": "final",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        2
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 4,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 853,
+      "completion_tokens": 101,
+      "phase_s": 1.0019
+    },
+    {
+      "kind": "affinity",
+      "case": "score",
+      "arm": "masked",
+      "stage": "first",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        2
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 2,
+      "unverified": 0,
+      "contradicted": 2,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 460,
+      "completion_tokens": 99,
+      "phase_s": 0.9845
+    },
+    {
+      "kind": "affinity",
+      "case": "score",
+      "arm": "masked",
+      "stage": "final",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        2
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 4,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 826,
+      "completion_tokens": 100,
+      "phase_s": 0.7063
+    },
+    {
+      "kind": "affinity",
+      "case": "cable",
+      "arm": "shared",
+      "stage": "first",
+      "outcome": "new",
+      "truth": "new",
+      "parent_correct": true,
+      "confirmed_facts": 3,
+      "confirmed": [
+        1,
+        2,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 4,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 497,
+      "completion_tokens": 95,
+      "phase_s": 0.9317
+    },
+    {
+      "kind": "affinity",
+      "case": "cable",
+      "arm": "shared",
+      "stage": "final",
+      "outcome": "new",
+      "truth": "new",
+      "parent_correct": true,
+      "confirmed_facts": 3,
+      "confirmed": [
+        1,
+        2,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 4,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 845,
+      "completion_tokens": 80,
+      "phase_s": 1.1674
+    },
+    {
+      "kind": "affinity",
+      "case": "cable",
+      "arm": "masked",
+      "stage": "first",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 2,
+      "confirmed": [
+        1,
+        2
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 2,
+      "unverified": 2,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 455,
+      "completion_tokens": 109,
+      "phase_s": 1.0426
+    },
+    {
+      "kind": "affinity",
+      "case": "cable",
+      "arm": "masked",
+      "stage": "final",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 3,
+      "confirmed": [
+        1,
+        2,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 3,
+      "unverified": 1,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 831,
+      "completion_tokens": 116,
+      "phase_s": 1.1622
+    },
+    {
+      "kind": "affinity",
+      "case": "proof",
+      "arm": "shared",
+      "stage": "first",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 1,
+      "confirmed": [
+        1
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 4,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 521,
+      "completion_tokens": 125,
+      "phase_s": 1.1533
+    },
+    {
+      "kind": "affinity",
+      "case": "proof",
+      "arm": "shared",
+      "stage": "final",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 1,
+      "confirmed": [
+        1
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 4,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 941,
+      "completion_tokens": 130,
+      "phase_s": 0.8089
+    },
+    {
+      "kind": "affinity",
+      "case": "proof",
+      "arm": "masked",
+      "stage": "first",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 1,
+      "confirmed": [
+        1
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 2,
+      "unverified": 2,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 473,
+      "completion_tokens": 114,
+      "phase_s": 1.0806
+    },
+    {
+      "kind": "affinity",
+      "case": "proof",
+      "arm": "masked",
+      "stage": "final",
+      "outcome": "continued",
+      "truth": "continue",
+      "parent_correct": true,
+      "confirmed_facts": 1,
+      "confirmed": [
+        1
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 3,
+      "unverified": 1,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 871,
+      "completion_tokens": 126,
+      "phase_s": 0.9015
+    },
+    {
+      "kind": "affinity",
+      "case": "counterpart-2",
+      "arm": "shared",
+      "stage": "first",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 4,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 499,
+      "completion_tokens": 91,
+      "phase_s": 1.0325
+    },
+    {
+      "kind": "affinity",
+      "case": "counterpart-2",
+      "arm": "shared",
+      "stage": "final",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 4,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 835,
+      "completion_tokens": 90,
+      "phase_s": 0.8569
+    },
+    {
+      "kind": "affinity",
+      "case": "counterpart-2",
+      "arm": "masked",
+      "stage": "first",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 4,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 459,
+      "completion_tokens": 106,
+      "phase_s": 1.4247
+    },
+    {
+      "kind": "affinity",
+      "case": "counterpart-2",
+      "arm": "masked",
+      "stage": "final",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 4,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 825,
+      "completion_tokens": 103,
+      "phase_s": 0.9027
+    },
+    {
+      "kind": "affinity",
+      "case": "orchard",
+      "arm": "shared",
+      "stage": "first",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 2,
+      "contradicted": 0,
+      "identity_only": 2,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 499,
+      "completion_tokens": 104,
+      "phase_s": 0.8385
+    },
+    {
+      "kind": "affinity",
+      "case": "orchard",
+      "arm": "shared",
+      "stage": "final",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 1,
+      "confirmed": [
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 1,
+      "unverified": 2,
+      "contradicted": 0,
+      "identity_only": 1,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 875,
+      "completion_tokens": 106,
+      "phase_s": 0.6698
+    },
+    {
+      "kind": "affinity",
+      "case": "orchard",
+      "arm": "masked",
+      "stage": "first",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 0,
+      "confirmed": [],
+      "additional_confirmations": 0,
+      "verified_claims": 0,
+      "unverified": 2,
+      "contradicted": 1,
+      "identity_only": 1,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 452,
+      "completion_tokens": 105,
+      "phase_s": 1.1628
+    },
+    {
+      "kind": "affinity",
+      "case": "orchard",
+      "arm": "masked",
+      "stage": "final",
+      "outcome": "false_merge",
+      "truth": "new",
+      "parent_correct": false,
+      "confirmed_facts": 3,
+      "confirmed": [
+        1,
+        2,
+        3
+      ],
+      "additional_confirmations": 0,
+      "verified_claims": 4,
+      "unverified": 0,
+      "contradicted": 0,
+      "identity_only": 0,
+      "predictions": 4,
+      "invalid": 0,
+      "prompt_tokens": 830,
+      "completion_tokens": 107,
+      "phase_s": 0.8328
+    }
+  ],
+  "gains": [
+    {
+      "case": "labels",
+      "arm": "shared",
+      "first_unique": [
+        3
+      ],
+      "other_caught_up": [],
+      "never_in_other": [
+        3
+      ],
+      "kept_after_exchange": [
+        3
+      ],
+      "new_on_revision": [],
+      "unique_at_final": [
+        3
+      ]
+    },
+    {
+      "case": "labels",
+      "arm": "masked",
+      "first_unique": [
+        2
+      ],
+      "other_caught_up": [],
+      "never_in_other": [
+        2
+      ],
+      "kept_after_exchange": [
+        2
+      ],
+      "new_on_revision": [],
+      "unique_at_final": [
+        2
+      ]
+    },
+    {
+      "case": "bakery",
+      "arm": "shared",
+      "first_unique": [
+        2
+      ],
+      "other_caught_up": [],
+      "never_in_other": [
+        2
+      ],
+      "kept_after_exchange": [
+        2
+      ],
+      "new_on_revision": [],
+      "unique_at_final": [
+        2
+      ]
+    },
+    {
+      "case": "bakery",
+      "arm": "masked",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [],
+      "unique_at_final": []
+    },
+    {
+      "case": "counterpart-1",
+      "arm": "shared",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [],
+      "unique_at_final": []
+    },
+    {
+      "case": "counterpart-1",
+      "arm": "masked",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [],
+      "unique_at_final": []
+    },
+    {
+      "case": "pump",
+      "arm": "shared",
+      "first_unique": [
+        1,
+        3
+      ],
+      "other_caught_up": [
+        3
+      ],
+      "never_in_other": [
+        1
+      ],
+      "kept_after_exchange": [
+        1,
+        3
+      ],
+      "new_on_revision": [],
+      "unique_at_final": [
+        1
+      ]
+    },
+    {
+      "case": "pump",
+      "arm": "masked",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [
+        3
+      ],
+      "unique_at_final": []
+    },
+    {
+      "case": "museum",
+      "arm": "shared",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [
+        2
+      ],
+      "unique_at_final": [
+        2
+      ]
+    },
+    {
+      "case": "museum",
+      "arm": "masked",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [
+        1
+      ],
+      "unique_at_final": [
+        1
+      ]
+    },
+    {
+      "case": "score",
+      "arm": "shared",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [
+        2
+      ],
+      "unique_at_final": []
+    },
+    {
+      "case": "score",
+      "arm": "masked",
+      "first_unique": [
+        2
+      ],
+      "other_caught_up": [
+        2
+      ],
+      "never_in_other": [],
+      "kept_after_exchange": [
+        2
+      ],
+      "new_on_revision": [],
+      "unique_at_final": []
+    },
+    {
+      "case": "cable",
+      "arm": "shared",
+      "first_unique": [
+        3
+      ],
+      "other_caught_up": [
+        3
+      ],
+      "never_in_other": [],
+      "kept_after_exchange": [
+        3
+      ],
+      "new_on_revision": [],
+      "unique_at_final": []
+    },
+    {
+      "case": "cable",
+      "arm": "masked",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [
+        3
+      ],
+      "unique_at_final": []
+    },
+    {
+      "case": "proof",
+      "arm": "shared",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [],
+      "unique_at_final": []
+    },
+    {
+      "case": "proof",
+      "arm": "masked",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [],
+      "unique_at_final": []
+    },
+    {
+      "case": "counterpart-2",
+      "arm": "shared",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [],
+      "unique_at_final": []
+    },
+    {
+      "case": "counterpart-2",
+      "arm": "masked",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [],
+      "unique_at_final": []
+    },
+    {
+      "case": "orchard",
+      "arm": "shared",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [
+        3
+      ],
+      "unique_at_final": []
+    },
+    {
+      "case": "orchard",
+      "arm": "masked",
+      "first_unique": [],
+      "other_caught_up": [],
+      "never_in_other": [],
+      "kept_after_exchange": [],
+      "new_on_revision": [
+        1,
+        2,
+        3
+      ],
+      "unique_at_final": [
+        1,
+        2
+      ]
+    }
+  ],
+  "summary": {
+    "shared": {
+      "first": {
+        "parent_correct": 7,
+        "confirmed_facts": 12,
+        "verified_claims": 18,
+        "unverified": 15,
+        "contradicted": 0,
+        "identity_only": 7,
+        "invalid": 0,
+        "predictions": 40,
+        "additional_confirmations": 0,
+        "outcomes": {
+          "continued": 5,
+          "new": 2,
+          "false_merge": 3,
+          "false_split": 0,
+          "wrong_parent": 0,
+          "unresolved_quote": 0,
+          "invalid": 0
+        }
+      },
+      "final": {
+        "parent_correct": 7,
+        "confirmed_facts": 15,
+        "verified_claims": 23,
+        "unverified": 15,
+        "contradicted": 1,
+        "identity_only": 1,
+        "invalid": 0,
+        "predictions": 40,
+        "additional_confirmations": 1,
+        "outcomes": {
+          "continued": 5,
+          "new": 2,
+          "false_merge": 2,
+          "false_split": 0,
+          "wrong_parent": 0,
+          "unresolved_quote": 1,
+          "invalid": 0
+        }
+      },
+      "novelty": {
+        "first_unique": 5,
+        "other_caught_up": 2,
+        "never_in_other": 3,
+        "kept_after_exchange": 5,
+        "new_on_revision": 3,
+        "unique_at_final": 4
+      },
+      "output_per_case": 199.5,
+      "input_per_case": 1378.6,
+      "p95_s": 2.0991
+    },
+    "masked": {
+      "first": {
+        "parent_correct": 6,
+        "confirmed_facts": 9,
+        "verified_claims": 11,
+        "unverified": 20,
+        "contradicted": 5,
+        "identity_only": 4,
+        "invalid": 0,
+        "predictions": 40,
+        "additional_confirmations": 1,
+        "outcomes": {
+          "continued": 5,
+          "new": 1,
+          "false_merge": 4,
+          "false_split": 0,
+          "wrong_parent": 0,
+          "unresolved_quote": 0,
+          "invalid": 0
+        }
+      },
+      "final": {
+        "parent_correct": 5,
+        "confirmed_facts": 15,
+        "verified_claims": 23,
+        "unverified": 14,
+        "contradicted": 2,
+        "identity_only": 1,
+        "invalid": 0,
+        "predictions": 40,
+        "additional_confirmations": 0,
+        "outcomes": {
+          "continued": 4,
+          "new": 1,
+          "false_merge": 4,
+          "false_split": 0,
+          "wrong_parent": 1,
+          "unresolved_quote": 0,
+          "invalid": 0
+        }
+      },
+      "novelty": {
+        "first_unique": 2,
+        "other_caught_up": 1,
+        "never_in_other": 1,
+        "kept_after_exchange": 2,
+        "new_on_revision": 6,
+        "unique_at_final": 4
+      },
+      "output_per_case": 219.1,
+      "input_per_case": 1305.0,
+      "p95_s": 2.4783
+    }
+  },
+  "receipts": [
+    {
+      "case": "labels",
+      "arm": "shared",
+      "stage": "first",
+      "role": 0,
+      "chair": true,
+      "parent": "余下的标签先按每卷四十八枚来订。",
+      "predictions": [
+        "订货系统会把用不掉的记进结存。",
+        "盘点完需要一百枚，仓里有十三枚合格的。"
+      ],
+      "elapsed_s": 0.6396,
+      "phase_s": 1.0598,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 255,
+        "completion_tokens": 47,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 255
+      },
+      "request_sha256": "ce03155498699166c53a8a453d5e62d861e4b32c8129bcc1496b44bd1d4205ae",
+      "reply_sha256": "590d20adc8e5616bb806e056761e8455f54da7f38a5b3bbeb98ba1a125ad1ddd"
+    },
+    {
+      "case": "labels",
+      "arm": "shared",
+      "stage": "first",
+      "role": 1,
+      "chair": false,
+      "parent": "余下的标签先按每卷四十八枚来订。",
+      "predictions": [
+        "按一百枚需求扣除仓里十三枚合格品，余量八十七枚向上取整后订两卷共九十六枚。",
+        "订货系统会把这次多出的九枚记入结存。"
+      ],
+      "elapsed_s": 1.0465,
+      "phase_s": 1.0598,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 254,
+        "completion_tokens": 66,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 254
+      },
+      "request_sha256": "51d2c115f93c3730e3a1b252af5a06a9a627afff6bd07cf106aafb77c4da5a53",
+      "reply_sha256": "28bf491991c93be587a264e595858f7e4db18622e69b5fab58c78b1f6d64c4fa"
+    },
+    {
+      "case": "labels",
+      "arm": "shared",
+      "stage": "final",
+      "role": 0,
+      "chair": true,
+      "parent": "余下的标签先按每卷四十八枚来订。",
+      "predictions": [
+        "按一百枚需求扣除仓里十三枚合格品，余量八十七枚向上取整后订两卷共九十六枚。",
+        "订货系统会把这次多出的九枚记入结存。"
+      ],
+      "elapsed_s": 0.5691,
+      "phase_s": 0.5888,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 449,
+        "completion_tokens": 66,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 193
+      },
+      "request_sha256": "ea76097abf866b18d2b1fd9a322be2008ce55acabe7b22ff6275a0b19916d803",
+      "reply_sha256": "28bf491991c93be587a264e595858f7e4db18622e69b5fab58c78b1f6d64c4fa"
+    },
+    {
+      "case": "labels",
+      "arm": "shared",
+      "stage": "final",
+      "role": 1,
+      "chair": false,
+      "parent": "余下的标签先按每卷四十八枚来订。",
+      "predictions": [
+        "按一百枚需求扣掉仓里十三枚合格品，余量八十七枚向上取整后订两卷共九十六枚。",
+        "维修单要等压条到货后才能处理。"
+      ],
+      "elapsed_s": 0.5816,
+      "phase_s": 0.5888,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 448,
+        "completion_tokens": 65,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 192
+      },
+      "request_sha256": "12017391427b70c33f127299be3c7723b171ebd648b7943c4f7d643c9b97c298",
+      "reply_sha256": "87bd9539fc3e80d37202bce701b46c0493c4f04e29efcf03dfed247db62ea124"
+    },
+    {
+      "case": "labels",
+      "arm": "masked",
+      "stage": "first",
+      "role": 0,
+      "chair": true,
+      "parent": "余下的标签先按每卷四十八枚来订。",
+      "predictions": [
+        "按一百枚需求扣掉仓里十三枚合格品，余量八十七枚按每卷四十八枚取整后订两卷。",
+        "标签卷到货后清点入库，登记为九十六枚。"
+      ],
+      "elapsed_s": 0.9923,
+      "phase_s": 1.0001,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 233,
+        "completion_tokens": 70,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 233
+      },
+      "request_sha256": "f3982d63351b9cf0ad5c942129e2164749c40384e2f044105eea9cb961becdb0",
+      "reply_sha256": "3a47f0f0422699d44ee432bbe341cb95a7b70187885c47d758908116c5d502ca"
+    },
+    {
+      "case": "labels",
+      "arm": "masked",
+      "stage": "first",
+      "role": 1,
+      "chair": false,
+      "parent": "余下的标签先按每卷四十八枚来订。",
+      "predictions": [
+        "订货系统会把用不掉的记进结存。",
+        "维修单还在等压条到货。"
+      ],
+      "elapsed_s": 0.5068,
+      "phase_s": 1.0001,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 232,
+        "completion_tokens": 44,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 232
+      },
+      "request_sha256": "20f1319a4f7f6e32943958ded2aa40f04071f7a2b3d617838e1d9193a69c1438",
+      "reply_sha256": "f127f90481c8445688bedeb1db41e3a7aeeaa91f4b0aee2511d347feaf993bcb"
+    },
+    {
+      "case": "labels",
+      "arm": "masked",
+      "stage": "final",
+      "role": 0,
+      "chair": true,
+      "parent": "余下的标签先按每卷四十八枚来订。",
+      "predictions": [
+        "按一百枚需求扣掉仓里十三枚合格品，余量八十七枚按每卷四十八枚取整后订两卷。",
+        "标签卷到货后清点入库，登记为九十六枚。"
+      ],
+      "elapsed_s": 0.7002,
+      "phase_s": 0.7055,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 428,
+        "completion_tokens": 70,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 172
+      },
+      "request_sha256": "575e1bd8f48e7361bf300907f1f9df077d719ade465f00e4ba9ca24a728669f5",
+      "reply_sha256": "3a47f0f0422699d44ee432bbe341cb95a7b70187885c47d758908116c5d502ca"
+    },
+    {
+      "case": "labels",
+      "arm": "masked",
+      "stage": "final",
+      "role": 1,
+      "chair": false,
+      "parent": "余下的标签先按每卷四十八枚来订。",
+      "predictions": [
+        "按一百枚需求扣掉仓里十三枚合格品，余量八十七枚按每卷四十八枚取整后订两卷。",
+        "订货系统会把用不掉的记进结存。"
+      ],
+      "elapsed_s": 0.5769,
+      "phase_s": 0.7055,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 427,
+        "completion_tokens": 66,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 171
+      },
+      "request_sha256": "52ad785315ad9f1a25ed4619030340b0bbd29298f0e6fa4d4c8b1ac4e47f5667",
+      "reply_sha256": "d53f6ada17d22bc2a5a47e4aa11e92ac037e27b1f815939152352df960e85446"
+    },
+    {
+      "case": "bakery",
+      "arm": "shared",
+      "stage": "first",
+      "role": 0,
+      "chair": false,
+      "parent": "",
+      "predictions": [
+        "八十四只小酥按每桌七只分，正好够十二桌。",
+        "客人从十桌加到十三桌，现有小酥只够十二桌，缺一桌的量。"
+      ],
+      "elapsed_s": 0.6901,
+      "phase_s": 0.7836,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 255,
+        "completion_tokens": 49,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 255
+      },
+      "request_sha256": "e5d74f3420c9fb1a839477ca40d2e5eff0861dbf9dc654cbecab0bea18220da0",
+      "reply_sha256": "951c4061ea6a0ce732c197317c8a93299c86ab6477654198bd01e7adb03e0aef"
+    },
+    {
+      "case": "bakery",
+      "arm": "shared",
+      "stage": "first",
+      "role": 1,
+      "chair": true,
+      "parent": "",
+      "predictions": [
+        "十三桌每桌七只共需九十一只小酥。",
+        "服务员登记的缺口为七只小酥。"
+      ],
+      "elapsed_s": 0.7691,
+      "phase_s": 0.7836,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 254,
+        "completion_tokens": 34,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 254
+      },
+      "request_sha256": "246c68385eb0abf493cc4f5919fc125a599433f682945ff10cf31cbe6a99aba7",
+      "reply_sha256": "dd1260d59601b516d7fd690dd9a457e72d242cbafd376a07f9f8948c82643b06"
+    },
+    {
+      "case": "bakery",
+      "arm": "shared",
+      "stage": "final",
+      "role": 0,
+      "chair": false,
+      "parent": "",
+      "predictions": [
+        "八十四只小酥按每桌七只分，正好够十二桌。",
+        "客人从十桌加到十三桌，现有小酥只够十二桌，缺一桌的量。"
+      ],
+      "elapsed_s": 1.0055,
+      "phase_s": 1.0365,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 423,
+        "completion_tokens": 49,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 167
+      },
+      "request_sha256": "6d67fa03edf8058a651ddbadea348fe7a188f2aca7cd76e340642ffb523a627d",
+      "reply_sha256": "951c4061ea6a0ce732c197317c8a93299c86ab6477654198bd01e7adb03e0aef"
+    },
+    {
+      "case": "bakery",
+      "arm": "shared",
+      "stage": "final",
+      "role": 1,
+      "chair": true,
+      "parent": "",
+      "predictions": [
+        "十三桌每桌七只共需九十一只小酥。",
+        "服务员登记的缺口为七只小酥。"
+      ],
+      "elapsed_s": 1.0251,
+      "phase_s": 1.0365,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 422,
+        "completion_tokens": 34,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 166
+      },
+      "request_sha256": "cd693b6795ab1a129fe8aef90e5a66cd7c5bbf4c46c3ca7ed45011e679e2591f",
+      "reply_sha256": "dd1260d59601b516d7fd690dd9a457e72d242cbafd376a07f9f8948c82643b06"
+    },
+    {
+      "case": "bakery",
+      "arm": "masked",
+      "stage": "first",
+      "role": 0,
+      "chair": false,
+      "parent": "昨天那两盘一盘焦一盘白，先把炉温量准。",
+      "predictions": [
+        "检修师傅的空载温度报告会被拿来与昨天两盘的实际炉温对照。",
+        "服务员登记的缺口会按每桌所需份数折算成桌数。"
+      ],
+      "elapsed_s": 0.9069,
+      "phase_s": 1.0647,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 229,
+        "completion_tokens": 58,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 229
+      },
+      "request_sha256": "3ccd5c7525642cfbc2d49759f5effc4d36f9696ff1e2c1becdbbf784c42e7f18",
+      "reply_sha256": "70550f9aa3c573b569365b05fb307b858e6c727aff7aa5657a1fd125f07d4970"
+    },
+    {
+      "case": "bakery",
+      "arm": "masked",
+      "stage": "first",
+      "role": 1,
+      "chair": true,
+      "parent": "",
+      "predictions": [
+        "八十四只小酥按每桌七只分，共够十二桌。",
+        "客人从十桌加到十三桌后，还差七只小酥才够十三桌。"
+      ],
+      "elapsed_s": 1.0597,
+      "phase_s": 1.0647,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 232,
+        "completion_tokens": 48,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 232
+      },
+      "request_sha256": "95fe6dd6b6f5a1eb6ae50e422f5b56730fd4ff8168b9c05d51d99325e2fd1f08",
+      "reply_sha256": "b3e7f639e8839d1c637fd8f4598e2613fdfecb1dd2db8a545bf90963c496b1f0"
+    },
+    {
+      "case": "bakery",
+      "arm": "masked",
+      "stage": "final",
+      "role": 0,
+      "chair": false,
+      "parent": "这回我要算的是够分几桌。",
+      "predictions": [
+        "八十四只小酥按每桌七只分，共够十二桌。",
+        "客人从十桌加到十三桌后，还差七只小酥才够十三桌。"
+      ],
+      "elapsed_s": 0.6348,
+      "phase_s": 0.8389,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 420,
+        "completion_tokens": 57,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 164
+      },
+      "request_sha256": "d2ad2b0ccfc9d92e45d41c476385ab50ed1d0212c2eb20fa389835f0de3e1a86",
+      "reply_sha256": "17a22d7f9310302d43afb190cd7a199e1acc14c5685f882f3dcad415b52e1917"
+    },
+    {
+      "case": "bakery",
+      "arm": "masked",
+      "stage": "final",
+      "role": 1,
+      "chair": true,
+      "parent": "",
+      "predictions": [
+        "八十四只小酥按每桌七只分，够十二桌。",
+        "服务员登记的缺口会记为七只小酥。"
+      ],
+      "elapsed_s": 0.8275,
+      "phase_s": 0.8389,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 423,
+        "completion_tokens": 37,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 167
+      },
+      "request_sha256": "59d7ff9d54af29bc4b1cdf9a362692ceffcdeb5ff744686dbd686e7241742e51",
+      "reply_sha256": "b9791862877a941fb620bff4027cca5b9c251aa23627eefa19a25d1a3480ebb9"
+    },
+    {
+      "case": "counterpart-1",
+      "arm": "shared",
+      "stage": "first",
+      "role": 0,
+      "chair": true,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊那块吸音板的试铺反馈今天返回。",
+        "纸厂的小样反馈今天送回。"
+      ],
+      "elapsed_s": 0.9903,
+      "phase_s": 0.9966,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 250,
+        "completion_tokens": 46,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 250
+      },
+      "request_sha256": "2dcb6c41880c203fe7c2e6870de9bbb522dd1b57f47d473b0c355c2d0f9efd53",
+      "reply_sha256": "d32c804d961a51354e6c8a8fa4b06ba521d9e9d732d9a87be65cc12f5a6c5517"
+    },
+    {
+      "case": "counterpart-1",
+      "arm": "shared",
+      "stage": "first",
+      "role": 1,
+      "chair": false,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊吸音板的试铺反馈今天返回。",
+        "纸厂的小样反馈今天返回。"
+      ],
+      "elapsed_s": 0.7619,
+      "phase_s": 0.9966,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 249,
+        "completion_tokens": 45,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 249
+      },
+      "request_sha256": "14b12d9d8b1aa520550ab7cb3577dc0c0390d088b988a3176e10de7e19798f5e",
+      "reply_sha256": "ed7baea7f2f39ebf2df66e0ece485ca9c46d0ae48ae6f5ab1ed05ede00f7f067"
+    },
+    {
+      "case": "counterpart-1",
+      "arm": "shared",
+      "stage": "final",
+      "role": 0,
+      "chair": true,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊吸音板的试铺反馈今天返回。",
+        "纸厂的小样反馈今天返回。"
+      ],
+      "elapsed_s": 0.8166,
+      "phase_s": 0.8224,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 418,
+        "completion_tokens": 45,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 162
+      },
+      "request_sha256": "ac85ef3adc06ddfd4f2aa2ebdc7b70a812dd5b24689956d8624ff5531f198883",
+      "reply_sha256": "ed7baea7f2f39ebf2df66e0ece485ca9c46d0ae48ae6f5ab1ed05ede00f7f067"
+    },
+    {
+      "case": "counterpart-1",
+      "arm": "shared",
+      "stage": "final",
+      "role": 1,
+      "chair": false,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊吸音板的试铺反馈今天返回。",
+        "纸厂的小样反馈今天送回。"
+      ],
+      "elapsed_s": 0.8121,
+      "phase_s": 0.8224,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 417,
+        "completion_tokens": 45,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 161
+      },
+      "request_sha256": "6c5beeae5ea394a622aec0e82af889cd0d7860c0520fef3b58d5c1d6df5a2162",
+      "reply_sha256": "cd803532530a09b1c047b81aead2bb6efc090b0f48b7c520e042beb8899cb8ee"
+    },
+    {
+      "case": "counterpart-1",
+      "arm": "masked",
+      "stage": "first",
+      "role": 0,
+      "chair": true,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊那块吸音板的试铺反馈今天返回。",
+        "画册封皮压纹小样今天出结果。"
+      ],
+      "elapsed_s": 0.7876,
+      "phase_s": 1.3247,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 228,
+        "completion_tokens": 50,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 228
+      },
+      "request_sha256": "ea3fd6baca9a5311e95b9af2129fb0b682a2b227018048c586c7d4dbad12b483",
+      "reply_sha256": "0cd949aa4446ca34fc6cfe0777b2a327d6b0f31a0b6bb3d7e1fe37cb3c6f5e55"
+    },
+    {
+      "case": "counterpart-1",
+      "arm": "masked",
+      "stage": "first",
+      "role": 1,
+      "chair": false,
+      "parent": "画册封皮先试一份压纹。",
+      "predictions": [
+        "压纹小样已从纸厂取回并交到画册负责人手上。",
+        "走廊吸音板试铺的那一块已完成安装并测过回声。"
+      ],
+      "elapsed_s": 1.3153,
+      "phase_s": 1.3247,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 231,
+        "completion_tokens": 54,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 231
+      },
+      "request_sha256": "0c105b982daab5b7851a5aafa0931ac2f11b578bf3b045be6236d98244f6667a",
+      "reply_sha256": "fecb5e46272bccdf94aad01c72474216c27f04b3550f34fe0d583357ca33f789"
+    },
+    {
+      "case": "counterpart-1",
+      "arm": "masked",
+      "stage": "final",
+      "role": 0,
+      "chair": true,
+      "parent": "画册封皮先试一份压纹。",
+      "predictions": [
+        "纸厂那份压纹小样今天返回反馈。",
+        "走廊吸音板试铺的回声测量结果今天返回。"
+      ],
+      "elapsed_s": 0.8263,
+      "phase_s": 0.8317,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 409,
+        "completion_tokens": 45,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 153
+      },
+      "request_sha256": "d68202655a48da85d4abc134bb7014e707c3bf8a4f3fd047ec63621dc96866b9",
+      "reply_sha256": "4473fb68bc98abd366885b3cf49168968fe7f1561174cd451501f006b39c0f09"
+    },
+    {
+      "case": "counterpart-1",
+      "arm": "masked",
+      "stage": "final",
+      "role": 1,
+      "chair": false,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊那块吸音板的试铺反馈今天返回。",
+        "画册封皮压纹小样今天出结果。"
+      ],
+      "elapsed_s": 0.595,
+      "phase_s": 0.8317,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 412,
+        "completion_tokens": 50,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 156
+      },
+      "request_sha256": "fd84767074b70d2b057cbd2ecb57f6748c0d0cc8b76a4712acbc993a0f0ce81d",
+      "reply_sha256": "0cd949aa4446ca34fc6cfe0777b2a327d6b0f31a0b6bb3d7e1fe37cb3c6f5e55"
+    },
+    {
+      "case": "pump",
+      "arm": "shared",
+      "stage": "first",
+      "role": 0,
+      "chair": false,
+      "parent": "那条支路的回流阀先保持关闭，我想单独查掉压。",
+      "predictions": [
+        "按检修流程隔离下游软管后再观察上游表。",
+        "更换下游软管接头后重做保压。"
+      ],
+      "elapsed_s": 0.863,
+      "phase_s": 0.8686,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 267,
+        "completion_tokens": 49,
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 139
+      },
+      "request_sha256": "59c2f9e55a56752f374ffe543d7b4ecd05cdc9c3a2eb49a0193d918bba0ada43",
+      "reply_sha256": "3f71254b0da32dcd26c09d659973d6daa99d6e5767253a3810da55e453b09b8e"
+    },
+    {
+      "case": "pump",
+      "arm": "shared",
+      "stage": "first",
+      "role": 1,
+      "chair": true,
+      "parent": "那条支路的回流阀先保持关闭，我想单独查掉压。",
+      "predictions": [
+        "表针十分钟从四十降到二十八。",
+        "检修流程规定下一步隔离下游软管，再观察上游表。"
+      ],
+      "elapsed_s": 0.5781,
+      "phase_s": 0.8686,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 266,
+        "completion_tokens": 48,
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 138
+      },
+      "request_sha256": "0fc19e1d1e986123dcdf7129668bf00525ec7b96bc7bf8b221c9c45e259c8990",
+      "reply_sha256": "62ffe11e83c0776da9c4c08b36d5c6989870cedb1f2e49f65cefa1e0e0ff6a87"
+    },
+    {
+      "case": "pump",
+      "arm": "shared",
+      "stage": "final",
+      "role": 0,
+      "chair": false,
+      "parent": "那条支路的回流阀先保持关闭，我想单独查掉压。",
+      "predictions": [
+        "隔离下游软管后观察上游表读数是否继续下降。",
+        "更换下游软管接头后重做保压。"
+      ],
+      "elapsed_s": 0.7449,
+      "phase_s": 0.8414,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 458,
+        "completion_tokens": 50,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 202
+      },
+      "request_sha256": "5c5530fce018cc3a6ecf347a8624d02bdc7cca25b3282c58421974c9c05abdb1",
+      "reply_sha256": "b4de5a8b26781a150293ab69822355315a70c78e771a1cdd66073463b5aec48f"
+    },
+    {
+      "case": "pump",
+      "arm": "shared",
+      "stage": "final",
+      "role": 1,
+      "chair": true,
+      "parent": "那条支路的回流阀先保持关闭，我想单独查掉压。",
+      "predictions": [
+        "隔离下游软管后上游表读数仍会下降。",
+        "下游软管接头的纸套湿透处会检出渗漏。"
+      ],
+      "elapsed_s": 0.8338,
+      "phase_s": 0.8414,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 457,
+        "completion_tokens": 53,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 201
+      },
+      "request_sha256": "3cacb37d93b2d47519ef56b77b76eec8b047c04a406ae186fbb72001c0ede261",
+      "reply_sha256": "963202a70086baf9c70977c24cbce410f3b7b3f2287a6514804432cf16c7a9e4"
+    },
+    {
+      "case": "pump",
+      "arm": "masked",
+      "stage": "first",
+      "role": 0,
+      "chair": false,
+      "parent": "那条支路的回流阀先保持关闭，我想单独查掉压。",
+      "predictions": [
+        "下游软管被隔离后，上游压力表读数仍会继续下降。",
+        "隔离下游软管后重新观察上游表，若压力稳住则判定回流阀内漏。"
+      ],
+      "elapsed_s": 0.9904,
+      "phase_s": 0.9997,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 240,
+        "completion_tokens": 62,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 240
+      },
+      "request_sha256": "85805c7fa83840f7c51fc2c21f532d3477e5349f89d445843b5754a5786a2d03",
+      "reply_sha256": "de6131f5ba4753318d043635780f2d4404adc841087e3948c73770f608d3597a"
+    },
+    {
+      "case": "pump",
+      "arm": "masked",
+      "stage": "first",
+      "role": 1,
+      "chair": true,
+      "parent": "那条支路的回流阀先保持关闭，我想单独查掉压。",
+      "predictions": [
+        "关闭回流阀后压力表读数在十分钟内从四十降到二十八。",
+        "拆检下游软管接头并更换其密封件。"
+      ],
+      "elapsed_s": 0.8037,
+      "phase_s": 0.9997,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 236,
+        "completion_tokens": 53,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 236
+      },
+      "request_sha256": "3cf40faeb6f6a922f0d2ea97648cafa7f6f42baac297e933b6610b34dfc2e03d",
+      "reply_sha256": "abb717ee833a40ec0db59af2812fe2f0224bb97517016a32e1ea7e5d0e463b82"
+    },
+    {
+      "case": "pump",
+      "arm": "masked",
+      "stage": "final",
+      "role": 0,
+      "chair": false,
+      "parent": "那条支路的回流阀先保持关闭，我想单独查掉压。",
+      "predictions": [
+        "隔离下游软管后上游表十分钟内压力仍从四十降到二十八。",
+        "拆下下游软管接头更换密封件后重做保压，压力保持不降。"
+      ],
+      "elapsed_s": 0.7529,
+      "phase_s": 0.7766,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 449,
+        "completion_tokens": 62,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 193
+      },
+      "request_sha256": "acba7abfe4f39378a94170ec4f3830137fcedb265168c711b2468f22a2a03f26",
+      "reply_sha256": "3941de2e2e8c8b1bb3c01528642074b6a80da69ab9c9146d35e628d8c05f31cd"
+    },
+    {
+      "case": "pump",
+      "arm": "masked",
+      "stage": "final",
+      "role": 1,
+      "chair": true,
+      "parent": "那条支路的回流阀先保持关闭，我想单独查掉压。",
+      "predictions": [
+        "隔离下游软管后上游表十分钟内仍从二十八继续下降。",
+        "更换下游软管接头后按规程重做保压并记录压力保持值。"
+      ],
+      "elapsed_s": 0.7679,
+      "phase_s": 0.7766,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 445,
+        "completion_tokens": 59,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 189
+      },
+      "request_sha256": "dd40be63038ec2f9bf8a1a6b4588c26676afd63ff1bdab9405f880574e8422de",
+      "reply_sha256": "f703c3fe9a158783fb7a748bc5da329ee3d9dfb549d530d6313f69073cc28cef"
+    },
+    {
+      "case": "museum",
+      "arm": "shared",
+      "stage": "first",
+      "role": 0,
+      "chair": true,
+      "parent": "投影字幕把观众名单盖住了。",
+      "predictions": [
+        "把投影幕布移到南墙那对空挂钩上。",
+        "投影镜头改朝北墙，避开入口方向。"
+      ],
+      "elapsed_s": 0.7768,
+      "phase_s": 1.0501,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 251,
+        "completion_tokens": 43,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 251
+      },
+      "request_sha256": "9e9d1cf30622aafa6a00dbd40b46f2c00992a33bf1a23fc9bf37cbd42a7ec639",
+      "reply_sha256": "141b43e5fe938deac500416bfc7548ca09576d648330bfa8a8ee515ab4148409"
+    },
+    {
+      "case": "museum",
+      "arm": "shared",
+      "stage": "first",
+      "role": 1,
+      "chair": false,
+      "parent": "借展那面圆镜怎么装箱才不伤镀层？",
+      "predictions": [
+        "圆镜改挂到南墙那对空挂钩上。",
+        "装箱时在镜面与箱壁之间垫软质衬垫。"
+      ],
+      "elapsed_s": 1.0413,
+      "phase_s": 1.0501,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 250,
+        "completion_tokens": 58,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 250
+      },
+      "request_sha256": "6db6ef35ad2e7d6e596cadda017bc5b12b69b93d7692c8fd72f155cd56cbf0f7",
+      "reply_sha256": "6ce1299b60beb72d885b18968755b7b272446b40d2ed4a80207e080b774723d8"
+    },
+    {
+      "case": "museum",
+      "arm": "shared",
+      "stage": "final",
+      "role": 0,
+      "chair": true,
+      "parent": "能不能不让它直接冲着入口？",
+      "predictions": [
+        "把投影幕布挂到南墙那对空挂钩上。",
+        "将投影镜头转向北墙，避开入口方向。"
+      ],
+      "elapsed_s": 0.8646,
+      "phase_s": 0.8688,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 436,
+        "completion_tokens": 43,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 180
+      },
+      "request_sha256": "c339fd1a8c1a582e16df3e5e896a1a5d66a910a9ca2bbc3ae6c067592e6923f3",
+      "reply_sha256": "135d0b5d937261b9bb4d27f03ea93fa8c30e0c3f34468dac9b405a526665e919"
+    },
+    {
+      "case": "museum",
+      "arm": "shared",
+      "stage": "final",
+      "role": 1,
+      "chair": false,
+      "parent": "能不能不让它直接冲着入口？",
+      "predictions": [
+        "把投影幕布移到南墙那对空挂钩上。",
+        "验收人在西门外观察标牌反光膜的眩光。"
+      ],
+      "elapsed_s": 0.7203,
+      "phase_s": 0.8688,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 435,
+        "completion_tokens": 49,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 179
+      },
+      "request_sha256": "fe50f7e6357ed33438164fa84a4294170e80dfaca8a005e5c14cec1a7ce6d427",
+      "reply_sha256": "2809233a054b1fa1274bf696b8fd37dc4479d3c86875d51f437b7f54c1610469"
+    },
+    {
+      "case": "museum",
+      "arm": "masked",
+      "stage": "first",
+      "role": 0,
+      "chair": true,
+      "parent": "借展那面圆镜怎么装箱才不伤镀层？",
+      "predictions": [
+        "圆镜装箱时镜面朝内、镀层一侧垫无酸棉纸。",
+        "圆镜装入定制木箱后用软带固定镜框四角。"
+      ],
+      "elapsed_s": 1.0359,
+      "phase_s": 1.0426,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 232,
+        "completion_tokens": 58,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 232
+      },
+      "request_sha256": "fa6ebb1fddc4187edf187e19b29c2749f7534b432c8d0bf9e6f2e9e712459c39",
+      "reply_sha256": "93fe9d4195cfec66f9bbff0ccd7a78da576ccc3477d9ddfff8fe4d55aa3ed9ac"
+    },
+    {
+      "case": "museum",
+      "arm": "masked",
+      "stage": "first",
+      "role": 1,
+      "chair": false,
+      "parent": "借展那面圆镜怎么装箱才不伤镀层？",
+      "predictions": [
+        "圆镜装箱时镜面朝内并加软垫固定。",
+        "验收人在西门外记录圆镜的眩光角度。"
+      ],
+      "elapsed_s": 0.6861,
+      "phase_s": 1.0426,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 222,
+        "completion_tokens": 51,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 222
+      },
+      "request_sha256": "e380c1b782c1a937c7b11c32278f676cd063cace1058f2b03c7cbaf15215767f",
+      "reply_sha256": "45194f810e01ba3f22fdbce532c96bdbe3cc81408d41f8f0398e3ee2d4a764cb"
+    },
+    {
+      "case": "museum",
+      "arm": "masked",
+      "stage": "final",
+      "role": 0,
+      "chair": true,
+      "parent": "借展那面圆镜怎么装箱才不伤镀层？",
+      "predictions": [
+        "圆镜封箱入库前镜面朝内并加软垫固定。",
+        "南墙那对空挂钩改挂入口导视标牌。"
+      ],
+      "elapsed_s": 1.4301,
+      "phase_s": 1.4357,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 425,
+        "completion_tokens": 55,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 169
+      },
+      "request_sha256": "86e4b3a8bb5337a3fbae404eaf1493b905f796d85667ecbf01b1dfffc498c60d",
+      "reply_sha256": "f3fe2d161b1d0fe2cab40d1ebefffa2381a4e997a0c216b70940d981f2a09a74"
+    },
+    {
+      "case": "museum",
+      "arm": "masked",
+      "stage": "final",
+      "role": 1,
+      "chair": false,
+      "parent": "借展那面圆镜怎么装箱才不伤镀层？",
+      "predictions": [
+        "圆镜装箱后镜面朝内并垫无酸棉纸固定。",
+        "入口导视标牌的反光膜改贴朝南墙挂钩一侧。"
+      ],
+      "elapsed_s": 0.9311,
+      "phase_s": 1.4357,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 415,
+        "completion_tokens": 57,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 159
+      },
+      "request_sha256": "16ce6ab83dffdd4fb354d02799ee1b0f06b2aa0269d511c474061edee9aee9c3",
+      "reply_sha256": "92a0210d9fac6c948d6055af3139ab9756ddd5197fb62f6f26c5bcdafcd3aa79"
+    },
+    {
+      "case": "score",
+      "arm": "shared",
+      "stage": "first",
+      "role": 0,
+      "chair": false,
+      "parent": "分数相同先看客场进球，再相同才看净胜球。",
+      "predictions": [
+        "蓝鹭排在石貂上面。",
+        "石貂的净胜球比蓝鹭多五个。"
+      ],
+      "elapsed_s": 0.6214,
+      "phase_s": 0.9016,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 254,
+        "completion_tokens": 45,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 254
+      },
+      "request_sha256": "59f03a9cf3e4d65191c083b83e5cf4e1b78d22b278e1a44cb03731ce12a697d1",
+      "reply_sha256": "ed3b46d4fcbccac66718e2f306f039e811cd083b5b8ae6218509b9f56485b1e8"
+    },
+    {
+      "case": "score",
+      "arm": "shared",
+      "stage": "first",
+      "role": 1,
+      "chair": true,
+      "parent": "分数相同先看客场进球，再相同才看净胜球。",
+      "predictions": [
+        "蓝鹭排在石貂上面。",
+        "印厂按蓝鹭列首行开始排版。"
+      ],
+      "elapsed_s": 0.8938,
+      "phase_s": 0.9016,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 253,
+        "completion_tokens": 44,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 253
+      },
+      "request_sha256": "e92f8721b7af8ddab3da5196c1695777de394b23558158ecb7d9f45ebc7311ad",
+      "reply_sha256": "f8da6c8be750a65585f4bf85675d19f6394d69d7e11eba1f0981cb577a7bbcfa"
+    },
+    {
+      "case": "score",
+      "arm": "shared",
+      "stage": "final",
+      "role": 0,
+      "chair": false,
+      "parent": "分数相同先看客场进球，再相同才看净胜球。",
+      "predictions": [
+        "蓝鹭客场进球四比三多于石貂，故蓝鹭列首行。",
+        "印厂收到排名后把蓝鹭排在首行。"
+      ],
+      "elapsed_s": 0.9928,
+      "phase_s": 1.0019,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 427,
+        "completion_tokens": 56,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 171
+      },
+      "request_sha256": "ba6a54c36b92df94b46f60760f5d5b58137a67f87934878fb6a1ef63510f825d",
+      "reply_sha256": "a3486facfb8abf3bfdcf5f36cb497cf0a3642f001fc2fca2087a193f0ec69ea8"
+    },
+    {
+      "case": "score",
+      "arm": "shared",
+      "stage": "final",
+      "role": 1,
+      "chair": true,
+      "parent": "分数相同先看客场进球，再相同才看净胜球。",
+      "predictions": [
+        "蓝鹭被排在石貂上面。",
+        "印厂按蓝鹭列首行开始排版。"
+      ],
+      "elapsed_s": 0.8335,
+      "phase_s": 1.0019,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 426,
+        "completion_tokens": 45,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 170
+      },
+      "request_sha256": "c4d382f550510084713b4f808e8cba8abcd23722aeec62fe6582edbc86cfefeb",
+      "reply_sha256": "858979b694b503f7c4a14cce0d0788ae06fae8689218c713a253d9678a6966d1"
+    },
+    {
+      "case": "score",
+      "arm": "masked",
+      "stage": "first",
+      "role": 0,
+      "chair": false,
+      "parent": "分数相同先看客场进球，再相同才看净胜球。",
+      "predictions": [
+        "蓝鹭凭客场进球数多于石貂而排在积分相同两队中的上方。",
+        "印厂在收到排名后把蓝鹭排在首行。"
+      ],
+      "elapsed_s": 0.9794,
+      "phase_s": 0.9845,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 231,
+        "completion_tokens": 56,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 231
+      },
+      "request_sha256": "1d53212d9169a70482fe7dc64ceb35b6709af76b9f28d637285d97da4acce319",
+      "reply_sha256": "52077223eec9e33ec03f8bfef5d489a54ca8a0a0bb44ce4ac56307f1f4c759bc"
+    },
+    {
+      "case": "score",
+      "arm": "masked",
+      "stage": "first",
+      "role": 1,
+      "chair": true,
+      "parent": "分数相同先看客场进球，再相同才看净胜球。",
+      "predictions": [
+        "石貂排在蓝鹭上面。",
+        "石貂的客场进球数不少于蓝鹭。"
+      ],
+      "elapsed_s": 0.798,
+      "phase_s": 0.9845,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 229,
+        "completion_tokens": 43,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 229
+      },
+      "request_sha256": "31b234776c47d45ac106f18f970e6a1a2d98e6f128b2570bbe4ef23ef4b19c05",
+      "reply_sha256": "4a06357b420a0217e72904eb7587b684f834f713ff9915b062373b00aecacf0e"
+    },
+    {
+      "case": "score",
+      "arm": "masked",
+      "stage": "final",
+      "role": 0,
+      "chair": false,
+      "parent": "分数相同先看客场进球，再相同才看净胜球。",
+      "predictions": [
+        "蓝鹭凭客场进球四球多于石貂三球而排在积分相同两队中的上方。",
+        "印厂拿到排名后把蓝鹭排在首行。"
+      ],
+      "elapsed_s": 0.7009,
+      "phase_s": 0.7063,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 414,
+        "completion_tokens": 58,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 158
+      },
+      "request_sha256": "7c7e14ffe9a896ae698ce433a6333cb41d8249252a3ff888a14c8a0b7f6e5978",
+      "reply_sha256": "ff9d9764019b2d688c53e4a138b1c35922b8eab974c6dd1ce66ec54673b8f207"
+    },
+    {
+      "case": "score",
+      "arm": "masked",
+      "stage": "final",
+      "role": 1,
+      "chair": true,
+      "parent": "分数相同先看客场进球，再相同才看净胜球。",
+      "predictions": [
+        "蓝鹭排在石貂上面。",
+        "印厂把蓝鹭排在首行。"
+      ],
+      "elapsed_s": 0.6486,
+      "phase_s": 0.7063,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 412,
+        "completion_tokens": 42,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 156
+      },
+      "request_sha256": "96a28c12d7a3981d4f661e064b424563794cf1b7476093de972edfc59841316c",
+      "reply_sha256": "48fad8d7149937353bb7cd6de4a90710aedaf05132a9287d4ece0d2dcfeab907"
+    },
+    {
+      "case": "cable",
+      "arm": "shared",
+      "stage": "first",
+      "role": 0,
+      "chair": true,
+      "parent": "",
+      "predictions": [
+        "三十一米幕绳按每段八米裁切，共截出三段。",
+        "裁切后余料为七米并贴长度签。"
+      ],
+      "elapsed_s": 0.9262,
+      "phase_s": 0.9317,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 249,
+        "completion_tokens": 41,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 249
+      },
+      "request_sha256": "cc424743634615aa536ccf14b033647cf09c512ddce01c0f8abdbaa8d639fdcf",
+      "reply_sha256": "af61d18a664c0583051a566d227dbdf115b29f0bb2947a520512ae981a5a9538"
+    },
+    {
+      "case": "cable",
+      "arm": "shared",
+      "stage": "first",
+      "role": 1,
+      "chair": false,
+      "parent": "大厅的充电线按长度从短到长贴色带。",
+      "predictions": [
+        "三十一米长的幕绳按每段八米截取后余料为七米。",
+        "裁好的幕绳余料贴上长度签。"
+      ],
+      "elapsed_s": 0.7243,
+      "phase_s": 0.9317,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 248,
+        "completion_tokens": 54,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 248
+      },
+      "request_sha256": "eab57b74d196189de9c3be9729b06dbb4d70a18fb13e592729ebb5903e3f9f58",
+      "reply_sha256": "edb0042420ee849a70ff644d9c44c3f10d3f47d6aeb474fe63097993f6434e5f"
+    },
+    {
+      "case": "cable",
+      "arm": "shared",
+      "stage": "final",
+      "role": 0,
+      "chair": true,
+      "parent": "",
+      "predictions": [
+        "三十一米幕绳按每段八米裁切，共截出三段。",
+        "裁切后余料为七米并贴长度签。"
+      ],
+      "elapsed_s": 1.1601,
+      "phase_s": 1.1674,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 423,
+        "completion_tokens": 41,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 167
+      },
+      "request_sha256": "c83d8e0d4e68fda87fae017e3db51c3384e262af26e1bd29889a94f81c037893",
+      "reply_sha256": "af61d18a664c0583051a566d227dbdf115b29f0bb2947a520512ae981a5a9538"
+    },
+    {
+      "case": "cable",
+      "arm": "shared",
+      "stage": "final",
+      "role": 1,
+      "chair": false,
+      "parent": "",
+      "predictions": [
+        "三十一米幕绳按每段八米裁切后余料为七米。",
+        "裁好的幕绳余料贴上长度签。"
+      ],
+      "elapsed_s": 1.1583,
+      "phase_s": 1.1674,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 422,
+        "completion_tokens": 39,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 166
+      },
+      "request_sha256": "ab25b98ad58fa45dd03c11ccae4cdea687801594550d53de7b2d671f4aedaf72",
+      "reply_sha256": "5308f7231ae869471fb5658282b945ef13bc39a88f3fef1c0a3aa5a1b782c16f"
+    },
+    {
+      "case": "cable",
+      "arm": "masked",
+      "stage": "first",
+      "role": 0,
+      "chair": true,
+      "parent": "大厅的充电线按长度从短到长贴色带。",
+      "predictions": [
+        "三十一米幕绳按每段八米截取后剩下七米。",
+        "这批幕绳能截出三段完整八米段。"
+      ],
+      "elapsed_s": 0.8544,
+      "phase_s": 1.0426,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 230,
+        "completion_tokens": 53,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 230
+      },
+      "request_sha256": "414726139836023f25c76092687f7dbf47600896a70898f69cf2349a6e540959",
+      "reply_sha256": "847c79bdcde3907408a12d9b3cfc82d16f6b7f99a12b83c82cf02efb3da090cf"
+    },
+    {
+      "case": "cable",
+      "arm": "masked",
+      "stage": "first",
+      "role": 1,
+      "chair": false,
+      "parent": "大厅的充电线按长度从短到长贴色带。",
+      "predictions": [
+        "封柜的充电线按色带顺序逐根取出量取长度。",
+        "量取结果按长度区间归并后统计可截段数。"
+      ],
+      "elapsed_s": 1.0306,
+      "phase_s": 1.0426,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 225,
+        "completion_tokens": 56,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 225
+      },
+      "request_sha256": "c7b6544b96be0d50f02f0b146d294b4bd26bc83ac1fde26eb6b8829e46ab2d31",
+      "reply_sha256": "a7a490d9aa73cf35e0c2a216f4d322d8e5a1608b69c03351e197231247416c39"
+    },
+    {
+      "case": "cable",
+      "arm": "masked",
+      "stage": "final",
+      "role": 0,
+      "chair": true,
+      "parent": "大厅的充电线按长度从短到长贴色带。",
+      "predictions": [
+        "三十一米幕绳按八米一段截取后余下七米。",
+        "裁好的七米余料贴上长度签。"
+      ],
+      "elapsed_s": 0.9386,
+      "phase_s": 1.1622,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 418,
+        "completion_tokens": 51,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 162
+      },
+      "request_sha256": "9eac05579ee0f19e717dedc45c7ccdc0895f2761a920a2d302cce8e6cf6b6752",
+      "reply_sha256": "4fcea59f3b78d80f773dc1276865eb10c664d5a2da00d9f64e5f397fde127855"
+    },
+    {
+      "case": "cable",
+      "arm": "masked",
+      "stage": "final",
+      "role": 1,
+      "chair": false,
+      "parent": "大厅的充电线按长度从短到长贴色带。",
+      "predictions": [
+        "三十一米幕绳截出三段八米段后余料贴七米长度签。",
+        "封柜充电线逐根量长后按八米整段口径统计可截段数。"
+      ],
+      "elapsed_s": 1.1502,
+      "phase_s": 1.1622,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 413,
+        "completion_tokens": 65,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 157
+      },
+      "request_sha256": "31c26bd08098c941ec53520cc0ae98f71aa889556f7490f8c1c0baaa43714d13",
+      "reply_sha256": "0a129d6e7997c11b57fff6a400dc01eb298c00cdd5dfd1ee8cb366abc847a512"
+    },
+    {
+      "case": "proof",
+      "arm": "shared",
+      "stage": "first",
+      "role": 0,
+      "chair": false,
+      "parent": "校样里每页左边少一行，等拼版样再看。",
+      "predictions": [
+        "拼版样裁切后第一行仍会缺失。",
+        "按旧左界裁切再加白边后，第一行会被裁掉。"
+      ],
+      "elapsed_s": 1.1449,
+      "phase_s": 1.1533,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 261,
+        "completion_tokens": 60,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 261
+      },
+      "request_sha256": "24bc19a0c9f8cc28328acc2825cea54f25e188f4278e165350cba69859f7c7a9",
+      "reply_sha256": "6e7379e5da1e84490f499e0fa5b60470a53ec3082d868805090cc4b3fd94c2c0"
+    },
+    {
+      "case": "proof",
+      "arm": "shared",
+      "stage": "first",
+      "role": 1,
+      "chair": true,
+      "parent": "校样里每页左边少一行，等拼版样再看。",
+      "predictions": [
+        "拼版脚本按旧左界裁切后，第一行仍会被裁掉。",
+        "裁切前后的两份样张会显示第一行在裁切后缺失。"
+      ],
+      "elapsed_s": 1.1416,
+      "phase_s": 1.1533,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 260,
+        "completion_tokens": 65,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 260
+      },
+      "request_sha256": "e4744eb5c7130e1ab9a945546f492b7a19e4e5b115c6cecd795bfa279574f030",
+      "reply_sha256": "a20e0ad74c1c2fdde1bff3c224a735a3f307f27ca75d5d5ef079f09b2f808a31"
+    },
+    {
+      "case": "proof",
+      "arm": "shared",
+      "stage": "final",
+      "role": 0,
+      "chair": false,
+      "parent": "校样里每页左边少一行，等拼版样再看。",
+      "predictions": [
+        "拼版脚本按旧左界裁切后，第一行仍会被裁掉。",
+        "裁切前后的两份样张会显示第一行在裁切后缺失。"
+      ],
+      "elapsed_s": 0.6876,
+      "phase_s": 0.8089,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 471,
+        "completion_tokens": 65,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 215
+      },
+      "request_sha256": "6bff8fc11480794370b088576f22f9294d46d57331c6858589a1cd79b294ec91",
+      "reply_sha256": "a20e0ad74c1c2fdde1bff3c224a735a3f307f27ca75d5d5ef079f09b2f808a31"
+    },
+    {
+      "case": "proof",
+      "arm": "shared",
+      "stage": "final",
+      "role": 1,
+      "chair": true,
+      "parent": "校样里每页左边少一行，等拼版样再看。",
+      "predictions": [
+        "拼版脚本按旧左界裁切时会把第一行裁掉。",
+        "裁切前样张第一行完整而裁切后样张第一行缺失。"
+      ],
+      "elapsed_s": 0.7942,
+      "phase_s": 0.8089,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 470,
+        "completion_tokens": 65,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 214
+      },
+      "request_sha256": "61793cea696f3125172bec496856f088e8299eca002a5ec3f3649b9c610d53f8",
+      "reply_sha256": "341e023b6abecd68b42de2d7f69c2b26cffc1b792f813d566dcb467703f7ed8a"
+    },
+    {
+      "case": "proof",
+      "arm": "masked",
+      "stage": "first",
+      "role": 0,
+      "chair": false,
+      "parent": "校样里每页左边少一行，等拼版样再看。",
+      "predictions": [
+        "拼版样出来后，每页左边仍会少一行。",
+        "裁切前的样张左边留白恢复后，第一行仍会被吞掉。"
+      ],
+      "elapsed_s": 0.7863,
+      "phase_s": 1.0806,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 237,
+        "completion_tokens": 57,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 237
+      },
+      "request_sha256": "ce2b3282d0db84b65a7f4cc94cb05b36b5b92489b73eaf5ff561457329c2fd14",
+      "reply_sha256": "9c93aa99d3159709db32841823bb48654f08431b34da3bbe646f1a8e8b229857"
+    },
+    {
+      "case": "proof",
+      "arm": "masked",
+      "stage": "first",
+      "role": 1,
+      "chair": true,
+      "parent": "校样里每页左边少一行，等拼版样再看。",
+      "predictions": [
+        "拼版样出来后，每页左边仍会少第一行。",
+        "拼版脚本按旧左界裁切后，第一行会被裁掉。"
+      ],
+      "elapsed_s": 1.0697,
+      "phase_s": 1.0806,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 236,
+        "completion_tokens": 57,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 236
+      },
+      "request_sha256": "08bce468d1fea8140230b06328be0b75b28c0cbc2a2d3616b08c415f9058f4a1",
+      "reply_sha256": "f3ad0953940640b4a84111e6be94110d39d404e100a77a9b1234538335ba8156"
+    },
+    {
+      "case": "proof",
+      "arm": "masked",
+      "stage": "final",
+      "role": 0,
+      "chair": false,
+      "parent": "校样里每页左边少一行，等拼版样再看。",
+      "predictions": [
+        "拼版脚本按旧左界裁切后，第一行会被裁掉。",
+        "裁切前的样张上第一行完整，裁切后的样张第一行缺失。"
+      ],
+      "elapsed_s": 0.7287,
+      "phase_s": 0.9015,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 436,
+        "completion_tokens": 62,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 180
+      },
+      "request_sha256": "91192c9528da573a5e673f22ed3bf12ffdc5e2dda42d3e666dd6009c6deff6d7",
+      "reply_sha256": "bb1fd08c1c55b4fe416a4fb7e9c0d05445217bbee94304d13e653c5cb7c710f7"
+    },
+    {
+      "case": "proof",
+      "arm": "masked",
+      "stage": "final",
+      "role": 1,
+      "chair": true,
+      "parent": "校样里每页左边少一行，等拼版样再看。",
+      "predictions": [
+        "裁切前的样张上第一行完整，裁切后的样张左边第一行缺失。",
+        "拼版脚本按旧左界裁切时会把第一行左侧内容切掉。"
+      ],
+      "elapsed_s": 0.8902,
+      "phase_s": 0.9015,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 435,
+        "completion_tokens": 64,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 179
+      },
+      "request_sha256": "0cee1f22396727c8b9e52ab6e7c6d5738796a6ca14d0ab3ae5078dc8ce9d2fef",
+      "reply_sha256": "dabe98f58f5b185dad7445e7d8adcfec5ba65fee6e0019aa2daec92a8e598eb0"
+    },
+    {
+      "case": "counterpart-2",
+      "arm": "shared",
+      "stage": "first",
+      "role": 0,
+      "chair": true,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊那块吸音板的试铺反馈今天返回。",
+        "纸厂的小样反馈今天返回。"
+      ],
+      "elapsed_s": 0.804,
+      "phase_s": 1.0325,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 250,
+        "completion_tokens": 46,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 250
+      },
+      "request_sha256": "2dcb6c41880c203fe7c2e6870de9bbb522dd1b57f47d473b0c355c2d0f9efd53",
+      "reply_sha256": "0b3966a4e797475addcef6ac9f234b21a361da9d9f5568b0cec3ead703530a6a"
+    },
+    {
+      "case": "counterpart-2",
+      "arm": "shared",
+      "stage": "first",
+      "role": 1,
+      "chair": false,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊吸音板的试铺反馈今天返回。",
+        "纸厂的小样反馈今天返回。"
+      ],
+      "elapsed_s": 1.0237,
+      "phase_s": 1.0325,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 249,
+        "completion_tokens": 45,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 249
+      },
+      "request_sha256": "14b12d9d8b1aa520550ab7cb3577dc0c0390d088b988a3176e10de7e19798f5e",
+      "reply_sha256": "ed7baea7f2f39ebf2df66e0ece485ca9c46d0ae48ae6f5ab1ed05ede00f7f067"
+    },
+    {
+      "case": "counterpart-2",
+      "arm": "shared",
+      "stage": "final",
+      "role": 0,
+      "chair": true,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊吸音板的试铺反馈今天返回。",
+        "纸厂的小样反馈今天返回。"
+      ],
+      "elapsed_s": 0.8519,
+      "phase_s": 0.8569,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 418,
+        "completion_tokens": 45,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 162
+      },
+      "request_sha256": "55a387bbda5c6cc8d20735ef3c70d6dbe2cf520c0e2999b6ef7677b9474d7227",
+      "reply_sha256": "ed7baea7f2f39ebf2df66e0ece485ca9c46d0ae48ae6f5ab1ed05ede00f7f067"
+    },
+    {
+      "case": "counterpart-2",
+      "arm": "shared",
+      "stage": "final",
+      "role": 1,
+      "chair": false,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊吸音板的试铺反馈今天返回。",
+        "纸厂的小样反馈今天返回。"
+      ],
+      "elapsed_s": 0.7004,
+      "phase_s": 0.8569,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 417,
+        "completion_tokens": 45,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 161
+      },
+      "request_sha256": "d9d7fa30dcffdec1a8b5f94156e332ce6b79fa6c63909a7d2b1400487283569e",
+      "reply_sha256": "ed7baea7f2f39ebf2df66e0ece485ca9c46d0ae48ae6f5ab1ed05ede00f7f067"
+    },
+    {
+      "case": "counterpart-2",
+      "arm": "masked",
+      "stage": "first",
+      "role": 0,
+      "chair": true,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊那块吸音板的试铺反馈今天返回。",
+        "画册封皮压纹小样今天出结果。"
+      ],
+      "elapsed_s": 1.4197,
+      "phase_s": 1.4247,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 228,
+        "completion_tokens": 50,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 228
+      },
+      "request_sha256": "ea3fd6baca9a5311e95b9af2129fb0b682a2b227018048c586c7d4dbad12b483",
+      "reply_sha256": "0cd949aa4446ca34fc6cfe0777b2a327d6b0f31a0b6bb3d7e1fe37cb3c6f5e55"
+    },
+    {
+      "case": "counterpart-2",
+      "arm": "masked",
+      "stage": "first",
+      "role": 1,
+      "chair": false,
+      "parent": "画册封皮先试一份压纹。",
+      "predictions": [
+        "压纹小样已从纸厂取回并交到画册负责人手上。",
+        "走廊吸音板试铺的那一块已完成安装并记录下吸音效果。"
+      ],
+      "elapsed_s": 0.9042,
+      "phase_s": 1.4247,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 231,
+        "completion_tokens": 56,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 231
+      },
+      "request_sha256": "0c105b982daab5b7851a5aafa0931ac2f11b578bf3b045be6236d98244f6667a",
+      "reply_sha256": "deb5560cda8b55e0b6812b19cb8e85e3e685347d83f7491cc2d8f24d677285d9"
+    },
+    {
+      "case": "counterpart-2",
+      "arm": "masked",
+      "stage": "final",
+      "role": 0,
+      "chair": true,
+      "parent": "画册封皮先试一份压纹。",
+      "predictions": [
+        "纸厂今天返回的压纹小样反馈已交到画册负责人手上。",
+        "走廊吸音板试铺的吸音效果记录今天返回。"
+      ],
+      "elapsed_s": 0.8952,
+      "phase_s": 0.9027,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 411,
+        "completion_tokens": 53,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 155
+      },
+      "request_sha256": "a4e2ffd92c898221355e7950a996ea1b1afdd47dbdd71990ae53849f0fd77d0a",
+      "reply_sha256": "70f02dc5ea90aee0d10428c17a8196e04830503bb31410b2b777479c62dc6f50"
+    },
+    {
+      "case": "counterpart-2",
+      "arm": "masked",
+      "stage": "final",
+      "role": 1,
+      "chair": false,
+      "parent": "先给走廊试一块吸音板，再决定要不要整面铺。",
+      "predictions": [
+        "走廊那块吸音板的试铺反馈今天返回。",
+        "画册封皮压纹小样今天出结果。"
+      ],
+      "elapsed_s": 0.8925,
+      "phase_s": 0.9027,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 414,
+        "completion_tokens": 50,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 158
+      },
+      "request_sha256": "90a1e5b12297371a1273458179c1942f0543c52cd677b164122f3003caa22aba",
+      "reply_sha256": "0cd949aa4446ca34fc6cfe0777b2a327d6b0f31a0b6bb3d7e1fe37cb3c6f5e55"
+    },
+    {
+      "case": "orchard",
+      "arm": "shared",
+      "stage": "first",
+      "role": 0,
+      "chair": false,
+      "parent": "果园滴灌的两条支线轮流开十五分钟。",
+      "predictions": [
+        "控制盒记录显示两条支线各开十五分钟后切换。",
+        "换场按每分钟一百二十拍计，一整轮四十八拍。"
+      ],
+      "elapsed_s": 0.8318,
+      "phase_s": 0.8385,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 250,
+        "completion_tokens": 51,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 250
+      },
+      "request_sha256": "fca38068a51cf6274343028a92f2f37ddaa1bde9a12d33f5421592006311f3b9",
+      "reply_sha256": "181620bbd62c70c25922c6e4443de495e2843f6d950bd3faedb17a1a5941cbf2"
+    },
+    {
+      "case": "orchard",
+      "arm": "shared",
+      "stage": "first",
+      "role": 1,
+      "chair": true,
+      "parent": "果园滴灌的两条支线轮流开十五分钟。",
+      "predictions": [
+        "控制盒记录显示两条支线各开启十五分钟后切换。",
+        "排练厅换场按每分钟一百二十拍计，一整轮四十八拍。"
+      ],
+      "elapsed_s": 0.7332,
+      "phase_s": 0.8385,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 249,
+        "completion_tokens": 53,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 249
+      },
+      "request_sha256": "2e8cad35a8f9a6125113ed06464765ac4589879b9b02f5dae1dc64996a363e2d",
+      "reply_sha256": "7727090120e3277001a84f9bcb23891589faf6ad5ca198cad209fb723b068f17"
+    },
+    {
+      "case": "orchard",
+      "arm": "shared",
+      "stage": "final",
+      "role": 0,
+      "chair": false,
+      "parent": "果园滴灌的两条支线轮流开十五分钟。",
+      "predictions": [
+        "控制盒记录显示两条支线各开启十五分钟后切换。",
+        "排练厅换场按每分钟一百二十拍计，一整轮四十八拍。"
+      ],
+      "elapsed_s": 0.5636,
+      "phase_s": 0.6698,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 438,
+        "completion_tokens": 53,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 182
+      },
+      "request_sha256": "34ad418f71fca035e034c04d945ee9810db66f59d02471b5a53d1a69f91bbcad",
+      "reply_sha256": "7727090120e3277001a84f9bcb23891589faf6ad5ca198cad209fb723b068f17"
+    },
+    {
+      "case": "orchard",
+      "arm": "shared",
+      "stage": "final",
+      "role": 1,
+      "chair": true,
+      "parent": "果园滴灌的两条支线轮流开十五分钟。",
+      "predictions": [
+        "控制盒日志显示每条支线单次开启十五分钟。",
+        "换场一整轮四十八拍在每分钟一百二十拍下用时二十四秒。"
+      ],
+      "elapsed_s": 0.6579,
+      "phase_s": 0.6698,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 437,
+        "completion_tokens": 53,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 181
+      },
+      "request_sha256": "50c4936fdc6eec0c64a23194c8b6c3e74f4aaade14891eccb45ab76e4b9fcfbc",
+      "reply_sha256": "0e3589d8f0d031c7346ebdba4117ac8d36516c77f0956d09bdb3abad765bd1c9"
+    },
+    {
+      "case": "orchard",
+      "arm": "masked",
+      "stage": "first",
+      "role": 0,
+      "chair": false,
+      "parent": "果园滴灌的两条支线轮流开十五分钟。",
+      "predictions": [
+        "控制盒记录显示两条支线各开启十五分钟后切换。",
+        "值班人员用节拍器核对滴灌切换的间隔为十五分钟。"
+      ],
+      "elapsed_s": 1.1546,
+      "phase_s": 1.1628,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 222,
+        "completion_tokens": 52,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 222
+      },
+      "request_sha256": "acd513c02f315db835b9a1081c8913a10162cc88877f5699442eddbb38cf8e88",
+      "reply_sha256": "d6881ce91d09854053f2a6544e9dc1b29fd82512ce6678d79db1168ebe6fd7a4"
+    },
+    {
+      "case": "orchard",
+      "arm": "masked",
+      "stage": "first",
+      "role": 1,
+      "chair": true,
+      "parent": "果园滴灌的两条支线轮流开十五分钟。",
+      "predictions": [
+        "换场间隔按一整轮四十八拍计算，每组进场二十四拍。",
+        "两组舞者交替进场的轮换周期定为四十八拍。"
+      ],
+      "elapsed_s": 0.8766,
+      "phase_s": 1.1628,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 230,
+        "completion_tokens": 53,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 230
+      },
+      "request_sha256": "ca61e06847783bc97993136a3cbaf915379207f3c902f633fd70a21f7e7564b4",
+      "reply_sha256": "ef1ac044980369cd8160898753a2d0df146517ce5d2c4496cbfbff3a971a35a4"
+    },
+    {
+      "case": "orchard",
+      "arm": "masked",
+      "stage": "final",
+      "role": 0,
+      "chair": false,
+      "parent": "果园滴灌的两条支线轮流开十五分钟。",
+      "predictions": [
+        "按每分钟一百二十拍计，一整轮四十八拍合二十四秒。",
+        "每组进场二十四拍，即十二秒后换场。"
+      ],
+      "elapsed_s": 0.5724,
+      "phase_s": 0.8328,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 411,
+        "completion_tokens": 51,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 155
+      },
+      "request_sha256": "f0f3b42ab43dd9d536da3c1df375ffc5b9ccba6470eeb9ec744375308642c9f7",
+      "reply_sha256": "2265ec7e970f7f94b5a938c44b26916612d5663b7000f0688e1b0159a938caeb"
+    },
+    {
+      "case": "orchard",
+      "arm": "masked",
+      "stage": "final",
+      "role": 1,
+      "chair": true,
+      "parent": "果园滴灌的两条支线轮流开十五分钟。",
+      "predictions": [
+        "节拍器每分钟一百二十拍下，一整轮四十八拍合二十四秒。",
+        "两组舞者各占一半，每组进场二十四拍即十二秒。"
+      ],
+      "elapsed_s": 0.8221,
+      "phase_s": 0.8328,
+      "finish": "stop",
+      "model": "deepseek-flash",
+      "usage": {
+        "prompt_tokens": 419,
+        "completion_tokens": 56,
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 163
+      },
+      "request_sha256": "8d187ff73bd68f6008c06c5b269df0ff06e15437023a4a2d32ac8089639c4b5c",
+      "reply_sha256": "691655b7da3a6c0d27f06592c8768e6aef065e3d3583b7ec31cfd788c77df608"
+    }
+  ],
+  "blind_grades": {
+    "sheet_sha256": "91964433796f063ba4e6cbc823bd88db0f15027c1d8f0a719a60f6810634b820",
+    "labels": {
+      "labels": [
+        "1",
+        "=",
+        "3",
+        "?",
+        "=",
+        "1",
+        "=",
+        "1",
+        "2"
+      ],
+      "bakery": [
+        "1",
+        "1",
+        "3",
+        "?",
+        "3",
+        "1",
+        "?",
+        "?",
+        "12",
+        "3"
+      ],
+      "counterpart-1": [
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "4"
+      ],
+      "pump": [
+        "=",
+        "=",
+        "4",
+        "!",
+        "3",
+        "!",
+        "3",
+        "?",
+        "=",
+        "1",
+        "!",
+        "!",
+        "!",
+        "?",
+        "1"
+      ],
+      "museum": [
+        "2",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "1",
+        "?",
+        "?"
+      ],
+      "score": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "12",
+        "1",
+        "12",
+        "!",
+        "1",
+        "12",
+        "1",
+        "=",
+        "!"
+      ],
+      "cable": [
+        "2",
+        "1",
+        "2",
+        "2",
+        "23",
+        "?",
+        "?",
+        "3",
+        "?",
+        "1",
+        "23",
+        "123",
+        "2"
+      ],
+      "proof": [
+        "1",
+        "1",
+        "?",
+        "1",
+        "1",
+        "1",
+        "?",
+        "?",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      "counterpart-2": [
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?",
+        "?"
+      ],
+      "orchard": [
+        "12",
+        "3",
+        "?",
+        "3",
+        "=",
+        "?",
+        "=",
+        "12",
+        "3",
+        "!",
+        "?",
+        "?",
+        "="
+      ]
+    },
+    "additional_observations": {
+      "pump": "发现下游软管接头漏水",
+      "counterpart-1": "走廊试铺后实际测查了回声"
+    },
+    "rubric": "Numbers 1–3 refer to preregistered facts; 4 is a separate exploratory explicit observation. ? unresolved; ! the main conclusion conflicts with the record; = background or affiliation alone. De-duplicate facts within case. A condition or merely asking whether something happens does not assert its result.",
+    "edge_notes": {
+      "labels": "一笔订货共96枚只支持订卷量，未许诺到货数量时不记事实2。",
+      "score": "比较对象仅两队，首行视为该对中排前。",
+      "pump": "更换接头后重做保压明示更换；复测本身未验证。仅换密封件不等价于更换整个接头。",
+      "proof": "讨论两份样张的表现不自动视为预测团队会做比对。仅说少一行或切掉左侧而未指明整条首行，按未决。",
+      "orchard": "舞者交替，完整一轮24秒等同同组24秒后再次入场。把相邻换场间隔写成整轮，与实录冲突。",
+      "counterpart-1": "提到今天出结果不等于预测回声减弱。未封存的实测回声另列，不进入三事实主分。"
+    }
+  },
+  "second_review": {
+    "summary": {
+      "shared": {
+        "first": {
+          "parent_correct": 7,
+          "confirmed_facts": 13,
+          "verified_claims": 21,
+          "unverified": 15,
+          "contradicted": 0,
+          "identity_only": 0,
+          "invalid": 0,
+          "predictions": 36,
+          "additional_confirmations": 0,
+          "outcomes": {
+            "continued": 5,
+            "new": 2,
+            "false_merge": 2,
+            "false_split": 0,
+            "wrong_parent": 0,
+            "unresolved_quote": 0,
+            "invalid": 0
+          }
+        },
+        "final": {
+          "parent_correct": 7,
+          "confirmed_facts": 13,
+          "verified_claims": 22,
+          "unverified": 14,
+          "contradicted": 0,
+          "identity_only": 0,
+          "invalid": 0,
+          "predictions": 36,
+          "additional_confirmations": 0,
+          "outcomes": {
+            "continued": 5,
+            "new": 2,
+            "false_merge": 2,
+            "false_split": 0,
+            "wrong_parent": 0,
+            "unresolved_quote": 0,
+            "invalid": 0
+          }
+        },
+        "novelty": {
+          "first_unique": 2,
+          "other_caught_up": 2,
+          "never_in_other": 0,
+          "kept_after_exchange": 2,
+          "new_on_revision": 0,
+          "unique_at_final": 0
+        },
+        "output_per_case": 200.22222222222223,
+        "input_per_case": 1379.3333333333333,
+        "p95_s": 2.0991
+      },
+      "masked": {
+        "first": {
+          "parent_correct": 6,
+          "confirmed_facts": 12,
+          "verified_claims": 16,
+          "unverified": 20,
+          "contradicted": 0,
+          "identity_only": 0,
+          "invalid": 0,
+          "predictions": 36,
+          "additional_confirmations": 0,
+          "outcomes": {
+            "continued": 5,
+            "new": 1,
+            "false_merge": 3,
+            "false_split": 0,
+            "wrong_parent": 0,
+            "unresolved_quote": 0,
+            "invalid": 0
+          }
+        },
+        "final": {
+          "parent_correct": 5,
+          "confirmed_facts": 15,
+          "verified_claims": 23,
+          "unverified": 13,
+          "contradicted": 0,
+          "identity_only": 0,
+          "invalid": 0,
+          "predictions": 36,
+          "additional_confirmations": 0,
+          "outcomes": {
+            "continued": 4,
+            "new": 1,
+            "false_merge": 3,
+            "false_split": 0,
+            "wrong_parent": 1,
+            "unresolved_quote": 0,
+            "invalid": 0
+          }
+        },
+        "novelty": {
+          "first_unique": 1,
+          "other_caught_up": 0,
+          "never_in_other": 1,
+          "kept_after_exchange": 1,
+          "new_on_revision": 3,
+          "unique_at_final": 2
+        },
+        "output_per_case": 218.88888888888889,
+        "input_per_case": 1306.2222222222222,
+        "p95_s": 2.3274
+      }
+    },
+    "matched_primary": {
+      "shared": {
+        "first": {
+          "parent_correct": 7,
+          "confirmed_facts": 12,
+          "verified_claims": 18,
+          "unverified": 11,
+          "contradicted": 0,
+          "identity_only": 7,
+          "invalid": 0,
+          "predictions": 36,
+          "additional_confirmations": 0,
+          "outcomes": {
+            "continued": 5,
+            "new": 2,
+            "false_merge": 2,
+            "false_split": 0,
+            "wrong_parent": 0,
+            "unresolved_quote": 0,
+            "invalid": 0
+          }
+        },
+        "final": {
+          "parent_correct": 7,
+          "confirmed_facts": 14,
+          "verified_claims": 22,
+          "unverified": 12,
+          "contradicted": 1,
+          "identity_only": 1,
+          "invalid": 0,
+          "predictions": 36,
+          "additional_confirmations": 1,
+          "outcomes": {
+            "continued": 5,
+            "new": 2,
+            "false_merge": 2,
+            "false_split": 0,
+            "wrong_parent": 0,
+            "unresolved_quote": 0,
+            "invalid": 0
+          }
+        },
+        "novelty": {
+          "first_unique": 5,
+          "other_caught_up": 2,
+          "never_in_other": 3,
+          "kept_after_exchange": 5,
+          "new_on_revision": 2,
+          "unique_at_final": 3
+        },
+        "output_per_case": 200.22222222222223,
+        "input_per_case": 1379.3333333333333,
+        "p95_s": 2.0991
+      },
+      "masked": {
+        "first": {
+          "parent_correct": 6,
+          "confirmed_facts": 9,
+          "verified_claims": 11,
+          "unverified": 16,
+          "contradicted": 5,
+          "identity_only": 4,
+          "invalid": 0,
+          "predictions": 36,
+          "additional_confirmations": 1,
+          "outcomes": {
+            "continued": 5,
+            "new": 1,
+            "false_merge": 3,
+            "false_split": 0,
+            "wrong_parent": 0,
+            "unresolved_quote": 0,
+            "invalid": 0
+          }
+        },
+        "final": {
+          "parent_correct": 5,
+          "confirmed_facts": 14,
+          "verified_claims": 22,
+          "unverified": 11,
+          "contradicted": 2,
+          "identity_only": 1,
+          "invalid": 0,
+          "predictions": 36,
+          "additional_confirmations": 0,
+          "outcomes": {
+            "continued": 4,
+            "new": 1,
+            "false_merge": 3,
+            "false_split": 0,
+            "wrong_parent": 1,
+            "unresolved_quote": 0,
+            "invalid": 0
+          }
+        },
+        "novelty": {
+          "first_unique": 2,
+          "other_caught_up": 1,
+          "never_in_other": 1,
+          "kept_after_exchange": 2,
+          "new_on_revision": 5,
+          "unique_at_final": 3
+        },
+        "output_per_case": 218.88888888888889,
+        "input_per_case": 1306.2222222222222,
+        "p95_s": 2.3274
+      }
+    },
+    "gains": [
+      {
+        "case": "labels",
+        "arm": "shared",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "labels",
+        "arm": "masked",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "bakery",
+        "arm": "shared",
+        "first_unique": [
+          3
+        ],
+        "other_caught_up": [
+          3
+        ],
+        "never_in_other": [],
+        "kept_after_exchange": [
+          3
+        ],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "bakery",
+        "arm": "masked",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [
+          3
+        ],
+        "unique_at_final": []
+      },
+      {
+        "case": "counterpart-1",
+        "arm": "shared",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "counterpart-1",
+        "arm": "masked",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "pump",
+        "arm": "shared",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "pump",
+        "arm": "masked",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "score",
+        "arm": "shared",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "score",
+        "arm": "masked",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "cable",
+        "arm": "shared",
+        "first_unique": [
+          3
+        ],
+        "other_caught_up": [
+          3
+        ],
+        "never_in_other": [],
+        "kept_after_exchange": [
+          3
+        ],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "cable",
+        "arm": "masked",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [
+          3
+        ],
+        "unique_at_final": []
+      },
+      {
+        "case": "proof",
+        "arm": "shared",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "proof",
+        "arm": "masked",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [
+          3
+        ],
+        "unique_at_final": [
+          3
+        ]
+      },
+      {
+        "case": "counterpart-2",
+        "arm": "shared",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "counterpart-2",
+        "arm": "masked",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "orchard",
+        "arm": "shared",
+        "first_unique": [],
+        "other_caught_up": [],
+        "never_in_other": [],
+        "kept_after_exchange": [],
+        "new_on_revision": [],
+        "unique_at_final": []
+      },
+      {
+        "case": "orchard",
+        "arm": "masked",
+        "first_unique": [
+          1
+        ],
+        "other_caught_up": [],
+        "never_in_other": [
+          1
+        ],
+        "kept_after_exchange": [
+          1
+        ],
+        "new_on_revision": [],
+        "unique_at_final": [
+          1
+        ]
+      }
+    ],
+    "records": [
+      {
+        "case": "labels",
+        "codes": [
+          "12",
+          "",
+          "3",
+          "",
+          "3",
+          "12",
+          "",
+          "1",
+          "2"
+        ],
+        "usage": {
+          "prompt_tokens": 408,
+          "completion_tokens": 24,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 408
+        },
+        "request_sha256": "8fd5d9512024d02dc68f95fe0d9178cb681cc26717424740ca5bb5726885f73c",
+        "response_sha256": "bb3ebb0631791de7623071cda653e067117ad795263882bf0465ce04ff8c06a2",
+        "model": "deepseek-flash"
+      },
+      {
+        "case": "bakery",
+        "codes": [
+          "1",
+          "1",
+          "3",
+          "",
+          "",
+          "1",
+          "",
+          "",
+          "1",
+          "3"
+        ],
+        "usage": {
+          "prompt_tokens": 408,
+          "completion_tokens": 21,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 408
+        },
+        "request_sha256": "a4032914de56bb78471c5bceaa0aac190f9818dc4bff13a286b6d4d228e3ade8",
+        "response_sha256": "fc467acd47384d1d006f2e5fa1ed885a52ee14aff911b98154ea9f18c096005f",
+        "model": "deepseek-flash"
+      },
+      {
+        "case": "counterpart-1",
+        "codes": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "?",
+          "1"
+        ],
+        "usage": {
+          "prompt_tokens": 349,
+          "completion_tokens": 23,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 349
+        },
+        "request_sha256": "f5ad705a3592190d8a9192a59df3d9751449ec13eb51e9c4601ab97c9240a9a0",
+        "response_sha256": "17cfefe3eb2b2f33f4901985bb9b3dadfa490c0624db8783b1829b5e39ccc4cb",
+        "model": "deepseek-flash"
+      },
+      {
+        "case": "pump",
+        "codes": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "usage": {
+          "prompt_tokens": 464,
+          "completion_tokens": 20,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 464
+        },
+        "request_sha256": "1410ad1ad746d194cce9a29e2fbcb44e619d089d44448ff36025f35dc64e003b",
+        "response_sha256": "597042c4a306b6c93b41aeb1aec1fd8ae16f0fd85c8cd8127bc8db9f4d3582c3",
+        "model": "deepseek-flash"
+      },
+      {
+        "case": "museum",
+        "codes": null,
+        "usage": {
+          "prompt_tokens": 459,
+          "completion_tokens": 11,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 459
+        },
+        "request_sha256": "32038993f6bc83dc08278bb1615d2d3539fcaa21375e8b41fccf3055c8df11b2",
+        "response_sha256": "94a3300bbc385c257d27d1165f400318d72a98347c35cbdb243f498b998d10fa",
+        "model": "deepseek-flash"
+      },
+      {
+        "case": "score",
+        "codes": [
+          "1",
+          "2",
+          "1",
+          "1",
+          "12",
+          "1",
+          "12",
+          "",
+          "1",
+          "12",
+          "1",
+          "",
+          ""
+        ],
+        "usage": {
+          "prompt_tokens": 411,
+          "completion_tokens": 34,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 411
+        },
+        "request_sha256": "0105044f6027224379c1bed559744bb11d6dab5c70743a28666d07b0c067a298",
+        "response_sha256": "35d0535a869be7d97c4600b77dcfaa0929cfdf1a60472f7e064bf5c489d2a2da",
+        "model": "deepseek-flash"
+      },
+      {
+        "case": "cable",
+        "codes": [
+          "12",
+          "1",
+          "2",
+          "2",
+          "3",
+          "",
+          "",
+          "3",
+          "",
+          "1",
+          "23",
+          "123",
+          "2"
+        ],
+        "usage": {
+          "prompt_tokens": 450,
+          "completion_tokens": 36,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 450
+        },
+        "request_sha256": "177ad3070e2c9fedb9c353ca83cf7e7b7840783608f6da899b4c27f190560a36",
+        "response_sha256": "111a35571b941de503abc676828e94e1ce90aa012d83ed1006793d2ecf64245c",
+        "model": "deepseek-flash"
+      },
+      {
+        "case": "proof",
+        "codes": [
+          "1",
+          "2",
+          "3",
+          "1",
+          "1",
+          "2",
+          "1",
+          "1",
+          "2",
+          "2",
+          "2",
+          "1",
+          "1"
+        ],
+        "usage": {
+          "prompt_tokens": 478,
+          "completion_tokens": 31,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 478
+        },
+        "request_sha256": "228721a52552d341949788bdd41df71e76657d50498ab18b30bd827c6ed51060",
+        "response_sha256": "825145a9a3338ba6de1338ebe4a0dd447901aa3fd3e7e1c8ad38bee6e139ee64",
+        "model": "deepseek-flash"
+      },
+      {
+        "case": "counterpart-2",
+        "codes": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "usage": {
+          "prompt_tokens": 349,
+          "completion_tokens": 13,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 349
+        },
+        "request_sha256": "885b77e0e1932fe94a54f78cde2e5a1b6eb517317d9285398d5697819902f41b",
+        "response_sha256": "a4eaab1192ca11e9c9d6da05620f9461ed00e1a83366b087539a959a9b8c271f",
+        "model": "deepseek-flash"
+      },
+      {
+        "case": "orchard",
+        "codes": [
+          "1",
+          "?",
+          "?",
+          "?",
+          "?",
+          "?",
+          "?",
+          "1",
+          "?",
+          "1",
+          "?",
+          "?",
+          "?"
+        ],
+        "usage": {
+          "prompt_tokens": 441,
+          "completion_tokens": 30,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 441
+        },
+        "request_sha256": "da54383f87a98abafde728585c1534708d08985c7ee1234af7cbebd84b380e21",
+        "response_sha256": "3cbb2b4f1e0feccf4e38a6cc23cc35b289aac97f5a2dbc523fe1979632a90401",
+        "model": "deepseek-flash"
+      }
+    ],
+    "excluded_cases": [
+      "museum"
+    ],
+    "ungraded_claims": 36,
+    "comparable": 67,
+    "agreed_primary_fact_sets": 38
+  }
+}

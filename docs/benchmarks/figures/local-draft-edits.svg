@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="930" height="386" preserveAspectRatio="xMinYMin meet" viewBox="0 0 930 386" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="930" height="386"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-386)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="930" height="386" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="42" y="351" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,702) scale(1,-1)">What happens to the draft’s cached KV after an edit?</text>
+			<text x="42" y="324" style="font-family: Helvetica; font-size: 13px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,648) scale(1,-1)">E76  |  Local Qwen3 0.6B  |  24 matched inputs per edit type</text>
+			<rect x="42" y="291" width="15" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="64" y="292" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,584) scale(1,-1)">Retained</text>
+			<rect x="220" y="291" width="15" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(71%,48%,14%); fill-rule: evenodd;"/>
+			<text x="242" y="292" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,584) scale(1,-1)">Recomputed for alignment</text>
+			<rect x="485" y="291" width="15" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,29%,44%); fill-rule: evenodd;"/>
+			<text x="507" y="292" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,584) scale(1,-1)">Invalidated by edit</text>
+			<path d="M 288,68 L 288,274 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="284.664" y="49" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,98) scale(1,-1)">0</text>
+			<path d="M 381.5,68 L 381.5,274 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="374.828" y="49" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,98) scale(1,-1)">64</text>
+			<path d="M 475,68 L 475,274 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="464.992" y="49" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,98) scale(1,-1)">128</text>
+			<path d="M 568.5,68 L 568.5,274 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="558.492" y="49" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,98) scale(1,-1)">192</text>
+			<path d="M 662,68 L 662,274 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="651.992" y="49" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,98) scale(1,-1)">256</text>
+			<path d="M 755.5,68 L 755.5,274 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="745.492" y="49" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,98) scale(1,-1)">320</text>
+			<path d="M 849,68 L 849,274 Z" style="stroke: rgb(83%,87%,91%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="838.992" y="49" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,98) scale(1,-1)">384</text>
+			<text x="42" y="248" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">Tail append</text>
+			<rect x="288.0" y="243" width="467.5" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="512.576" y="248" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,496) scale(1,-1)">320</text>
+			<rect x="755.5" y="243" width="2.921875" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(71%,48%,14%); fill-rule: evenodd;"/>
+			<text x="42" y="207" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,414) scale(1,-1)">Tail append with BPE merge</text>
+			<rect x="288.0" y="202" width="467.5" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="512.576" y="207" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,414) scale(1,-1)">320</text>
+			<rect x="755.5" y="202" width="5.84375" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(71%,48%,14%); fill-rule: evenodd;"/>
+			<rect x="761.34375" y="202" width="2.921875" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,29%,44%); fill-rule: evenodd;"/>
+			<text x="42" y="166" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,332) scale(1,-1)">Middle deletion</text>
+			<rect x="288.0" y="161" width="187.0" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="372.326" y="166" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,332) scale(1,-1)">128</text>
+			<rect x="475.0" y="161" width="42.3671875" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(71%,48%,14%); fill-rule: evenodd;"/>
+			<text x="490.06759375" y="166" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,332) scale(1,-1)">29</text>
+			<rect x="517.3671875" y="161" width="249.8203125" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,29%,44%); fill-rule: evenodd;"/>
+			<text x="633.10334375" y="166" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,332) scale(1,-1)">171</text>
+			<text x="42" y="125" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,250) scale(1,-1)">Middle replacement</text>
+			<rect x="288.0" y="120" width="187.0" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,46%); fill-rule: evenodd;"/>
+			<text x="372.326" y="125" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,250) scale(1,-1)">128</text>
+			<rect x="475.0" y="120" width="45.2890625" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(71%,48%,14%); fill-rule: evenodd;"/>
+			<text x="491.52853125" y="125" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,250) scale(1,-1)">31</text>
+			<rect x="520.2890625" y="120" width="246.8984375" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,29%,44%); fill-rule: evenodd;"/>
+			<text x="634.56428125" y="125" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,250) scale(1,-1)">169</text>
+			<text x="42" y="84" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,168) scale(1,-1)">Head replacement</text>
+			<rect x="288.0" y="79" width="4.3828125" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(71%,48%,14%); fill-rule: evenodd;"/>
+			<rect x="292.3828125" y="79" width="466.0390625" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,29%,44%); fill-rule: evenodd;"/>
+			<text x="516.22834375" y="84" style="font-family: Helvetica; font-size: 11px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,168) scale(1,-1)">319</text>
+			<text x="42" y="22" style="font-family: Helvetica; font-size: 12px;fill: rgb(29%,37%,45%); stroke:none;" transform="translate(0,44) scale(1,-1)">Median positions from the old draft. New tokens and assistant framing are outside the bars.</text>
+		</g>
+	</g>
+</svg>

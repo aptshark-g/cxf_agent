@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-25",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "machine": {
+    "system": "Darwin",
+    "arch": "arm64",
+    "release": "25.5.0"
+  },
+  "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+  "backend": "llama.cpp b10938",
+  "binary_sha256": "cd810887c4459f6e762da508eef8d998b4fccaff967339ee6018a7a362297827",
+  "evidence_sha256": "ff17e6027a31604a8a7226eee6c2752b0b6df565949dde3384165af769f6752b",
+  "trace_policy_pairs": 3,
+  "invalid_streams": 2,
+  "scope_rejection": true,
+  "checks": [
+    "default event protocol",
+    "diagnostic only after done",
+    "exact input and output tokens",
+    "first token excluded from tail",
+    "explicit session finish included",
+    "bounded stage partition",
+    "missing terminal and non-stop finish rejected before generation"
+  ],
+  "native_recheck": {
+    "backends": [
+      "CPU",
+      "Metal"
+    ],
+    "edit_profiles_per_backend": 5,
+    "protocol_checks_per_backend": 8,
+    "staged_prefill_cases_per_backend": 3,
+    "context_acceptance": true,
+    "context_stdout_sha256": "3dc5fe0b8b74cbe0e882150d8083a50f9f0a9379ae6ebb115687c9d4459e9049"
+  },
+  "sanitized": {
+    "binary_sha256": "d9679a7ec80e0256c3a4aaedea956d4ed48d930175ac97dc682bc5efe914c7bf",
+    "policy_pairs": 3,
+    "invalid_streams": 2,
+    "flags": [
+      "AddressSanitizer",
+      "UndefinedBehaviorSanitizer"
+    ],
+    "upstream_libraries_instrumented": false
+  },
+  "sources_sha256": {
+    "tests/test_pipeline_token_tail.py": "afea54851ec7ed7e8f081f3fa5537d9400466a500577264d2bcacc81d03ffbb6",
+    "tests/test_native_draft.py": "23c7c611ce350425fe7e5e4e3923574b43ef4f818dd07b247711561e24fadb96",
+    "tools/test_llama_context.py": "5b10ed8e5cfcda502eb961f9f44d25a3929663b17fd869f914dc743fca08d649",
+    "tools/analyze_pipeline_tokens.py": "6178d957e7d79029bbd364e68d914bb2b63fba3a8d186b205caa468d0a7d8a97",
+    "src/llama.c": "67b8d83163c1d0cf99784ec5a40cb0e99956b119fa5902c1636f3bec39b80e14",
+    "src/llama_internal.h": "e4c35aab733a22bfb2eb396f0d37a0d16142184df1b62e9f113f041422942842",
+    "tools/draftctl.c": "a758c052bad248b6273472dd668f8e47fc1a7355e3a980e310c48cdbc98ab710",
+    "tools/draft_token_profile.c": "607759b9aacd7229e1ab164d7fbae132fd8227ecf86fe66df0d2c7888c3a6868",
+    "tools/draft_token_profile.h": "36eed64ffd81c5cc8e79c00efbcb30cf83211522b049b6c611962c4cb222bafd"
+  },
+  "performance_build_makefile_sha256": "477e427164d2c6130aeff44c410a28bca620dc5d828f44816ac31fda911b7b60",
+  "sanitizer_build_makefile_sha256": "6a8cc8206d251e8a2418af6616f750a059a2cff106bec61b414d66620619d200",
+  "limits": [
+    "The performance binary and its source hashes are recorded in E81. The sanitizer build used the later working-tree Makefile and supplied no latency data.",
+    "The numerical tests compare each native backend to its own cold path. E81 matches the frozen E80 token IDs."
+  ]
+}

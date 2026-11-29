@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-24",
+  "source_sha256": {
+    "tools/inference_gateway.py": "45b475c6deabd229fdff37b73f6eebd7ff5870efeb38b95c19882f296f279ca2",
+    "tests/test_inference_gateway.py": "8341994b592491f5594a574ceee60e17af271511b5b57510bb6056c9e7b8e77e"
+  },
+  "platform": {
+    "controller": "Windows 10 22H2 with Ubuntu Base 24.04.5 on WSL2, kernel 5.15.153.1-microsoft-standard-WSL2",
+    "gateway": "independent hosted Ubuntu Linux x86_64",
+    "tailnet_client": "Tailscale 1.104.7 in userspace mode"
+  },
+  "enrollment": {
+    "wsl_owns_distinct_tailnet_identity": true,
+    "same_node_id_and_addresses_after_restart": true,
+    "private_state_permissions": "0600",
+    "accept_dns": false,
+    "accept_routes": false
+  },
+  "transport": {
+    "status": "PASS",
+    "path": "WSL2 agentctl, WSL2 bridge, local SOCKS5, WSL2 Tailnet peer, Linux Tailnet peer, Linux mTLS gateway",
+    "ssh_used_for_management_only": true,
+    "windows_prior_ssh_relay_port_closed": true,
+    "mac_relay_used": false,
+    "authorized_upstream_calls": 1,
+    "unauthorized_upstream_calls": 0,
+    "same_ca_unapproved_certificates_rejected": 1,
+    "wrong_gateway_san_rejected": true,
+    "mock_receipt_confirmed_by_agentctl": true
+  },
+  "regression": {
+    "macos_local_suite": true,
+    "wsl2_local_suite": true,
+    "remote_runner_loopback_control": true
+  },
+  "environment": {
+    "vendor_credential_on_windows": false,
+    "real_vendor_requests": 0,
+    "security_groups_changed": false,
+    "windows_wsl_and_linux_system_dns_matched": true,
+    "temporary_linux_gateway_and_forward_removed": true,
+    "temporary_wsl_test_session_closed": true,
+    "persistent_wsl_identity_retained": true
+  },
+  "previous_validation": "docs/validation/wsl2-inference-gateway-20261124.json",
+  "limits": [
+    "One authorized synthetic text request, with two certificate rejection cases and a simulated upstream.",
+    "The Mac managed test launch over SSH and a web terminal, outside the inference path.",
+    "Tailnet peer connectivity was verified without making a claim about WireGuard direct versus DERP routing."
+  ]
+}

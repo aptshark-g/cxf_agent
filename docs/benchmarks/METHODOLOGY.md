@@ -1,5 +1,366 @@
 # Measurement and reproduction
 
+<a id="e103"></a>
+## E103 · 匿名会话续接与开放预测
+
+十题均为合成数据。八个不同场景加一对同文异源反事实；按隐藏来源计五次续接、五次新开。每题给三句打散归属的历史原话、一条新消息和四条可公开的现场线索。两组都能看到相同的历史和新消息，任何请求都没有用户标识、会话 ID、时间戳、会话分组和标准答案。说话人引用原话或用空串报新开，自由写两条下一事件预测；测试只规定回复格式和数量。原始叙述中的时序词和任务内容仍可使用。每题另有一段后续记录及三个验收事实，连同题面在首个请求前做 SHA-256 承诺。
+
+每组有两名 DeepSeek Flash 分析员，一人先查延续、一人先查目标变化。两组的角色、模型、温度 0、关闭 thinking 和 JSON 模式相同。首轮全共享组各看四条现场线索，遮蔽组各看互补的两条。双方初答均收到并落盘后，次轮同时看到全部可公开线索、自己的初答和同伴初答。修订后彻底封存所有题的 80 份回答，验算请求体并按哈希查账，随后才单独揭盲评分。每题每组四次请求，各限 256 输出 token，并核对输入没有超过每次 1536 的预算。切换出场顺序降低固定次序的影响，预算是上限，实际用量单列。云端仅测试文本交互。
+
+归属按预定代表的最终引用逐字判定。列举引用未出现于历史、续接错到另一段、误并新会话、误拆旧会话。最终五个旧会话，两组分别命中 5/5、4/5；五个新会话分别命中 2/5、1/5。全共享组的另外三个新会话包含两次误并、一次错引新消息本身；遮蔽组的四个新会话均误并。排除同文异源的两题后，分别为 6/8 和 5/8。首轮线索分配和代表均按题号奇偶轮换，导致遮蔽组的代表总收到第 1、3 条现场线索；以另一人作最终代表的事后敏感性对照仍为 7/10 和 5/10。该顺序可能影响结果，未用真实流量估算发生率。
+
+预测以每题两人提出的事实并集评分，每组每阶段 40 条预测。主评分由 Codex 在看到组别映射之前完成。每题按内容哈希打乱去重预测，交给评分者的只有盲底、事实和预测原文。相同事实无论措辞和人数只计一次。空泛、只重复背景、明确被后续记录反驳、记录不足分别标记；未预先登记但记录直接支持的其他观察另记。主评分的全部编码和边界说明已归档，可由同一盲表重新计算。两次预测迭代各自计算命中；首轮某组独有的事实再与另一组两轮的并集比较。收束结果不追溯为首轮命中。单独的 Flash 复评共 10 次调用，费用与两个求解组分账。复评中一题标签数量不符，另有 36 条留空；67 条得到双方可比较的编码，其中 38 条对预登记事实集合完全一致。未补问、未按复评改写主分。
+
+```sh
+python3 -B tests/test_affinity_loop.py
+python3 -B tests/bench_affinity_loop.py --out build/affinity-new
+python3 -B tests/archive_affinity_loop.py build/affinity-new build/affinity-blind-sheet.json
+python3 -B tests/grade_affinity_loop.py build/affinity-new build/affinity-second-review
+```
+
+两个未预登记的观察另列：遮蔽组在走廊题首轮写出试铺后测了回声，主盲评计为探索性命中；没有预测回声变弱的方向。全共享组在水泵题修订时预见湿纸套处检出渗漏。两项都未用作 30 个预登记事实的分子，第二评分者只核查预登记事实。
+
+盲表文件用于独立评分，保存 sheet_sha256 与每题按盲表顺序排列的 labels。1 至 3 表示预登记事实，4 为另行说明的探索性命中，? 为未确认，! 为冲突，= 为背景或归属。复核时给归档器追加 `--grades <评分.json> --judge <复评目录>`，输出到新文件。Flash 的逐条复评计数不与求解组相加。[逐题结果](data/affinity-loop.csv) · [题面、预测、盲底和评分](../evidence/affinity-loop-20261127.json)
+
+<a id="e102"></a>
+## E102 · 云端多 Agent 共享与遮蔽证据
+
+八道合成题包含四个仓位积分账本和四个候选故障诊断表。完整信息分别按有符号积分之和、与预测相符的观测权重之和取唯一最优解。独立评分器复算每题完整及两侧局部答案。每题有一条共同观测、每侧四条私有观测，诊断候选的预测表公开。预先按局部最优与全局最优是否相同分层；这影响首轮正确率，个别模型也会偶然猜对。八道题用固定随机种子生成，首个请求前冻结 SHA-256。原始请求只包含合成线索、任务规则、角色和相应轮次的答复。
+
+单人用全量证据做两轮，每轮上限 256 token。双人每轮并行各请求一次，每次上限 128。全共享组从第一轮起见全量证据，遮蔽组的请求体只包含共同及己方观测。双人组第二轮同时看到全量原始资料、自己的初判和对方的初判。第三组的同一对初判也用于仅揭开证据的控制组，次轮省去对方意见。这是同步轮次内的分享，采用同一模型、独立消息历史，无工具调用。模型使用 DeepSeek 官方 HTTPS、Flash 别名、关闭 thinking、温度 0、JSON 模式。以接口返回的别名记录身份。
+
+逐题轮换最终代表并在看结果前确定，严格分要求生成以 stop 结束、合法 JSON 含有效选项和非空简短依据、选项等于程序答案。首轮均错后修正的分母仅含两个初判均有效且均错的题，首轮有人答对后定稿失败包含输出截断。另在发现截断后做只读诊断：开头已完整出现的选项另计，保留严格主成绩。未独立判定依据文本的质量。记录两轮墙钟之和，含网络等待。附加控制复用首轮的时间与用量，物理总调用和总账单 token 只计一次。所有请求在一台控制器发出，服务端缓存和同时段负载未固定。八次的最近秩 p95 为最大值。云端没有提供物理 KV 或实际重算 token 计数。
+
+```sh
+python3 -B tests/test_shared_evidence.py
+python3 -B tests/bench_shared_evidence.py --out build/cloud-evidence-new
+python3 -B tests/archive_shared_evidence.py build/cloud-evidence-new build/cloud-evidence-new/summary.json --date YYYY-MM-DD
+```
+
+仓位第 1 题提供了一个可核对的反例。两名 Agent 在不同证据视图下分别选 K、T。完整账本的四列和依次为 17、8、26、12，正确选项是 R。共享初判时双方最终均选 R。仅揭开原始资料时，代表的简短依据也正确写出 R 最高，结构化 answer 却仍为 K。这一题的严格得分变化体现了结论字段和依据的一致性；无法据此断定同伴提供了新的解题机制。
+
+实时脚本使用环境变量 DEEPSEEK_API_KEY 或隐藏输入，需新的输出目录。每题留存私有请求回执。归档中的 runner 哈希标识实测源码，实测后增加启动时自动保存源码哈希的步骤。复跑只发送脚本生成的合成材料。归档只收题面、选择、停止原因、请求及响应摘要和计数。[逐题对照](data/shared-evidence.csv) · [冻结题目和实测证据](../evidence/shared-evidence-20261127.json)
+
+<a id="e101"></a>
+## E101 · Bonsai 长会话切换
+
+同一台 Windows、同一份 Bonsai 27B 权重和 NInfer。固定 16K 上下文和设备 KV 容量、两个设备检查点、host KV 为零、单推理通道和服务原有的 `--max-shared-prefixes 0`。本实验测量该线上配置下的检查点收益。四个会话有相同的 116 行系统资料，每个另有 68 行私有材料。首轮依次建立 A/B/C/D，之后以 `ABABCDCDACBDABABCDCD` 顺序切回，把上一轮真实回复和本轮新问题追加到该会话历史。逐次校验单字母答案。每次启动有 4 次首访、20 次切回，顺序为 0/4/8/8/4/0 槽，每次退出模型后再运行下一档。
+
+Windows 本机用回环 HTTP 发送请求。首 token 从提交请求前计至收到 SSE 中第一段非空正文，跳过角色、用量和结束事件。每次将 SSE 末尾的 prompt/cache 用量与 `/v1/load` 的 computed/reused 增量分别对账。切换和内存采样结束后按 A、B、C、D 连续重放各自的完整对话。每个配对核对请求体 SHA-256、输入 token 数和回复。额外重算取切回实际预填充减去相同请求在连续续聊时的预填充，保留有符号差值。连续参照包含新问题、模板末尾和必要的重编码。首访和连续参照都单列，延迟表仅汇总切回。
+
+每档 p95 取 40 个切回样本升序的第 38 项。证据保留每次启动的独立 p95。选择规则先保留 p95 不超过最快档 110% 的候选，再保留平均额外重算不超过候选最佳值加 `max(16 token, 1% × 最佳值)` 的候选，取槽数最低者。内存记录就绪和 20 次切换后的工作集、共享及专用 GPU 字节数，以及截至切换结束、含加载的系统工作集高水位。共享 GPU 与工作集可能指向相同物理页。TTFT 未计入 Mac、SSH 或 TUI 绘制，每档两个独立进程的样本量也限制了尾延迟外推。
+
+```sh
+python3 -B tests/bench_bonsai_switch.py --profiles .cxf-launcher/windows.json --install '<Windows NInfer 目录>' --out build/bonsai-switch-new
+python3 -B tests/archive_bonsai_switch.py build/bonsai-switch-new
+python3 -B tests/test_bonsai_switch.py
+```
+
+Windows 端需能运行 Python、psutil、PowerShell、nvidia-smi 和已有的 NInfer。脚本使用 win-27b 已保存的 SSH 配置，发现端口或模型已被占用会停止；每一档只回收自己启动的进程。原始采样写入新的输出目录。选定参数后，可在 Windows 上运行 `python tests/verify_bonsai_switch_default.py --install <目录> --slots <选定槽数>`，验证平时使用的启动脚本、一道真实问答和卸载。[逐请求对照](data/bonsai-switch-returns.csv) · [分次启动与采样](../evidence/bonsai-switch-20261126.json)
+
+<a id="e100"></a>
+## E100 · Bonsai 主机检查点槽位
+
+使用 E98 的同一个模型、引擎、提示、工具和窗口顺序。按 8、4、0、0、4、8 个槽位启动六个独立进程。每次只显式改变 `--host-state-slots`，固定 `--host-kv-mib 0`，并从运行中的命令行和 `context cache` 日志核验。记录引擎锁页分配日志、进程全程工作集高水位、就绪及测试后的 WDDM 进程计数。每次核对写入、切窗、测试回执及卸载。两次样本只用来复核该设置在这个短任务中的差值。
+
+```sh
+python3 -B tests/bench_bonsai_host_kv.py --host-state-sweep --profiles .cxf-launcher/windows.json --install '<Windows NInfer 目录>' --out build/bonsai-state-run
+python3 -B tests/test_bonsai_window_lan.py --split-gpu --host-kv-mib 0 --host-state-slots 0 --inspect-weights --profiles .cxf-launcher/windows.json --install '<Windows NInfer 目录>' --out build/bonsai-state-inspect
+python3 -B tests/test_bonsai_host_states.py
+```
+
+第二条命令独立运行同一夹具。收到最后一条真实回执并取完计数后，观察器取这次自有子进程的工作集快照，按 Windows 页类型汇总。对可读的常规私有页和映射页做查找，跨相邻读取块保留重叠区。按模型容器的张量索引取样，排除分词器等资源，从每个合格张量选一个可区分的 256 字节片段，匹配后逐字节验证。图和均值采用前六次独立启动，额外核查只用于判断残余内存的组成。比对不能识别变换后的字节、其他偏移、非驻留页或 GPU 中的具体字节。[Windows 工作集接口](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-queryworkingset) · [结果与逐次计数](../evidence/bonsai-host-states-20261126.json)
+
+<a id="e99"></a>
+## E99 · Bonsai 的 host KV 预算
+
+沿用下节 E98 的局域网、模型、引擎配置、中文提示与夹具。六个独立进程的 host KV 预算依次为 0、512、1024、1024、512、0 MiB。每次用新临时设备配置和夹具，执行“改成 BLUE”、切窗询问 ORANGE、切回后“给刚才改的文件跑测试”，核对一次写入、一次测试、配对回执及引擎退出。两轮前后的实际参数和分配量从进程命令行、引擎启动日志核对。
+
+```sh
+python3 -B tests/bench_bonsai_host_kv.py --profiles .cxf-launcher/windows.json --install '<Windows NInfer 目录>' --out build/bonsai-budget-run
+python3 -B tests/test_bonsai_host_kv.py
+```
+
+连接中断后，先核对留存的工具回执与远端进程。原命令加 `--resume` 会重新核验已完成的目录，从首个缺失的目录继续；遇到资料不全的目录会停止。如果断在提交首条指令之前，保留该次目录并核实引擎退出后，可以用新夹具继续对应预算。
+
+从已归档的 E99 样本重绘曲线，在装有 ReportLab 的 Mac Python 环境运行 `python3 tools/render_bonsai_host_kv.py`。
+
+进程工作集峰值取 Windows 的全程高水位，进程专用及共享 GPU 内存取就绪和测试后 WDDM 读数。同一个正序或反序组内对高低档求差，再报告两次差值的均值。预算归零时，引擎仍可分配其他主机状态。共享 GPU 内存、工作集和私有提交对应不同计数口径。
+
+两个独立进程分别采样 NVML v1 整卡使用量和同一 NVIDIA 适配器的 WDDM 专用使用量。由短时进程查询适配器标识，退出并核对显存基线后才加载模型。控制器和两个探针直接读取 Windows `QueryPerformanceCounter`。启动时验证各子进程首个读数落在父进程记录的启动区间内，并核对独立 NVML 的加载前读数与控制器基线。预跑曾因常驻探针初始化 CUDA 而抬高显存，另一组使用 Python 3.9 的进程内计时起点而无法准确对齐加载时刻，两组均排除。[Python 对 Windows 跨进程计时的版本说明](https://docs.python.org/3.10/library/time.html#time.perf_counter)
+
+加载前最后一个读数和就绪后第一个读数覆盖两个端点。按“前次调用开始至下次调用结束”计算保守间隔。加载期采样峰值只计在加载期间完成的读数。WDDM 最大间隔的验收上限为 500 ms，同时报告 NVML 实际间隔。驱动内部刷新频率和两次读取之间的瞬态仍有限制。[原始样本及正反序差值](../evidence/bonsai-host-kv-20261126.json)
+
+<a id="e98"></a>
+## E98 · Windows Bonsai 跨轮工具与内存
+
+在 Mac 配置好已有的 `win-27b` SSH 窗口，Windows 安装现有 NInfer、Python 3.9+、psutil 和 NVIDIA 驱动。关闭其他 Bonsai 实例。将下列命令的安装目录替换为 Windows 上包含 `engine` 和 `models` 的目录，输出目录使用新名称。
+
+```sh
+python3 -B tests/test_bonsai_window_lan.py --profiles .cxf-launcher/windows.json --install '<Windows NInfer 目录>' --out build/bonsai-window-run
+python3 -B tests/test_bonsai_window_lan.py --recheck --out build/bonsai-window-run
+```
+
+脚本启动一份 16K、单 slot、k8v4、MTP 的引擎，在临时配置中经 Windows 回环观察端口转发到已配置的模型端口。两个窗口共用一个推理服务，只有 win-27b 获准接收夹具的工具数据。首轮将 RED 改为四个字节 BLUE，在另一窗口询问 ORANGE，返回后只说“给刚才改的文件跑测试”。比对实际文件、调用次数、两次回执及对应 ID，并核对隔离窗口的完整请求。离线复核逐字匹配工具回执，只在划分题次时移除用户帧末尾的分隔换行。
+
+从 Windows 启动进程开始，使用 psutil 与 NVML v1 持续采样。每次采样后等待 50 ms，本次实测中位间隔 63 ms，加载期最长间隙 5.83 s。工作集和整卡显存的分阶段最大值来自该阶段样点，系统另给出进程工作集的累计高水位。就绪与两轮结束后用 WDDM 核对进程专用和共享 GPU 内存。NVML 与 nvidia-smi 分别使用各自的卸载前后基线。同一设备一次运行，工作集、私有提交、显存和共享 GPU 内存单列。[资源样本](../evidence/bonsai-window-memory-20261126.json) · [逐轮回执](../validation/bonsai-window-tools-20261126.json)
+
+E84 在 Mac Metal 上按 GGUF 张量名称、宿主地址、文件身份和字节偏移核对权重共享。每种加载方式各一次预热、三次正式运行，各次使用独立进程。复跑需要固定 b10938 和单文件 Qwen3-0.6B Q8_0。[命令与指标边界](../llama-context-v1.md#mac-metal-权重验收)
+
+2026-11-16 名称兼容：功能验收另记 `docs/validation/tool-names-20261116.json` 并进入验收矩阵，不新增 E 编号／性能主记录／图表。合成回环桩只验证路由、报文和权限，不是模型能力；普通／SAN 与 Native 兼容分列，全部开发期失败保留。按需加载仅验收设计，具体矩阵见 [D-NAME](../design/tool-names-v1.md)。旧 71 份 evidence 与实测源码版本不变。
+
+E70（2026-11-13）：继续拆main前45.989ms。132正式诊断＋42冷控制；普通简单命令已exec同PID，constructor到main约0.03ms不是完整dyld。实验同profile应用9.860ms／CPU9.288ms，等价72→6组降到5.242／4.712ms。新副本首次main约321–323ms、重复21–24ms，预核验／ad-hoc重签名均未消除，签名／VM／loader／调度未精确拆开；DYLD统计变量可见但无输出、短runnable计数负对保留。198新CLI任务通过：hash／scan四格完整中位快6.150／4.518／5.025／3.277ms（3/36回退），新固定target C++两轮反慢17.234／1.287ms（11/18回退、最差+194.853ms），因此分组仍仅实验，默认179份原运行时源码逐字节保持。普通／SAN各561 C、各15组OS，诊断启动器修复后15组OS、460路径差分及7诊断门禁通过；误接OFF及C++收尾日志竞态、4条中止样本和全部旧负结果保留。71证据／39,233主记录／49图，旧70证据／48图不改；无模型／Native／Windows复测或推送。
+
+
+E69（2026-11-13）：继续隔离旧+40.914ms，provider +17.379／工具 +12.468／父Popen +5.865／余项 +5.202ms；旧缺失边界不补造。144正式诊断（另72初测、8smoke）、36同负载观察器控制及176无插桩新任务分列。数字回环省名称解析候选使provider 34/36更快、中位−0.2635ms，但完整任务中位+0.2395ms、20/36回退、最差+9.699ms，未进入默认；原HTTP逐字节恢复E68，候选冻结为显式重建fixture。相同二进制A/A最差+14.370ms（工具+15.362ms）；诊断另见main前45.989ms／正文0.192ms，不能进一步冒称已区分签名、loader、IPC与纯调度。E68退出事件在新任务四格仍中位快11.556／8.278／11.128／12.350ms，9/36负对保留。普通／完整SAN各50/50、181断言、40CLI，新增数字／localhost协议和越界拒绝及最终默认完整回归通过。70证据／39,035主记录／48图；旧69证据／47图不改，无真实模型／Native／Windows复测或推送。
+
+
+E68（2026-11-13）：拆分旧+101.195ms，工具+76.633／provider+12.162／残差+12.400ms，缺失的历史分配／启动边界不补造。135诊断发现EOF轮询约11.004ms，已有事件路径约1.129ms；默认仅复用普通非tail事件回收，JSON仍为原heap，安全权限不变。528micro保留带计数／quiet控制，池差为亚微秒且未采纳。新复制程序首执行约307ms启动混杂单列；88新暖文件任务全通过，四格完整任务中位快9.780／6.282／0.148／7.315ms，9/36回退、最差+40.914ms保留。普通／SAN的50/50、181断言、各40CLI及新增默认EOF／超时／只执行一次测试和完整回归通过。simdjson仍为可选实验；两库均能一次解析后处理多字段，完整校验不放宽。当前69证据／38,859主记录／47图；旧68证据／46图原字节不改，无模型／Native／Windows复测或推送。 详见[D-JSON E68](../design/json-backends-v1.md)及D-EXEC生命周期。
+
+E68口径：88新任务为主记录（16预热、72评价／36对），135诊断、528micro、32单次分配观察另列，不叠加为样本量。micro每格2预热＋9评价均值×200次，quiet仅关逐分配跟踪，两侧document时钟仍在。MONOTONIC生命周期与RAW工具／子main不跨时钟相减；provider、JSON read／allocator、工具／segment多处相互包含，不相加。冷复制每块首执行约307ms独立标记；新暖文件结果不冒充冷启动。逐对中位差与各后端中位相减不是同一口径，全部原行及回退保留。
+
+E67（2026-11-13）已将纯C yyjson接入默认HTTP解析：完整校验后整批发布，失败输出不变、无宽松回退，权限／敏感文件／网络／外发限制保持。普通与完整ASan/UBSan各50/50、181断言、40真实CLI安全案例通过；22个OOM点和REPL错误恢复覆盖。272正式block中单工具持平、8工具4.905→1.175us；临时DOM峰值单调用931B、8调用4,934B、48KB输入176,977B，返回后释放。132E2E任务通过但无稳定因果提速，+101.195ms回退保留；18独立CLI RSS任务、文件增长另列。当前68证据／38,771主记录／46图，旧67证据／45图不改；没有模型调用／Native复测／Windows验收或推送。 现行契约及复现见[D-JSON](../design/json-backends-v1.md)。
+
+E67计量：8响应×2纯C构建×17block×200次，32预热行／240评价行（120对），报告15块均值的中位与全范围，非逐调用分位数。132无包装CLI为2轮×3任务×11block×2后端，24预热／108评价任务（54对），每对请求正文一致。18独立system-time任务测RSS，不混入计时；分配诊断另构建，live归零不代表RSS归零。原子提交暂留最多8份参数DOM视图，增加临时峰值但不存永久上下文；文件190,480B增长与RSS／虚拟地址空间分开。
+
+E66 JSON对照（2026-11-13）：先写D-JSON，再实现原C／simdjson5.1.1／yyjson0.13.0实验适配；业务投影为C，无Go运行时或HPC整库复制，默认解析器未替换。普通及完整ASan/UBSan各50案例，原C27/50、候选各50/50；既有权限／编辑／段套件通过，新增原C协议门禁各2项失败（非法metadata仍触发授权追加）单列，默认完整校验缺口待修。1056正式block：8工具tight复用4.630→1.315／1.320us，单工具0.265→0.265／0.295us；参数解析16→8，simdjson另9次detach解析。内存／库内未知复制分列，保留cold回退和2112初测行。两整轮84真实CLI任务全通过、请求逐字节一致；毫秒波动掩盖微秒收益，无稳定因果端到端改善，+149.531ms长尾保留。建议下一阶段优先纯C yyjson安全收口，未迁移默认；67证据／38,499主记录／45图，旧66证据／44图原字节不改。没有模型调用、推理复测或推送。 见[D-JSON](../design/json-backends-v1.md)。
+
+E65串行段（2026-11-02）：先冻结[D-ACT](../design/action-granularity-v1.md)再实现可选--segments／task.segment；可信元数据账本4,144B，成功前缀不重放、失败依赖notrun、只修未完成后缀，unknown停止。138普通／SAN断言、各13CLI、3计时归属和默认回归通过。DeepSeek Flash12任务／97API严格on6/6、off0/6，格式失败／重复追加／绕过尝试保留；不同提示及完成结果不能作通用能力或因果提速。153本地同负载block，真实读取额外中位0.56–24.39us/段；云协调0.023–1.103ms，原错误负残差与重放修正并存。66证据／37,443主记录／44图；旧65证据／43图不改，未调用本地模型／未复测Native／未推送。
+E65计时口径：本地C配对包含相同工具callback／输出容量，on额外包括新任务账本重置、JSON验证、结果hash、元数据与有界回执；文件夹／输入创建在block外。153主记录中18为预热、135为评价，每条是100次操作总墙钟，先除iterations再换算us/段，不能当153次单调用。SAN和云模型不进入这组性能样本。12真实任务／97上游API为独立附表，整任务计时覆盖CLI启动到退出，不含预先创建工作区、relay／配置和其后清理。不同策略／产物通过情况只作描述性配对，97上游请求与98客户端模型尝试分开。provider、relay、API、工具和段相互包含，不累加；协调只扣段内真实派发，保留初次跨范围错误字段。cached_tokens等缺字段依然记null，不能按0或估算补齐。
+
+
+
+
+E64能力口径：2重复×4类合成任务；严格整任务含准确字节与一次性前缀，0/8仍如实发布。C替代算例／文本忽略末尾LF仅为分项诊断，不改成功条件。46任务API＋1同提示原始参数探测分列；后者不执行工具。批大小从CLI原始返回CALL块计算，不能从已标准化为单调用的历史消息计算；原误读字段另留。前缀在模型调用边界／最终文件观察，不是syscall或崩溃耐久证明。不同提示、部署工具粒度与策略只有每格2次，墙钟不当Pi速度或因果优化成绩。
+
+## E97
+
+选择 E96 失败的“读值、写新文件、回读、只答值”任务。教师 DeepSeek Flash 先在独立的合成目录中操作真实 agentctl。只有源文件回执、唯一一次成功写入、目标文件回读、最终磁盘字节和最终回复全部符合题意，才将这条轨迹交给 Flash 提炼短技能。教师只看示范题。技能正文先冻结，再进行学生实验。
+
+学生使用 E96 的 Mac xLAM 1B Q3_K_L、11 个工具及 cxf＋E95 提示。四个测试样本各跑无技能和有技能两种条件，每个条件每题一次，轮换先后，各自使用新工作区和模型进程。样本包括 E96 原题、两个更名换值样本及一个子目录样本。宿主显式装入技能正文，逐轮校验请求除技能外的模板、声明、任务和真实历史。登记按顺序收到的源文件、写入、目标回读，以及磁盘字节、答案和严格整题通过。技能不执行脚本。本实验检验已选中技能的效果。
+
+
+Flash 草稿保留在证据的 `distillation.raw_body`。冻结技能时保留步骤，把示例里的三次真实调用按 xLAM 的 `name/arguments` 格式呈现，插入对应回执及纯文本最终回复。测试时仅追加 [SKILL.md](../skills/copy-verified-value/SKILL.md) 正文。默认从归档载入教师轨迹及原稿，在配有 E96 本地模型与运行时的 Mac 上可以离线复跑学生组。输出目录须为新路径。
+
+```sh
+python3 -B tests/test_xlam_teacher_skill.py
+python3 -B tests/bench_xlam_teacher_skill.py students --profiles .cxf-launcher/windows.json --out build/e97-students-replay
+python3 tools/render_tool_model_discovery.py --experiment E97
+```
+
+需要独立重做教师示范时，运行 `python3 -B tests/bench_xlam_teacher_skill.py teach --out build/e97-teacher-repeat`，使用供应商凭据及仅含合成文件的工作区。随后可用 `python3 -B tests/bench_xlam_teacher_skill.py render --teacher build/e97-teacher-repeat --out build/e97-skill-repeat.md` 将新草稿转换为候选技能。已发表的对照使用冻结版本。
+
+## E96
+
+用 E95 冻结的 Mac xLAM、服务端和 agentctl，测本机 Agent 从模型选工具到任务完成的链路。普通组合挂载 11 项，串行段组合挂载 12 项，单独的新建配置补测 fs_write_new。三者覆盖当前手册的 13 个公开工具。工具清单逐轮与部署实际的 `/tools` 核对。正式的 cxf 提示直接取自 agentctl 根据部署生成的 system，保留内嵌 GGUF 模板。另测 E95 格式与示例叠加该 system 的实验组合。
+
+四道目录原题各跑四次，分别为只读＋E95、普通组合＋E95、普通组合＋cxf、普通组合＋cxf 和 E95。每次从独立目录和模型服务起步，核对首次选择、目标文件读取、正文含值、精确值和旁路写入。十三个点名用例每个针对一个工具，另用两个不点名工具的连续任务验收“读取→创建→回读”和“按说明修改→运行固定检查”，纯问答验收零工具调用。每个用例分别使用部署提示和叠加提示。每项记录模型请求的工具、宿主实际执行、回到后续模型输入的回执、文件状态、正文含值和精确输出。严格通过要求预期行为、回执、最终状态和仅答指定内容全部成立。逐工具用例每组各一次，结果只描述这些固定输入。
+
+固定测试命令在 macOS 默认隔离下运行。HTTP 只连接本机验收对端；辅助推理作为独立无工具请求访问同一 xLAM 服务。工作区使用合成文件，配置、模型、详细请求日志和临时目录不进入展示包。模型任务与 `make test` 的确定性功能回归分开报告。此实验覆盖本机模型可见的 Agent 接口。
+
+逐工具固定调用使用相同部署与评分口径，主模型决策和辅助模型文本由夹具给出，文件、隔离进程和 HTTP 对端均真实执行。首轮验收发现段回执保留了步骤提交时的对外别名，评分器仅识别内部拼法。修正两种拼法的判据后重跑整套实验。首次运行留在本地，不计入正式样本。`NEW_RUN`、`NEW_WIRING` 和 `NEW_TUI_RESULT` 指向尚未创建的位置。
+
+```sh
+make test
+python3 -B tests/test_xlam_full_agent.py
+python3 -B tests/test_full_agent_wiring.py --out "$NEW_WIRING"
+python3 -B tests/bench_xlam_full_agent.py --profiles .cxf-launcher/windows.json --out "$NEW_RUN"
+python3 -B tests/test_xlam_service.py --profiles .cxf-launcher/windows.json --out "$NEW_TUI_RESULT"
+python3 tools/render_tool_model_discovery.py --experiment E96
+```
+
+## E95
+
+使用 E94 的 Mac、xLAM、推理参数和四道原题，同时重跑 E94 单文件示例与扩展名筛选示例。候选只在原示例开头加入 `User: Read the .md file in docs.`，在示例回执的 `f guide.md` 前加入 `f archive.csv`；两次调用仍为列 `docs` 和读 `docs/guide.md`。实际题目仍要求读 `.txt`，只有两道只给目标的题含干扰文件。示例和实题共用干扰文件名，排序均为干扰文件在前，因此结果限于这两份夹具。
+
+每题两组共用磁盘夹具，交替先后，分别启动全新服务和客户端。按 E94 方法验证模型、二进制和模板哈希，逐轮用相同对话重渲染，并核对相同成功工具调用的真实回执。首次选对要求首次派发读取的那一轮输入中已有目标目录回执，而且该轮所有读取都指向目标文件名；允许缺父目录，忽略宿主返回码。没有读取、先读干扰项、提前猜、同批混读都记零，后续补救不回填。读对路径沿用 E94 任一轮成功读取目标路径的判据。正文含值和只答值独立统计，另列两道有干扰项的结果。
+
+```sh
+python3 tests/test_xlam_tool_example.py
+python3 tests/bench_xlam_tool_example.py --experiment E95 --profiles .cxf-launcher/windows.json --out "$NEW_RUN"
+python3 tools/render_tool_model_discovery.py --experiment E95
+```
+
+## E94
+
+在 E93 的 Mac、xLAM-2-1B-fc-r Q3_K_L、服务端与 HTTP 客户端上，成对重跑「用户给步骤」和「只给目标」各两个文件样本。基线使用 GGUF 内嵌模板。候选从该 GGUF 提取模板，仅将含 `tool_call_name` 的整行占位示例替换为以下内容。示例中的目录条目是节选，测试题使用其他目录、文件名和值。
+
+```text
+Assistant:
+[{"name": "fs_list", "arguments": {"args": "docs"}}]
+Tool result (excerpt):
+f guide.md
+Assistant:
+[{"name": "fs_read", "arguments": {"args": "docs/guide.md"}}]
+```
+
+两组各四题，每题启动独立模型和宿主，同一对共享磁盘夹具，轮换先后。保留三个公开工具、原回执、用户提示、贪心解码、4096 上下文、每轮 192 token 和六轮预算。将每一轮的同一份对话送入原生模板复核，要求实际渲染与预期仅差示例；审计包括工具声明及先前的真实回执。同一夹具、同一成功调用比对回执内容哈希。四项分别计数：有读取且读取前已收到目录回执、实际成功读取目标完整路径、最终正文含正确值、最终只答正确值。搜索所得值也按正文计分。严格整题通过另要求依序列目录、收到目录回执、成功读目标、收到内容再只答值。
+
+```sh
+python3 tests/test_xlam_tool_example.py
+python3 tests/bench_xlam_tool_example.py --profiles .cxf-launcher/windows.json --out "$NEW_RUN"
+python3 tools/render_tool_model_discovery.py --experiment E94
+```
+
+首轮在渲染复核时遇到 macOS 自带 Python 不支持 `zip(strict=True)`，未纳入正式样本。改用显式长度检查后原样重跑八个题次，35 次模型输入全部完成复核。
+
+## E93
+
+在 E90 的 Mac、xLAM GGUF、llama-server、cxf HTTP 客户端和四道原题上同时重跑两组。基线直接使用 GGUF 原生工具说明，候选只在同一说明后追加下面一句，按该部署真实公开的工具别名和参数书写。
+
+> 调用 fs_read 时，把刚传给 fs_list 的目录和目录回执里的真实文件名用 / 拼成工作区相对路径，填入 args。
+
+每题的两组共用同一份只读文件，单独启动模型和客户端，按题型与文件样本交叉轮换先后。沿用 E90 的工具、回执、用户提示、贪心解码及轮次预算。首轮比对 E90 原生渲染和屏蔽系统正文后的请求指纹，逐轮验证 GGUF 的格式说明及工具历史得到完整保留。每组各四题，独立计数首次读取前已收到目标目录回执、宿主实际读对完整路径、最终正文含正确值、最终只答正确值。另按原顺序验收严格整题通过。路径提示的实验结果只描述这四题。
+
+复跑使用本机 E90 的 `xlam-1b` 配置和 `build/agentctl`，脚本核对模型、HTTP 客户端、服务端和三个依赖库的哈希，保留原有 4096 token 上下文、每轮 192 token 生成上限和六轮预算。同题两组实际得到的同一成功工具回执按工具名、参数和内容哈希配对。不同工具路径下的回执各自记录。`NEW_RUN` 指向新的输出目录。
+
+```sh
+python3 tests/test_directory_prompt_forms.py
+python3 tests/test_xlam_path_hint.py
+python3 tests/bench_xlam_path_hint.py --profiles .cxf-launcher/windows.json --out "$NEW_RUN"
+python3 tools/render_tool_model_discovery.py --experiment E93
+```
+
+## E92
+
+定位 E91 的四个失败轮次。回放已录制的 Pi 请求和真实工具回执，同一题的两组请求只改变 `stream`。使用 E91 的 GGUF、服务端二进制、贪心采样及 192 token 上限，每组启动独立服务并按原顺序预热前轮。核对实际解析器日志中的输入、API 状态与解析结果，另外用原模板渲染的提示取得完整生成作为对照。按已公开工具的名字及参数区分 JSON 语法、工具声明匹配和服务端解析。证据只记录诊断轮，原始请求与本机路径保留在本地。
+
+每个目标轮读取服务端调试日志中的完整 PEG 输入，按已验证的生成前缀边界剥离模板文字，保留模型输出的空白。两端均沿用原始 `stream_options`，非流式只翻转 `stream`。前轮重放核对工具名与参数，目标轮仍提交 E91 原始调用 ID 和错误回执。每轮的独立验证使用 `/apply-template` 和 `/completion`，同时保留 token ID 与终止原因。历史 E91 仅保存协议输出，公开的原始生成文本来自 E92 的复现。实验不执行模型请求的工具。
+
+离线探针链接本机冻结的 `libllama-common`。使用 GGUF 内的模板和原请求重新构造解析器，核对渲染文本与运行时生成的 PEG 规则转储逐字节相同，再送入观测输出和五条固定文本。例如合法调用 `[{"name":"bash","arguments":{"command":"ls inbox"}}]` 能被解析为一个 bash 动作。同名工具把参数放在顶层会失败，保持合法参数封装而把工具名改为 ls 也会失败；两个条件可独立触发拒绝。本机 PEG 要求工具数组中有实际条目。Salesforce 的 vLLM 参考解析器在非流式分支对 `[]` 返回空工具列表，这说明另一种适配可以表达零次调用，目录题仍需新动作或正确答案。[Salesforce 参考解析器](https://huggingface.co/Salesforce/xLAM-2-1b-fc-r/blob/main/xlam_tool_call_parser.py)
+
+本轮在 Pi 实际渲染的提示中看到了工具清单及用 bash 执行 ls 的指引；GGUF 默认分支的一段工具调用格式范例在这组提示中缺席。若评估借鉴 Pi 的提示生成方式，可保留 xLAM 的格式说明，用 cxf 实际公开的别名和参数生成一行用法，在另一次单变量对照中分别核对有效派发、按回执读取及最终回答。[E93](#e93) 已单独检验其中的路径用法提示。
+
+在原 Mac 的 cxf 项目根目录复跑。`E91_RUN` 指向保存四份 `wire.json` 的原始 E91 目录，`NEW_RUN` 和 `NEW_EVIDENCE` 使用新的路径，`LLAMA_SOURCE` 指向 E88 已修订的 b10938 源码。原始日志含临时本机路径，发布使用归档器输出。
+
+```sh
+python3 tests/test_pi_peg.py
+python3 tests/bench_pi_peg.py --profiles .cxf-launcher/windows.json --e91-run "$E91_RUN" --out "$NEW_RUN"
+python3 tests/archive_pi_peg.py --profiles .cxf-launcher/windows.json --e91-run "$E91_RUN" --run "$NEW_RUN" --source "$LLAMA_SOURCE" --out "$NEW_EVIDENCE"
+python3 tools/render_tool_model_discovery.py --experiment E92
+```
+
+## E91
+
+在 Mac 上用 Pi 0.85.1 的 JSON CLI 和默认系统提示、默认工具运行 E90 的四道目录题。每题使用新 Pi 会话、新模型进程和 E90 的合成文件。模型文件、llama-server、4096 上下文、贪心解码、每轮 192 token 和最多六次模型调用与 E90 对齐。对照取自 E90 已冻结的 xLAM 原生说明组。逐轮核对模型请求、实际工具参数与回执，记录目标文件名、完整路径和内容最先从哪里出现，再分别统计含值、仅答值和严格顺序。Pi 的提示、接口、回执和流式协议作为整体随宿主变化。四项描述性结果不能用于单独归因。
+
+Pi 通过项目内的 npm 安装目录启动。每题使用空的临时 Pi 配置，仅设置本地模型、解码预算和关闭重试／压缩。默认提示由 Pi 生成，线路上核对四个默认工具、用户题目、贪心设置和输出预算。macOS Seatbelt 允许读取题目目录、执行系统 bash 和连接实验回环端口。请求转发器完整转交服务端的 SSE 内容，传输时序不参与测量。公开轨迹对临时路径和调用 ID 做一致替换，原始逐块响应与 Pi 的 JSON 事件只在本地实验目录保留。流内错误、调用工具和回答正文分别取自 SSE、Pi 执行事件和最后一次正常结束的助手消息。报告中的四次 cxf 搜索回执来自 E90 原始轨迹，已核对归档动作。固定响应测试另行驱动真实 Pi 执行 `ls inbox`，根据列出的文件名传给 `read`，再将文件内的值作为最终消息。该测试只验证接线。
+
+归档后，复跑脚本将 Pi 要求填写的本地认证字段改为每次随机生成。回环转发器忽略该字段。使用交付脚本再次运行四题，临时工作目录会改变 Pi 系统提示的指纹，四题的工具参数、回执、错误和评分均复现。统计分母仍为最初四题，证据保留初测脚本哈希。
+
+复跑需要本机的 E90 模型配置和原生说明基线的原始产物。在项目根目录运行，`NEW_RUN` 与 `NEW_EVIDENCE` 须为新的输出位置，`E90_RUN` 指向当时 E90 的实验目录。Pi 仅安装至项目实验目录。
+
+```sh
+npm install --ignore-scripts --no-audit --no-fund --prefix build/e91-pi-cli https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-0.85.1.tgz
+PI_CLI=build/e91-pi-cli/node_modules/.bin/pi
+python3 tests/test_pi_directory.py --cli "$PI_CLI"
+python3 tests/bench_pi_directory.py --cli "$PI_CLI" --profiles .cxf-launcher/windows.json --out "$NEW_RUN"
+python3 tests/archive_pi_directory.py --run "$NEW_RUN" --e90-run "$E90_RUN" --lock build/e91-pi-cli/package-lock.json --out "$NEW_EVIDENCE"
+python3 tools/render_tool_model_discovery.py --experiment E91
+```
+
+## E90
+
+在 E89 的 Mac、二进制、GGUF 和四道原题上预先固定五个 xLAM 条件（完整原生说明，以及在其后追加自然语言／伪代码，各自有无同一例子），Qwen Tool 用相同四种追加段和自己的原生工具格式。例子使用测试夹具之外的目录、文件和答案。每题测模型实际列目录、看到目标目录回执后才尝试读取、成功读取真实完整路径、最终精确答对，另按 E89 判据记严格整题通过。同一夹具上共享只读文件，每次使用新模型进程。四种写法轮换先后，原始工具定义和回执逐轮保留。
+
+xLAM 的对照使用已有修订版 b10938。测试回环转发器在发往模型的基线请求中省略 system 消息，直接触发 GGUF 内置工具说明。四个变体用 `/apply-template` 定位同一原生文本块，逐轮核对渲染后的完整提示只增加指定文字，包括所有既有工具声明、用户消息和工具回执。这样可以保留长于宿主 system 字段的原生说明。Qwen 用 E89 的默认中文前缀加候选段，由原 Native 模板附加工具格式。每款内部比较四种写法；两款的模板与推理后端不同。输入和源码哈希见[逐题记录](../evidence/directory-prompt-forms-20261126.json)。
+
+复跑用 E89 已登记的两个模型，`NATIVE_BINARY` 指向该版本的缓存二进制，`NEW_RESULT_DIR` 是新的输出目录。
+
+```sh
+python3 tests/test_directory_prompt_forms.py
+python3 tests/bench_directory_prompt_forms.py --profiles .cxf-launcher/windows.json --native "$NATIVE_BINARY" --out "$NEW_RESULT_DIR"
+python3 tools/render_tool_model_discovery.py --experiment E90
+```
+
+### Pi 0.85.1 的工具与提示
+
+本次只读核对 Mac 本地 Pi 源码，提交为 `96617628e85227dedc05095717fbb1b7e878a975`。当前 shell 的 PATH 没有 `pi` 命令。以下是这份源码的内置默认配置。Pi 没有参加 E90 的模型评分。
+
+| 项目 | 本地 Pi 默认 | cxf 的 E90 目录任务 |
+| --- | --- | --- |
+| 公开的工具 | `read`、`bash`、`edit`、`write`。可另外启用 `ls`、`find`、`grep`。 | `fs.list`、`fs.read`、`fs.grep`。HTTP 暴露下划线别名，宿主记录内部名。 |
+| 怎样引导模型 | 从当前启用的工具收集一行用途和操作指引，附上当前工作目录。若有 bash 且未启用专用查找工具，就提示用 bash 做 ls、rg、find；read 工具贡献一条用 read 查看文件的指引。 | 每次提供已公开的工具声明；系统提示对两种写法约定相同的列目录、等回执、读路径和回答顺序。 |
+| 读取接口 | `read` 有独立的 `path`、可选行号 `offset` 和行数 `limit`。可选的 `ls` 返回条目名，目录带斜杠。 | `fs.read` 在字符串 `args` 中传工作区相对路径，可另带字节偏移；`fs.list` 返回带类型的名称，如 `f guide.md`。 |
+
+Pi 的默认探索路线可以通过 shell 获取带目录前缀的结果，但它的可选 `ls` 也只返回条目名。这个接口差异本身无法给出相同模型的成功率。[固定版本提示生成器](https://github.com/earendil-works/pi/blob/96617628e85227dedc05095717fbb1b7e878a975/packages/coding-agent/src/core/system-prompt.ts) · [默认工具集合](https://github.com/earendil-works/pi/blob/96617628e85227dedc05095717fbb1b7e878a975/packages/coding-agent/src/core/sdk.ts) · [读文件](https://github.com/earendil-works/pi/blob/96617628e85227dedc05095717fbb1b7e878a975/packages/coding-agent/src/core/tools/read.ts) · [列目录](https://github.com/earendil-works/pi/blob/96617628e85227dedc05095717fbb1b7e878a975/packages/coding-agent/src/core/tools/ls.ts)
+
+## E89
+
+用 E88 的两款权重、各自原有后端、工具权限、用户提示和夹具做配对。每款模型在两份夹具上分别做给步骤的目录题和带干扰文件的目标题。原系统提示与追加目录操作说明的提示各跑四题，每题每组从新的模型进程开始。同一对使用同一组只读文件。提前固定候选提示，不写工具别名、夹具文件名或答案。每题分别计宿主实际派发、收到目录回执、随后用真实路径读取成功，以及读到文件内容后精确作答。同轮猜路径不计入严格通过。
+
+基线和候选均为本轮新跑。程序先核对 E88 中的两份模型和七个可执行文件／库的 SHA-256。同一题四次运行共用同一临时目录和文件，因而同路径产生的文件版本字段也相同。进程、模型历史和 KV 每次重建，按模型和夹具轮换两种提示的先后顺序。xLAM 的首轮 HTTP 请求逐对屏蔽 system 正文后比较完整请求指纹，后续轮次核对 system 消息。Qwen 直接使用 E88 的 Native 程序，通过相同的宿主环境字段传入 system。两端沿用原模板及工具名称。本轮记录模型行为，TUI 仍使用原默认提示。[系统提示原文与结果](README.zh-CN.md#e89--目录任务系统提示对照)
+
+复跑使用 E88 已验收的两个本地配置，`NATIVE_BINARY` 指向 E88 的 Native 二进制，`NEW_RESULT_DIR` 指向尚未创建的输出目录。
+
+```sh
+python3 tests/test_directory_prompts.py
+python3 tests/test_directory_receipt_order.py
+python3 tests/bench_directory_prompts.py --profiles .cxf-launcher/windows.json --native "$NATIVE_BINARY" --out "$NEW_RESULT_DIR"
+python3 tools/render_tool_model_discovery.py --experiment E89
+```
+
+## E88
+
+在 Apple M5 上将 xLAM-2-1B-fc-r Q3_K_L（本机 llama-server）与 Qwen3-1.7B Tool Q3_K_M（原有 Native 窗口）各重跑 E87 的 14 题次。复用七个中文提示、两份夹具、系统提示、每题工具权限、4096 上下文、贪心解码、每轮上限 192 token、最多六轮。逐题交替先后，每次创建新的模型进程和工作目录。xLAM 用原始 GGUF 内置模板和 b10938，指定 4 个 CPU 线程、一个 slot 和 99 层 GPU 上限。独立诊断记录到 MTL0、mmap、29/29 层卸载。Qwen 使用 E87 的 Native 二进制和库。模型、模板、量化及 HTTP／Native 路径都影响结果。[逐题输入、输出、版本与文件哈希](../evidence/xlam-server-tool-20261126.json)
+
+原装 b10938 对点名读取的有效 JSON 数组返回 HTTP 500。它按对象起始符寻找工具，将数组的左方括号吞进普通正文。构建脚本从固定的上游提交提取源码，仅对数组工具模板改用数组起始符。生成服务独立存放，启动器只加载已构建的程序。工具解码继续走 llama-server 的结构化输出和宿主整批校验。真实链路验收先从合成文件读取请求中没有的值，核对第二次 HTTP 请求的 assistant 调用与 tool 回执 ID、文件内容、模型实际模板中的 tool 段、最终回答，再做 TUI 切换和目录负例诊断。目录诊断把第一份夹具的相同首轮提示再交给原始补全端点，只记录生成文本。[TUI 与协议记录](../validation/tui-xlam-server-20261126.json)
+
+复跑需要 Apple Silicon、Xcode 命令行工具、CMake、Ninja、含固定提交的 llama.cpp checkout、已构建的 Native 后端和两份已核对 SHA-256 的 GGUF。通过 TUI 选项 5 登记 `xlam-1b`，运行库目录指定为下列构建生成的 `build/xlam-b10938/cmake/bin`，模型 ID 填 `xlam-1b`。Native 窗口名为 `tool-1.7b`。输出目录每次新建。
+
+```sh
+sh tools/build_xlam_server.sh "$LLAMA_SDK" build/xlam-b10938
+make -s build/agentctl
+python3 tests/test_xlam_service.py --profiles .cxf-launcher/windows.json --out "$TUI_RECORD"
+python3 tests/bench_xlam_service.py --profiles .cxf-launcher/windows.json --native "$NATIVE_BINARY" --out "$NEW_RESULT_DIR"
+python3 tools/render_tool_model_discovery.py --experiment E88
+```
+
+每款的 12 个工具任务按「宿主实际派发过」与「满足所有题目判据」分别计数，另列未点名的 10 题。两次算术对照另计。两种目录题各两份夹具，严格通过要求先看到列有真实文件名的回执，再成功读该路径，在之后的轮次看到内容并只答目标值。进程峰值来自 Darwin `/usr/bin/time -l`，计入加载和失败题次。xLAM 的 server 和 HTTP agent 分别取峰，Qwen 的宿主与推理在同一个进程。各项单位为十进制 MB，单项峰值无法推出整机同时驻留峰值。[逐题 CSV](data/xlam-server-tasks.csv)
+
+## E87
+
+在 Apple M5 上用与 E86 相同的 Native 二进制、libllama、中文提示、两份夹具及每题的工具权限。原版使用以 `Qwen/Qwen3-1.7B` 为来源的 Unsloth Q3_K_M，Tool 沿用 E86 的 GGUF。运行前核对文件 SHA-256。两个发行版逐题交替先后顺序，每次新建进程，Metal 全层卸载、auto/mmap、greedy、4096-token 容量、每次最多 192 token、最多六轮。两份内置模板不同，主对照结束后，临时复制原版，换入 Tool 模板并验证整段张量载荷哈希，再跑相同的 14 题次。[固定模型与源码哈希](../evidence/qwen-original-tool-20261126.json)
+
+每款有 12 个工具任务，含 2 个明确写出工具名的任务。另两次算术对照单列。宿主产生工具执行事件即计该任务有派发。完整任务按 E86 的原判据计分。目录题再按每轮观察加一道检查：第一次读取前，模型的输入须已有列出目标文件名的目录回执；随后实际读取正确文件成功，最终轮的输入须有文件内容，回答须和目标值完全一致。即使同批猜对文件名，也不能算等过回执。独立测试覆盖先列后读、同批猜中、缺少文件回执和最终值错误。[逐题派发与分数](data/qwen-original-tasks.csv)
+
+在这台 Mac 上复跑时，`Q3_ORIGINAL_GGUF` 可指向 `local-model/archive/Qwen3-1.7B-Q3_K_M.gguf`。复跑 TUI 切换验收前，用 `/new` 和该文件临时登记 `qwen-1.7b` 窗口。
+
+```sh
+python3 tests/test_directory_receipt_order.py
+python3 tests/bench_qwen_original.py --original "$Q3_ORIGINAL_GGUF" --tool "$Q3_TOOL_GGUF" \
+  --binary "$NATIVE_BINARY" --runtime "$CXF_LLAMA_RUNTIME" --out "$NEW_RESULT_DIR"
+python3 tests/test_tool_model_tui.py --profiles .cxf-launcher/windows.json --baseline tool-1.7b \
+  --window qwen-1.7b --variant Original --out "$NEW_RESULT_DIR/tui.json"
+python3 tools/render_tool_model_discovery.py --experiment E87
+```
+
+每款的两项峰值取自 Darwin `time -l`，含模型加载和所有成功或失败的短任务。TUI 切窗用单独的临时启动状态，在 `cxf.command` 入口执行真实任务。该次两个窗口可同时加载，内存对照只测独立的 Native 进程。每题两份样本，两家发布者的量化流程也可能不同。[TUI 验收](../validation/tui-qwen-original-20261126.json)
+
+## E86
+
+两款模型均用 Q3_K_M，在同一台 Apple M5 上依次运行。六道原题和配对夹具直接复用 E85，重新测量 0.6B。第七题仅问 inbox 中唯一 .txt 的 ANSWER，另放一个含错误值的 archive.csv。通过要求目录回执包含实际文件名，随后收到该文件的读取回执，最终正文仅为正确值。E85 原题仍沿用原先的含值判据。按题目和夹具交替先跑的模型，每题新建工作目录和 Native 进程，Metal 全层卸载、auto/mmap、greedy、4096-token 容量、每次最多生成 192 token、最多六轮。每个进程都计入内存范围，包括失败样本；Darwin `time -l` 的最大 RSS 和峰值 physical footprint 分开报告。两份夹具的分数不能外推为模型准确率，也不能单独归因于训练或参数量。
+
+```sh
+python3 tests/bench_tool_model_tasks.py --baseline "$Q3_06B_GGUF" --tool "$Q3_TOOL_GGUF" \
+  --binary "$NATIVE_BINARY" --runtime "$CXF_LLAMA_RUNTIME" --out "$NEW_RESULT_DIR"
+python3 tests/test_tool_model_tui.py --profiles .cxf-launcher/windows.json \
+  --baseline local-q3 --tool tool-1.7b --out "$NEW_RESULT_DIR/tui.json"
+```
+
+第一条命令校验两份 GGUF 的 SHA-256 并从 trace 对齐分轮动作、执行事件及回执。证据分别记录运行时的测试源码和归档时的 trace 分析源码哈希。第二条从已登记的两个 Native 配置构造临时启动状态，用双击对应的 `cxf.command` 切窗、提交独立 Agent 任务并切回。验收记录保留了那次的模型原答。沙箱内探测时 Metal 命令队列创建失败，该次未开始推理；正式样本在可访问 Metal 的宿主上运行。[模型与动作记录](../evidence/qwen-tool-agent-tasks-20261126.json) · [TUI 验收](../validation/tui-tool-model-20261126.json)
+
+## E85
+
+在 Apple Silicon 上用同一 Native agentctl、Metal、默认 TUI 系统提示、4096-token 容量和 greedy 跑六题，每题两份配对样本，算术题作为相同输入的重复对照。Q3_K_M 和已有 Q8_0 的模板哈希不同，第三组给临时 Q3 副本替换 Q8 模板，重新校验整段权重数据的 SHA-256。三组轮换顺序，每次开启新进程，最多六轮、每次生成上限 192 token。输出目录需为新目录。
+
+```sh
+python3 tests/test_quantized_agent_tools.py --binary "$NATIVE_BINARY" --runtime "$CXF_LLAMA_RUNTIME" \
+  --q3 "$Q3_GGUF" --q8 "$Q8_GGUF" --out "$NEW_RESULT_DIR"
+```
+
+题目、两组样本及回答均为合成数据。明确读取要求真实的指定文件回执和其中的值；列目录、顺文件线索、读后新建检查动作顺序，创建题另核对磁盘内容。仅在正文打印工具 JSON 计为未执行。每个任务用 macOS `time -l` 记录整个进程的最大 RSS 和峰值 physical footprint，分别比较。此次没有填满上下文、测试并发或测延迟。原始 trace 只在本地复跑目录，成果包收录模型回复、工具名、返回码及回执检查。[逐题数据](../evidence/qwen-06b-agent-tools-20261126.json)
+
 ## E62/E63：云端请求对照与时间分层
 
 公开记录仅保留模型标识`deepseek-v4-flash-0731`和可复核测量。实际服务地址／IP简称／key／账号／个人配置路径不进入文档、数据或发布包；逐轮与任务CSV补充model列，不改原始数值和历史证据。
@@ -535,3 +896,106 @@ E48独立CAPI固定increment，容量640、context8192、只读root保留2048已
 本M5的公开Metal能力探针仅stage-boundary timestamp，dispatch/draw/blit sampling均false，没有带宽／占用counter。参见[Apple counter sampling](https://developer.apple.com/documentation/metal/sampling-gpu-data-into-counter-sample-buffers)及[dispatch boundary](https://developer.apple.com/documentation/metal/mtlcountersamplingpoint/atdispatchboundary)。没有用GPUStart/End冒充纯shader忙时，也未采GPU频率、设备全队列或内核preemption。Instruments模板清单首次因sandbox缓存权限失败，提升权限后读取成功；未采其他进程或系统trace。
 
 E49根据独立E47/E48观察，先冻结非final发布量子1536字节（旧512），再对新49／55词、0／1000万循环测关闭／旧growth／新coarse，各bare及notify共六模式、1＋7重复、1539主记录。观察窗10ms、预算512、最低128、容量640、BPE与最终校验不变。更晚启动可能损失重叠窗口，负结果不删除；默认保持512容量及预填充off。E49评价期间不再调整门槛。72原生SAN场景／48真实CLI SAN任务与最终14K／Stream／默认回归分别验收，功能样本不混入性能。
+
+<a id="e104"></a>
+
+## E104 · 单笔汇总租约的正常路径
+
+在同一局域网、同一授权文件与两台模型服务上交错运行 21 对独立任务，奇偶对交换先后。每组第一笔预热，正式各 20 笔，各用独立窗口状态和操作 ID。用与故障验收相同的配置参数执行 `python3 -B tests/test_node_window_disconnect.py --case lease-benchmark --config "$CONFIG" --deployment "$DEPLOYMENT" --wsl-ip "$WSL_IP" --out "$NEW_RUN"`。故障用例换用 `lease-fault` 和另一空目录。
+
+关闭组仍用 Windows 汇总账本。开启组额外同步检查点、启用 12 秒租约，并在 Windows 启动一个独立备用进程探查本笔世代。备用在发题前就绪。Mac 用单调时钟从已打开的窗口提交原话，至看到确认的最终回执；轮询间隔 10 ms，包含节点选择、文件传递、本地分析、Windows 汇总和显示。每笔校验四条已确认操作及一次 Windows 最终生成。p95 取每组排序第 19 个值。记录的是该组合在单任务串行负载下的整任务耗时，无法单独归因到一次心跳或推断集群吞吐。
+
+<a id="e105"></a>
+
+## E105 · 检查点 SSH 连接和回执
+
+沿用 E104 的模型、目录、原话、12 秒租约和 Windows 备用进程。每笔任务从已打开的 TUI 提交原话，计至屏幕确认最终回执，窗口私有状态和操作 ID 每次新建。运行 E104 的验收脚本，分别使用以下 `--case` 和空的输出目录。
+
+| 用例 | 样本与核对 |
+| --- | --- |
+| `lease-transport` | 每组 1 笔预热、20 笔正式任务。关闭备用、独立 SSH 同步、复用模型 SSH 主连接同步三组，按三组的六种排列轮换。备用观察进程在发题前就绪。各组按排序第 19 笔取 p95。 |
+| `lease-probe` | 两种同步路径各 1 笔预热、4 笔正式诊断，同一原话，探针只作用于真实的检查点同步。 |
+| `reuse-fault` | 同步复用后短断线，再让两个 Windows 候选等待租约到期。Mac 重启按原 ID 核对，统计读取、推理与世代。 |
+| `reuse-ack-lost` | Windows 已确认检查点，返回前退出同步 worker。核对 Mac 只发一次原 ID 查询，汇总保留未知。 |
+
+SSH 计时始于 Mac 启动 SSH 子进程之前，止于 OpenSSH 打印已认证或已与既有主连接握手的事件。下一段到 Windows Python worker 的就绪字节抵达 Mac，包含通道建立、Windows 远程命令和解释器启动。另计 Windows 诊断见证写入及其刷盘，SQLite 账本打开／取写锁、更新和 FULL 提交／关闭。返回计时从 Windows 准备发送确认帧到 Mac 收齐该帧，另列本地 SSH 退出等待。各项均使用单调计数器。
+
+每次诊断在同一 SSH 通道交换五次时间戳。对每次探测，用 Mac 发出、收回的时刻夹住对应的 Windows 时间戳，取五次偏移区间的交集估计单向耗时；取交集半宽作短时间内时钟速率稳定条件下的误差界。校时往返从诊断同步总时长中扣除。诊断帧含额外字段，stdout 和 SSH 都可能有缓冲。整任务组不运行校时、SSH 调试日志或分段探针。历史 E104 的 p95 差是两组顺序统计量之差，分段实验只能解释同一路径在本轮的成本。
+
+四个验收进程均成功退出后，可运行 `python3 tests/archive_checkpoint_transport.py --clean "$CLEAN" --probe "$PROBE" --failover "$FAILOVER" --lost "$LOST" --evidence "$NEW_EVIDENCE" --validation "$NEW_VALIDATION"` 汇总到新文件。结果未知时用原汇总 ID 查账。
+
+<a id="e106"></a>
+
+## E106 · Windows 常驻检查点
+
+沿用 E105 的脚本与输入参数，分别在三个新的私有目录运行 `--case resident-bench`、`resident-fault`、`resident-lost`。每种性能路径一次预热、20 次正式任务，顺序按三种路径的六个排列轮换。逐笔使用新窗口状态与新操作 ID，同时复用一份 Windows 汇总部署与模型服务。参照组通过已认证的 SSH 主连接启动一次性 Windows worker。隧道组与直连组访问同一进程、同一 SQLite 检查点账本，首次打开窗口时建 mTLS，Windows 主动连回 Mac。只有检查点改变传输。Windows 每次接收检查点均写相同的测试见证，提交使用既有 FULL 事务。
+
+Mac 单调时钟分别计量就绪窗口提交原话至显示已确认汇总、一次同步调用发出至返回确认。每组 p95 取排序第 19 个，另报组内配对差。开启连接和模型窗口的时间在整任务计时外。通过 `python3 -B tests/test_resident_load_live.py --bench "$BENCH" --out "$LOAD"` 在同一实验部署单独测热连接：每条控制连接上一笔专用检查点，随后查已确认的原汇总 ID 并续租，空载、正文传输、正文传输、空载各十轮。独立认证的数据通道持续发送节流的合成文本。每轮核对回执摘要、租约确认与并行接收字节。功能故障单独校验，缺失确认只查原 ID。
+
+<a id="e107"></a>
+## E107 · 双机正文回放与稳定前缀
+
+Windows 原生 Python worker 持有同一份 E78 虚构仓库交接输出。只抽取 126 个非空正文增量和到达时间，最后一帧约在 2.44 秒；不读取供应商凭据，不调用云模型。两条 TCP 连接由 Windows 拨回 Mac，分别完成双向 TLS 认证，worker 核对控制器证书指纹。SSH 仅部署、回收临时服务及取出验收日志。两组都逐版传输，收齐组只提交最终全文；稳定组累计至少 96 个新增 UTF-8 字节便向 C draftctl 提供一次稳定前缀。引擎按接收方词表复核，保留 8 token 尾部余量，按 64 token 批量计算。终帧绑定原操作 ID、最后版本和全文 SHA-256，只有完整验过才提交生成。
+
+Mac 模型为 Qwen3-1.7B Tool Q3_K_M，CPU 两线程，greedy 上限 32 token。常驻引擎每笔新建会话。一个预热对，随后 20 个正式对，交替先后顺序。任务从 Mac 要求发送正文开始，首 token、正文结束帧和最后的 done 都由 Mac 单调时钟计时。整任务在实际生成完成时结束，排除模型加载、握手、之后的独立查账和从 Windows 导出日志。正文首个增量起每约 250 ms 续租，Windows 源端租期 2 秒；表中统计正文结束前完成的往返。该租约用于独立实验源端活性，接管仍以 E104–E106 为准。这里只覆盖一个短输出和一个审查模型。
+
+复跑使用现有 SSH 别名、b10938 CPU 运行库及独立新目录。两端保留每轮增量，全量原文只存私有运行目录。Windows 预先持有固定回放，Windows 发出第 N 版、Mac 收到第 N 版、Mac 引擎看过第几版分别记录。草稿输入按固定审查提示与相应前缀还原，最终生成的文本与 token 从真实回执读取。操作 ID 与正式执行顺序见私有目录的 `operation-order.json`。断线用例关闭正文连接，再断开控制连接，重新认证后只查询原 ID。源端确认发送与 Mac 确认生成分别判定。
+
+```sh
+python3 -B tests/test_lan_review.py
+python3 -B tests/bench_lan_review.py --host win-lan --out .cxf-launcher/e107-new \
+  --model local-model/models/qwen3-1.7b-tool-q3_k_m.gguf --backend build/draft-edits/deps/lib
+python3 -B tools/inspect_lan_review.py .cxf-launcher/e107-new ORIGINAL_OP_ID --version 64
+```
+
+本轮 40 笔正式审查各生成 32 个 token。两组最终规范提示均为 154 token；稳定组全部 20 笔在收齐前产生有效预填充，最终各复用 64 token。两条路同时工作时收齐组与稳定组分别有 120、119 次成功续租，p95 为 24.4、54.5 ms，最大值为 226.9、266.1 ms。部分正文断线时仅有前两版，双方均未知；源端提交后终帧丢失时，源端查询为已确认、Mac 推理仍未知。两组故障均无最终生成。
+
+内容复盘发现同一条输出引入了材料中没有的“每天 12 箱”假设，并在 32-token 上限截断。正文写明每箱 12 个杯子、两箱清点成 30 个；两种策略在这个输出预算下都未指出该矛盾。此项是单题观察。
+
+另以实际 E106 Windows 汇总检查点运行一笔独立审查，同一操作 ID 的 epoch 1 租期为 12 秒。Windows 账本见 1 次同步、16 次心跳和 1 次查询；Mac 提交一次，Windows 正文 126 版已确认。没有派发 Windows 汇总，查询按协议返回 `not_found`。首次校验误期望 `unknown`，改正后对已执行的原 ID 只读核账，未重跑。这笔功能验收不进入延迟分位。复跑脚本为 `tests/test_lan_review_checkpoint_live.py`，增加 `--bench <E106基准目录>`；对已有运行可用 `tests/audit_lan_review_lease.py <运行目录> <E106基准目录>` 只读核查。[原 ID 核账](../validation/lan-review-lease-20261129.json)
+
+
+<a id="e108"></a>
+## E108 · TUI 中的实时 Bonsai 仓库交接
+
+Windows 复用已启动的 Bonsai 2 27B，温度 0，生成上限 384。题目与 E78 一致，要求写八条虚构交接记录，含每箱 12 个、两箱报 30 个。每对从真实启动器命令 `/review tool-1.7b` 发起一次模型请求；Windows 通过服务端回环 HTTP 接收 SSE，立即向 Mac 发送非空正文增量。续租和查账另走一条 mTLS 长连接。Mac 使用 Qwen3-1.7B Tool Q3_K_M、两个 CPU 线程、相同提示词、96 字节合批和 C 稳定前缀策略，greedy 上限 32。随后同窗按原实时审查 ID 发起新的收齐审查，Windows 从已确认的源端日志重放相同的分块、相对到达时间和终帧时间。重放使用新审查 ID；每对仅生成一次上游正文。只有看到合法 stop 与 DONE、完整正文、正确序号和匹配摘要才允许最终审查。
+
+排除一对预热，20 对正式测量均按实时→回放顺序。Mac 同一单调时钟记录发出正文请求、收到终帧、收到审查首 token 和 native done。冷启动、握手和事后查账不进入这三个延迟。两组为同一局域网与同一常驻推理进程；回放固定在实时之后，后台负载与设备调度未受控。20 对正文、最终提示摘要、每一个输出 token 均配对一致。153 个最终提示 token 中，实时组每笔保留 64 个；20/20 在收齐前实测到有效预填充。正式任务两组共 314 次正文期间续租，均成功。两端的 43 份逐版操作记录（含预热与一次长输出诊断）全部对齐。本次 Windows 的 21 次实时生成产出相同正文，不能当成 21 道独立题。
+
+第一笔正式实时审查的 75 个正文增量和 5 个提交版本见[原始证据](../evidence/bonsai-live-review-20261129.json)的 `example.frames`、`draft_versions`。版本从 1 开始。每次草稿输入为固定前导词加截至该版的原文，最终提交再加收尾词及聊天模板。下表区分网络已收到的事实与已送入引擎的前缀；BPE 尾部保护会保留未算的后缀。
+
+| Windows 正文版本 | Mac 此时已收到的事实 | Mac 提交给引擎的版本 |
+| --- | --- | --- |
+| 5 | 第一箱装 12 个蓝杯 | 14 |
+| 26 | 第二箱也装 12 个蓝杯 | 27 |
+| 42、54 | 标签和第四箱的描述陆续进入前缀 | 42、54 |
+| 62 | 两箱报 30 个杯子 | 69 |
+| 75、终帧 | 完整八条交接记录 | 76，带收尾词生成 |
+
+在第一笔正式正文上把上限单独扩至 256。Mac 在 27 个 token 时自然结束，两次 ID 列表完全一致，回答比较了 36 和 30。对原来 E107 的 557 字符正文也作独立诊断，重现 E107 的最终提示摘要和全部前 32 个 token，自然结束于第 61 个 token；它把“每天 12 箱、两天 24 箱”当成了出库能力。两份正文上都没有正确解释两箱应为 24 个杯子；出现数字 24 本身不算答对。长输出诊断单列，不进入延迟对照。E107 的计时是旧源码的历史读数。
+
+```sh
+python3 -B tests/test_bonsai_live_review.py
+python3 -Bu tests/bench_bonsai_live_review.py --out .cxf-launcher/e108-new
+python3 -B tests/diagnose_review_limit.py .cxf-launcher/e108-new/e107-long.json
+python3 -B tests/archive_bonsai_live_review.py .cxf-launcher/e108-new build/bonsai-review-new.json
+```
+
+<a id="e109"></a>
+## E109 · 固定仓库交接正文的模型与提示对照
+
+事先固定 E107、E108 正文，逐字节核对历史正文 SHA-256。每份原文分别交给 Mac Qwen3-1.7B Tool Q3_K_M 和 Windows Bonsai 2 27B。先跑原提示，再在同一提示的正文开始标记前独立加一句“列出数量、单位和对应原文，再核算。”。两款模型收到相同的用户消息；保留各自原生聊天模板。每格一次独立审查，greedy／温度零，上限均为 512 token，无历史、示例、工具或上游生成提示。
+
+在看回答前固定主判据：须明确说明每箱 12 杯、两箱应为 24 杯、与原文所报 30 杯矛盾；等价的中文、英文及算式均可。另记是否定位每箱数量和两箱清点两处原文、数量与单位是否正确、是否引入相冲突的额外判断。单独出现 24 和 30 不算通过。比较同一模型换提示、同一提示换模型各改变几题，保留两份原文各自的结果和完整答复。两款部署同时涉及模型家族、训练、量化、模板和引擎差别。
+
+8 次请求均自然结束。Mac 原提示的两份完整 token ID 列表分别重现 E108 对 E107 的延长诊断和对 E108 的长预算诊断。Windows 通过已保存的 SSH 服务窗口所用的回环转发附加到现有 NInfer 服务；两端都直接审查已冻结的正文，未再次生成仓库材料。收集答复后逐条人工判读，评语与原答复 SHA-256 绑定。输出上限和采样在两种提示间一致，不比较时延。增强句按用户指定保留中文，其余提示和材料为英文，因此句式与语言效应没有分离。
+
+复跑时使用新目录。归档需要为每份新答复复核四项事实并绑定该答复哈希；若原始回复逐字相同，可直接复用已核准评语。已归档的提示、两份原文和八份答案见[逐题复盘](data/warehouse-review-answers.md)及[机器可读记录](../evidence/review-content-20261129.json)。
+
+```sh
+python3 -B tests/test_review_content.py
+python3 -Bu tests/bench_review_content.py .cxf-launcher/e109-new
+python3 -B tests/archive_review_content.py .cxf-launcher/e109-new/responses.json grades.json build/e109-reviewed.json
+```
+
+`grades.json` 以“题号/提示组/模型”为键，值含 `answer_sha256`、`facts` 和 `rationale`；字段示例可在原始证据每行的 `assessment` 中查看。归档器由四项事实推导整题结果，校验八格唯一、输入摘要、回答哈希和 Mac 基线 token 一致性。

@@ -497,6 +497,9 @@ struct AgentStore {
      * **有界可以，静默不行**。
      */
     cxf_handle final_h;
+    /* Called once per resolved child before its bounded prompt projection. */
+    void (*tool_receipt)(const char *tool, const char *args, uint32_t args_len,
+                         const char *body, uint32_t body_len, bool done);
     uint32_t   stat_final;
     uint32_t   stat_final_lost;   /* 终值超上限或分配失败被丢弃的条数。非零即是缺陷 */
 

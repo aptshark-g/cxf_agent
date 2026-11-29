@@ -37,11 +37,21 @@ def main():
             return p
 
         p = run("repl", native + ["--repl", "--llama-max-tokens", "64"],
-                "/status\nSay OK.\n/context\n/model replacement\n/reload\nSay OK again.\n/quit\n", 0)
+                "/status\n/native\n/threads\n/threads 2\n/max-tokens\n/max-tokens 32\n"
+                "/threads 0\n/max-tokens 0\nSay OK.\n/context\n/model replacement\n/reload\n"
+                "Say OK again.\n/quit\n", 0)
         assert "backend  libllama" in p.stdout and "endpoint http://" not in p.stdout
+        assert "context     4096 tokens（重启生效）" in p.stdout
+        assert "threads = 2（任务边界生效）" in p.stdout
+        assert "max tokens = 32（下一任务生效）" in p.stdout
+        assert "/threads 需要正整数" in p.stderr and "/max-tokens 需要正整数" in p.stderr
         assert "[task] #2" in p.stderr and "generations 2" in p.stderr
         assert "[llm] 最后一次调用没成" not in p.stderr
         assert "请重启以更换" in p.stderr
+        p = run("tool-prepare-controls", native + ["--repl", "--llama-max-tokens", "64",
+                "--tool-prepare", "late", "--test-command", "true"],
+                "/threads 2\n/max-tokens 32\n/native\n/quit\n", 0)
+        assert "threads = 2" in p.stdout and "max tokens = 32" in p.stdout
         p = run("generation-limit", native + ["--llama-max-tokens", "1"], "Say OK.\n", 1)
         assert "generations 1" in p.stderr and "原生推理失败" in p.stderr
         assert not p.stdout.strip(), p.stdout
@@ -82,7 +92,7 @@ def main():
                             "scope": "one instructed trivial C repair; not a general coding benchmark"})
             print("real-model instructed C repair probe: " + ("passed" if passed else "not passed"))
     (args.out / "results.json").write_text(json.dumps(results, indent=2) + "\n")
-    print("PASS native CLI: real-model REPL, isolated task sessions, ignored HTTP config, fixed model controls, generation limit, invalid options")
+    print("PASS native CLI: real-model REPL, owner-safe thread/generation controls, fixed model boundaries, isolated task sessions, generation limit, invalid options")
 
 
 if __name__ == "__main__":

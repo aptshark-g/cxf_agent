@@ -1,0 +1,41 @@
+kind,case,arm,stage,outcome,truth,parent_correct,confirmed_facts,confirmed,additional_confirmations,verified_claims,unverified,contradicted,identity_only,predictions,invalid,prompt_tokens,completion_tokens,phase_s
+affinity,labels,shared,first,continued,continue,True,2,"[1, 3]",0,2,0,0,2,4,0,509,113,1.0598
+affinity,labels,shared,final,continued,continue,True,2,"[1, 3]",0,3,1,0,0,4,0,897,131,0.5888
+affinity,labels,masked,first,continued,continue,True,2,"[1, 2]",0,2,0,0,2,4,0,465,114,1.0001
+affinity,labels,masked,final,continued,continue,True,2,"[1, 2]",0,3,0,0,1,4,0,855,136,0.7055
+affinity,bakery,shared,first,new,new,True,3,"[1, 2, 3]",0,3,1,0,0,4,0,509,83,0.7836
+affinity,bakery,shared,final,new,new,True,3,"[1, 2, 3]",0,3,1,0,0,4,0,845,83,1.0365
+affinity,bakery,masked,first,new,new,True,2,"[1, 3]",0,2,2,0,0,4,0,461,106,1.0647
+affinity,bakery,masked,final,new,new,True,2,"[1, 3]",0,4,0,0,0,4,0,843,94,0.8389
+affinity,counterpart-1,shared,first,continued,continue,True,0,[],0,0,4,0,0,4,0,499,91,0.9966
+affinity,counterpart-1,shared,final,continued,continue,True,0,[],0,0,4,0,0,4,0,835,90,0.8224
+affinity,counterpart-1,masked,first,continued,continue,True,0,[],1,1,3,0,0,4,0,459,104,1.3247
+affinity,counterpart-1,masked,final,wrong_parent,continue,False,0,[],0,0,4,0,0,4,0,821,95,0.8317
+affinity,pump,shared,first,continued,continue,True,2,"[1, 3]",0,2,0,0,2,4,0,533,97,0.8686
+affinity,pump,shared,final,continued,continue,True,2,"[1, 3]",1,3,0,1,0,4,0,915,103,0.8414
+affinity,pump,masked,first,continued,continue,True,0,[],0,0,1,2,1,4,0,476,115,0.9997
+affinity,pump,masked,final,continued,continue,True,1,[3],0,1,1,2,0,4,0,894,121,0.7766
+affinity,museum,shared,first,false_merge,new,False,0,[],0,0,4,0,0,4,0,501,101,1.0501
+affinity,museum,shared,final,unresolved_quote,new,False,1,[2],0,1,3,0,0,4,0,871,92,0.8688
+affinity,museum,masked,first,false_merge,new,False,0,[],0,0,4,0,0,4,0,454,109,1.0426
+affinity,museum,masked,final,false_merge,new,False,1,[1],0,1,3,0,0,4,0,840,112,1.4357
+affinity,score,shared,first,continued,continue,True,1,[1],0,3,0,0,1,4,0,507,89,0.9016
+affinity,score,shared,final,continued,continue,True,2,"[1, 2]",0,4,0,0,0,4,0,853,101,1.0019
+affinity,score,masked,first,continued,continue,True,2,"[1, 2]",0,2,0,2,0,4,0,460,99,0.9845
+affinity,score,masked,final,continued,continue,True,2,"[1, 2]",0,4,0,0,0,4,0,826,100,0.7063
+affinity,cable,shared,first,new,new,True,3,"[1, 2, 3]",0,4,0,0,0,4,0,497,95,0.9317
+affinity,cable,shared,final,new,new,True,3,"[1, 2, 3]",0,4,0,0,0,4,0,845,80,1.1674
+affinity,cable,masked,first,false_merge,new,False,2,"[1, 2]",0,2,2,0,0,4,0,455,109,1.0426
+affinity,cable,masked,final,false_merge,new,False,3,"[1, 2, 3]",0,3,1,0,0,4,0,831,116,1.1622
+affinity,proof,shared,first,continued,continue,True,1,[1],0,4,0,0,0,4,0,521,125,1.1533
+affinity,proof,shared,final,continued,continue,True,1,[1],0,4,0,0,0,4,0,941,130,0.8089
+affinity,proof,masked,first,continued,continue,True,1,[1],0,2,2,0,0,4,0,473,114,1.0806
+affinity,proof,masked,final,continued,continue,True,1,[1],0,3,1,0,0,4,0,871,126,0.9015
+affinity,counterpart-2,shared,first,false_merge,new,False,0,[],0,0,4,0,0,4,0,499,91,1.0325
+affinity,counterpart-2,shared,final,false_merge,new,False,0,[],0,0,4,0,0,4,0,835,90,0.8569
+affinity,counterpart-2,masked,first,false_merge,new,False,0,[],0,0,4,0,0,4,0,459,106,1.4247
+affinity,counterpart-2,masked,final,false_merge,new,False,0,[],0,0,4,0,0,4,0,825,103,0.9027
+affinity,orchard,shared,first,false_merge,new,False,0,[],0,0,2,0,2,4,0,499,104,0.8385
+affinity,orchard,shared,final,false_merge,new,False,1,[3],0,1,2,0,1,4,0,875,106,0.6698
+affinity,orchard,masked,first,false_merge,new,False,0,[],0,0,2,1,1,4,0,452,105,1.1628
+affinity,orchard,masked,final,false_merge,new,False,3,"[1, 2, 3]",0,4,0,0,0,4,0,830,107,0.8328

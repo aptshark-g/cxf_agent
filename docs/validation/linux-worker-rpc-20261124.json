@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-24",
+  "platform": {
+    "controller": "macOS 26.5.1 arm64",
+    "worker_end_to_end": "Debian 13 aarch64 in local Docker Linux VM",
+    "worker_python": "3.12.16",
+    "worker_sqlite": "3.46.1",
+    "worker_tls": "OpenSSL 3.5.7",
+    "package_smoke": "Alpine 3.22.8 x86_64 container, GCC 14.2.0"
+  },
+  "method": {
+    "controller_fixture": "Actual agentctl with a deterministic loopback Chat Completions fixture. The agentctl bridge crosses a forwarded TCP port to an unprivileged Linux worker container.",
+    "executor": "Reuse the normal C fs.read executor and file policy. A fixture observes each executor invocation and can terminate after the C read before a successful receipt is returned.",
+    "reconciliation": "Discard a TLS response before consuming it, then look up the operation by ID. Restart the worker with the same private SQLite ledger and verify completed and pending operations without another read.",
+    "run": "make test-linux-worker CXF_WORKER_TEST_IMAGE=cxf-linux-sandbox-validation:local"
+  },
+  "validation": {
+    "worker_end_to_end": {
+      "native_read_and_offset": true,
+      "mutual_tls_pin_hostname_and_missing_certificate": true,
+      "path_and_content_denied": true,
+      "duplicate_conflict_stale_and_lookup_only": true,
+      "lost_receipt_reconciled_without_reading_again": true,
+      "agent_catalog_and_remote_receipt": true,
+      "agent_batch_rejects_hidden_entry": true,
+      "agent_unknown_stops_remaining_tools_and_inference": true,
+      "agent_remote_read_requires_local_model": true,
+      "worker_restart_preserves_confirmed_and_pending_receipts": true,
+      "full_ledger_refuses_new_operations_and_allows_reconciliation": true
+    },
+    "native_model": {
+      "passed": true,
+      "model": "Qwen3-0.6B-Q8_0",
+      "gpu_layers": 99,
+      "operation_receipts": 1,
+      "model_selected_tool": "fs.read",
+      "model_sha256": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+      "binary_sha256": "22c27e200df43b3dc8d552a6edb457127705411577bcaf0222fa895eaaf82283"
+    },
+    "x86_package_build_and_read": true,
+    "default_regression": true,
+    "catalog_profiles": 12,
+    "new_performance_evidence": false
+  },
+  "source_sha256": {
+    "Makefile": "09c6d3781de0638dd4a24e94af48328d3b2cc4c26cd169c7bb1ec92e2d684ae9",
+    "tests/agentctl.c": "2a5b3823e626948323ec6d8c2cad03aa950d0a1b0252766be453dcbceb8b2571",
+    "tests/agent_worker_read.c": "ce4172c9ef970f33ddbe0fc1cfddd913d2b6627be6e76634c574b2f99a2cd822",
+    "tests/agent_basic.c": "b50119852297bbad983aef912f8601ec3013a877197cd41fe91bbbd9b18a0f9c",
+    "tests/agent_policy.c": "594ff65490d3c2f4d0df83f84b49ed891cd019d5bb5324fd69e4156c4e78aee3",
+    "tests/test_linux_worker.py": "7c0a3901f8e1d60cdede9a49daa1b57f13bb2745ecec6b5d1ac8d69e42537d21",
+    "tools/linux_worker.py": "79078f219fd1f8493cf95ae20d2e77e24d85c13005edfdb17e7c8ed63763abd1"
+  },
+  "build_sha256": {
+    "agentctl": "e9c23963141d1c3b9aa32f0c8938447fc299d18c593ab5fa33f7613806cbaaee",
+    "cxf-linux-worker-20261124.tar.gz": "c41d1242b917c20e4980ff6352a8280e79e1ad837f349987dc362208194abb1b"
+  },
+  "not_validated": [
+    "Two physical hosts and the user's target Linux machine",
+    "x86_64 TLS end-to-end, production network failure recovery and throughput",
+    "Remote test.run, writes, multi-node MPI, distributed inference and heterogeneous scheduling"
+  ]
+}

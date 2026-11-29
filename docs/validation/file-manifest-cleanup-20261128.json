@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "platform": "macOS arm64",
+  "measured_on": "2026-11-28",
+  "start_utc": "2026-11-28T01:18:39.208+00:00",
+  "end_utc": "2026-11-28T01:19:13.392+00:00",
+  "files": {
+    "removed": 10706,
+    "excluded_conditional": 4385,
+    "skipped": 0,
+    "unresolved": 0,
+    "retained_recovery_zips": 31,
+    "total_directories_preserved": 10070,
+    "other_non_directory_entries_verified": 86282
+  },
+  "disk": {
+    "build_before_bytes": 10390581248,
+    "build_after_bytes": 5847576576,
+    "unlinked_allocated_bytes": 4543004672,
+    "independent_du_kib": 5710524,
+    "observed_volume_free_before_bytes": 99518824448,
+    "observed_volume_free_after_bytes": 104600240128,
+    "observed_volume_free_change_bytes": 5081415680
+  },
+  "checks": [
+    "Recovery SHA-256 for all 31 ZIPs and verified ZIP members, plus separate npm lock and package cache integrity.",
+    "All 10,706 approved file fingerprints matched in preflight. The extra 4,385 MPI candidates never entered the execution set.",
+    "The same checksum over directory paths, identities and modes and noncandidate entry identities, modes, sizes, link counts and mtimes was observed before and after. All 4,385 MPI file digests separately verified before and after.",
+    "A separate process reopened the store by ID, read every per-file outcome and traced an absent pathname back to its removed receipt.",
+    "The first independent gc overlapped verification reads and flagged an open-file change. The serial repeat had zero issues, and exactly matched du."
+  ],
+  "limits": [
+    "Disk allocation in build is measured independently. Volume-wide availability can also change due to other processes, snapshots and APFS sharing.",
+    "Functional macOS acceptance; no inference performance retest, no Windows or remote filesystem cleanup.",
+    "The run-time hashes below were reconstructed from this revision history. The final revision additionally records implementation digests automatically, checks links within reviewed groups, shows captured filesystem identity and retains the original receipt on replay. The expanded post-run link check found no references to removed paths."
+  ],
+  "executed_source_sha256_reconstructed": {
+    "tools/file_manifest.py": "9d1637448a366231492ef26228c9e2575d08c33bf92a6bbd48e8afb131f73154",
+    "tools/file_review.py": "91761eadb49d961ee974604763aac3caa12756b8b01db3570598a15134151be3",
+    "tools/file_gc.py": "3898348ce6d463555c4f1c1de1d0b389ccc1700c6c903918821ea0bc9f5e1242",
+    "tools/file_ownership.py": "06d753516af7be9e15ef521a8e3a75595afd756a08678f46708976e8bacd8878",
+    "cxf.sh": "1021f223575aa8cfc14061c4a6558de53ac1ad515cb51fab5ffabf183012fb40"
+  },
+  "final_regression_source_sha256": {
+    "tools/file_manifest.py": "c2169aabd24eb39c8d943cd1360694b1b0b817d6a6e1fdd62f18cce323fdc6df",
+    "tools/file_review.py": "ccafecd49546d17ff2ab88c61392778534658b5a73f61f48aeadd969bb2e1aa4",
+    "tools/file_gc.py": "e51faa0c419613bec66aa92aae4488c608ba1290605bc426a280c8de6ce2e813",
+    "tools/file_ownership.py": "06d753516af7be9e15ef521a8e3a75595afd756a08678f46708976e8bacd8878",
+    "cxf.sh": "1021f223575aa8cfc14061c4a6558de53ac1ad515cb51fab5ffabf183012fb40",
+    "tests/test_file_manifest.py": "b87f223e8ed19ab428b7d88c3ea9705d7847e00592ef18a986423d5259efef8d",
+    "tests/test_file_ownership.py": "89b163427ab223baa3032f34910934cb784787f620f5adaa03ec348a5670b48b"
+  }
+}

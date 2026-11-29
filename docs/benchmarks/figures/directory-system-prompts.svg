@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="740" height="410" preserveAspectRatio="xMinYMin meet" viewBox="0 0 740 410" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="740" height="410"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-410)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="740" height="410" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="20" y="374" style="font-family: Helvetica-Bold; font-size: 24px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,748) scale(1,-1)">System prompts and directory reads</text>
+			<text x="20" y="351" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,702) scale(1,-1)">Tasks out of two fixtures per row on Apple M5</text>
+			<text x="279.96500000000003" y="322" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,644) scale(1,-1)">Dispatched</text>
+			<text x="389.044" y="322" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,644) scale(1,-1)">Saw listing</text>
+			<text x="492.022" y="322" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,644) scale(1,-1)">Read full path</text>
+			<text x="616.7655" y="322" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,644) scale(1,-1)">Strict pass</text>
+			<text x="20" y="297" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,594) scale(1,-1)">Steps in user prompt</text>
+			<text x="30" y="273" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,546) scale(1,-1)">xLAM 1B</text>
+			<text x="150" y="273" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,546) scale(1,-1)">Original</text>
+			<rect x="270" y="268" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="303.324" y="273" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,546) scale(1,-1)">0 / 2</text>
+			<rect x="378" y="268" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="411.324" y="273" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,546) scale(1,-1)">0 / 2</text>
+			<rect x="490" y="268" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="523.324" y="273" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,546) scale(1,-1)">0 / 2</text>
+			<rect x="605" y="268" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="638.324" y="273" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,546) scale(1,-1)">0 / 2</text>
+			<text x="30" y="248" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">xLAM 1B</text>
+			<text x="150" y="248" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">Wait for receipt</text>
+			<rect x="270" y="243" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="303.324" y="248" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">2 / 2</text>
+			<rect x="378" y="243" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="411.324" y="248" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">2 / 2</text>
+			<rect x="490" y="243" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="523.324" y="248" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">0 / 2</text>
+			<rect x="605" y="243" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="638.324" y="248" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,496) scale(1,-1)">0 / 2</text>
+			<text x="30" y="223" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,446) scale(1,-1)">Qwen 1.7B Tool</text>
+			<text x="150" y="223" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,446) scale(1,-1)">Original</text>
+			<rect x="270" y="218" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="303.324" y="223" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,446) scale(1,-1)">2 / 2</text>
+			<rect x="378" y="218" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="411.324" y="223" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,446) scale(1,-1)">2 / 2</text>
+			<rect x="490" y="218" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="523.324" y="223" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,446) scale(1,-1)">0 / 2</text>
+			<rect x="605" y="218" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="638.324" y="223" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,446) scale(1,-1)">0 / 2</text>
+			<text x="30" y="198" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,396) scale(1,-1)">Qwen 1.7B Tool</text>
+			<text x="150" y="198" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,396) scale(1,-1)">Wait for receipt</text>
+			<rect x="270" y="193" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="303.324" y="198" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,396) scale(1,-1)">2 / 2</text>
+			<rect x="378" y="193" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="411.324" y="198" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,396) scale(1,-1)">2 / 2</text>
+			<rect x="490" y="193" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="523.324" y="198" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,396) scale(1,-1)">0 / 2</text>
+			<rect x="605" y="193" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="638.324" y="198" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,396) scale(1,-1)">0 / 2</text>
+			<text x="20" y="157" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,314) scale(1,-1)">Goal only, with decoy</text>
+			<text x="30" y="133" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,266) scale(1,-1)">xLAM 1B</text>
+			<text x="150" y="133" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,266) scale(1,-1)">Original</text>
+			<rect x="270" y="128" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="303.324" y="133" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,266) scale(1,-1)">0 / 2</text>
+			<rect x="378" y="128" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="411.324" y="133" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,266) scale(1,-1)">0 / 2</text>
+			<rect x="490" y="128" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="523.324" y="133" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,266) scale(1,-1)">0 / 2</text>
+			<rect x="605" y="128" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="638.324" y="133" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,266) scale(1,-1)">0 / 2</text>
+			<text x="30" y="108" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,216) scale(1,-1)">xLAM 1B</text>
+			<text x="150" y="108" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,216) scale(1,-1)">Wait for receipt</text>
+			<rect x="270" y="103" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="303.324" y="108" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,216) scale(1,-1)">0 / 2</text>
+			<rect x="378" y="103" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="411.324" y="108" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,216) scale(1,-1)">0 / 2</text>
+			<rect x="490" y="103" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="523.324" y="108" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,216) scale(1,-1)">0 / 2</text>
+			<rect x="605" y="103" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="638.324" y="108" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,216) scale(1,-1)">0 / 2</text>
+			<text x="30" y="83" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,166) scale(1,-1)">Qwen 1.7B Tool</text>
+			<text x="150" y="83" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,166) scale(1,-1)">Original</text>
+			<rect x="270" y="78" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(52%,78%,67%); fill-rule: evenodd;"/>
+			<text x="303.324" y="83" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,166) scale(1,-1)">2 / 2</text>
+			<rect x="378" y="78" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="411.324" y="83" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,166) scale(1,-1)">0 / 2</text>
+			<rect x="490" y="78" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="523.324" y="83" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,166) scale(1,-1)">0 / 2</text>
+			<rect x="605" y="78" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="638.324" y="83" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,166) scale(1,-1)">0 / 2</text>
+			<text x="30" y="58" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,116) scale(1,-1)">Qwen 1.7B Tool</text>
+			<text x="150" y="58" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,116) scale(1,-1)">Wait for receipt</text>
+			<rect x="270" y="53" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="303.324" y="58" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,116) scale(1,-1)">0 / 2</text>
+			<rect x="378" y="53" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="411.324" y="58" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,116) scale(1,-1)">0 / 2</text>
+			<rect x="490" y="53" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="523.324" y="58" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,116) scale(1,-1)">0 / 2</text>
+			<rect x="605" y="53" width="90" height="21" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(93%,94%,94%); fill-rule: evenodd;"/>
+			<text x="638.324" y="58" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,116) scale(1,-1)">0 / 2</text>
+			<text x="20" y="18" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,36) scale(1,-1)">Strict pass requires a successful target read after the listing and an exact answer after the file receipt.</text>
+		</g>
+	</g>
+</svg>

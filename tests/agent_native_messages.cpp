@@ -48,7 +48,7 @@ static cxf_result message_visit(void *ctx, const AgentConvoView *v) {
         if(v->kind!=AGENT_CONVO_CALL) {
             if(!agent_native_input_utf8(v->text,v->text_len))return CXF_ERR_FORMAT;
             char id[12]; std::snprintf(id,sizeof id,"c%u",v->call_id);
-            content(s,v->kind==AGENT_CONVO_USER?"user":"tool",v->text,v->text_len,
+            content(s,v->kind==AGENT_CONVO_USER?"user":v->kind==AGENT_CONVO_ASSISTANT?"assistant":"tool",v->text,v->text_len,
                     v->kind==AGENT_CONVO_TOOL?id:nullptr);
         } else {
             if(!agent_native_input_utf8(v->name,v->name_len)||!agent_native_input_utf8(v->args,v->args_len))return CXF_ERR_FORMAT;
@@ -97,7 +97,13 @@ static cxf_result collect(const AgentLlmCfg *cfg,const char *log,uint32_t len,
         uint32_t n=(uint32_t)std::strlen(cfg->system);
         if(!agent_native_input_utf8(cfg->system,n)||!agent_native_input_utf8(cfg->model,(uint32_t)std::strlen(cfg->model)))return CXF_ERR_FORMAT;
         if(n)content(sink,"system",cfg->system,n);
-        cxf_result rc=agent_llm_visit_conversation(log,len,message_visit,&sink);
+        cxf_result rc=CXF_OK;
+        if (cfg->messages) {
+            for (uint32_t i=0; i<cfg->message_count; i++) {
+                const AgentTextMessage &m=cfg->messages[i];
+                content(sink,m.role,m.text,m.len);
+            }
+        } else rc=agent_llm_visit_window(cfg,log,len,message_visit,&sink);
         if(rc!=CXF_OK) {
             if(input)input->messages.clear();else if(normalized)*normalized=common_json::array();else values->reset();
             return rc;

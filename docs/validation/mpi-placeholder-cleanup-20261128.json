@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "date": "2026-11-28",
+  "platform": "macOS arm64",
+  "contract": "D-FILES",
+  "cleanup": {
+    "removed": 2016,
+    "removed_allocated_bytes": 8257536,
+    "skipped": 0,
+    "unresolved": 0,
+    "held_dependencies_verified": 2369,
+    "old_tree_before_bytes": 630374400,
+    "old_tree_after_bytes": 622116864,
+    "directories_preserved": 1895,
+    "other_entries_verified": 24553,
+    "global_build_after_bytes": 6802313216,
+    "concurrent_volume_free_delta_bytes": -9175040,
+    "recovery_zip_sha256": "a6b26649e3e83ec325781df7448422a993a3d90d2893e9493b56fc3ca99fc873"
+  },
+  "rebuild_review": {
+    "allocation_bytes": 962994176,
+    "removed_files": 0,
+    "currently_protected_bytes": 962994176,
+    "sources_verified_per_file": {
+      "proposed": {
+        "zip_member": 8721,
+        "configure_date_replay": 395,
+        "tar_member_umask022": 10423,
+        "unchanged_old_copy": 1879,
+        "old_text_replace_prefix": 117,
+        "retained_successful_copy": 73,
+        "tar_member": 69
+      },
+      "retire_source": {
+        "configure_date_replay": 319,
+        "tar_member_umask022": 10413,
+        "unchanged_old_copy": 6910,
+        "old_text_replace_prefix": 2302,
+        "zip_member": 2016,
+        "tar_member": 69
+      }
+    },
+    "totals": {
+      "keep": {
+        "entries": 8199,
+        "bytes": 150994944
+      },
+      "proposed": {
+        "entries": 21677,
+        "bytes": 306278400
+      },
+      "unproven": {
+        "entries": 479,
+        "bytes": 52645888
+      },
+      "retire_source": {
+        "entries": 22029,
+        "bytes": 453074944
+      }
+    },
+    "sections": {
+      "sandbox-attempt": {
+        "keep": {
+          "entries": 1403,
+          "bytes": 10059776
+        },
+        "proposed": {
+          "entries": 17292,
+          "bytes": 288317440
+        },
+        "unproven": {
+          "entries": 18,
+          "bytes": 3653632
+        }
+      },
+      "top": {
+        "keep": {
+          "entries": 8,
+          "bytes": 942080
+        }
+      },
+      "e71": {
+        "keep": {
+          "entries": 45,
+          "bytes": 2797568
+        },
+        "unproven": {
+          "entries": 53,
+          "bytes": 7532544
+        }
+      },
+      "install": {
+        "keep": {
+          "entries": 3753,
+          "bytes": 103649280
+        }
+      },
+      "openmpi-5.0.9": {
+        "keep": {
+          "entries": 2805,
+          "bytes": 21499904
+        },
+        "retire_source": {
+          "entries": 22029,
+          "bytes": 453074944
+        },
+        "proposed": {
+          "entries": 4385,
+          "bytes": 17960960
+        },
+        "unproven": {
+          "entries": 306,
+          "bytes": 21864448
+        }
+      },
+      "ulfm": {
+        "keep": {
+          "entries": 185,
+          "bytes": 12046336
+        },
+        "unproven": {
+          "entries": 102,
+          "bytes": 19595264
+        }
+      }
+    },
+    "source_archive_sha256": "dfb72762531170847af3e4a0f21d77d7b23cf36f67ce7ce9033659273677d80b"
+  },
+  "criteria": [
+    "Original file identities, content, references, Makefile repair rules, current-user open handles and all ZIP members were rechecked before the authorized unlink. A separate process reopened the receipts and independently checked retained content and scoped disk usage.",
+    "The second manifest is a read-only proposal. Keep the root ownership record, all logs, failure diagnostics, recovery ZIP, installed MPI runtime and test results. The proposed files are failed-attempt artifacts or temporary missing-include probes with independently verified recovery bytes and modes.",
+    "The additional scenario requires giving up in-place reuse of the successful configured source tree. Kept sources for the first proposal are excluded from that scenario. Entries lacking byte-exact results in this check are held separately.",
+    "Sizes are allocated blocks counted once per inode. Global volume availability can change independently. No new MPI performance or inference measurements."
+  ],
+  "implementation_sha256": {
+    "file_manifest.py": "c2169aabd24eb39c8d943cd1360694b1b0b817d6a6e1fdd62f18cce323fdc6df",
+    "file_review.py": "ccafecd49546d17ff2ab88c61392778534658b5a73f61f48aeadd969bb2e1aa4",
+    "file_gc.py": "e51faa0c419613bec66aa92aae4488c608ba1290605bc426a280c8de6ce2e813",
+    "file_ownership.py": "06d753516af7be9e15ef521a8e3a75595afd756a08678f46708976e8bacd8878"
+  }
+}

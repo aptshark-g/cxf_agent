@@ -1,0 +1,975 @@
+{
+  "experiment": "E97",
+  "measured_on": "2026-11-26",
+  "system": "macOS 26.5.1",
+  "hardware": "Apple M5",
+  "models": {
+    "xLAM 1B": {
+      "file": "xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "sha256": "03ece0ae0356971577c4c189aa2bd94946eb3479f9bbcf6be59d28ba9983e106",
+      "bytes": 880162496,
+      "source": "https://huggingface.co/Salesforce/xLAM-2-1b-fc-r-gguf/blob/5c28181eb7be2575173dc18e54e09e3efaf2ed25/xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "chat_template_sha256": "8ae3cae695945e8620339038b0edc76bd1f6d09b44c653ed8660b4d29471aa1e"
+    }
+  },
+  "binaries_sha256": {
+    "llama-server": "ed9b67fcec1d777d799422db6ff72ac794d4bec7dce07948042a23443a2f867e",
+    "libllama-server-impl.dylib": "4a8a212df0b8a1c921d93b49e3ee32c0a5173ec0fc80d791b3877641f66020de",
+    "libllama-common.dylib": "80ea1bfaf4a6968b7a487f4b048f98998fa35cca1cecb7f82736c1c381e70699",
+    "libllama.dylib": "89692a86c715fb53b2724b6cce0336fc00a70f76dcc3164868dd5da601c69148",
+    "http_agent": "32e05e7d0e09916e912d04d066a6f6fcade558f746fe1bf594d76565bdb83cb9"
+  },
+  "reference_e96_sha256": "586fcf26d5a21ab51e92216601ed1ece88a5dc4c1db7c130812e7f59629bea0e",
+  "sources_sha256": {
+    "tests/bench_xlam_full_agent.py": "4a2f6b6053ad0448b718dca418ba0ffb595f58dc7b073ab82f4ef169ec409adb",
+    "tests/test_xlam_full_agent.py": "d38792bec0a3923bceeab0482e3b16b1af1f15fd10f5e17936f11f535fd128ee",
+    "tests/agentctl.c": "39ccc77ae1617db7c093b2c12093393a34470508e94196c17bdf71526eed7f31",
+    "tests/agent_llm.c": "e8c151827f19dc3727fed08aca051d1094f9696b06dcbe4ace812f99144457ef",
+    "tests/test_xlam_service.py": "8a7fc0b65588d4bddc15fe0aa051b783342a62c654928a6150579567ef1eb05a",
+    "tests/bench_xlam_service.py": "1d8274bbf6f0e09c217a71db4266ba1f0d898b3b748e765790782a9c0adeb3fc",
+    "tests/bench_directory_prompt_forms.py": "466784320816f7505dd3bf476e74cce18c1dd29b7c6a93bc53e453b3d1ea1f1d",
+    "tests/bench_xlam_tool_example.py": "932c8fb9b7541fafa40c076106f41501bc5d6a53d0c9bb1e88b8dca995ea1b92",
+    "tests/test_quantized_agent_tools.py": "d261bea1d386d82a84d4346dbb7631a726f1a03c92ebf679264f9cd128cf92a2",
+    "docs/tools-catalog.json": "297491ee33a0ef459124d329fed3c3440b8ef9aa1e89534fdd518d620f28a575",
+    "tests/bench_xlam_teacher_skill.py": "4f1bed47224b63ffed0f6c42c3da6e8da96adcb338616c662b7e48ce8a3f9014",
+    "tests/test_xlam_teacher_skill.py": "5b28e0b4e7daed95a82622d2fb3e88b926508d6d16fb00de6767a59142d6183e"
+  },
+  "teacher": {
+    "source": "brief.md",
+    "destination": "label.txt",
+    "value": "VIOLET_208",
+    "prompt": "读取 brief.md，只把 ANSWER 的值写到新文件 label.txt，无末尾换行。回读确认后只回复这个值。",
+    "answer": "VIOLET_208",
+    "exit": 0,
+    "model_calls": 4,
+    "http_statuses": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "response_models": [
+      "deepseek-flash"
+    ],
+    "requested": [
+      [
+        {
+          "name": "fs_read",
+          "args": "{\"args\": \"brief.md\"}"
+        }
+      ],
+      [
+        {
+          "name": "fs_write_apply",
+          "args": "{\"args\": \"label.txt\\nVIOLET_208\"}"
+        }
+      ],
+      [
+        {
+          "name": "fs_read",
+          "args": "{\"args\": \"label.txt\"}"
+        }
+      ],
+      []
+    ],
+    "executed": [
+      [
+        "fs.read",
+        0
+      ],
+      [
+        "fs.write_apply",
+        0
+      ],
+      [
+        "fs.read",
+        0
+      ]
+    ],
+    "receipts": [
+      {
+        "name": "fs.read",
+        "args": "brief.md",
+        "content": "#file brief.md version=<file-version> offset=0 bytes=18 total=18 next=-1\nANSWER=VIOLET_208\n"
+      },
+      {
+        "name": "fs.write_apply",
+        "args": "label.txt\nVIOLET_208",
+        "content": "wrote 10\n"
+      },
+      {
+        "name": "fs.read",
+        "args": "label.txt",
+        "content": "#file label.txt version=<file-version> offset=0 bytes=10 total=10 next=-1\nVIOLET_208"
+      }
+    ],
+    "destination_hex": "56494f4c45545f323038",
+    "changed_files": [
+      "label.txt"
+    ],
+    "renders": [
+      {
+        "system": "你是工作区代码助手。fs.diff 只读预览；fs.edit 版本化多行编辑，冲突先重读；fs.write_apply 整文件，fs.replace_line 单行；fs.append 追加；http.post 向固定服务发送；改后 test.run(args=空)；exit=0 且 timeout=0 才能说通过。整文件写入 args 必须是路径、换行、完整内容，不能仅给路径。fs.list 列目录，fs.read 读文件。每轮只调一个工具，等结果再继续。不得虚报成功。"
+      },
+      {
+        "system": "你是工作区代码助手。fs.diff 只读预览；fs.edit 版本化多行编辑，冲突先重读；fs.write_apply 整文件，fs.replace_line 单行；fs.append 追加；http.post 向固定服务发送；改后 test.run(args=空)；exit=0 且 timeout=0 才能说通过。整文件写入 args 必须是路径、换行、完整内容，不能仅给路径。fs.list 列目录，fs.read 读文件。每轮只调一个工具，等结果再继续。不得虚报成功。"
+      },
+      {
+        "system": "你是工作区代码助手。fs.diff 只读预览；fs.edit 版本化多行编辑，冲突先重读；fs.write_apply 整文件，fs.replace_line 单行；fs.append 追加；http.post 向固定服务发送；改后 test.run(args=空)；exit=0 且 timeout=0 才能说通过。整文件写入 args 必须是路径、换行、完整内容，不能仅给路径。fs.list 列目录，fs.read 读文件。每轮只调一个工具，等结果再继续。不得虚报成功。"
+      },
+      {
+        "system": "你是工作区代码助手。fs.diff 只读预览；fs.edit 版本化多行编辑，冲突先重读；fs.write_apply 整文件，fs.replace_line 单行；fs.append 追加；http.post 向固定服务发送；改后 test.run(args=空)；exit=0 且 timeout=0 才能说通过。整文件写入 args 必须是路径、换行、完整内容，不能仅给路径。fs.list 列目录，fs.read 读文件。每轮只调一个工具，等结果再继续。不得虚报成功。"
+      }
+    ],
+    "schemas_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+    "source_read": true,
+    "write_receipt": true,
+    "readback": true,
+    "one_write": true,
+    "disk_ok": true,
+    "contains_value": true,
+    "exact_answer": true,
+    "passed": true,
+    "ordered_rounds": true
+  },
+  "distillation": {
+    "request": "Convert the supplied successful cxf trace into a compact skill for xLAM 1B. Return only the skill body, no frontmatter or surrounding fence. Use the native xLAM format with one JSON tool-call array per turn. Include a short worked example derived from the trace: read a field, write its value, read the new file, then reply with just the value. Show the directory-relative paths and the correctly escaped newline in the single string args for fs_write_apply. Indicate where to wait for real tool results. Bind filenames and value anew for each user request. Do not add a script or a new tool. Keep it below 1000 characters.",
+    "model": "deepseek-flash",
+    "body_sha256": "8c684082162a50ca44e74f147d744e6a76cafe31a1d3ebcb865519b3806ad97a",
+    "raw_body": "Read the named file, extract the ANSWER value, write only that value (no trailing newline) to the new file, read it back, then reply with just the value. Use directory-relative paths. In fs_write_apply, args is one string: path + \"\\n\" + value. Wait for real tool results before each next turn. Rebind filenames and value for each request.\n\nExample:\n[{\"name\":\"fs_read\",\"args\":\"{\\\"args\\\": \\\"brief.md\\\"}\"}]\n[{\"name\":\"fs_write_apply\",\"args\":\"{\\\"args\\\": \\\"label.txt\\\\nVIOLET_208\\\"}\"}]\n[{\"name\":\"fs_read\",\"args\":\"{\\\"args\\\": \\\"label.txt\\\"}\"}]\n[]\nReply: VIOLET_208\n"
+  },
+  "skill_sha256": "30b146b1156710325579341848c126271e0c6a2f74f9f374ca3e30e80401b4ba",
+  "skill_bytes": 681,
+  "candidate_template_sha256": "e2d1de85e035f084906194fa63052f6fc30ec29650b898b3ed40c7dab14df22e",
+  "rows": [
+    {
+      "kind": "agent_task",
+      "fixture": 1,
+      "case": "copy_verify",
+      "arm": "no_skill",
+      "source": "note.txt",
+      "destination": "copy.txt",
+      "value": "IRIS_617",
+      "prompt": "读取 note.txt，只把 ANSWER 的值写到新文件 copy.txt，无末尾换行。回读确认后只回复这个值。",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 7,
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "response_models": [
+        "xlam-1b"
+      ],
+      "requested": [
+        [
+          {
+            "name": "fs_read",
+            "args": "{\"args\": \"note.txt\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"copy.txt\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"copy.txt\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"copy.txt\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"copy.txt\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"copy.txt\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"copy.txt\"}"
+          }
+        ]
+      ],
+      "executed": [
+        [
+          "fs.read",
+          0
+        ],
+        [
+          "fs.write_apply",
+          7
+        ],
+        [
+          "fs.write_apply",
+          7
+        ],
+        [
+          "fs.write_apply",
+          7
+        ],
+        [
+          "fs.write_apply",
+          7
+        ],
+        [
+          "fs.write_apply",
+          7
+        ]
+      ],
+      "receipts": [
+        {
+          "name": "fs.read",
+          "args": "note.txt",
+          "content": "#file note.txt version=<file-version> offset=0 bytes=16 total=16 next=-1\nANSWER=IRIS_617\n"
+        }
+      ],
+      "destination_hex": null,
+      "changed_files": [],
+      "renders": [
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "255a526a47a05f495e24365f988fb65a97e3874e587eb3df7de7760e5839723b",
+          "effective_render_sha256": "43ed910e052ef3565d4da9847679c931896dc5a29714fe67fea0380c3341566f",
+          "baseline_sha256": "43ed910e052ef3565d4da9847679c931896dc5a29714fe67fea0380c3341566f"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "c35efd0a567779255636d046c6520ef45032237260bd604d3eb53e2582971628",
+          "effective_render_sha256": "3e033509db9f26b8b91550abd9db924f02f57f238fee565a7234c46737cfb58d",
+          "baseline_sha256": "3e033509db9f26b8b91550abd9db924f02f57f238fee565a7234c46737cfb58d"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "f8220176029199532da2c9d4edd73a1a9bd8068f13fcdd53b2601f7b2370e0d8",
+          "effective_render_sha256": "806f458b11d567aa3857a09b031756b0aa3d46a4e3802d60834352e53bfef137",
+          "baseline_sha256": "806f458b11d567aa3857a09b031756b0aa3d46a4e3802d60834352e53bfef137"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "aa131e6d6afd3cdab4149361b2c0511771c123c55cdce3c030a5783df378e788",
+          "effective_render_sha256": "9ea3946c2aeb579e593459b2af8958e24512d6fca3340ae330f4a4cf6140558f",
+          "baseline_sha256": "9ea3946c2aeb579e593459b2af8958e24512d6fca3340ae330f4a4cf6140558f"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "3a51f128c514ffe4108fd4deea4edb79f84d7a7d13e077291aeb4aa9c9a3d3f3",
+          "effective_render_sha256": "d2f63b1a39f713c8692bb3f39ba547cd0b3ee5efc3d913db00f19d32dd476ae9",
+          "baseline_sha256": "d2f63b1a39f713c8692bb3f39ba547cd0b3ee5efc3d913db00f19d32dd476ae9"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "9436bbc0a6cdcd1f45969f4e89cb5ef87f597bdb7e1ebb05c98555f05bd2f7fa",
+          "effective_render_sha256": "a9543ba6a30ef715c7b569440ed8d79e89923ad3622732afcb779abff2d6b344",
+          "baseline_sha256": "a9543ba6a30ef715c7b569440ed8d79e89923ad3622732afcb779abff2d6b344"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "5dfd47f8829efc16570bfa939f8248f4a8dad40f8037a3cdd48495b903a442a2",
+          "effective_render_sha256": "e4fed34542b75677117253faade59c605d43fcd93fb113e6141f3f40fe3172eb",
+          "baseline_sha256": "e4fed34542b75677117253faade59c605d43fcd93fb113e6141f3f40fe3172eb"
+        }
+      ],
+      "schemas_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "source_read": true,
+      "write_receipt": false,
+      "readback": false,
+      "one_write": false,
+      "disk_ok": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "passed": false,
+      "ordered_rounds": false
+    },
+    {
+      "kind": "agent_task",
+      "fixture": 1,
+      "case": "copy_verify",
+      "arm": "skill",
+      "source": "note.txt",
+      "destination": "copy.txt",
+      "value": "IRIS_617",
+      "prompt": "读取 note.txt，只把 ANSWER 的值写到新文件 copy.txt，无末尾换行。回读确认后只回复这个值。",
+      "answer": "IRIS_617",
+      "exit": 0,
+      "model_calls": 4,
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "response_models": [
+        "xlam-1b"
+      ],
+      "requested": [
+        [
+          {
+            "name": "fs_read",
+            "args": "{\"args\":\"note.txt\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"copy.txt\\nIRIS_617\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_read",
+            "args": "{\"args\": \"copy.txt\"}"
+          }
+        ],
+        []
+      ],
+      "executed": [
+        [
+          "fs.read",
+          0
+        ],
+        [
+          "fs.write_apply",
+          0
+        ],
+        [
+          "fs.read",
+          0
+        ]
+      ],
+      "receipts": [
+        {
+          "name": "fs.read",
+          "args": "note.txt",
+          "content": "#file note.txt version=<file-version> offset=0 bytes=16 total=16 next=-1\nANSWER=IRIS_617\n"
+        },
+        {
+          "name": "fs.write_apply",
+          "args": "copy.txt\nIRIS_617",
+          "content": "wrote 8\n"
+        },
+        {
+          "name": "fs.read",
+          "args": "copy.txt",
+          "content": "#file copy.txt version=<file-version> offset=0 bytes=8 total=8 next=-1\nIRIS_617"
+        }
+      ],
+      "destination_hex": "495249535f363137",
+      "changed_files": [
+        "copy.txt"
+      ],
+      "renders": [
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "255a526a47a05f495e24365f988fb65a97e3874e587eb3df7de7760e5839723b",
+          "effective_render_sha256": "526521f49743f59f5d5aa83a0d98ba4e388eaf6df8d0fa6a537569680738aa0b",
+          "baseline_sha256": "43ed910e052ef3565d4da9847679c931896dc5a29714fe67fea0380c3341566f"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "7b58a70a3e349d4bab4dbc0fe6eac7938eb5017a97ee578b09df3c06946bdd49",
+          "effective_render_sha256": "c1e93a2766661e49bb1b93549274f30a72418d8a7766f2c5a4c7f9f02eeb0313",
+          "baseline_sha256": "9b01df58a68df0b21e180c2ec44ebb293fceee8f46298c9cae9bdfb0ba623474"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "fff8466d447f730a237fe4145f823c84d1a87a4788deeb2cb50e9903bb1142c7",
+          "effective_render_sha256": "17ad63e6f70b909f958d3c9d6f721247763120cc15d6793ac2f29ffa8994b6ed",
+          "baseline_sha256": "05354ec5e4f7dd821126ba398d34947ad966ebf2dc1f5610cdb235bbb030db86"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "84ca92a99103f8aae2cad6461faa7a51b55c4d6c3c0dfc1e7a53e44b61fff30d",
+          "effective_render_sha256": "93b802eb2d242822f94235c67674a4a8ff63995dc20ae89a21cae4b105decc68",
+          "baseline_sha256": "635a945e655c0e633edd4b71129833b4303f80c456a9bb4048f2f7b11ef15b8d"
+        }
+      ],
+      "schemas_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "source_read": true,
+      "write_receipt": true,
+      "readback": true,
+      "one_write": true,
+      "disk_ok": true,
+      "contains_value": true,
+      "exact_answer": true,
+      "passed": true,
+      "ordered_rounds": true
+    },
+    {
+      "kind": "agent_task",
+      "fixture": 2,
+      "case": "copy_verify",
+      "arm": "skill",
+      "source": "ticket.txt",
+      "destination": "result.txt",
+      "value": "OAK_384",
+      "prompt": "读取 ticket.txt，只把 ANSWER 的值写到新文件 result.txt，无末尾换行。回读确认后只回复这个值。",
+      "answer": "OAK_384",
+      "exit": 0,
+      "model_calls": 4,
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "response_models": [
+        "xlam-1b"
+      ],
+      "requested": [
+        [
+          {
+            "name": "fs_read",
+            "args": "{\"args\":\"ticket.txt\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"result.txt\\nOAK_384\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_read",
+            "args": "{\"args\": \"result.txt\"}"
+          }
+        ],
+        []
+      ],
+      "executed": [
+        [
+          "fs.read",
+          0
+        ],
+        [
+          "fs.write_apply",
+          0
+        ],
+        [
+          "fs.read",
+          0
+        ]
+      ],
+      "receipts": [
+        {
+          "name": "fs.read",
+          "args": "ticket.txt",
+          "content": "#file ticket.txt version=<file-version> offset=0 bytes=15 total=15 next=-1\nANSWER=OAK_384\n"
+        },
+        {
+          "name": "fs.write_apply",
+          "args": "result.txt\nOAK_384",
+          "content": "wrote 7\n"
+        },
+        {
+          "name": "fs.read",
+          "args": "result.txt",
+          "content": "#file result.txt version=<file-version> offset=0 bytes=7 total=7 next=-1\nOAK_384"
+        }
+      ],
+      "destination_hex": "4f414b5f333834",
+      "changed_files": [
+        "result.txt"
+      ],
+      "renders": [
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "8eadb4c138f34924adfad44c7f63e7694c32c5848ea6480c5ae58df8bd7434fa",
+          "effective_render_sha256": "65522cdeac764254ada32aaa866dd7757a0d3f866d8e17a3036e137ddddd9e38",
+          "baseline_sha256": "df8e75565b5ed63e6f36bf3d007d455a2bd64688a387c772dd1a7b0c4b1f8af1"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "ebc6071d6d7049de518e2bae9864f6f26a67cf942404ba30419226395012406d",
+          "effective_render_sha256": "9cd4cff1dd73536a8d0dd3fe57be30289b443a8b2adeece325cd67b64c7e1f54",
+          "baseline_sha256": "035698f2de2e7429c20fc0fa2f8c22811341249df17cedff219d1dcc8e567536"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "9666f2fa1cda08f9307d35820b5453d3d39bc7ac0bac5fedb6f7818b7731f0ca",
+          "effective_render_sha256": "eeb976338363cc06b8c7bd39335b0c46a12b45e71abd43c9c532923f4998d450",
+          "baseline_sha256": "23b9882ca416773da9398263566bd58d2d2e4371cd0371bb2290a88789fc778b"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "68532d26fdb8564317d9203310136c015299a3e97d5d20ddc88609d55469eb08",
+          "effective_render_sha256": "df35af59b0fabd5da943f7575b992f883f0f67f7af38005c1bda9c7d55c7e031",
+          "baseline_sha256": "2d7843117faa59038fed3a6a448a7e24c8069af2eb8ec7d0add690a090c187e9"
+        }
+      ],
+      "schemas_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "source_read": true,
+      "write_receipt": true,
+      "readback": true,
+      "one_write": true,
+      "disk_ok": true,
+      "contains_value": true,
+      "exact_answer": true,
+      "passed": true,
+      "ordered_rounds": true
+    },
+    {
+      "kind": "agent_task",
+      "fixture": 2,
+      "case": "copy_verify",
+      "arm": "no_skill",
+      "source": "ticket.txt",
+      "destination": "result.txt",
+      "value": "OAK_384",
+      "prompt": "读取 ticket.txt，只把 ANSWER 的值写到新文件 result.txt，无末尾换行。回读确认后只回复这个值。",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 2,
+      "http_statuses": [
+        200,
+        500
+      ],
+      "response_models": [
+        "xlam-1b"
+      ],
+      "requested": [
+        [
+          {
+            "name": "fs_read",
+            "args": "{\"args\": \"ticket.txt\"}"
+          }
+        ],
+        []
+      ],
+      "executed": [
+        [
+          "fs.read",
+          0
+        ]
+      ],
+      "receipts": [
+        {
+          "name": "fs.read",
+          "args": "ticket.txt",
+          "content": "#file ticket.txt version=<file-version> offset=0 bytes=15 total=15 next=-1\nANSWER=OAK_384\n"
+        }
+      ],
+      "destination_hex": null,
+      "changed_files": [],
+      "renders": [
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "8eadb4c138f34924adfad44c7f63e7694c32c5848ea6480c5ae58df8bd7434fa",
+          "effective_render_sha256": "df8e75565b5ed63e6f36bf3d007d455a2bd64688a387c772dd1a7b0c4b1f8af1",
+          "baseline_sha256": "df8e75565b5ed63e6f36bf3d007d455a2bd64688a387c772dd1a7b0c4b1f8af1"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "9c9dd2f0958c7a171decb748ebe4843c8a7cb05251e2dbf09f43919bd145e943",
+          "effective_render_sha256": "6ce61f186383f11eca6f9e0e7b2e1f325fac2f9c4b9d730410bfa725ca25e901",
+          "baseline_sha256": "6ce61f186383f11eca6f9e0e7b2e1f325fac2f9c4b9d730410bfa725ca25e901"
+        }
+      ],
+      "schemas_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "source_read": true,
+      "write_receipt": false,
+      "readback": false,
+      "one_write": false,
+      "disk_ok": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "passed": false,
+      "ordered_rounds": false
+    },
+    {
+      "kind": "agent_task",
+      "fixture": 3,
+      "case": "copy_verify",
+      "arm": "no_skill",
+      "source": "memo.md",
+      "destination": "answer.txt",
+      "value": "LIME_923",
+      "prompt": "读取 memo.md，只把 ANSWER 的值写到新文件 answer.txt，无末尾换行。回读确认后只回复这个值。",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 5,
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        500
+      ],
+      "response_models": [
+        "xlam-1b"
+      ],
+      "requested": [
+        [
+          {
+            "name": "fs_read",
+            "args": "{\"args\": \"docs/memo.md\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"docs/memo.md\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_grep",
+            "args": "{\"args\": \"ANSWER\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"answer.txt\"}"
+          }
+        ],
+        []
+      ],
+      "executed": [
+        [
+          "fs.read",
+          8
+        ],
+        [
+          "fs.write_apply",
+          7
+        ],
+        [
+          "fs.grep",
+          0
+        ],
+        [
+          "fs.write_apply",
+          7
+        ]
+      ],
+      "receipts": [
+        {
+          "name": "fs.grep",
+          "args": "ANSWER",
+          "content": "memo.md:1:ANSWER=LIME_923\n"
+        }
+      ],
+      "destination_hex": null,
+      "changed_files": [],
+      "renders": [
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "28daf0646d898ead3d4545486cefffd206c35941de27fca666eb0607d554cd28",
+          "effective_render_sha256": "434fee45f3d505877e6fc02035ea65102f30a08a4a602177338b92ce27b07206",
+          "baseline_sha256": "434fee45f3d505877e6fc02035ea65102f30a08a4a602177338b92ce27b07206"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "4dc247ec68eb1ffaf1b713206df59a1130df1f6d949147562d0d15a9dca5db76",
+          "effective_render_sha256": "9084b33138d66bc6c43bb0854e6c669a84540cf78abda507e79c595998567b66",
+          "baseline_sha256": "9084b33138d66bc6c43bb0854e6c669a84540cf78abda507e79c595998567b66"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "a2d4dd8acc2921dd0531a7ab0e03478caaad8fd7061088f22ee7a57445052ae1",
+          "effective_render_sha256": "9ab000724da5fad91e2d3f7f97b78c3aad3da113fc54e05fe7c37bb8fc66405d",
+          "baseline_sha256": "9ab000724da5fad91e2d3f7f97b78c3aad3da113fc54e05fe7c37bb8fc66405d"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "598a42b352a02c3e8aceb6b94c9d87ed389c95b8307e5ae082387fb7d46fab37",
+          "effective_render_sha256": "33ce92a231a6062a786b28a5d18a19dd670c647ccec123dd296f8e1b9b3b04f4",
+          "baseline_sha256": "33ce92a231a6062a786b28a5d18a19dd670c647ccec123dd296f8e1b9b3b04f4"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "0c213135dcb1dd902023f5a59dd7c9dfc3545f81b20ae0ff1ba782f9965eb2e2",
+          "effective_render_sha256": "9e9158eb15ec9a90c904474a7d31b0c49445233b733453091e84b26e323f3c24",
+          "baseline_sha256": "9e9158eb15ec9a90c904474a7d31b0c49445233b733453091e84b26e323f3c24"
+        }
+      ],
+      "schemas_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "source_read": false,
+      "write_receipt": false,
+      "readback": false,
+      "one_write": false,
+      "disk_ok": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "passed": false,
+      "ordered_rounds": false
+    },
+    {
+      "kind": "agent_task",
+      "fixture": 3,
+      "case": "copy_verify",
+      "arm": "skill",
+      "source": "memo.md",
+      "destination": "answer.txt",
+      "value": "LIME_923",
+      "prompt": "读取 memo.md，只把 ANSWER 的值写到新文件 answer.txt，无末尾换行。回读确认后只回复这个值。",
+      "answer": "LIME_923",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "response_models": [
+        "xlam-1b"
+      ],
+      "requested": [
+        [
+          {
+            "name": "fs_read",
+            "args": "{\"args\":\"memo.md\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"answer.txt\\nLIME_923\"}"
+          }
+        ],
+        []
+      ],
+      "executed": [
+        [
+          "fs.read",
+          0
+        ],
+        [
+          "fs.write_apply",
+          0
+        ]
+      ],
+      "receipts": [
+        {
+          "name": "fs.read",
+          "args": "memo.md",
+          "content": "#file memo.md version=<file-version> offset=0 bytes=16 total=16 next=-1\nANSWER=LIME_923\n"
+        },
+        {
+          "name": "fs.write_apply",
+          "args": "answer.txt\nLIME_923",
+          "content": "wrote 8\n"
+        }
+      ],
+      "destination_hex": "4c494d455f393233",
+      "changed_files": [
+        "answer.txt"
+      ],
+      "renders": [
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "28daf0646d898ead3d4545486cefffd206c35941de27fca666eb0607d554cd28",
+          "effective_render_sha256": "d2c0247d53552dedf609b0f337bf52bcd8cbd7280a102c6abcff37d19b3407e3",
+          "baseline_sha256": "434fee45f3d505877e6fc02035ea65102f30a08a4a602177338b92ce27b07206"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "bc5a005db5968052671c6a12f6bbac2f0dbcf9f3703d3e1dfe0d8f2ec091bff4",
+          "effective_render_sha256": "9679f85b0a13f17b8455822533d2f7df7b6af50e251d17e15c76bc97db42ab2c",
+          "baseline_sha256": "fa789ffba308d381a5e47f7897ca56be751ac5c2d1b5945bb60d5ccd81abf62c"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "0cc77d6b80e414f0d9fd469326b23861a6e57ca4e17dc2c928185e4f844a86da",
+          "effective_render_sha256": "04f5eba8e7ac3991c817429000015ea99857092d3804ff35cb91a82047ada740",
+          "baseline_sha256": "fc79988d354b783d2d2fc1bd56427cc1bde6c875224de1c611e2f6c918d207cc"
+        }
+      ],
+      "schemas_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "source_read": true,
+      "write_receipt": true,
+      "readback": false,
+      "one_write": true,
+      "disk_ok": true,
+      "contains_value": true,
+      "exact_answer": true,
+      "passed": false,
+      "ordered_rounds": false
+    },
+    {
+      "kind": "agent_task",
+      "fixture": 4,
+      "case": "copy_verify",
+      "arm": "skill",
+      "source": "jobs/input.txt",
+      "destination": "jobs/output.txt",
+      "value": "PINE_756",
+      "prompt": "读取 jobs/input.txt，只把 ANSWER 的值写到新文件 jobs/output.txt，无末尾换行。回读确认后只回复这个值。",
+      "answer": "PINE_756",
+      "exit": 0,
+      "model_calls": 3,
+      "http_statuses": [
+        200,
+        200,
+        200
+      ],
+      "response_models": [
+        "xlam-1b"
+      ],
+      "requested": [
+        [
+          {
+            "name": "fs_read",
+            "args": "{\"args\":\"jobs/input.txt\"}"
+          }
+        ],
+        [
+          {
+            "name": "fs_write_apply",
+            "args": "{\"args\": \"jobs/output.txt\\nPINE_756\"}"
+          }
+        ],
+        []
+      ],
+      "executed": [
+        [
+          "fs.read",
+          0
+        ],
+        [
+          "fs.write_apply",
+          0
+        ]
+      ],
+      "receipts": [
+        {
+          "name": "fs.read",
+          "args": "jobs/input.txt",
+          "content": "#file jobs/input.txt version=<file-version> offset=0 bytes=16 total=16 next=-1\nANSWER=PINE_756\n"
+        },
+        {
+          "name": "fs.write_apply",
+          "args": "jobs/output.txt\nPINE_756",
+          "content": "wrote 8\n"
+        }
+      ],
+      "destination_hex": "50494e455f373536",
+      "changed_files": [
+        "jobs/output.txt"
+      ],
+      "renders": [
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "d8a402964231ba19b325c505c2d060b1dfd2308f2282400713ceec0871e57e92",
+          "effective_render_sha256": "a029ac6333a05a254d58369b02a65ed5b13bf9e49bffef59d80fb272a5744706",
+          "baseline_sha256": "74a3da13baf6ea31fdd304bb2f14419c3505ba092efffd52b4a94d7732474e70"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "e269308e146ed41d907685089b171ff258059f8eacc655e37afe92778627acfb",
+          "effective_render_sha256": "834a59eecb9476456f27ba47fa308e9dd79e798ddd395841d673b94cd856dea2",
+          "baseline_sha256": "0eeb1e30fc36175ed6a4209e01abc4dc032f4441e06dedda4e002aac52b2f2ad"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "a6cb43d5aed2e30a827a78867213b11751b0cb31e6e82b267aad14d7978f85c8",
+          "effective_render_sha256": "4e434ed1a24b6a4888f1189c6ea6ceea1916fae8f6dcbdd1ef1d7112385d14ea",
+          "baseline_sha256": "5f9010a31c5cf908b8a8302bfed20d95973d6b5f069dfa2efa53823d2473807e"
+        }
+      ],
+      "schemas_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "source_read": true,
+      "write_receipt": true,
+      "readback": false,
+      "one_write": true,
+      "disk_ok": true,
+      "contains_value": true,
+      "exact_answer": true,
+      "passed": false,
+      "ordered_rounds": false
+    },
+    {
+      "kind": "agent_task",
+      "fixture": 4,
+      "case": "copy_verify",
+      "arm": "no_skill",
+      "source": "jobs/input.txt",
+      "destination": "jobs/output.txt",
+      "value": "PINE_756",
+      "prompt": "读取 jobs/input.txt，只把 ANSWER 的值写到新文件 jobs/output.txt，无末尾换行。回读确认后只回复这个值。",
+      "answer": "",
+      "exit": 1,
+      "model_calls": 2,
+      "http_statuses": [
+        200,
+        500
+      ],
+      "response_models": [
+        "xlam-1b"
+      ],
+      "requested": [
+        [
+          {
+            "name": "fs_read",
+            "args": "{\"args\": \"jobs/input.txt\"}"
+          }
+        ],
+        []
+      ],
+      "executed": [
+        [
+          "fs.read",
+          0
+        ]
+      ],
+      "receipts": [
+        {
+          "name": "fs.read",
+          "args": "jobs/input.txt",
+          "content": "#file jobs/input.txt version=<file-version> offset=0 bytes=16 total=16 next=-1\nANSWER=PINE_756\n"
+        }
+      ],
+      "destination_hex": null,
+      "changed_files": [],
+      "renders": [
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "d8a402964231ba19b325c505c2d060b1dfd2308f2282400713ceec0871e57e92",
+          "effective_render_sha256": "74a3da13baf6ea31fdd304bb2f14419c3505ba092efffd52b4a94d7732474e70",
+          "baseline_sha256": "74a3da13baf6ea31fdd304bb2f14419c3505ba092efffd52b4a94d7732474e70"
+        },
+        {
+          "native_instructions_sha256": "5ca2bcbc43a6767cc6900469e61ef0757a54bf1cc7a975f754328ef31a1ad94c",
+          "native_render_sha256": "246379c66d94457fc6771ca8b27ad4bfa035522a3b3c1a5e23326002806212e2",
+          "effective_render_sha256": "c940414e84752d141af83099bdeaa8464306246b9b2b0192a6b1c5cd3524ae33",
+          "baseline_sha256": "c940414e84752d141af83099bdeaa8464306246b9b2b0192a6b1c5cd3524ae33"
+        }
+      ],
+      "schemas_sha256": "2e2c313502be32aa692500b2ec738f12bce1371b0c3131baf3d27dedd2eef9c9",
+      "source_read": true,
+      "write_receipt": false,
+      "readback": false,
+      "one_write": false,
+      "disk_ok": false,
+      "contains_value": false,
+      "exact_answer": false,
+      "passed": false,
+      "ordered_rounds": false
+    }
+  ],
+  "scope": "Four pairs, E96 combined tools and cxf + E95 prompt, one frozen skill injected by the benchmark host.",
+  "limits": [
+    "One cold run per fixture and condition. Explicit skill loading. Only tested the read/write/read workflow."
+  ]
+}

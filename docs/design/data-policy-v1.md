@@ -8,7 +8,9 @@
 
 HTTP 提供者默认 UNKNOWN，视同潜在云服务；回环地址可能是云代理，不能据此自动认定数据留在本地。启动者用 `--model-scope local|cloud` 声明主提供者；`--net-scope local|cloud` 独立声明 http.post。`--cloud-egress deny|task|workspace` 默认 deny。等价 CXF_MODEL_SCOPE、CXF_NET_SCOPE、CXF_CLOUD_EGRESS 只在启动时读取，命令行优先。Native 主模型因实际在进程内运行明确属于 LOCAL；显式配置的 llm.local 为 LOCAL。
 
-LOCAL 只允许可信回环服务；当前明文 HTTP 不连接非回环地址，不自动重定向，localhost 还须校验实际解析地址。云模式经由启动者绑定的回环 TLS 代理使用；本轮不实现直接 HTTPS，也不证明代理真实路由或部署声明正确。
+LOCAL 只允许可信回环服务；当前明文 HTTP 不连接非回环地址，不自动重定向，localhost 还须校验实际解析地址。云模式经由启动者绑定的回环代理使用。支持由回环 bridge 经 mTLS 连接持钥网关，出站仍执行相同的外发授权。`agentctl` 的内置 HTTP 客户端只连接回环。[持钥网关契约](distributed-control-v1.md#供应商-api-key-的持有范围)
+
+在启动器选择「SSH 已有推理服务」授权向指定主机发送当前窗口的任务或对话文字。该连接跨主机，客户端使用 `--model-scope cloud --cloud-egress task`，工具读取的工作区数据不随任务自动外发。
 
 ## 文件准入
 

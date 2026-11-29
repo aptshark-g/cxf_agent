@@ -20,6 +20,24 @@ enum {
     CTL_CFG_RPM         = 1u << 7
 };
 
+#define CTL_CFG_RUNTIMES_CAP 8u
+
+typedef struct CtlRuntimeFileConfig {
+    char name[48];
+    char type[8];
+    char url[CTL_CFG_URL_CAP];
+    char model[AGENT_LLM_MODEL_CAP];
+    char key[AGENT_LLM_KEY_CAP];
+    uint32_t timeout_ms;
+    char model_path[CTL_CFG_PATH_CAP];
+    char backend_path[CTL_CFG_PATH_CAP];
+    uint32_t context_tokens;
+    uint32_t batch_tokens;
+    uint32_t max_tokens;
+    uint32_t gpu_layers;
+    uint32_t threads;
+} CtlRuntimeFileConfig;
+
 typedef struct CtlFileConfig {
     uint32_t present;
     char url[CTL_CFG_URL_CAP];
@@ -30,6 +48,8 @@ typedef struct CtlFileConfig {
     uint32_t rounds;
     uint32_t conc;
     uint32_t rpm;
+    uint32_t runtime_count;
+    CtlRuntimeFileConfig runtimes[CTL_CFG_RUNTIMES_CAP];
 } CtlFileConfig;
 
 typedef enum CtlConfigReadResult {

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="900" height="460" preserveAspectRatio="xMinYMin meet" viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="900" height="460"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-460)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="900" height="460" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="25" y="422" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,844) scale(1,-1)">Windows checkpoint transport</text>
+			<text x="25" y="393" style="font-family: Helvetica; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,786) scale(1,-1)">Whole task p95 (seconds)  |  20 evaluation tasks per setting</text>
+			<text x="26" y="354" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,708) scale(1,-1)">Standby off</text>
+			<rect x="150" y="352" width="501.7822252441383" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(44%,50%,59%); fill-rule: evenodd;"/>
+			<text x="730" y="354" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,708) scale(1,-1)">6.575 s</text>
+			<text x="26" y="324" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,648) scale(1,-1)">New SSH</text>
+			<rect x="150" y="322" width="565.0" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(26%,48%,63%); fill-rule: evenodd;"/>
+			<text x="730" y="324" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,648) scale(1,-1)">7.404 s</text>
+			<text x="26" y="294" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,588) scale(1,-1)">Reused SSH</text>
+			<rect x="150" y="292" width="532.3472231620688" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,42%); fill-rule: evenodd;"/>
+			<text x="730" y="294" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,588) scale(1,-1)">6.976 s</text>
+			<text x="25" y="243" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,486) scale(1,-1)">Checkpoint sync phases (milliseconds)</text>
+			<text x="25" y="218" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,436) scale(1,-1)">Each value is the median of four probes. Worker startup includes SSH channel setup.</text>
+			<text x="26" y="181" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,362) scale(1,-1)">SSH setup</text>
+			<rect x="26" y="141" width="8" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(26%,48%,63%); fill-rule: evenodd;"/>
+			<text x="41" y="143" style="font-family: Helvetica; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">202.08 ms</text>
+			<rect x="26" y="102" width="8" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,42%); fill-rule: evenodd;"/>
+			<text x="41" y="104" style="font-family: Helvetica; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">6.09 ms</text>
+			<text x="199" y="181" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,362) scale(1,-1)">Worker startup</text>
+			<rect x="199" y="141" width="8" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(26%,48%,63%); fill-rule: evenodd;"/>
+			<text x="214" y="143" style="font-family: Helvetica; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">434.28 ms</text>
+			<rect x="199" y="102" width="8" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,42%); fill-rule: evenodd;"/>
+			<text x="214" y="104" style="font-family: Helvetica; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">401.16 ms</text>
+			<text x="372" y="181" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,362) scale(1,-1)">SQLite ledger</text>
+			<rect x="372" y="141" width="8" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(26%,48%,63%); fill-rule: evenodd;"/>
+			<text x="387" y="143" style="font-family: Helvetica; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">13.33 ms</text>
+			<rect x="372" y="102" width="8" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,42%); fill-rule: evenodd;"/>
+			<text x="387" y="104" style="font-family: Helvetica; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">13.76 ms</text>
+			<text x="545" y="181" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,362) scale(1,-1)">Receipt to Mac</text>
+			<rect x="545" y="141" width="8" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(26%,48%,63%); fill-rule: evenodd;"/>
+			<text x="560" y="143" style="font-family: Helvetica; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">2.20 ms</text>
+			<rect x="545" y="102" width="8" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,42%); fill-rule: evenodd;"/>
+			<text x="560" y="104" style="font-family: Helvetica; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">2.46 ms</text>
+			<text x="718" y="181" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,362) scale(1,-1)">Close / exit</text>
+			<rect x="718" y="141" width="8" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(26%,48%,63%); fill-rule: evenodd;"/>
+			<text x="733" y="143" style="font-family: Helvetica; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">36.72 ms</text>
+			<rect x="718" y="102" width="8" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(5%,46%,42%); fill-rule: evenodd;"/>
+			<text x="733" y="104" style="font-family: Helvetica; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">38.58 ms</text>
+			<text x="25" y="41" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,82) scale(1,-1)">Blue: new SSH     Green: reused SSH     |     Receipt arrival includes pipe buffering. Clock bounds are in the report.</text>
+		</g>
+	</g>
+</svg>

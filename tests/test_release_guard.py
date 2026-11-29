@@ -25,6 +25,13 @@ class ReleaseGuardTest(unittest.TestCase):
             self.assertEqual(findings[0]["line"], 2)
             self.assertNotIn(value, repr(findings))
 
+    def test_bare_api_host_is_redacted(self):
+        hostname = '.'.join(('api','model-service','net'))
+        result = guard.scan_text('fixture', 'HTTPSConnection('+repr(hostname)+')')
+        self.assertIn('embedded_api_hostname', {r['rule'] for r in result})
+        self.assertNotIn(hostname, repr(result))
+        self.assertFalse(self.rules('api.example.com'))
+
     def test_json_credentials(self):
         for name in ("api_key", "key", "password", "access_token"):
             value = '{"' + name + '": "' + "synthetic" + '"}'

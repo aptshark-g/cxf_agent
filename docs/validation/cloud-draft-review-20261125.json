@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-HYBRID",
+  "date": "2026-11-25",
+  "binary_sha256": "6f35145779cde714a9fb976e3e13d299f2c2110759653106a02f0de69170c8e6",
+  "runtime_sources_sha256": {
+    "tests/test_cloud_draft_review.py": "fae9028f5f7d94ac55dee99b3cdd2e95fb7032cf70018fce9abdaa0a606a023d",
+    "tools/draftctl.c": "a1aeb5414d806a7824f014dd67e2b2d7a6442b83e347cac96d98c03990717350",
+    "tools/draft_review_sse.c": "83c45c534ab5f563a3dc433f7196642f2585d3cac49bd4b81b5c7ec23bb835a2",
+    "tools/draft_review_sse.h": "176f4b934808c469f70655ef356198aa6154abed8bfa071e218a13227c1a5917",
+    "src/llama.c": "44c09c6fdc649829bd54f1764aeb012471351cb2bfa57219bac98fdf1db58bcf",
+    "Makefile": "b84b551bf27e25b0a4c12ac7d25585b0f84ecb95e6627643c6cf53e0a4ce330b",
+    "tests/bench_deepseek_draft_review.py": "4c0df8973838e56238c90f6c24fc8b740d319f4ceec68f0fd6c8199a8930990c"
+  },
+  "edge_cases": [
+    "eof_before_done",
+    "length",
+    "tool_call",
+    "invalid_json",
+    "provider_error",
+    "empty_output",
+    "oversize_content",
+    "token_capacity",
+    "missing_stop",
+    "metadata_filter",
+    "multiline_event",
+    "terminal_barrier"
+  ],
+  "legacy_native_passed": true,
+  "sanitizers_passed": true,
+  "sanitizer_configuration": "CPU C draft worker, ASan and UBSan",
+  "live_deepseek": {
+    "passed": true,
+    "requests": 1,
+    "requested_model": "deepseek-flash",
+    "fixture": "synthetic warehouse notes",
+    "provider_auth_explicitly_authorized": true,
+    "trace_lines": 258,
+    "stages_before_done": 2,
+    "reused_positions": 128,
+    "local_token_limit": 32,
+    "local_output_tokens": 32,
+    "recorded_replay_matches": 20
+  },
+  "scope": "Provider terminal detection and local token equality; review quality is outside this functional record.",
+  "timing_evidence": "docs/evidence/cloud-draft-review-20261125.json"
+}

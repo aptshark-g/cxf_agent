@@ -206,6 +206,66 @@ static bool jagent(Json *j, CtlFileConfig *out) {
     return true;
 }
 
+static bool jruntime(Json *j, CtlRuntimeFileConfig *out) {
+    uint32_t present = 0;
+    bool more = false;
+    if (!jtake(j, '{')) return false;
+    jws(j);
+    if (j->p < j->end && *j->p == '}') { j->p++; return true; }
+    do {
+        char key[24];
+        uint32_t bit = 0;
+        if (!jstring(j, key, sizeof(key)) || !jtake(j, ':')) return false;
+        if (!strcmp(key, "name")) bit = 1u << 0;
+        else if (!strcmp(key, "type")) bit = 1u << 1;
+        else if (!strcmp(key, "url")) bit = 1u << 2;
+        else if (!strcmp(key, "model")) bit = 1u << 3;
+        else if (!strcmp(key, "key")) bit = 1u << 4;
+        else if (!strcmp(key, "timeout_ms")) bit = 1u << 5;
+        else if (!strcmp(key, "model_path")) bit = 1u << 6;
+        else if (!strcmp(key, "backend_path")) bit = 1u << 7;
+        else if (!strcmp(key, "context_tokens")) bit = 1u << 8;
+        else if (!strcmp(key, "batch_tokens")) bit = 1u << 9;
+        else if (!strcmp(key, "max_tokens")) bit = 1u << 10;
+        else if (!strcmp(key, "gpu_layers")) bit = 1u << 11;
+        else if (!strcmp(key, "threads")) bit = 1u << 12;
+        else return jfail(j, "未知 runtime 字段 '%s'", key);
+        if (!jfield(j, &present, bit)) return false;
+        if (bit == (1u << 0) && !jstring(j, out->name, sizeof(out->name))) return false;
+        if (bit == (1u << 1) && !jstring(j, out->type, sizeof(out->type))) return false;
+        if (bit == (1u << 2) && !jstring(j, out->url, sizeof(out->url))) return false;
+        if (bit == (1u << 3) && !jstring(j, out->model, sizeof(out->model))) return false;
+        if (bit == (1u << 4) && !jstring(j, out->key, sizeof(out->key))) return false;
+        if (bit == (1u << 5) && !ju32(j, &out->timeout_ms)) return false;
+        if (bit == (1u << 6) && !jstring(j, out->model_path, sizeof(out->model_path))) return false;
+        if (bit == (1u << 7) && !jstring(j, out->backend_path, sizeof(out->backend_path))) return false;
+        if (bit == (1u << 8) && !ju32(j, &out->context_tokens)) return false;
+        if (bit == (1u << 9) && !ju32(j, &out->batch_tokens)) return false;
+        if (bit == (1u << 10) && !ju32(j, &out->max_tokens)) return false;
+        if (bit == (1u << 11) && !ju32(j, &out->gpu_layers)) return false;
+        if (bit == (1u << 12) && !ju32(j, &out->threads)) return false;
+        if (!jmore_or_end(j, &more)) return false;
+    } while (more);
+    return true;
+}
+
+static bool jruntimes(Json *j, CtlFileConfig *out) {
+    jws(j);
+    if (j->p >= j->end || *j->p != '[') return jfail(j, "runtimes 需要数组");
+    j->p++;
+    jws(j);
+    if (j->p < j->end && *j->p == ']') { j->p++; return true; }
+    for (;;) {
+        if (out->runtime_count == CTL_CFG_RUNTIMES_CAP)
+            return jfail(j, "runtime 数量超过 %u", CTL_CFG_RUNTIMES_CAP);
+        if (!jruntime(j, &out->runtimes[out->runtime_count++])) return false;
+        jws(j);
+        if (j->p < j->end && *j->p == ',') { j->p++; continue; }
+        if (j->p < j->end && *j->p == ']') { j->p++; return true; }
+        return jfail(j, "runtime 后需要 ',' 或 ']'");
+    }
+}
+
 static bool jroot(Json *j, CtlFileConfig *out) {
     bool more = false;
     if (!jtake(j, '{')) return false;
@@ -218,6 +278,8 @@ static bool jroot(Json *j, CtlFileConfig *out) {
             if (!japi(j, out)) return false;
         } else if (!strcmp(key, "agent")) {
             if (!jagent(j, out)) return false;
+        } else if (!strcmp(key, "runtimes")) {
+            if (!jruntimes(j, out)) return false;
         } else return jfail(j, "未知顶层字段 '%s'", key);
         if (!jmore_or_end(j, &more)) return false;
     } while (more);

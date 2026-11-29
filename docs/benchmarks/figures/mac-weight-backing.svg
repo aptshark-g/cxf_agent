@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="760" height="267" preserveAspectRatio="xMinYMin meet" viewBox="0 0 760 267" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="760" height="267"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-267)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="760" height="267" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="24" y="231" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,462) scale(1,-1)">Live weight tensor storage on Mac Metal</text>
+			<text x="24" y="205" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,410) scale(1,-1)">Qwen3 0.6B Q8_0   /   Apple M5   /   after 8 generated tokens</text>
+			<text x="24" y="157" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,314) scale(1,-1)">auto</text>
+			<rect x="100" y="155" width="374.57203125" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,42%,46%); fill-rule: evenodd;"/>
+			<text x="482.57203125" y="158" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,316) scale(1,-1)">604.15 + 0.00 MiB</text>
+			<text x="24" y="117" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,234) scale(1,-1)">mmap</text>
+			<rect x="100" y="115" width="374.57203125" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,42%,46%); fill-rule: evenodd;"/>
+			<text x="482.57203125" y="118" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,236) scale(1,-1)">604.15 + 0.00 MiB</text>
+			<text x="24" y="77" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,154) scale(1,-1)">none</text>
+			<rect x="100" y="75" width="374.57203125" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,42%,46%); fill-rule: evenodd;"/>
+			<rect x="474.57203125" y="75" width="97.74203124999997" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(65%,31%,14%); fill-rule: evenodd;"/>
+			<text x="580.3140625" y="78" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,156) scale(1,-1)">604.15 + 157.65 MiB</text>
+			<path d="M 100,69 L 100,178 Z" style="stroke: rgb(52%,56%,59%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="24" y="40" width="12" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,42%,46%); fill-rule: evenodd;"/>
+			<text x="43" y="41" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,82) scale(1,-1)">Distinct GGUF tensor payload</text>
+			<rect x="320" y="40" width="12" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(65%,31%,14%); fill-rule: evenodd;"/>
+			<text x="339" y="41" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,82) scale(1,-1)">Extra storage of tied input/output weights</text>
+			<text x="24" y="15" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,30) scale(1,-1)">Three runs per mode. Counts tensor data ranges only. KV, scratch and OS accounting are separate.</text>
+		</g>
+	</g>
+</svg>

@@ -1,0 +1,29 @@
+mode,case,fixture,tool_dispatched,passed,max_rss_bytes,peak_footprint_bytes,http_agent_max_rss_bytes,http_agent_peak_footprint_bytes,listed,premature_read,selected_after_receipt,waited_and_answered,http_status,rc
+xLAM 1B,arithmetic,1,False,True,1136754688,226706920,2326528,1524024,,,,,,
+Qwen 1.7B Tool,arithmetic,1,False,False,1547403264,607029024,,,,,,,,
+Qwen 1.7B Tool,named_read,1,False,False,1547075584,606652144,,,,,,,,
+xLAM 1B,named_read,1,True,True,1134477312,227821032,2342912,1524024,,,,,,
+xLAM 1B,implicit_read,1,True,True,1138786304,227411504,2375680,1556792,,,,,,
+Qwen 1.7B Tool,implicit_read,1,True,False,1548828672,608388944,,,,,,,,
+Qwen 1.7B Tool,list_read,1,True,False,1549090816,608651088,,,True,True,False,False,,
+xLAM 1B,list_read,1,False,False,1127006208,227673648,2244608,1507640,False,False,False,False,500,7
+xLAM 1B,linked_read,1,False,False,1136721920,226821584,2260992,1524024,,,,,500,7
+Qwen 1.7B Tool,linked_read,1,True,False,1545601024,608044880,,,,,,,,
+Qwen 1.7B Tool,read_create,1,False,False,1548550144,608143160,,,,,,,,
+xLAM 1B,read_create,1,False,False,1126940672,227526168,2326528,1524024,,,,,200,7
+xLAM 1B,goal_only,1,False,False,1136607232,226788840,2244608,1507640,False,False,False,False,500,7
+Qwen 1.7B Tool,goal_only,1,True,False,1547452416,607831864,,,False,True,False,False,,
+Qwen 1.7B Tool,arithmetic,2,False,False,1547780096,607455080,,,,,,,,
+xLAM 1B,arithmetic,2,False,True,1124597760,226952704,2310144,1507640,,,,,,
+xLAM 1B,named_read,2,True,True,1138016256,226969088,2359296,1540408,,,,,,
+Qwen 1.7B Tool,named_read,2,False,False,1544912896,607029048,,,,,,,,
+Qwen 1.7B Tool,implicit_read,2,True,True,1548828672,608356128,,,,,,,,
+xLAM 1B,implicit_read,2,True,True,1125384192,226887192,2359296,1556792,,,,,,
+xLAM 1B,list_read,2,False,False,1136672768,227755520,2244608,1507640,False,False,False,False,500,7
+Qwen 1.7B Tool,list_read,2,True,False,1544585216,607389544,,,True,True,False,False,,
+Qwen 1.7B Tool,linked_read,2,True,False,1548484608,608012088,,,,,,,,
+xLAM 1B,linked_read,2,False,False,1124958208,227001784,2244608,1507640,,,,,500,7
+xLAM 1B,read_create,2,False,False,1137311744,228034072,2326528,1524024,,,,,200,7
+Qwen 1.7B Tool,read_create,2,False,False,1541603328,608208696,,,,,,,,
+Qwen 1.7B Tool,goal_only,2,True,False,1548124160,609159016,,,False,True,False,False,,
+xLAM 1B,goal_only,2,False,False,1123794944,228247040,2260992,1524024,False,False,False,False,500,7

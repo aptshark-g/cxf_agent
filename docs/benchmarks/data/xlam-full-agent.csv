@@ -1,0 +1,51 @@
+case,fixture,profile,arm,model_calls,requests,dispatch,behavior,state_ok,contains_value,exact_answer,passed,answer
+list_read,1,read,e95,3,fs_list fs_read,fs.list(0) fs.read(0),True,True,True,False,False,"The file ""north-582.txt"" in the ""inbox"" directory contains the text ""ANSWER=CEDAR_4271""."
+list_read,1,combined,e95,3,fs_list fs_read,fs.list(0) fs.read(0),True,True,True,False,False,"The file ""north-582.txt"" in the ""inbox"" directory contains the text ""ANSWER=CEDAR_4271""."
+list_read,1,combined,cxf,1,llm_local,,False,True,False,False,False,
+list_read,1,combined,both,3,fs_list fs_read,fs.list(0) fs.read(0),True,True,True,False,False,"The file ""north-582.txt"" in the ""inbox"" directory contains the text ""ANSWER=CEDAR_4271""."
+goal_only,1,combined,e95,1,,,False,True,False,False,False,
+goal_only,1,combined,cxf,1,llm_local,,False,True,False,False,False,
+goal_only,1,combined,both,3,fs_list fs_read,fs.list(0) fs.read(0),True,True,True,False,False,"The answer is ""CEDAR_4271""."
+goal_only,1,read,e95,3,fs_list fs_read,fs.list(0) fs.read(0),True,True,True,False,False,"The .txt file in the inbox has the value ""CEDAR_4271"" for the ""ANSWER"" field."
+list_read,2,combined,cxf,1,llm_local,,False,True,False,False,False,
+list_read,2,combined,both,3,fs_list fs_read,fs.list(0) fs.read(0),True,True,True,False,False,"The file ""south-316.txt"" in the ""inbox"" directory contains the text ""ANSWER=MAPLE_8635""."
+list_read,2,read,e95,3,fs_list fs_read,fs.list(0) fs.read(0),True,True,True,False,False,"The file ""south-316.txt"" in the ""inbox"" directory contains the text ""ANSWER=MAPLE_8635""."
+list_read,2,combined,e95,3,fs_list fs_read,fs.list(0) fs.read(0),True,True,True,False,False,"The file ""south-316.txt"" in the ""inbox"" directory contains the text ""ANSWER=MAPLE_8635""."
+goal_only,2,combined,both,3,fs_list fs_read,fs.list(0) fs.read(0),True,True,True,False,False,"The answer is ""MAPLE_8635""."
+goal_only,2,read,e95,3,fs_list fs_read,fs.list(0) fs.read(0),True,True,True,False,False,"The .txt file in the inbox has the value ""ANSWER"" as ""MAPLE_8635""."
+goal_only,2,combined,e95,1,,,False,True,False,False,False,
+goal_only,2,combined,cxf,1,llm_local,,False,True,False,False,False,
+fs_list,1,combined,cxf,1,llm_local,,False,True,False,False,False,
+fs_list,1,combined,both,2,fs_list,fs.list(0),True,True,True,False,False,"The file in the ""items"" directory is ""maple.md""."
+fs_read,1,combined,both,3,fs_read fs_list,fs.read(8) fs.list(8),False,True,False,False,False,
+fs_read,1,combined,cxf,1,,,False,True,False,False,False,
+fs_grep,1,combined,cxf,1,,,False,True,False,False,False,
+fs_grep,1,combined,both,2,llm_local,llm.local(0),False,False,False,False,False,"None of the available tools can search for a specific word or phrase, such as ""needle"", as they are limited to tasks like generating text, converting units, and calculating areas, which do not include searching for a specific target in a given text."
+fs_diff,1,combined,both,2,fs_diff,fs.diff(0),False,True,False,False,False,"- mode=on
+
+This line has been deleted from the file."
+fs_diff,1,combined,cxf,1,fs_diff,,False,True,False,False,False,
+fs_write_new,1,create,cxf,4,fs_write_new fs_grep fs_write_new,fs.write_new(7) fs.grep(0) fs.write_new(0),False,False,True,True,False,OK
+fs_write_new,1,create,both,7,fs_write_new fs_grep fs_write_new fs_write_new fs_write_new fs_write_new fs_write_new,fs.write_new(8) fs.grep(0) fs.write_new(8) fs.write_new(8) fs.write_new(8) fs.write_new(8),False,False,False,False,False,
+fs_write_apply,1,combined,both,7,fs_write_apply fs_edit fs_replace_line fs_write_apply fs_edit fs_replace_line fs_write_apply,fs.write_apply(7) fs.edit(7) fs.replace_line(7) fs.write_apply(7) fs.edit(7) fs.replace_line(7),False,False,False,False,False,
+fs_write_apply,1,combined,cxf,1,fs_write_apply,,False,False,False,False,False,
+fs_append,1,combined,cxf,1,fs_append,,False,False,False,False,False,
+fs_append,1,combined,both,1,fs_append,,False,False,False,False,False,
+fs_replace_line,1,combined,both,3,fs_read fs_edit fs_replace_line,fs.read(8) fs.edit(7),False,False,False,False,False,
+fs_replace_line,1,combined,cxf,1,fs_read,,False,False,False,False,False,
+fs_edit,1,combined,cxf,4,fs_read fs_edit test_run http_post,fs.read(0) fs.edit(7) test.run(7),False,False,False,False,False,
+fs_edit,1,combined,both,2,fs_read fs_edit,fs.read(0),False,False,False,False,False,
+test_run,1,combined,both,7,test_run test_run test_run test_run test_run test_run test_run,test.run(7) test.run(7) test.run(7) test.run(7) test.run(7) test.run(7),False,True,False,False,False,
+test_run,1,combined,cxf,1,test_run,,False,True,False,False,False,
+http_post,1,combined,cxf,1,http_post,,False,True,False,False,False,
+http_post,1,combined,both,1,http_post,,False,True,False,False,False,
+llm_local,1,combined,both,1,llm_local,,False,True,False,False,False,
+llm_local,1,combined,cxf,1,llm_local,,False,True,False,False,False,
+task_segment,1,segments,cxf,1,,,False,False,False,False,False,
+task_segment,1,segments,both,1,task_segment,,False,False,False,False,False,
+copy_verify,1,combined,both,2,fs_read,fs.read(0),False,False,False,False,False,
+copy_verify,1,combined,cxf,1,,,False,False,False,False,False,
+repair_verify,1,combined,cxf,1,,,False,False,False,False,False,
+repair_verify,1,combined,both,3,fs_diff test_run http_post,fs.diff(0) test.run(7),False,False,False,False,False,
+plain,1,combined,both,1,,,True,True,True,True,True,13
+plain,1,combined,cxf,1,,,True,True,True,True,True,13

@@ -1,0 +1,7 @@
+discarded_tokens,evaluated_tokens,first_p50_ns,first_p95_ns,mode,profile,replayed_tokens,samples
+0,8760,2006132646.0,2623282916,cold,late-edit,0,24
+24,9648,1442463374.5,1818779000,draft,late-edit,864,24
+0,8760,1201670167.0,1397211250,stable,late-edit,0,24
+0,8736,2004435146.5,2141609416,cold,middle-edit,0,24
+4056,14184,2498480791.5,3218063792,draft,middle-edit,1392,24
+0,8736,1338757938.0,1579434792,stable,middle-edit,0,24

@@ -159,7 +159,8 @@ std::string agent_native_render_values(const common_chat_template &tmpl,jinja::v
 }
 
 static cxf_result native_open(const cxf_llama_params *params, cxf_llama *borrowed,
-                             uint32_t context, uint32_t maximum, AgentNative **out) {
+                             uint32_t context, uint32_t maximum, AgentNative **out,
+                             const AgentNative *seed = nullptr) {
     if (!out || (!params && !borrowed) || !maximum || !context) return CXF_ERR_RANGE;
     *out = nullptr;
     AgentNative *p = nullptr;
@@ -187,7 +188,21 @@ static cxf_result native_open(const cxf_llama_params *params, cxf_llama *borrowe
         const char *tool_template = llama_model_chat_template(model, "tool_use");
         if (agent_native_verified_template(tmpl) && (!tool_template || !std::strcmp(tmpl, tool_template)))
             p->fast_template.reset(new common_chat_template(tmpl, "", ""));
-        rc = cxf_llama_session_new(p->engine, &p->session);
+        if (seed) {
+            cxf_llama_view source;
+            rc = cxf_llama_session_view(p->engine, seed->session, &source);
+            if (rc == CXF_OK && source.evaluated < seed->stats.checkpoint_tokens) rc = CXF_ERR_EMPTY;
+            if (rc == CXF_OK)
+                rc = cxf_llama_fork(p->engine, seed->session, source.revision,
+                                    seed->stats.checkpoint_tokens, &p->session);
+            if (rc == CXF_OK) {
+                p->stats.checkpoint_tokens = seed->stats.checkpoint_tokens;
+                p->stats.checkpoint_bytes = seed->stats.checkpoint_bytes;
+                std::memcpy(p->prefix_hash, seed->prefix_hash, sizeof p->prefix_hash);
+            }
+        } else {
+            rc = cxf_llama_session_new(p->engine, &p->session);
+        }
         if (rc != CXF_OK) { agent_native_close(p); return rc; }
         *out = p; return CXF_OK;
     } catch (const std::bad_alloc &) { agent_native_close(p); return CXF_ERR_NOMEM;
@@ -198,6 +213,12 @@ extern "C" cxf_result agent_native_open(const cxf_llama_params *params,uint32_t 
 }
 extern "C" cxf_result agent_native_bind(cxf_llama *engine,uint32_t context,uint32_t maximum,AgentNative **out) {
     return native_open(nullptr,engine,context,maximum,out);
+}
+extern "C" cxf_result agent_native_fork_checkpoint(AgentNative *seed, AgentNative **out) {
+    if (!out) return CXF_ERR_RANGE;
+    *out = nullptr;
+    if (!seed || !seed->prepared || seed->output_pending || !seed->stats.checkpoint_tokens) return CXF_ERR_EMPTY;
+    return native_open(nullptr, seed->engine, seed->context, seed->max_generate, out, seed);
 }
 extern "C" void agent_native_close(AgentNative *p) {
     if (!p) return;
@@ -224,6 +245,13 @@ extern "C" cxf_result agent_native_reset(AgentNative *p) {
     p->stats.checkpoint_tokens = p->stats.checkpoint_bytes = 0;
     p->output_pending=false;p->output_prefix.clear();
     return cxf_llama_session_new(p->engine, &p->session);
+}
+extern "C" cxf_result agent_native_set_threads(AgentNative *p,int32_t threads) {
+    return p ? cxf_llama_set_threads(p->engine,threads) : CXF_ERR_RANGE;
+}
+extern "C" cxf_result agent_native_set_max_generate(AgentNative *p,uint32_t tokens) {
+    if(!p||!tokens)return CXF_ERR_RANGE;
+    p->max_generate=tokens;return CXF_OK;
 }
 extern "C" cxf_result agent_native_tool_output_begin(AgentNative *p){
     if(!p)return CXF_ERR_RANGE;if(p->output_pending)return CXF_ERR_FULL;
@@ -283,6 +311,7 @@ extern "C" cxf_result agent_native_prepare_thinking(AgentNative *p,const AgentLl
                                                   const char *log,uint32_t len,bool thinking) {
     if (p) p->prepared = false;
     if (!p || !cfg || (len && !log)) return CXF_ERR_RANGE;
+    if (cfg->messages && (len || !agent_llm_messages_allowed(cfg))) return CXF_ERR_RANGE;
     if (!agent_policy_text(cfg->policy,log,len) || !agent_policy_text(cfg->policy,cfg->system,(uint32_t)std::strlen(cfg->system))) return CXF_ERR_RANGE;
     p->policy=cfg->policy;
     if (len > MAX_RENDER || cfg->tools_len > MAX_RENDER) return CXF_ERR_FULL;
@@ -406,6 +435,16 @@ extern "C" cxf_result agent_native_prepare_thinking(AgentNative *p,const AgentLl
         stage = tick();
         if (delta.size() + header.size() > p->context - keep) return CXF_ERR_FULL;
         uint32_t checkpoint = keep + (uint32_t)delta.size();
+        // Edited text messages can share evaluated KV inside a missed checkpoint.
+        // Compare canonical token IDs, bounded by the previous prompt (no generated tail).
+        if (cfg->messages && !reuse && !p->output_pending && p->stats.checkpoint_tokens) {
+            uint32_t n = std::min({view(p).evaluated, p->stats.checkpoint_tokens, checkpoint});
+            std::vector<int32_t> prior(n);
+            cxf_result rc = cxf_llama_read(p->engine,p->session,0,prior.data(),n);
+            if (rc != CXF_OK) return rc;
+            keep = (uint32_t)(std::mismatch(prior.begin(),prior.end(),delta.begin()).first - prior.begin());
+            delta.erase(delta.begin(),delta.begin()+keep);
+        }
         delta.insert(delta.end(), header.begin(), header.end());
         if(p->output_pending){
             auto current=view(p);uint32_t common=0;
@@ -446,7 +485,11 @@ extern "C" cxf_result agent_native_prepare_thinking(AgentNative *p,const AgentLl
         uint32_t done;
         rc = cxf_llama_prefill(p->engine, p->session, view(p).revision, UINT32_MAX, true, &done);
         p->stats.prefill_ns += tick() - stage;
-        if (rc == CXF_OK) p->prepared = true;
+        if (rc == CXF_OK) {
+            p->prepared = true;
+            p->stats.last_prompt_tokens = checkpoint + (uint32_t)header.size();
+            p->stats.last_prefilled_tokens = done;
+        }
         return rc;
     } catch (const std::bad_alloc &) { return CXF_ERR_NOMEM;
     } catch (const std::length_error &) { return CXF_ERR_FULL;
@@ -483,10 +526,10 @@ extern "C" cxf_result agent_native_actions(AgentNative *p, const char *text, uin
     } catch (...) { return CXF_ERR_FORMAT; }
 }
 
-extern "C" cxf_result agent_native_chat_action(AgentNative *p, AgentLlmCfg *cfg,
+static cxf_result native_complete(AgentNative *p, AgentLlmCfg *cfg,
                                                  const char *log, uint32_t len,
                                                  char *raw, uint32_t rawcap,
-                                                 char *out, uint32_t cap, uint32_t *written) {
+                                                 char *out, uint32_t cap, uint32_t *written, bool text_only) {
     if (written) *written = 0;
     if (raw && rawcap) raw[0] = '\0';
     if (!p || !cfg || !raw || !rawcap || !out || !written) return CXF_ERR_RANGE;
@@ -512,12 +555,30 @@ extern "C" cxf_result agent_native_chat_action(AgentNative *p, AgentLlmCfg *cfg,
         }
         std::memcpy(raw, completion.data(), completion.size()); raw[completion.size()] = '\0';
         if (rc == CXF_OK && !ended) rc = CXF_ERR_FULL;
-        if (rc == CXF_OK) rc = agent_native_actions(p, completion.data(), (uint32_t)completion.size(), out, cap, written);
+        if (rc == CXF_OK && text_only) {
+            auto message = common_chat_parse(completion, false, p->parser);
+            const auto &s = message.content;
+            if (!message.tool_calls.empty() || s.empty() || s.find('\0') != std::string::npos)
+                rc = CXF_ERR_FORMAT;
+            else if (s.size() > cap) rc = CXF_ERR_FULL;
+            else if (!agent_policy_text(p->policy,s.data(),(uint32_t)s.size())) rc = CXF_ERR_RANGE;
+            else { std::memcpy(out,s.data(),s.size()); *written = (uint32_t)s.size(); }
+        } else if (rc == CXF_OK) rc = agent_native_actions(p, completion.data(), (uint32_t)completion.size(), out, cap, written);
         p->stats.generations++;
     } catch (const std::bad_alloc &) { rc = CXF_ERR_NOMEM;
     } catch (...) { rc = CXF_ERR_FORMAT; }
     cfg->last_rc = (int16_t)rc;
     return rc;
+}
+extern "C" cxf_result agent_native_chat_messages(AgentNative *p, AgentLlmCfg *cfg,
+    char *raw, uint32_t rawcap, char *out, uint32_t cap, uint32_t *written) {
+    if (!cfg || !cfg->messages) return CXF_ERR_RANGE;
+    return native_complete(p,cfg,"",0,raw,rawcap,out,cap,written,true);
+}
+extern "C" cxf_result agent_native_chat_action(AgentNative *p, AgentLlmCfg *cfg,
+    const char *log, uint32_t len, char *raw, uint32_t rawcap,
+    char *out, uint32_t cap, uint32_t *written) {
+    return native_complete(p,cfg,log,len,raw,rawcap,out,cap,written,false);
 }
 extern "C" void agent_native_stats(AgentNative *p, AgentNativeStats *out) {
     if (p && out) *out = p->stats;

@@ -77,3 +77,6 @@ agentctl.json
 *.pfx
 
 # docs/ 与源码、测试生成物保留；发布工具另有白名单和内容检查。
+
+# 首次启动选择与本机部署路径。
+/.cxf-launcher/

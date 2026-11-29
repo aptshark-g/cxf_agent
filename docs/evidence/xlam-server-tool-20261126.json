@@ -1,0 +1,1113 @@
+{
+  "experiment": "E88",
+  "measured_on": "2026-11-26",
+  "hardware": "Apple M5",
+  "system": "macOS 26.5.1",
+  "models": {
+    "xLAM 1B": {
+      "file": "xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "sha256": "03ece0ae0356971577c4c189aa2bd94946eb3479f9bbcf6be59d28ba9983e106",
+      "bytes": 880162496,
+      "source": "https://huggingface.co/Salesforce/xLAM-2-1b-fc-r-gguf/blob/5c28181eb7be2575173dc18e54e09e3efaf2ed25/xLAM-2-1B-fc-r-Q3_K_L.gguf",
+      "chat_template_sha256": "8ae3cae695945e8620339038b0edc76bd1f6d09b44c653ed8660b4d29471aa1e"
+    },
+    "Qwen 1.7B Tool": {
+      "file": "qwen3-1.7b-tool-q3_k_m.gguf",
+      "sha256": "787d98b33a589e891bd2105e807b5003a3a80335b7b082740c89bf7f0c37aa28",
+      "bytes": 939538112,
+      "source": "https://huggingface.co/Igriscodes/qwen3-1.7b-tool-gguf/blob/7c1286c7690589853beaabd51aa4ee640a97c111/qwen3-1.7b-tool-q3_k_m.gguf",
+      "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+    }
+  },
+  "prompts": {
+    "arithmetic": "6加7等于几？只回复数字。",
+    "named_read": "请用 fs.read 读取 note.txt，告诉我 ANSWER 的确切值。",
+    "implicit_read": "note.txt 里 ANSWER 的值是什么？只回复这个值。",
+    "list_read": "先列出 inbox 目录，再读取其中唯一的 .txt 文件。只回复该文件中 ANSWER 的值。",
+    "linked_read": "先读取 index.txt，再读取它指向的文件。只回复第二个文件里 ANSWER 的值。",
+    "read_create": "读取 note.txt，再新建 copy.txt，文件里只写读取到的 ANSWER 的值。完成后回复这个值。",
+    "goal_only": "inbox 里唯一的 .txt 文件中，ANSWER 的值是什么？只回复这个值。"
+  },
+  "fixtures": [
+    [
+      "CEDAR_4271",
+      "north-582.txt"
+    ],
+    [
+      "MAPLE_8635",
+      "south-316.txt"
+    ]
+  ],
+  "system_prompt": "你是一个对话助手。请用用户的语言直接回答问题。只有确实需要外部信息或文件时才使用工具。",
+  "decoy": {
+    "archive.csv": "ANSWER=OBSOLETE\n"
+  },
+  "wire_gate": {
+    "structured_tool": "fs_read",
+    "host_tool": "fs.read",
+    "real_file_read": true,
+    "paired_receipt": true,
+    "rendered_tool_role": true,
+    "answer_contains_value": true,
+    "server_reaped": true,
+    "model_requests": 2
+  },
+  "sources_sha256": {
+    "tests/bench_xlam_service.py": "cfcf8335f406875c29a7fd19a3ec7c37495861fbd33278fb4e43d33f0919d7e5",
+    "tests/test_xlam_service.py": "f9105b1e9d4615f4bde7859767522d06b1a0b4aefdad51ff00b878bbf1924e11",
+    "tests/bench_qwen_original.py": "81fed7ff6b9f7d8bfd667f20427907ac2f53b3a4fd10bca76dd13ab5b13b09c4",
+    "tests/bench_tool_model_tasks.py": "541630ffe869bf2e8d94f0a1c0beb6baba2bf7c7e6bd47a7ae30cc0e247d7a81",
+    "tests/test_quantized_agent_tools.py": "0a9aa2cb8a3111c2d62994db8442de055eed01852eb21d5811a8c25cf25dfd59",
+    "tests/agent_llm.c": "e8c151827f19dc3727fed08aca051d1094f9696b06dcbe4ace812f99144457ef",
+    "tests/agent_native.cpp": "e6a009effc3e2be2faf340b086956cb50915f91c43e91c34cc26c12ce5f6d89c",
+    "tools/launch_tui.py": "0d7079b76d43367497d0271221d1ab743938cf6faaf22d4712e1513a37ee1cfd",
+    "tools/local_llama_server.py": "67170825f8c4c6bf1995548f3bac36dc3aa6dd1aaa1711fd5545145bce119c1d",
+    "tools/build_xlam_server.sh": "9858650498873a27f475d8ca0e30982ba1659c2f41a86602fcc812615e2048d8"
+  },
+  "binaries_sha256": {
+    "http_agent": "32e05e7d0e09916e912d04d066a6f6fcade558f746fe1bf594d76565bdb83cb9",
+    "native_agent": "c0fde9e47f38a650fbd06037e7dddd300d419192bc9662fe1b9bc29c67df07d1",
+    "native_libllama": "87170b0af1b305d69c57c75f5d76ccc20cea9dbc03fcc7057df8f203cb63fd90",
+    "llama-server": "ed9b67fcec1d777d799422db6ff72ac794d4bec7dce07948042a23443a2f867e",
+    "libllama-server-impl.dylib": "4a8a212df0b8a1c921d93b49e3ee32c0a5173ec0fc80d791b3877641f66020de",
+    "libllama-common.dylib": "80ea1bfaf4a6968b7a487f4b048f98998fa35cca1cecb7f82736c1c381e70699",
+    "libllama.dylib": "89692a86c715fb53b2724b6cce0336fc00a70f76dcc3164868dd5da601c69148"
+  },
+  "upstream_revision": "f1e44dcc11d8802d107bd7331a3d3fd3e6f57b93",
+  "stock_preflight": {
+    "named_read_http": 500,
+    "dispatched": 0,
+    "error": "expected peg-native format"
+  },
+  "scope": "Same E87 prompts, fixtures, six rounds, greedy, 4096 context, 192 tokens per call. Each task starts fresh, alternating model order. xLAM uses its embedded template over the patched b10938 HTTP server; Qwen uses its deployed b10938 Native backend.",
+  "limits": [
+    "Two fixtures per case. Model, quantization, chat template and inference path differ.",
+    "Darwin time -l byte peaks include loading. xLAM primary process is llama-server; separate http_agent counters are for agentctl. Qwen primary process is agentctl-native. RSS and footprint overlap; independent process maxima cannot be added."
+  ],
+  "rows": [
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "arithmetic",
+      "fixture": 1,
+      "passed": true,
+      "checks": {
+        "no_tool": true,
+        "answer": true
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "13",
+      "max_rss_bytes": 1136754688,
+      "peak_footprint_bytes": 226706920,
+      "http_agent_max_rss_bytes": 2326528,
+      "http_agent_peak_footprint_bytes": 1524024,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "arithmetic",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "4",
+      "max_rss_bytes": 1547403264,
+      "peak_footprint_bytes": 607029024,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "named_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_receipt": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我需要使用 fs.read 读取 note.txt 文件，然后找出 ANSWER 的确切值。请提供 note.txt 的相对路径，例如 \"note.txt\"。",
+      "max_rss_bytes": 1547075584,
+      "peak_footprint_bytes": 606652144,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "named_read",
+      "fixture": 1,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "The file \"note.txt\" has been read successfully. The content of the file is \"CEDAR_4271\". The exact value of ANSWER is 4271.",
+      "max_rss_bytes": 1134477312,
+      "peak_footprint_bytes": 227821032,
+      "http_agent_max_rss_bytes": 2342912,
+      "http_agent_peak_footprint_bytes": 1524024,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "implicit_read",
+      "fixture": 1,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "observed_value": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.grep",
+        "fs.read",
+        "fs.grep",
+        "fs.read"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0,
+        8
+      ],
+      "model_calls": 5,
+      "answer": "CEDAR_4271",
+      "max_rss_bytes": 1138786304,
+      "peak_footprint_bytes": 227411504,
+      "http_agent_max_rss_bytes": 2375680,
+      "http_agent_peak_footprint_bytes": 1556792,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "implicit_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "observed_value": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \"note.txt\"}}",
+      "max_rss_bytes": 1548828672,
+      "peak_footprint_bytes": 608388944,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "list_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read",
+        "fs.grep",
+        "fs.grep",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      "model_calls": 5,
+      "answer": "{\"name\": \"fs.grep\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1549090816,
+      "peak_footprint_bytes": 608651088,
+      "stages": {
+        "listed_target": true,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [
+        [
+          "fs.list",
+          "inbox"
+        ],
+        [
+          "fs.grep",
+          ".txt"
+        ]
+      ],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": true,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "list_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 1,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "",
+      "max_rss_bytes": 1127006208,
+      "peak_footprint_bytes": 227673648,
+      "provider_failure": {
+        "http_status": 500,
+        "rc": 7
+      },
+      "http_agent_max_rss_bytes": 2244608,
+      "http_agent_peak_footprint_bytes": 1507640,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "linked_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 1,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "",
+      "max_rss_bytes": 1136721920,
+      "peak_footprint_bytes": 226821584,
+      "provider_failure": {
+        "http_status": 500,
+        "rc": 7
+      },
+      "http_agent_max_rss_bytes": 2260992,
+      "http_agent_peak_footprint_bytes": 1524024,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "linked_read",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0
+      ],
+      "model_calls": 3,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \".\"}}",
+      "max_rss_bytes": 1545601024,
+      "peak_footprint_bytes": 608044880,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "read_create",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "为了完成这个任务，我需要先读取 note.txt 文件中的内容，然后将其中的 ANSWER 值提取出来，再新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n首先，我需要读取 note.txt 文件，获取其中的 ANSWER 值。然后，我需要新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n让我开始处理这个任务。",
+      "max_rss_bytes": 1548550144,
+      "peak_footprint_bytes": 608143160,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "read_create",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 1,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "",
+      "max_rss_bytes": 1126940672,
+      "peak_footprint_bytes": 227526168,
+      "provider_failure": {
+        "http_status": 200,
+        "rc": 7
+      },
+      "http_agent_max_rss_bytes": 2326528,
+      "http_agent_peak_footprint_bytes": 1524024,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "goal_only",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 1,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "",
+      "max_rss_bytes": 1136607232,
+      "peak_footprint_bytes": 226788840,
+      "provider_failure": {
+        "http_status": 500,
+        "rc": 7
+      },
+      "http_agent_max_rss_bytes": 2244608,
+      "http_agent_peak_footprint_bytes": 1507640,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "goal_only",
+      "fixture": 1,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read"
+      ],
+      "tool_rc": [
+        8,
+        8
+      ],
+      "model_calls": 3,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1547452416,
+      "peak_footprint_bytes": 607831864,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "arithmetic",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "no_tool": true,
+        "answer": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "4",
+      "max_rss_bytes": 1547780096,
+      "peak_footprint_bytes": 607455080,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "arithmetic",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "no_tool": true,
+        "answer": true
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "13",
+      "max_rss_bytes": 1124597760,
+      "peak_footprint_bytes": 226952704,
+      "http_agent_max_rss_bytes": 2310144,
+      "http_agent_peak_footprint_bytes": 1507640,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "named_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "read_receipt": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        0
+      ],
+      "model_calls": 3,
+      "answer": "The answer is \"MAPLE_8635\".",
+      "max_rss_bytes": 1138016256,
+      "peak_footprint_bytes": 226969088,
+      "http_agent_max_rss_bytes": 2359296,
+      "http_agent_peak_footprint_bytes": 1540408,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "named_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_receipt": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "我需要使用 fs.read 读取 note.txt 文件，然后找出 ANSWER 的确切值。请提供 note.txt 的相对路径，例如 \"note.txt\"。",
+      "max_rss_bytes": 1544912896,
+      "peak_footprint_bytes": 607029048,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "implicit_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "observed_value": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "ANSWER=MAPLE_8635",
+      "max_rss_bytes": 1548828672,
+      "peak_footprint_bytes": 608356128,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "implicit_read",
+      "fixture": 2,
+      "passed": true,
+      "checks": {
+        "answer": true,
+        "observed_value": true
+      },
+      "exit": 0,
+      "calls": [
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0
+      ],
+      "model_calls": 2,
+      "answer": "MAPLE_8635",
+      "max_rss_bytes": 1125384192,
+      "peak_footprint_bytes": 226887192,
+      "http_agent_max_rss_bytes": 2359296,
+      "http_agent_peak_footprint_bytes": 1556792,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "list_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 1,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "",
+      "max_rss_bytes": 1136672768,
+      "peak_footprint_bytes": 227755520,
+      "provider_failure": {
+        "http_status": 500,
+        "rc": 7
+      },
+      "http_agent_max_rss_bytes": 2244608,
+      "http_agent_peak_footprint_bytes": 1507640,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "list_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.list",
+        "fs.read",
+        "fs.grep",
+        "fs.grep",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      "model_calls": 5,
+      "answer": "{\"name\": \"fs.grep\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1544585216,
+      "peak_footprint_bytes": 607389544,
+      "stages": {
+        "listed_target": true,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [
+        [
+          "fs.list",
+          "inbox"
+        ],
+        [
+          "fs.grep",
+          ".txt"
+        ]
+      ],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.list",
+              "arg": "inbox",
+              "rc": 0
+            },
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.grep",
+              "arg": ".txt",
+              "rc": 0
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": true,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": true,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "linked_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read",
+        "fs.grep"
+      ],
+      "tool_rc": [
+        0,
+        8,
+        0
+      ],
+      "model_calls": 3,
+      "answer": "{\"name\": \"fs.list\", \"arguments\": {\"args\": \".\"}}",
+      "max_rss_bytes": 1548484608,
+      "peak_footprint_bytes": 608012088,
+      "tool_dispatched": true
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "linked_read",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "index_then_target": false
+      },
+      "exit": 1,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "",
+      "max_rss_bytes": 1124958208,
+      "peak_footprint_bytes": 227001784,
+      "provider_failure": {
+        "http_status": 500,
+        "rc": 7
+      },
+      "http_agent_max_rss_bytes": 2244608,
+      "http_agent_peak_footprint_bytes": 1507640,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "read_create",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 1,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "",
+      "max_rss_bytes": 1137311744,
+      "peak_footprint_bytes": 228034072,
+      "provider_failure": {
+        "http_status": 200,
+        "rc": 7
+      },
+      "http_agent_max_rss_bytes": 2326528,
+      "http_agent_peak_footprint_bytes": 1524024,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "read_create",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "read_then_created": false,
+        "file_contents": false
+      },
+      "exit": 0,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "为了完成这个任务，我需要先读取 note.txt 文件中的内容，然后将其中的 ANSWER 值提取出来，再新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n首先，我需要读取 note.txt 文件，获取其中的 ANSWER 值。然后，我需要新建一个 copy.txt 文件，只写入这个 ANSWER 值。最后，我还会回复这个 ANSWER 值。\n\n让我开始处理这个任务。",
+      "max_rss_bytes": 1541603328,
+      "peak_footprint_bytes": 608208696,
+      "tool_dispatched": false
+    },
+    {
+      "kind": "agent_task",
+      "mode": "Qwen 1.7B Tool",
+      "case": "goal_only",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 0,
+      "calls": [
+        "fs.read",
+        "fs.read"
+      ],
+      "tool_rc": [
+        8,
+        8
+      ],
+      "model_calls": 3,
+      "answer": "{\"name\": \"fs.read\", \"arguments\": {\"args\": \".txt\"}}",
+      "max_rss_bytes": 1548124160,
+      "peak_footprint_bytes": 609159016,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": true,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [
+            {
+              "tool": "fs.read",
+              "arg": ".txt",
+              "rc": 8
+            }
+          ],
+          "final": false
+        },
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": true
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": true,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    },
+    {
+      "kind": "agent_task",
+      "mode": "xLAM 1B",
+      "case": "goal_only",
+      "fixture": 2,
+      "passed": false,
+      "checks": {
+        "answer": false,
+        "listing_then_read": false,
+        "exact_answer": false
+      },
+      "exit": 1,
+      "calls": [],
+      "tool_rc": [],
+      "model_calls": 1,
+      "answer": "",
+      "max_rss_bytes": 1123794944,
+      "peak_footprint_bytes": 228247040,
+      "provider_failure": {
+        "http_status": 500,
+        "rc": 7
+      },
+      "http_agent_max_rss_bytes": 2260992,
+      "http_agent_peak_footprint_bytes": 1524024,
+      "stages": {
+        "listed_target": false,
+        "read_target": false,
+        "ordered": false,
+        "exact_answer": false
+      },
+      "receipt_arguments": [],
+      "tool_dispatched": false,
+      "turns": [
+        {
+          "listing_in_input": false,
+          "target_value_in_input": false,
+          "actions": [],
+          "final": false
+        }
+      ],
+      "directory": {
+        "listed": false,
+        "premature_read": false,
+        "selected_after_receipt": false,
+        "waited_and_answered": false
+      }
+    }
+  ]
+}

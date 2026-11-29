@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-DIST",
+  "date": "2026-11-24",
+  "source_sha256": {
+    "tools/inference_gateway.py": "45b475c6deabd229fdff37b73f6eebd7ff5870efeb38b95c19882f296f279ca2",
+    "tests/test_inference_gateway.py": "8341994b592491f5594a574ceee60e17af271511b5b57510bb6056c9e7b8e77e"
+  },
+  "topology": {
+    "gateway": "macOS arm64 on its designated local IPv4 interface",
+    "controller": "Windows 10 22H2 with Ubuntu 24.04.5 in WSL2",
+    "transport": "WSL2 controller bridge directly to the Mac LAN IPv4 using TCP and mTLS",
+    "upstream": "loopback mock on Mac with a fixture-only credential",
+    "windows_lan_source_witnessed": 3,
+    "wsl_tailnet_daemon_stopped": true,
+    "ssh_used_for_management_only": true,
+    "tailnet_and_socks5_used": false
+  },
+  "validation": {
+    "authorized_agentctl_reply": true,
+    "same_ca_unapproved_client_refused": true,
+    "wrong_gateway_name_refused": true,
+    "authorized_upstream_calls": 1,
+    "unauthorized_upstream_calls": 0,
+    "fixture_listener_closed": true
+  },
+  "environment": {
+    "windows_vendor_credential_configured": false,
+    "real_vendor_requests": 0,
+    "system_firewall_and_security_groups_changed": false,
+    "mac_windows_and_wsl_dns_unchanged": true
+  },
+  "limits": [
+    "Only the Mac gateway and Windows WSL2 controller roles were tested.",
+    "One synthetic text request and two certificate rejection probes. No model quality or performance measurements."
+  ]
+}

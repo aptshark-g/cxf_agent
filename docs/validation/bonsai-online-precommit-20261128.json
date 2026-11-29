@@ -1,0 +1,140 @@
+{
+  "case": "online-windows-precommit",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "window": "win-27b",
+  "task": "20461ae0f0d6946faad7de5a070f2ffc-1",
+  "read_op": "e873b6db875460c494f6d73dc379cd35c275d5f47dec35f72340d091545863aa",
+  "analysis_op": "699fa8096a69d180f182fa2d0e1134dc1e83ee84e87309202e1ce148ffec8626",
+  "summary_op": "6e861055cf7623f433e7f70748758b681d3a920d31bb8bfe17a4a8b965b7a9db",
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "file_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+  "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+  "analysis_online": true,
+  "worker_exit": {
+    "event": "worker_exit",
+    "op": "6e861055cf7623f433e7f70748758b681d3a920d31bb8bfe17a4a8b965b7a9db",
+    "action": "run",
+    "code": 1,
+    "stdout_bytes": 0,
+    "mac_status": "unknown"
+  },
+  "windows_events": [
+    {
+      "event": "request",
+      "action": "run",
+      "op": "6e861055cf7623f433e7f70748758b681d3a920d31bb8bfe17a4a8b965b7a9db"
+    },
+    {
+      "event": "model_request",
+      "op": "6e861055cf7623f433e7f70748758b681d3a920d31bb8bfe17a4a8b965b7a9db",
+      "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f"
+    },
+    {
+      "event": "model_reply",
+      "op": "6e861055cf7623f433e7f70748758b681d3a920d31bb8bfe17a4a8b965b7a9db",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    },
+    {
+      "event": "precommit_exit",
+      "op": "6e861055cf7623f433e7f70748758b681d3a920d31bb8bfe17a4a8b965b7a9db",
+      "status": "unknown",
+      "has_answer": false
+    },
+    {
+      "event": "request",
+      "action": "id",
+      "op": "6e861055cf7623f433e7f70748758b681d3a920d31bb8bfe17a4a8b965b7a9db"
+    },
+    {
+      "event": "lookup_reply",
+      "op": "6e861055cf7623f433e7f70748758b681d3a920d31bb8bfe17a4a8b965b7a9db",
+      "status": "unknown",
+      "has_answer": false
+    },
+    {
+      "event": "request",
+      "action": "id",
+      "op": "6e861055cf7623f433e7f70748758b681d3a920d31bb8bfe17a4a8b965b7a9db"
+    },
+    {
+      "event": "lookup_reply",
+      "op": "6e861055cf7623f433e7f70748758b681d3a920d31bb8bfe17a4a8b965b7a9db",
+      "status": "unknown",
+      "has_answer": false
+    }
+  ],
+  "stages": {
+    "original_window_automatic_lookup": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 1,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1
+    },
+    "restarted_window_explicit_lookup": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 2,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1
+    }
+  },
+  "restarted_primary_trace_bytes": 0,
+  "final_answer": null,
+  "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b",
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "peers": [
+    "Mac TUI and Native analyst",
+    "Windows native Bonsai and SQLite worker",
+    "WSL2 file executor on the Windows machine"
+  ],
+  "method": [
+    "The original TUI submitted the literal question once. Both data forwards were open at the Native request and reply; no network link was cut.",
+    "After parsing the full Windows model reply, the test worker recorded its digest and independently read the original SQLite intent with a read-only connection. It abruptly exited inside the inference callback, before the answer could reach the production UPDATE.",
+    "The original TUI automatically queried the summary ID and displayed unknown. A fresh TUI issued /receipts with exactly the same ID. Fresh Windows readers returned unknown with no answer or answer digest on both queries.",
+    "WSL executor invocations and fetches, Native request/reply observations, primary tool trace and native Windows model calls were checked separately. The restarted primary trace was empty."
+  ],
+  "limits": [
+    "One task on this LAN. The worker process alone exited. This run does not measure whole-host failure or application performance.",
+    "The first verifier expected the worker exit code 74 over SSH. The SSH command returned 1 without response bytes. This assertion stopped the harness after the original window had already reconciled. The corrected verifier inspected the saved operation and a restarted TUI, without submitting a new task.",
+    "The model reply digest belongs to the fault witness. Neither production ledger contains final text or a committed answer digest."
+  ],
+  "source_sha256": {
+    "tools/windows_summary.py": "bc8c8dd7fa03a17c94f11421a85b4a802463581035cecebe16c796bf01133e3a",
+    "tools/node_window.py": "ac966bc131fb8f04f1f4cc25cde010502ff244a41427f6b72bc0b2cc21742dc4",
+    "tools/launch_tui.py": "5122d453a91abd58e3fde9a56500c4627abe25538d652534bd14a9885c2c2cca",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tests/agentctl.c": "670242dedb9317ef6b682a5073b51da8c44a016e2264665cdb94b89302314f40",
+    "tests/windows_summary_witness.py": "f8d9eee5dd56a44604f5c2b9385d2ab8ed9ca791b3728ecd858934e3b034e0bc",
+    "tests/node_windows_receipt_live.py": "29911704c5dc47552b5552f00eb10eb411dda661902206f9cb15ad2e97d51c39",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/test_windows_summary.py": "cc1304db1ff4ebab4c6fcec34689459e681462f5b2f60393ac9c47b2ea0c7443"
+  },
+  "test_driver_sha256": {
+    "at_injection": "2f4c00307c3963e62592b419cfcd68c0ebc418244125d774a6b9204c2eb1b4fe",
+    "during_read_only_completion": "39794c4fd723fc53534c9362062f72bbcc91ef92ba43129063293a984dc9ad5e",
+    "published": "edb6ba275730d1f5cf9576f8290d7f959ee0b3a69eaa9989681b8e868e15df2a"
+  },
+  "mac_controller_binary_sha256": "ab827588ee003077497b6a1d90babf0362b2219d6a436b4ece5775483fbf87dc",
+  "mac_native_binary_sha256": "fd8cf4eae46e6003ab83077b776f5a76436cc9597150073379f72c726a18940b"
+}

@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "case": "mac-auto-reconnect-summary",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "window": "win-27b",
+  "task": "dc32485641ea9c926e5c39a38c5d30d4-1",
+  "read_op": "750dbfe694cdb6600d848aa60c5c5c46c6e6ab8da73b8275070546b4894df688",
+  "analysis_op": "71fa652710c8d9e73461e740e3f2b4bf50a5a0764ac2e7e0a21a233eccbd2f41",
+  "summary_op": "4d320faefd1716a40db1cdd351b414c50559dc531023d24edac53fe41a65cf46",
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "states_before_crash": {
+    "mac": "unknown",
+    "windows": "confirmed"
+  },
+  "mac_exit_signal": 9,
+  "mac_after_restart": "confirmed",
+  "answer": "仓库现存32箱，低于安全库存40箱，缺口8箱，建议补货。",
+  "mac_received_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+  "mac_committed_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+  "windows_events": [
+    {
+      "event": "request",
+      "action": "run",
+      "op": "4d320faefd1716a40db1cdd351b414c50559dc531023d24edac53fe41a65cf46"
+    },
+    {
+      "event": "model_request",
+      "op": "4d320faefd1716a40db1cdd351b414c50559dc531023d24edac53fe41a65cf46",
+      "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f"
+    },
+    {
+      "event": "model_reply",
+      "op": "4d320faefd1716a40db1cdd351b414c50559dc531023d24edac53fe41a65cf46",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    },
+    {
+      "event": "before_output",
+      "op": "4d320faefd1716a40db1cdd351b414c50559dc531023d24edac53fe41a65cf46",
+      "status": "confirmed",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    },
+    {
+      "event": "request",
+      "action": "id",
+      "op": "4d320faefd1716a40db1cdd351b414c50559dc531023d24edac53fe41a65cf46"
+    },
+    {
+      "event": "lookup_reply",
+      "op": "4d320faefd1716a40db1cdd351b414c50559dc531023d24edac53fe41a65cf46",
+      "status": "confirmed",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    }
+  ],
+  "stages": {
+    "before_crash": {
+      "windows_lists": 1,
+      "windows_reads": 1,
+      "snapshot_fetches": 1,
+      "mac_native_requests": 1,
+      "mac_native_replies": 1
+    },
+    "after_recovery": {
+      "windows_lists": 1,
+      "windows_reads": 1,
+      "snapshot_fetches": 1,
+      "mac_native_requests": 1,
+      "mac_native_replies": 1
+    }
+  },
+  "primary_selection_calls": 3,
+  "explicit_summary_lookups": 0,
+  "windows_id_queries": 1,
+  "history_entries": 1,
+  "file_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+  "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+  "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b",
+  "boundary": "before_mac_summary_commit",
+  "origin_window": "win-27b",
+  "recovery": {
+    "offline_notice_status": "unknown",
+    "offline_windows_queries": 0,
+    "direct_tcp_denial_errno": 1,
+    "lookup_attempts": [
+      {
+        "event": "unavailable",
+        "action": "id",
+        "op": "4d320faefd1716a40db1cdd351b414c50559dc531023d24edac53fe41a65cf46"
+      },
+      {
+        "event": "reply",
+        "status": "confirmed",
+        "action": "id",
+        "op": "4d320faefd1716a40db1cdd351b414c50559dc531023d24edac53fe41a65cf46"
+      }
+    ],
+    "recovery_processes": [
+      {
+        "event": "spawn",
+        "binary": "ssh",
+        "policy_only": false
+      },
+      {
+        "event": "spawn",
+        "binary": "ssh",
+        "policy_only": false
+      },
+      {
+        "event": "spawn",
+        "binary": "make",
+        "policy_only": false
+      },
+      {
+        "event": "spawn",
+        "binary": "agentctl",
+        "policy_only": true
+      }
+    ],
+    "commands_before_confirmation": [],
+    "history_entries_after_reconnect": 1,
+    "history_entries_second_boot": 1,
+    "second_boot_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+    "second_boot_windows_queries": 0,
+    "file_and_mac_counts_by_stage": {
+      "offline": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "reconnected": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "second_boot": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      }
+    }
+  },
+  "analysis_online": true,
+  "mac_precommit_witness": {
+    "event": "before_mac_summary_commit",
+    "op": "4d320faefd1716a40db1cdd351b414c50559dc531023d24edac53fe41a65cf46",
+    "mac_status": "unknown",
+    "received_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+    "receipt_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+    "parent_op": "71fa652710c8d9e73461e740e3f2b4bf50a5a0764ac2e7e0a21a233eccbd2f41"
+  },
+  "second_boot_activity": [
+    {
+      "event": "start"
+    },
+    {
+      "event": "end"
+    }
+  ],
+  "method": [
+    "One task across two physical LAN hosts. WSL2 listed and read the file, Mac Native analyzed its snapshot, and Windows Bonsai committed its final response. The Mac test barrier checked the validated text against the Windows receipt and the still-unknown Mac intent before stopping only the dedicated controller with SIGKILL.",
+    "On restart the original window found the pending operation from its confirmed parent analysis. macOS denied direct IP connections (verified against the live file forward), and the dedicated SSH control socket was absent. OpenSSH fallback was disabled. A failed ID lookup and the independent Windows journal established that no query reached Windows while offline.",
+    "The harness restored only the authenticated receipt connection. The same TUI remained open with no input until it displayed the original answer. A second restart ran with all networking disabled. Both history views had one final entry. Windows journals, file executor and Mac model witnesses were compared across stages."
+  ],
+  "limits": [
+    "One real LAN task with a controlled Mac process crash and intact storage and credentials. Windows stayed powered for independent read-only observation. Transport failures are retried; an authenticated unknown, missing record, mismatched response or policy failure is left unconfirmed. No latency benchmark."
+  ],
+  "source_sha256": {
+    "tools/launch_tui.py": "443cd2caaeb28bd74f43beb235e127863df53e4f98ad251f83d0f45a7a6b4824",
+    "tools/node_window.py": "94df1b0a0fc392cbb516012112214f00e7bb95069d686e6ef89f87e17f0e29b1",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tools/windows_summary.py": "bc8c8dd7fa03a17c94f11421a85b4a802463581035cecebe16c796bf01133e3a",
+    "tests/agentctl.c": "b717115aa3574796fcfc8de19e3fc15df8dce508136d15b090879a7989985bb7",
+    "tests/test_node_window_disconnect.py": "a9423a78f20f707929c1eba74505cc13ffeb8fd7d29d1e3ad50c2c1bdbf05588",
+    "tests/windows_summary_witness.py": "5088ccf8ff098b101c126400d71d7535ce4cb2939e698a4759038680b39c35ef",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/node_windows_receipt_live.py": "29911704c5dc47552b5552f00eb10eb411dda661902206f9cb15ad2e97d51c39"
+  },
+  "mac_controller_binary_sha256": "770f5a1b92b161fa0ae58149fca9c0f6d64d0d683b48538c72a49824c4012524",
+  "mac_native_binary_sha256": "b8fccba770fc5333f1f6e58de8a2f9977c3b31df768d70e5b27b5d1b0724c717",
+  "transcript_sha256": {
+    "initial": "894c858b5f16db831f41ad159abf75d7e905eb63906437ca5b68e8c9154deb94",
+    "reconnected": "4f9168d8986dfd1d8765bf84fab4f83222534780f4502e602588b6135ac6ffd6",
+    "second_boot": "3ee10d873f9a829291d1401769868fea674105408a1f902de1716dc4227e76d1"
+  }
+}

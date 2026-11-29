@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot": "2026-11-02",
+  "snapshot": "2026-11-29",
   "experiments": [
     {
       "id": "E01",
@@ -1666,6 +1666,895 @@
         "UTF-8 reduces bytes but local serialize CPU may increase; all negative cells retained.",
         "18 input-token reduction is observed in E62 prompt change, not an E63 token result."
       ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E64",
+      "title": "Action granularity and failure-recovery capability audit",
+      "evidence_level": "model_acceptance",
+      "file": "docs/evidence/action-granularity-20261102.json",
+      "sha256": "28698ab51a9876611d83998c38f3a3d5ce2025d30de558a1262e79656072f982",
+      "raw_records": 0,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {},
+      "official_run": "build/action-granularity-live-20261102",
+      "scope": "Current-runtime granularity and failure-recovery capability audit; not new engine performance or Pi head-to-head benchmarking.",
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E65",
+      "title": "Bounded serial segments: trusted receipts, suffix repair and matched overhead",
+      "evidence_level": "raw",
+      "file": "docs/evidence/serial-segment-20261102.json",
+      "sha256": "da8b7ee77f375c7e660a9889e3b02071fec4232910ea72bd3c59955a42c06ef4",
+      "raw_records": 153,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "segment_overhead": 153
+      },
+      "official_run": "build/segment-cloud-20261102",
+      "scope": "Opt-in bounded serial tool segments, trusted in-process metadata receipts and suffix revision. Matched handler overhead and finite real-cloud capability observations; no local-model evaluation.",
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E66",
+      "title": "Same-load JSON backends: correctness, repeated work, memory and actual CLI",
+      "evidence_level": "raw",
+      "file": "docs/evidence/json-backends-20261113.json",
+      "sha256": "4d0707b9e1ecc8f08b511f054a7cf6cd5831dbeea220fe4dcc1f32e7b39ad184",
+      "raw_records": 1056,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "json_parse": 1056
+      },
+      "official_run": "build/json-compare-measured-isolated-20261113",
+      "scope": "Same synthetic LLM response -> complete canonical agent.action comparison; optional C adapters, immutable borrowed input, existing permission/data/OS restrictions. No default parser replacement or model call.",
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E67",
+      "title": "Pure-C default yyjson: complete admission, recovery, memory and actual CLI",
+      "evidence_level": "raw",
+      "file": "docs/evidence/yyjson-default-20261113.json",
+      "sha256": "41abc4cfcbe0ed3645c46e6e699270208ba7ec98956caf3f30b7e563edd84b1e",
+      "raw_records": 272,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "json_default": 272
+      },
+      "official_run": "build/yyjson-default-micro-20261113",
+      "scope": "Default pure-C yyjson migration: complete JSON/admission validation, atomic output, error recovery, unchanged permissions, matched memory and actual CLI costs. No runtime fallback to legacy.",
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E68",
+      "title": "JSON allocation, executable startup and EOF-wait attribution on new tasks",
+      "evidence_level": "raw",
+      "file": "docs/evidence/json-latency-20261113.json",
+      "sha256": "2afa89aac590de39dd5c347291b7258707336985f3467e576361de76f2a0b9f7",
+      "raw_records": 88,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "json_latency_cli": 88
+      },
+      "official_run": "build/json-latency-fresh-20261113",
+      "scope": "E67 outlier attribution; independent heap/pool, process launch, EOF wait controls and fresh uninstrumented secure task validation. Default JSON allocator remains unchanged; simdjson experiment retained.",
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E69",
+      "title": "Provider, process startup and secured-tool variance with numeric loopback bypass",
+      "evidence_level": "raw",
+      "file": "docs/evidence/cli-latency-20261113.json",
+      "sha256": "e9fed67cae8500b4cf9b86f7ad6597b3c6cd0756455e95d9c1009581eeb469e0",
+      "raw_records": 176,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "cli_latency": 176
+      },
+      "official_run": "build/cli-latency-fresh-20261113",
+      "scope": null,
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E70",
+      "title": "Before main: sandbox application, launch chain, cold executable and timing limits",
+      "evidence_level": "raw",
+      "file": "docs/evidence/launch-stages-20261113.json",
+      "sha256": "c9f415525201018917eb24e2067c81b6363320fac839c293351f3844fcefef20",
+      "raw_records": 198,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "launch_cli": 198
+      },
+      "official_run": "build/launch-stages-fresh-20261113",
+      "scope": null,
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E71",
+      "title": "Three local MPI ranks: cold, resident and shared-prefix sessions",
+      "evidence_level": "raw",
+      "file": "docs/evidence/mpi-local-capacity-20261124.json",
+      "sha256": "2a413c65abdff7ca08d8922b64748b64cd28faeadab69a8cfe2b8d01299bec42",
+      "raw_records": 735,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "task": 645,
+        "cohort": 90
+      },
+      "official_run": "build/mpi-local-20261124/benchmark",
+      "scope": "One macOS host with three Open MPI ranks; one controller, one accelerator-backed engine and one real read-only tool worker. Controlled two-phase synthetic tasks and separate real-model tool selection checks.",
+      "limits": [
+        "All complete tasks use a short scripted tool workload and an identical first conversation, with distinct file results. Success means exact receipts and the same greedy token IDs as cold. The separate real tool loop is one probe, not a task-quality benchmark.",
+        "On the tested grid the shared mode passed 12 and completed 16 with p95 above target. The exact boundary between them and steady-state arrival workloads were not measured.",
+        "The resident mode ran out of KV slots at loads above four, even with process RSS below the common cap. RSS does not attribute process mappings to physical KV.",
+        "Single macOS host; no multi-node, sustained-throughput, worker failure, ULFM or full tool catalog acceptance.",
+        "Metal trials use a different backend and RSS gate from the retained CPU pilot. No causal CPU-versus-Metal claims."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E72",
+      "title": "Linux worker: a fresh mTLS handshake versus connection reuse",
+      "evidence_level": "raw",
+      "file": "docs/evidence/linux-worker-tls-20261124.json",
+      "sha256": "684da6a7bd534999d5a77127d0303d207820c255650d6a7897c478a0563fe3a9",
+      "raw_records": 880,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 880
+      },
+      "official_run": "build/linux-worker-reconnect-20261124",
+      "scope": "Bounded fs.read round trip on a single Debian arm64 Linux VM, TCP loopback, a new mTLS connection per operation versus reuse of one established mTLS connection per block.",
+      "limits": [
+        "Measured from the Python controller transport call through the C fs.read worker and SQLite durable receipt. Includes handshakes when opened. Excludes inference, local Unix socket, DNS, fault recovery and certificate provisioning.",
+        "One unprivileged controller and one worker in the same network-disabled Linux container. A disposable local SQLite database. No physical two-host, Wi-Fi, DNS-server failover, cloud or throughput claim.",
+        "Retains all 80 warmup and 800 measured calls, including all slower reuse outcomes."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E73",
+      "title": "Two-host Tailscale: failover latency by phase",
+      "evidence_level": "raw",
+      "file": "docs/evidence/linux-worker-failover-latency-20261124.json",
+      "sha256": "fca4900ae2e03c2ee0b19e4a8f5878504cc4a3c4363a0e590e843f961553e777",
+      "raw_records": 16,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 16
+      },
+      "official_run": null,
+      "scope": "Two-host Tailscale mTLS failover, from the second read to the confirmed receipt",
+      "limits": [
+        "Three timed samples per mode; descriptive medians only. Route type and network RTT were not separately observed.",
+        "Synthetic controller-only resolver; two real Tailnet endpoints terminate on one Linux host with one durable ledger.",
+        "Worker-ready and executor intervals use the Linux clock; other intervals use the controller clock.",
+        "No model, production DNS, public listener or isolated per-stage timing from the earlier 7.334-second run."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E74",
+      "title": "Mac to Windows LAN: editable draft prefill",
+      "evidence_level": "raw",
+      "file": "docs/evidence/lan-draft-prefill-20261125.json",
+      "sha256": "c328fee79094234d03add81758625c3e4defd4f1691624abe38bcb66297fc3d6",
+      "raw_records": 106,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 106
+      },
+      "official_run": null,
+      "scope": "Mac controller and native Windows Qwen3 worker, direct LAN mTLS",
+      "limits": [
+        "Fixed two-version synthetic edits and one committed user message per run.",
+        "Native CPU benchmark. No GPU, multi-controller, or link-failover measurement.",
+        "Only completed within-connection pairs are timed in the summary.",
+        "Time to first token includes pending draft evaluations and LAN transfers.",
+        "Discarded positions are counted as tokens, not estimated FLOPs or wall time.",
+        "The second connection used the added deadline for initial TCP/TLS handshake, outside connected latency."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E75",
+      "title": "Mac to Windows LAN: stable draft prefixes",
+      "evidence_level": "raw",
+      "file": "docs/evidence/lan-draft-stable-prefix-20261125.json",
+      "sha256": "e8034a14e9df3846aa5d37e1fffdd21c62269f08596a9aa52c375dc608c4c8f8",
+      "raw_records": 150,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 150
+      },
+      "official_run": null,
+      "scope": "Mac controller and native Windows Qwen3, editable drafts over direct LAN mTLS",
+      "limits": [
+        "Measured with the same model and cases as E74. E75 has contemporaneous controls for both cold and whole-draft modes.",
+        "One user message and two synthetic draft revisions. Each triple shared one persistent TLS connection.",
+        "The edited position comes from the current edit location. No future model tokens or revisions are used.",
+        "650 ms idle promotion never triggers at the benchmark cadence. It is tested separately as functionality.",
+        "No GPU, model-mix, continuous-keystroke, multi-session, or failover performance measurement."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E76",
+      "title": "Local model: indexed draft edits and KV reuse",
+      "evidence_level": "raw",
+      "file": "docs/evidence/local-draft-edits-20261125.json",
+      "sha256": "3556eba5fddbeb0963bc14cfe40867160f4ac348a8af64772e9bbc5b9f391925",
+      "raw_records": 375,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 375
+      },
+      "official_run": null,
+      "scope": "Local macOS Qwen3, direct Session calls after an indexed draft edit",
+      "limits": [
+        "The benchmark excludes model load, initial draft prefill, frontend serialization and networking.",
+        "Timing is local from Session commit entry to first emitted token.",
+        "Request bytes are calculated for compact JSON lines, not measured traffic.",
+        "Only a local editor error handler changed after sampling. The measured source hashes describe the recorded run.",
+        "Cold and both warm modes use identical fixed 64-token batch boundaries.",
+        "All inputs are synthetic single user messages on one full-attention Qwen3 model."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E77",
+      "title": "Native C draft edits: Mac CPU and Metal",
+      "evidence_level": "raw",
+      "file": "docs/evidence/native-draft-edits-20261125.json",
+      "sha256": "a5b4ac5c3437f8c7576277e355924368bad75d7d091cd6cd345eb79647d99a72",
+      "raw_records": 750,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 750
+      },
+      "official_run": null,
+      "scope": "Mac native C draftctl after commit, stdio, separately measured CPU and Metal",
+      "limits": [
+        "Local native C process driven by a timing script over stdio; no TLS or network.",
+        "TTFT starts before the synthetic Enter commit is serialized and sent and ends at the first token frame.",
+        "Model load, UI rendering and original draft prefill are outside the TTFT window.",
+        "Base prefill time is a separate C counter inside each warm arm.",
+        "The cold and warm modes share batch 64, greedy generation and disabled Flash Attention.",
+        "Each backend uses one engine process, runs one warmup and 24 triplets per edit profile.",
+        "Cross-backend output differences are recorded separately from same-backend reuse correctness."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E78",
+      "title": "DeepSeek SSE and local C review overlap",
+      "evidence_level": "raw",
+      "file": "docs/evidence/cloud-draft-review-20261125.json",
+      "sha256": "52aed2fdb9e0817bbb3c4690d3c82570a9ca03534d724c4b522a4ecc8b165823",
+      "raw_records": 126,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 126
+      },
+      "official_run": null,
+      "scope": "Real local C Qwen3 review using conventional whole-text and overlapped SSE prefill on Mac Metal",
+      "limits": [
+        "One live DeepSeek Flash request for public synthetic content. The other real-source rows replay that same trace, not independent cloud requests.",
+        "The paired profiles time a warmed model over local stdio. Neither load time nor GUI latency is included.",
+        "End-to-end starts at the fixture source start. The real trace reproduces the recorded time from request start including initial provider/network wait.",
+        "After-end starts when the fixture starts writing its final SSE segment. The separate live row uses receipt of the terminal line.",
+        "Greedy token equality checks workload consistency. They do not score semantic review quality.",
+        "The wait-all baseline is a controlled local handoff, not a timing benchmark of Pi or Claude Code."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E79",
+      "title": "Adaptive C SSE review and prompt-length sweep",
+      "evidence_level": "raw",
+      "file": "docs/evidence/adaptive-sse-review-20261125.json",
+      "sha256": "4b48d205dd7f8b8e3a5c798e2b359a8ac77f1806c854d01a4f945b0a41ae8099",
+      "raw_records": 345,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 345
+      },
+      "official_run": null,
+      "scope": "C Mac Metal SSE review policies and fixed-cadence prompt length sweep",
+      "limits": [
+        "Real-source replay uses the original private E78 capture. No new DeepSeek API call.",
+        "Each arm starts a resident C Metal model before timing; local review generation is capped at 32 tokens.",
+        "Length sweep uses a 45 ms gap between synthetic lines; prompt token count is measured with the same Qwen3 tokenizer.",
+        "Nearest-rank p95 for the size sweep is the maximum of 12 measured repetitions per policy.",
+        "Readiness, terminal framing overhead and local scheduling noise are retained; timing excludes model load."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E80",
+      "title": "Two native inference processes with direct and loopback mTLS streaming",
+      "evidence_level": "raw",
+      "file": "docs/evidence/local-agent-pipeline-20261125.json",
+      "sha256": "88f3d67c3b2a894ccfc1f6f0a08586ded5bb42a4aa31c0ce9bd5bb07d14b4623",
+      "raw_records": 198,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 198
+      },
+      "official_run": null,
+      "scope": "Two native draftctl inference processes on the same Apple M5 Mac with 16 GiB system memory. Qwen3 0.6B Q8_0. A uses Metal and B uses CPU. Direct stdin versus authenticated 127.0.0.1 TCP relay.",
+      "limits": [
+        "Model load and TLS setup excluded from each task clock. Each task uses a new session and one connection reused across its frames.",
+        "Single sequential workflow per trial, with both workers sharing system resources of one host. LAN, Tailnet, multi-workflow contention and model accuracy are separate measurements.",
+        "At 12 or 6 trials per arm nearest-rank p95 equals the observed maximum; retain individual arm and paired samples.",
+        "Per-frame delay includes the harness send and write into downstream stdin. Byte counts are SSE payload envelope bytes."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E81",
+      "title": "Paired per-token attribution after the reviewer first token",
+      "evidence_level": "raw",
+      "file": "docs/evidence/pipeline-token-tail-20261125.json",
+      "sha256": "ff17e6027a31604a8a7226eee6c2752b0b6df565949dde3384165af769f6752b",
+      "raw_records": 156,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 156
+      },
+      "official_run": null,
+      "scope": "E80 live-long: one Apple Silicon Mac, 512 tokens from Metal A, 556 prompt tokens and 32 output tokens on four-thread CPU B; three policies over pipe and loopback mTLS.",
+      "limits": [
+        "12 measured pairs per arm and one warmup pair; nearest-rank p95 is the maximum. Startup and TLS handshake precede the controller clock.",
+        "Probe-off is the current binary control. Historical E80 and E81 are separate runs. No injected stall, multi-session load, remote peers or scheduling change.",
+        "Native decode wall includes backend work, polling and waiting. Owner off-CPU estimates include sleeping and preemption. PC samples recognize the named ggml barrier only. Sampling may perturb thread scheduling.",
+        "Explicit decode synchronization, logits access (includes an internal sync), and vocabulary scan are disjoint call boundaries; final flush includes session close and its sync. Process CPU includes workers and the sampler.",
+        "Observer inter-token gaps include pipe delivery and host scheduling. Native and observer timestamps are differenced within their own clock domains."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E82",
+      "title": "Reviewer CPU thread counts on the same local two-model pipeline",
+      "evidence_level": "raw",
+      "file": "docs/evidence/pipeline-threads-20261125.json",
+      "sha256": "106d68ffd2ca893a7a3b453dafb8e34b91a457a2d9dd4197a102208ed40629e7",
+      "raw_records": 468,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 468
+      },
+      "official_run": null,
+      "scope": "E81 live-long, A Metal at four threads, B CPU at one, two or four threads, three policies and two same-host transports.",
+      "limits": [
+        "Twelve measured pairs per arm in the publication. Nearest-rank p95 equals the arm maximum.",
+        "Model initialization and TLS handshakes precede the task clock. Probe-on timings are diagnostics.",
+        "Owner off-CPU includes blocking and preemption. Results cover one Mac, model, prompt and output budget."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E83",
+      "title": "Windows 7B model mapping and resident memory",
+      "evidence_level": "raw",
+      "file": "docs/evidence/windows-model-memory-20261125.json",
+      "sha256": "227a21d8e98802ff5ea213fb9d6d409e5f93b43017cc5ddf9f2e231c2b592b32",
+      "raw_records": 6,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "windows_residency": 6
+      },
+      "official_run": null,
+      "scope": "Single-host resource snapshots of two sequential Windows llama.cpp load modes for one text model, reached from the Mac cxf service window.",
+      "limits": [
+        "One observation per stage. Shared GPU usage, private commit and working set have different and overlapping meanings; do not add them. GGUF page totals exclude system standby pages, driver mappings and arbitrary private copies. The measurement cannot identify duplicated tensors by byte.",
+        "This measures the standalone binary shipped by LM Studio. An initial CLI-managed load reported success but did not provide a persistent endpoint after the SSH launch returned; excluded from the comparison. No GUI, full offload, large context, vision, throughput, or load-latency comparison."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E84",
+      "title": "Mac Metal live weight backing and tied tensor storage",
+      "evidence_level": "raw",
+      "file": "docs/evidence/mac-weight-backing-20261126.json",
+      "sha256": "393eb6807cdbbc82ba123c7d06185d10c705857ada0d124ba5a7f80816d24b55",
+      "raw_records": 9,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "weight_backing": 9
+      },
+      "official_run": null,
+      "scope": "Single-file Qwen3 Q8_0 on Apple Silicon, one Native process and one model. Tied token_embd.weight has both a CPU and a Metal reference.",
+      "limits": [
+        "Extra tied bytes count distinct live address ranges for the same GGUF tensor, not KV, driver-private copies or a physical-page census.",
+        "Resident size and physical footprint are process-wide snapshots after generation and before reading diagnostic GGUF metadata. Measured separately from tensor storage; no load peak or latency comparison. Windows is outside this run."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E85",
+      "title": "Qwen3 0.6B native tool tasks and Mac memory peaks",
+      "evidence_level": "raw",
+      "file": "docs/evidence/qwen-06b-agent-tools-20261126.json",
+      "sha256": "375c70fcf70ec74f0118592b07f063c2cc4d3cb1f9f7a9a274599fef46b134fd",
+      "raw_records": 36,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 36
+      },
+      "official_run": null,
+      "scope": "Mac Native Agent tasks, greedy, 4096 context, up to 192 generated tokens per call and six rounds. Each arm starts a fresh process. Two paired synthetic fixtures, three-arm order rotates. No latency measurements.",
+      "limits": [
+        "Selected GGUF builds on this machine. Two fixtures per task, identical arithmetic control repeated. No population accuracy estimate.",
+        "Darwin time -l maximum resident size and peak physical footprint measure different process-wide peaks. Both include startup and model use. Neither is a dedicated VRAM counter."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E86",
+      "title": "Paired Q3_K_M tool tasks, directory discovery and Mac memory peaks",
+      "evidence_level": "raw",
+      "file": "docs/evidence/qwen-tool-agent-tasks-20261126.json",
+      "sha256": "2c1f46d81c838799b753b50cbb5a8e6b6c2e1d86e9cff86fa660a46330e8149f",
+      "raw_records": 28,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 28
+      },
+      "official_run": null,
+      "scope": "Fresh Native Agent processes, Metal auto/mmap, greedy, 4096 context, 192 tokens per call, six rounds. Two fixtures per case and model, alternating order. The first six cases retain E85 scoring.",
+      "limits": [
+        "Two synthetic fixtures per case, same arithmetic question twice. Both parameter count and training differ.",
+        "Darwin time -l maximum RSS and peak physical footprint include process startup and use. Counters overlap. Other TUI windows, long contexts and concurrency are outside these measurements."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E87",
+      "title": "Original and Tool Qwen3-1.7B dispatch, receipt order and memory",
+      "evidence_level": "raw",
+      "file": "docs/evidence/qwen-original-tool-20261126.json",
+      "sha256": "a2c260b4a348a75137a9f1e65cb78ba2097de1959658e45082f50b017924c8aa",
+      "raw_records": 42,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 42
+      },
+      "official_run": null,
+      "scope": "E86 seven paired cases on Mac Metal. Two shipping Q3_K_M models alternate first position. Then the original tensor payload with the Tool template. One fresh process per task, auto/mmap, greedy, context 4096, up to 192 tokens per call, six rounds.",
+      "limits": [
+        "Two fixtures per case. Packaging and quantization inputs may differ between publishers.",
+        "Active means any host dispatch on a tool task, even if it fails. Arithmetic is scored separately. A strict directory success requires the directory receipt before any read, a successful actual target read, and then the exact value in the final response.",
+        "Peak RSS and physical footprint are overlapping Darwin process counters, including startup and short tasks."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E88",
+      "title": "Mac xLAM 1B HTTP and Qwen Tool Native: dispatch, directory receipts and memory",
+      "evidence_level": "raw",
+      "file": "docs/evidence/xlam-server-tool-20261126.json",
+      "sha256": "d749fcf41ef56330dae3d393661321c9120fd9cd6a7962514016fbddfcd28d2a",
+      "raw_records": 28,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 28
+      },
+      "official_run": null,
+      "scope": "Same E87 prompts, fixtures, six rounds, greedy, 4096 context, 192 tokens per call. Each task starts fresh, alternating model order. xLAM uses its embedded template over the patched b10938 HTTP server; Qwen uses its deployed b10938 Native backend.",
+      "limits": [
+        "Two fixtures per case. Model, quantization, chat template and inference path differ.",
+        "Darwin time -l byte peaks include loading. xLAM primary process is llama-server; separate http_agent counters are for agentctl. Qwen primary process is agentctl-native. RSS and footprint overlap; independent process maxima cannot be added."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E89",
+      "title": "Paired system prompts on four Mac directory tasks per model",
+      "evidence_level": "raw",
+      "file": "docs/evidence/directory-system-prompts-20261126.json",
+      "sha256": "a0b19aa97d322f4d0927ab0e0a26aac2bd22e19792244372c77adf0049281798",
+      "raw_records": 16,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 16
+      },
+      "official_run": null,
+      "scope": "Each of four directory tasks ran with both system prompts on both E88 deployments. One read-only fixture per case and seed, a fresh agent and inference process per attempt. Balanced within-model prompt order. First HTTP requests are identical within each pair after masking system content.",
+      "limits": [
+        "Two fixtures per user prompt. The strict directory score requires actual dispatch, listing before any read, a subsequent successful target read, and an exact answer after receipt. Counts describe these tasks only."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E90",
+      "title": "Native tool instructions, prompt form and shared examples on Mac",
+      "evidence_level": "raw",
+      "file": "docs/evidence/directory-prompt-forms-20261126.json",
+      "sha256": "8ccd06fab1d3d8145bf232668f6686db7f3dea205dc0a9500c6a2de88afd3d2c",
+      "raw_records": 36,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 36
+      },
+      "official_run": null,
+      "scope": "36 cold runs on the E89 deployments, four read-only tasks with original receipts. xLAM baseline omits system at the server, four additions preserve the complete native block. Qwen retains its E89 host base and native tool wrapper. Shared file versions within a fixture; rotated form order.",
+      "limits": [
+        "Two fixtures per user prompt. Descriptive counts only. Exact final answer is independent of a verified full-path read. Pi source comparison is separate from these measurements."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E91",
+      "title": "Pi default agent and xLAM on the four E90 directory tasks",
+      "evidence_level": "raw",
+      "file": "docs/evidence/pi-xlam-directory-20261126.json",
+      "sha256": "554ee4fc0e72909dbdb3e12c7c5a06b658a9eae7d45d2703a1951a5a1458eec3",
+      "raw_records": 4,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 4
+      },
+      "official_run": null,
+      "scope": "Four fresh Pi default-tool tasks; cold xLAM servers. The four E90 xlam_native rows are historical controls. Local-only OpenAI-compatible SSE, temperature zero, six model requests and 192 tokens per request. Tools run in a read-only fixture; Pi state is disposable. Local paths and random invocation identifiers are normalized in public transcripts.",
+      "limits": [
+        "Backend/template and model weights match. Pi uses its default system prompt, four distinct tools, streamed calls and its own receipts. These differences were not separated. No timing inference."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E92",
+      "title": "xLAM raw output at the PEG parser on paired Pi requests",
+      "evidence_level": "raw",
+      "file": "docs/evidence/pi-peg-replay-20261126.json",
+      "sha256": "4de3289585d4a791a399566dd3cbcf05afe47e250e59fdb7f367bc71ca514bb9",
+      "raw_records": 4,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "parser_replay": 4
+      },
+      "official_run": null,
+      "scope": "Four archived failed Pi requests. Only stream changes between chat arms, including prior receipts and stream_options. Each arm uses a fresh copy of the pinned local server. Prior turns warm the slot; archived IDs stay intact. Independent raw completions and exact server parser logs agree.",
+      "limits": [
+        "Parser diagnostics, not four new solved tasks. No tool execution and no prompt intervention. E91 contains post-parser responses only. The captured raw bytes are from E92 replays."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E93",
+      "title": "One path-use sentence with native xLAM tool instructions on Mac",
+      "evidence_level": "raw",
+      "file": "docs/evidence/xlam-path-hint-20261126.json",
+      "sha256": "3ac8b6fcb969e2639feaf0fedf46bd86ffa0143c4eeb331f7461dbe833ec96eb",
+      "raw_records": 8,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 8
+      },
+      "official_run": null,
+      "scope": "Eight new cold runs. E90 xLAM native tool format, read-only HTTP profile, real host receipts. One sentence appended, same physical fixture within each pair. Greedy, 4096 context, up to 192 tokens per call and six rounds.",
+      "limits": [
+        "Four paired tasks, two filename/value fixtures. Substring and exact final-answer scoring are independent of reading the correct file. No prompt change to the shipping agent."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E94",
+      "title": "Real list and read calls in the native xLAM example on Mac",
+      "evidence_level": "raw",
+      "file": "docs/evidence/xlam-tool-example-20261126.json",
+      "sha256": "6808353e41f2ffc6ca7ea4593eb911152649f5f17d6720e79149d22ca3d002fa",
+      "raw_records": 8,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 8
+      },
+      "official_run": null,
+      "scope": "Four paired tasks. Fresh server and agent per task, same fixture per pair and unmodified host receipts. Only the placeholder line changes inside the native template.",
+      "limits": [
+        "Two user prompts and two files. Substring and exact final-answer scores include values obtained through search."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E95",
+      "title": "File selection with an extension condition in the xLAM example",
+      "evidence_level": "raw",
+      "file": "docs/evidence/xlam-file-selection-20261126.json",
+      "sha256": "109f15b335c5ce90e81a70e6c6e9a47b43b4a7687aaa6b90437f1c2cb222ca0c",
+      "raw_records": 8,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 8
+      },
+      "official_run": null,
+      "scope": "Four paired tasks. Fresh server and agent per task, shared fixture per pair, real host receipts. Only the example in the native instructions changes.",
+      "limits": [
+        "Two user prompts and two files. Substring and exact final-answer scores include values obtained through search.",
+        "Only goal_only tests selection among multiple entries. The example and these fixtures share the same first-listed decoy, archive.csv."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E96",
+      "title": "Full cxf deployment prompts and tool workflows on Mac xLAM",
+      "evidence_level": "raw",
+      "file": "docs/evidence/xlam-full-agent-20261126.json",
+      "sha256": "586fcf26d5a21ab51e92216601ed1ece88a5dc4c1db7c130812e7f59629bea0e",
+      "raw_records": 48,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 48
+      },
+      "official_run": null,
+      "scope": "Mac HTTP agent, 16 directory comparisons and 32 real-model tool, workflow and no-tool tasks. All 13 mounted aliases tested across compatible profiles. Fresh server and synthetic workspace for each task.",
+      "limits": [
+        "One run per condition. HTTP uses a fixture peer. The helper reuses the local xLAM server in a separate tool-free request. Prompt composition in both is experimental."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E97",
+      "title": "Transfer a verified DeepSeek Flash file workflow to local xLAM using a short skill",
+      "evidence_level": "raw",
+      "file": "docs/evidence/xlam-teacher-skill-20261126.json",
+      "sha256": "7c4b5ff6ac0f4f9cb4f7874dbcf4c777fbbd62622bc314e02c845e7dff30db5a",
+      "raw_records": 8,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "agent_task": 8
+      },
+      "official_run": null,
+      "scope": "Four pairs, E96 combined tools and cxf + E95 prompt, one frozen skill injected by the benchmark host.",
+      "limits": [
+        "One cold run per fixture and condition. Explicit skill loading. Only tested the read/write/read workflow."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E98",
+      "title": "Windows Bonsai 27B residency during load and two Mac tool turns",
+      "evidence_level": "raw",
+      "file": "docs/evidence/bonsai-window-memory-20261126.json",
+      "sha256": "8565b86847bd06607fe1497857b38de3293df30db9d19300cae6c8cdc79a965a",
+      "raw_records": 1221,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "residency": 1221
+      },
+      "official_run": null,
+      "scope": "One launch and two real tool turns, Mac controller and Windows NInfer via LAN SSH; fresh temporary device profile. No simultaneous 7B engine.",
+      "limits": [
+        "One observed workload. Sampled device and process counters cannot locate or exclude partial copies.",
+        "NVML sampled whole-card peaks can miss shorter spikes. WDDM per-process dedicated and shared counters are point samples.",
+        "The OS working-set peak is cumulative. Private commit is virtual. Counters overlap. No latency comparison."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E99",
+      "title": "Windows Bonsai host KV budget sensitivity and independent load-time GPU sampling",
+      "evidence_level": "raw",
+      "file": "docs/evidence/bonsai-host-kv-20261126.json",
+      "sha256": "113d5ca8669e578683d24e93bdc6e513574fbdc5399b10169fc79201a255a5f7",
+      "raw_records": 6,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "host_kv_budget": 6
+      },
+      "official_run": null,
+      "scope": "Six independent E98 workflows on one Windows GPU; only the engine host KV budget changes.",
+      "limits": [
+        "Two independent runs per budget with a short fixed workload and one slot. Differences describe sensitivity to budget.",
+        "Process working set, virtual commit, WDDM shared/dedicated and whole-card GPU counters are not additive. Allocation contents and weight replicas are not identified by these counters."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E100",
+      "title": "Bonsai host checkpoint slots at zero host KV and residual weight comparison",
+      "evidence_level": "raw",
+      "file": "docs/evidence/bonsai-host-states-20261126.json",
+      "sha256": "4b17364922569a0b680ba0f4fc179e17fe2bf701bff73dd0c4b97d10fe4b15e6",
+      "raw_records": 6,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "host_state_slots": 6
+      },
+      "official_run": null,
+      "scope": "Windows Bonsai E98 two-turn fixture with host KV fixed at zero. Two fresh starts per host checkpoint setting and one separate literal-weight inspection.",
+      "limits": [
+        "One Windows machine, short synthetic tasks, two loads per setting. These results do not measure eviction under multi-session load.",
+        "Working set and WDDM shared may count the same pages. Engine sizes are rounded log values.",
+        "Known literals are sampled from tensor objects. Coverage is limited to resident, readable, ordinary private and mapped pages of the test child after the two turns. Device allocations, transformed weights, unsampled tensor regions and the OS file cache are outside the byte comparison."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E101",
+      "title": "Bonsai checkpoint cost when returning to growing shared-prefix sessions",
+      "evidence_level": "raw",
+      "file": "docs/evidence/bonsai-switch-20261126.json",
+      "sha256": "d78932300878f034f696b1264611e5afd409ffc6f1433d6980862023c3aa341c",
+      "raw_records": 6,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "switching": 6
+      },
+      "official_run": null,
+      "scope": "Four growing shared-prefix conversations on the Windows loopback Bonsai endpoint; 20 measured returns per fresh process.",
+      "limits": [
+        "Two fresh processes per setting. The pooled p95 is an observed order statistic.",
+        "Windows loopback to first nonempty SSE content; four synthetic histories, one active request, existing device checkpoints and prefix policy.",
+        "Extra tokens are measured prefill minus contiguous continuation for the exact same request. WDDM shared memory can overlap the working set."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E102",
+      "title": "Partial versus fully shared evidence in cloud agent pairs",
+      "evidence_level": "raw",
+      "file": "docs/evidence/shared-evidence-20261127.json",
+      "sha256": "746daf2ab934f6219d94e4ff9ae6aa78b11898b4aaa95c39b17e855ffda30453",
+      "raw_records": 32,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "collaboration": 32
+      },
+      "official_run": null,
+      "scope": "Cloud-only masked versus full initial evidence on eight synthetic tasks with a paired evidence-only reveal.",
+      "limits": [
+        "Two synthetic task families, stratified by the visible-evidence optimum. One draw per arm and case.",
+        "Two identities use the same provider alias. Billed prompt-cache usage is separate from engine prefill or physical KV.",
+        "Output caps match in total; actual billed tokens and per-call caps differ. Format and length failures count as failed tasks.",
+        "Eight task latencies per arm. The reveal control reuses masked first-round calls and timing; external provider cache and load are uncontrolled."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E103",
+      "title": "Anonymous session affinity, independent forecasts and held-out event verification",
+      "evidence_level": "raw",
+      "file": "docs/evidence/affinity-loop-20261127.json",
+      "sha256": "1f6480d8187328753ccf675e9700ac7e2296f5093ce27ff6189690eaf1c97b20",
+      "raw_records": 40,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "affinity": 40
+      },
+      "official_run": null,
+      "scope": "Two-agent anonymous session continuation and open held-out forecasts; 10 synthetic cases per arm.",
+      "limits": [
+        "One run per policy, same cloud model. Eight distinct identifiable stories plus two identical observed inputs with opposite hidden origins.",
+        "Single arm-blind semantic audit, scored against precommitted observable events. No real user traffic or production routing.",
+        "Equal input/output ceilings. Real token usage differs. At n=10 nearest-rank p95 is the observed maximum."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E104",
+      "title": "Whole-task latency with a per-summary Windows standby lease",
+      "evidence_level": "raw",
+      "file": "docs/evidence/summary-lease-20261128.json",
+      "sha256": "97e98e3568eb955efc12e5e16308558a2712fb6d3792cc5a70b3d0cdedac5d60",
+      "raw_records": 42,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 42
+      },
+      "official_run": null,
+      "scope": "Mac win-27b TUI to Windows Bonsai 2 27B, real authorized file and Mac Native 1.7B analysis, single operation per window.",
+      "limits": [
+        "One LAN, serial tasks, already-available services, 20 evaluation samples per setting. Nearest-rank p95 is order statistic 19.",
+        "Combined treatment: standby sync, lease handling, and one Windows candidate. It does not isolate the cost of a heartbeat or measure aggregate throughput.",
+        "The short fault is staged after checkpoint sync and before admission. The long fault is staged after the Windows commit."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E105",
+      "title": "Windows checkpoint SSH transport and commit timing",
+      "evidence_level": "raw",
+      "file": "docs/evidence/checkpoint-transport-20261128.json",
+      "sha256": "91091bdb9a3964e3c4029dce142d29e4a5481839e78abe155bdf89cb00633fde",
+      "raw_records": 73,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 63,
+        "diagnostic": 10
+      },
+      "official_run": null,
+      "scope": "Same LAN win-27b task as E104. Only checkpoint transport changes between the two standby arms.",
+      "limits": [
+        "20 evaluation operations per clean arm and one warm-up each. Standby off still uses the worker receipt ledger.",
+        "Four evaluation probes per transport and one warm-up. Diagnostic tasks are separate. Authentication includes Mac process launch; worker startup includes SSH channel and Windows Python startup.",
+        "Return is estimated from five ping exchanges on the same channel. The offset interval assumes negligible clock drift over the probed sync. Return includes framing and buffering. Individual medians and p95 differences are not additive.",
+        "All windows start with the same pre-authenticated model connection. This measures latency after the prompt becomes available."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E106",
+      "title": "Resident checkpoint transport and whole-task LAN latency",
+      "evidence_level": "raw",
+      "file": "docs/evidence/resident-checkpoint-20261129.json",
+      "sha256": "bdd4aef8dec20150f1baa996c0ccab4fbd3667fc2078197c03281d92dd07e4a5",
+      "raw_records": 63,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 63
+      },
+      "official_run": null,
+      "scope": "One authorized file, Mac analysis and Windows Bonsai final; common Windows deployment, same 12-second lease and checkpoint.",
+      "limits": [
+        "Ready-window latency excludes session establishment; subsequent inference, file transport and original-ID lookup still use the E105 paths.",
+        "The direct inbound Windows TCP probe timed out. Both resident arms use a Windows-initiated TCP connection; the worker presents its TLS server identity.",
+        "One LAN topology, 20 interleaved measured tasks per arm. Control pressure uses paced synthetic text on a separate authenticated socket, not a saturated link."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E107",
+      "title": "Two-host stable-prefix replay with a separate lease channel",
+      "evidence_level": "raw",
+      "file": "docs/evidence/lan-review-20261129.json",
+      "sha256": "71d964e8ea7f4fab5fc7951a296ebac5b256252e39a4679ee08f022fe51284ff",
+      "raw_records": 42,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 42
+      },
+      "official_run": null,
+      "scope": "Windows replays the sanitized E78 output on one direct TLS socket. Mac Apple M5 reviews with native llama.cpp b10938 CPU and renews leases on a second socket.",
+      "limits": [
+        "One 557-character warehouse handover. No live upstream generation, model loading, TLS setup or post-task lookup in task latency.",
+        "One ready CPU reviewer, no concurrent sessions or saturated network. 20 measured pairs after one warmup pair.",
+        "Whole task ends at native done. A confirmed source receipt does not prove Mac committed a model answer."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E108",
+      "title": "Live Windows Bonsai generation and Mac native review in TUI",
+      "evidence_level": "raw",
+      "file": "docs/evidence/bonsai-live-review-20261129.json",
+      "sha256": "5b5ac472914ee34a87f2d8a64dc6d47f9bc13520837786cceccd361c37e6248a",
+      "raw_records": 42,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 42
+      },
+      "official_run": null,
+      "scope": "Warm win-27b TUI. One temperature-zero Bonsai generation per pair, followed by replay of the same deltas, source offsets and end time to the same Mac CPU reviewer.",
+      "limits": [
+        "Single synthetic case and LAN; live necessarily runs first; model loading, TLS setup, and post-generation receipt lookup excluded.",
+        "Correctness evaluated separately from latency; one extended run per source case."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E109",
+      "title": "Warehouse review quality by model and one added instruction",
+      "evidence_level": "raw",
+      "file": "docs/evidence/review-content-20261129.json",
+      "sha256": "35783168423c69bc2edcedc7744e93e60b0055256fd808d5544229eda2af407f",
+      "raw_records": 8,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "review": 8
+      },
+      "official_run": null,
+      "scope": "Two fixed handovers, two deployed models, two instructions; quality only.",
+      "limits": [],
       "historical_source_hashes_describe_the_measured_revision": true
     },
     {

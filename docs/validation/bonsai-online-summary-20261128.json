@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "case": "online-windows-committed",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "window": "win-27b",
+  "task": "6876bc62704f5bc7b41bdf6e483f7d9b-1",
+  "read_op": "927f7ee3698b3a3181c98957a4b0bb6f118104817313cbbd1d66bec664099c11",
+  "analysis_op": "ed0917127ac5c90dc98d1add7d55dc783d951417cd279f72570f0d9dd60324b9",
+  "summary_op": "78f99fb1316451935d969f905a51b0f4e754742bf5260c3c6833ce1c02e275ce",
+  "original_window_answer": "仓库现存32箱，低于安全库存40箱，缺口8箱，建议补货。",
+  "windows_committed_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+  "mac_answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+  "file_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+  "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "analysis_online": true,
+  "all_window_routes_cut_after_commit": true,
+  "states_at_cut": {
+    "mac": "unknown",
+    "windows": "confirmed"
+  },
+  "mac_after": "confirmed",
+  "original_id_queries_at_windows": 1,
+  "same_window_history_matches": true,
+  "before_cut_counts": {
+    "windows_lists": 1,
+    "windows_reads": 1,
+    "snapshot_fetches": 1,
+    "mac_native_requests": 1,
+    "mac_native_replies": 1
+  },
+  "after_recovery_counts": {
+    "windows_lists": 1,
+    "windows_reads": 1,
+    "snapshot_fetches": 1,
+    "mac_native_requests": 1,
+    "mac_native_replies": 1
+  },
+  "primary_selection_calls": 3,
+  "windows_model_requests": 1,
+  "windows_model_replies": 1,
+  "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b",
+  "hosts": [
+    "macOS arm64 controller and Native analyzer",
+    "Windows native CUDA Bonsai and SQLite summary worker",
+    "WSL2 file executor on the same Windows host"
+  ],
+  "windows_events": [
+    {
+      "event": "request",
+      "action": "run",
+      "op": "78f99fb1316451935d969f905a51b0f4e754742bf5260c3c6833ce1c02e275ce"
+    },
+    {
+      "event": "model_request",
+      "op": "78f99fb1316451935d969f905a51b0f4e754742bf5260c3c6833ce1c02e275ce",
+      "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f"
+    },
+    {
+      "event": "model_reply",
+      "op": "78f99fb1316451935d969f905a51b0f4e754742bf5260c3c6833ce1c02e275ce",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    },
+    {
+      "event": "before_output",
+      "op": "78f99fb1316451935d969f905a51b0f4e754742bf5260c3c6833ce1c02e275ce",
+      "status": "confirmed",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee"
+    },
+    {
+      "event": "request",
+      "action": "id",
+      "op": "78f99fb1316451935d969f905a51b0f4e754742bf5260c3c6833ce1c02e275ce"
+    }
+  ],
+  "method": [
+    "One task submitted once via the node-tools TUI. The original TUI and Native remained running through link loss. The file and model forwards were observed open after Native request dispatch.",
+    "The Windows witness recorded the real model reply and read confirmed via an independent SQLite connection before emitting any response bytes. The Mac ledger still contained only the summary intent.",
+    "Only then were the window file forward, primary model forward and dedicated SSH summary connection disconnected. The test SSH transport allowed no fallback. Unrelated connections and the observer channel were left available.",
+    "The original window displayed unknown while disconnected. Restoring the routes caused an automatic lookup. Windows received only the original-ID query after its commit. The displayed answer and window history matched the committed digest.",
+    "WSL executor and snapshot events, Mac Native send/receive, Bonsai selection trace, and Windows-native final request/reply were counted separately."
+  ],
+  "limits": [
+    "One controlled LAN fault with a committed Windows answer. Counts establish replay behavior for this operation, not general availability or throughput.",
+    "Missing, conflicting and unconfirmed Windows receipts are covered by local regression. A Windows pre-commit interruption on the earlier offline-analysis path is recorded separately in bonsai-windows-summary-20261128.json.",
+    "The three original Bonsai tool-selection calls use the existing route. The dual final ledger applies to the scoped Windows summary deployment."
+  ],
+  "tested_source_sha256": {
+    "tests/agentctl.c": "670242dedb9317ef6b682a5073b51da8c44a016e2264665cdb94b89302314f40",
+    "tools/node_window.py": "ac966bc131fb8f04f1f4cc25cde010502ff244a41427f6b72bc0b2cc21742dc4",
+    "tools/windows_summary.py": "bc8c8dd7fa03a17c94f11421a85b4a802463581035cecebe16c796bf01133e3a",
+    "tools/launch_tui.py": "5122d453a91abd58e3fde9a56500c4627abe25538d652534bd14a9885c2c2cca",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tests/test_node_window_disconnect.py": "3a365366f429171e93f8a040e2cf4c719e9aeac3e29adae1acdaec8202db8408",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/windows_summary_witness.py": "2425af5dae364e8e0f8386ab8281c95fac9916c74d24bff0fc8692a65bedda30",
+    "tests/node_windows_receipt_live.py": "29911704c5dc47552b5552f00eb10eb411dda661902206f9cb15ad2e97d51c39",
+    "tests/test_node_window.py": "b169c5e56a419a6ade444e5461719b16620f750b8e7d3122b76de9198412d26f",
+    "tests/test_launch_tui.py": "3788af897d744b5d2110f1a6ea31c3e700697aea7d421cf767fba7b18e5fe67a"
+  },
+  "mac_controller_binary_sha256": "ab827588ee003077497b6a1d90babf0362b2219d6a436b4ece5775483fbf87dc",
+  "mac_native_binary_sha256": "fd8cf4eae46e6003ab83077b776f5a76436cc9597150073379f72c726a18940b"
+}

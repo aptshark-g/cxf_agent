@@ -15,6 +15,7 @@ typedef struct AgentNativeStats {
     uint32_t checkpoint_tokens, checkpoint_bytes;
     uint64_t output_updates,output_tokenized,output_evaluated,output_replayed,output_adopted;
     uint64_t output_front_ns,output_prefill_ns,output_discarded;
+    uint32_t last_prompt_tokens, last_prefilled_tokens; /* last successful prepare; excludes generation */
 } AgentNativeStats;
 /* Owner-only, fixed test.run(empty args), bounded4096-byte retained stdout.
  * Provisional tail shares the existing session; only final normal prepare may
@@ -28,12 +29,21 @@ cxf_result agent_native_open(const cxf_llama_params *, uint32_t max_generate, Ag
  * Caller keeps engine alive and serializes every Native/engine operation. */
 cxf_result agent_native_bind(cxf_llama *, uint32_t context_tokens,
                              uint32_t max_generate, AgentNative **);
+/* Borrow the same engine and fork the verified pre-header checkpoint.
+ * The caller keeps the engine alive and uses the same authorization scope.
+ * The next prepare verifies the exact canonical prefix before reuse. */
+cxf_result agent_native_fork_checkpoint(AgentNative *, AgentNative **);
 /* Trim to the last verified pre-header checkpoint, retaining canonical tokens.
  * EMPTY before any prepare. Does not evict KV or close the engine. */
 cxf_result agent_native_checkpoint(AgentNative *, cxf_llama_session *, uint64_t *revision,
                                    uint32_t *tokens);
 void agent_native_close(AgentNative *);
+cxf_result agent_native_chat_messages(AgentNative *, AgentLlmCfg *, char *, uint32_t,
+                                      char *, uint32_t, uint32_t *);
 cxf_result agent_native_reset(AgentNative *);
+/* Owner-only task-boundary controls. Neither rebuilds the engine or session. */
+cxf_result agent_native_set_threads(AgentNative *, int32_t threads);
+cxf_result agent_native_set_max_generate(AgentNative *, uint32_t tokens);
 /* Diagnostic switch; disabling preserves the original upstream preparation.
  * Cache contains template/parser metadata, never conversation history. */
 void agent_native_template_cache(AgentNative *, bool enabled);

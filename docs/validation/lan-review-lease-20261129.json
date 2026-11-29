@@ -1,0 +1,38 @@
+{
+  "lease_seconds": 12,
+  "epoch": 1,
+  "admissions": 0,
+  "actions": [
+    "sync",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "heartbeat",
+    "id"
+  ],
+  "summary_receipt": "not_found",
+  "source_receipt": "confirmed",
+  "version": 126,
+  "sha256": "b23ed10de986cf83d1310bb44e62e1e7105d1481f8b4ffd23fe8e6ff86a21fda",
+  "mac_commits": 1,
+  "mac_output_tokens": 32,
+  "measured_worker_sha256": {
+    "resident_checkpoint.py": "14afb5274cf6644a58e2914866c98cf3ce41482e8feca9cd26c332a86ac7fd7f",
+    "resident_runner.py": "2c973ee4fcedc3a0090c34d4ac765022044543198cfea8bb0e57304210bbead3",
+    "worker.py": "87159ef6df42e1e607c985c0981335bf056d641d7bb788673b05eea835e16b31",
+    "windows_summary.py": "408e7e9438df38e40496aee0767014135ba1ad69fc9c67ae18f254d08957f90b"
+  },
+  "method": "Original-ID read-only reconciliation after the initial verifier expected unknown for a summary never dispatched. No body or inference replay."
+}

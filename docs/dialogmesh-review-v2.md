@@ -16,7 +16,7 @@
 |---|---|
 | `github.com/aptshark-g`（网页） | **404** ← 账号被标记后对匿名访客隐藏 |
 | `github.com/APTShark`（网页） | 200 |
-| `api.github.com/rate_limit` | core: limit 60 / **remaining 0**（我出网 IP 的匿名配额，与你的账号无关） |
+| `GitHub 匿名配额查询` | core: limit 60 / **remaining 0**（我出网 IP 的匿名配额，与你的账号无关） |
 | **`git ls-remote https://github.com/aptshark-g/DialogMesh`** | ✅ **成功**，返回全部 ref |
 | **`git clone`** | ✅ **成功** |
 

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="704" height="334" preserveAspectRatio="xMinYMin meet" viewBox="0 0 704 334" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="704" height="334"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-334)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="704" height="334" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="20" y="302" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,604) scale(1,-1)">Qwen3 0.6B on Mac Metal</text>
+			<text x="20" y="278" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,556) scale(1,-1)">Completed tasks / two fixtures per column and case</text>
+			<text x="327.996" y="243" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,486) scale(1,-1)">Q3</text>
+			<text x="456.996" y="243" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,486) scale(1,-1)">Q8</text>
+			<text x="544.812" y="243" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,486) scale(1,-1)">Q3 + Q8 template</text>
+			<text x="20" y="212" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,424) scale(1,-1)">Arithmetic (same question)</text>
+			<rect x="282" y="208" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="324.324" y="213" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,426) scale(1,-1)">0 / 2</text>
+			<rect x="411" y="208" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(77%,89%,86%); fill-rule: evenodd;"/>
+			<text x="453.324" y="213" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,426) scale(1,-1)">2 / 2</text>
+			<rect x="540" y="208" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="582.324" y="213" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,426) scale(1,-1)">0 / 2</text>
+			<text x="20" y="182" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,364) scale(1,-1)">Read, tool named</text>
+			<rect x="282" y="178" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(77%,89%,86%); fill-rule: evenodd;"/>
+			<text x="324.324" y="183" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,366) scale(1,-1)">2 / 2</text>
+			<rect x="411" y="178" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(77%,89%,86%); fill-rule: evenodd;"/>
+			<text x="453.324" y="183" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,366) scale(1,-1)">2 / 2</text>
+			<rect x="540" y="178" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(77%,89%,86%); fill-rule: evenodd;"/>
+			<text x="582.324" y="183" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,366) scale(1,-1)">2 / 2</text>
+			<text x="20" y="152" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,304) scale(1,-1)">Read, tool unspecified</text>
+			<rect x="282" y="148" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="324.324" y="153" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,306) scale(1,-1)">0 / 2</text>
+			<rect x="411" y="148" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="453.324" y="153" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,306) scale(1,-1)">0 / 2</text>
+			<rect x="540" y="148" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="582.324" y="153" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,306) scale(1,-1)">0 / 2</text>
+			<text x="20" y="122" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,244) scale(1,-1)">List directory, then read</text>
+			<rect x="282" y="118" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="324.324" y="123" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,246) scale(1,-1)">0 / 2</text>
+			<rect x="411" y="118" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="453.324" y="123" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,246) scale(1,-1)">0 / 2</text>
+			<rect x="540" y="118" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="582.324" y="123" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,246) scale(1,-1)">0 / 2</text>
+			<text x="20" y="92" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,184) scale(1,-1)">Follow a file reference</text>
+			<rect x="282" y="88" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="324.324" y="93" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,186) scale(1,-1)">0 / 2</text>
+			<rect x="411" y="88" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="453.324" y="93" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,186) scale(1,-1)">0 / 2</text>
+			<rect x="540" y="88" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="582.324" y="93" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,186) scale(1,-1)">0 / 2</text>
+			<text x="20" y="62" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,124) scale(1,-1)">Read and create a file</text>
+			<rect x="282" y="58" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="324.324" y="63" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,126) scale(1,-1)">0 / 2</text>
+			<rect x="411" y="58" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="453.324" y="63" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,126) scale(1,-1)">0 / 2</text>
+			<rect x="540" y="58" width="108" height="22" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(95%,90%,87%); fill-rule: evenodd;"/>
+			<text x="582.324" y="63" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,126) scale(1,-1)">0 / 2</text>
+			<text x="20" y="20" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,40) scale(1,-1)">Tool tasks require a real receipt and the expected answer. The create task also checks the resulting file.</text>
+		</g>
+	</g>
+</svg>

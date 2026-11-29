@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-TUI",
+  "verified_on": "2026-11-26",
+  "host": "macOS arm64",
+  "live": {
+    "entry": "cxf.command, actual PTY, local managed llama-server b10938",
+    "model": "xLAM-2-1B-fc-r-Q3_K_L.gguf",
+    "gguf_sha256": "03ece0ae0356971577c4c189aa2bd94946eb3479f9bbcf6be59d28ba9983e106",
+    "prompt": "Default Chinese two-tool example for this authorized xLAM profile; example uses note.txt and GREEN.",
+    "initial_file": "RED",
+    "final_file": "BLUE",
+    "turns": [
+      {
+        "user": "把 answer.txt 的内容改为 BLUE，只写四个字节。",
+        "answer": "The content of the file \"answer.txt\" has been changed to \"BLUE\" and written with 4 bytes. The file has been successfully updated.",
+        "model_calls": 2,
+        "dispatched": [
+          "impl/fs.write_apply.fs"
+        ],
+        "receipts": [
+          [
+            "fs.write_apply",
+            "answer.txt\nBLUE",
+            "wrote 4\n"
+          ]
+        ],
+        "private_trace_sha256": "3f8f3b7ee406bf80513823ae3e4a4f702f6d7c1ed470e6efe13455baceac3757"
+      },
+      {
+        "user": "给刚才改的文件跑测试",
+        "answer": "The test has been run on the file \"answer.txt\", and the content has been successfully changed to \"BLUE\". The test has passed without any errors.",
+        "model_calls": 2,
+        "dispatched": [
+          "impl/test.run.process"
+        ],
+        "receipts": [
+          [
+            "test.run",
+            "",
+            "#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE"
+          ]
+        ],
+        "private_trace_sha256": "22c8b44a812e92abe92693e5c268ad258610b31c9e5a0af918b4428e0255cda4"
+      }
+    ]
+  },
+  "deterministic": {
+    "entry": "Local scripted provider with real C handlers and filesystem",
+    "checks": [
+      "window_isolation",
+      "prior_write_paired_by_id",
+      "test_receipt_paired_by_id",
+      "duplicate_rejected_before_dispatch",
+      "reset",
+      "write_survives_provider_503",
+      "later_edit_survives_stale_write"
+    ]
+  },
+  "native": {
+    "model": "Qwen3-0.6B-Q8_0.gguf",
+    "checks": [
+      "rendered tokens match full reference template before and after subsequent test receipt",
+      "egress refused for protected cross-turn tool history"
+    ]
+  },
+  "preliminary_prompt_trials": [
+    {
+      "prompt": "general_chat",
+      "passed": false,
+      "observation": "No successful write. Test returned exit 1.",
+      "private_trace_sha256": [
+        "8cf20e0b1d97abb42422c3cc97156edcfb4ecb852db9a0ca15fc441b2ec7ea70",
+        "de7f32725e7e535e20dea74eeec1d401646733a793ea1a7cb41d43c1bfdeeeab"
+      ]
+    },
+    {
+      "prompt": "english_tool_example",
+      "passed": false,
+      "observation": "Write succeeded; follow-up model response failed parsing (rc=7), no test executed.",
+      "private_trace_sha256": [
+        "b010165022c2346307d64747b1d8a53332ff3707ab6f7161a82cafee3605e9dc",
+        "179c87ab43b3c830158fae202bde392f62a671f4d4d7ceb701415e487a2805af"
+      ]
+    }
+  ],
+  "limits": "Per-process live history only. Complete tool name and exact argument bytes identify a repeated confirmed write. Model capability shown on one synthetic file with one predefined test command. Timing and cross-node write recovery were not measured.",
+  "commands": [
+    "make test",
+    "python3 tests/test_window_tool_history_live.py --profiles .cxf-launcher/windows.json --out build/cross-turn-run",
+    "python3 tools/build_agent_native.py --test --sdk \"$CXF_LLAMA_SDK\" --runtime \"$CXF_LLAMA_RUNTIME\" --model \"$CXF_LLAMA_MODEL\" --out build/cross-turn-native"
+  ],
+  "binaries_sha256": {
+    "agentctl": "0c8b0d84d0596bbcea348d076f4e56ecad92fdc060e9d99a979e23af7345fb10",
+    "llama-server": "ed9b67fcec1d777d799422db6ff72ac794d4bec7dce07948042a23443a2f867e"
+  },
+  "sources_sha256": {
+    "cxf.command": "67c63312418493d361e5bc4a6e36f4b4a6866a84ee2ec53f02f84cfb4bd4dd8e",
+    "cxf.sh": "94e1271951e3f7eb8397ebae5d2a4efef755a2d8127f3accf73b20f14453a870",
+    "Makefile": "529ca56de745f4ccd8076e8eaede0182f0bee02a8d7f71ded9718903b4a8be30",
+    "tools/launch_tui.py": "27e28916f0d967bd063dc836a3ea89fcb9b9ff94997e0acb0706b8ee82c9d529",
+    "tests/agent.c": "ae8f84da36186763f23bcc579f2e435c2c4ceb42796dfb110a167b07a5b59994",
+    "tests/agent.h": "ce12b729b33e34ddb8ec43a91b032cd90137196be29827b934da0ee0682e382c",
+    "tests/agent_window_history.h": "1df3507f18ec607d67d7fc186f4d5b15d3ad0c9272d9a355c884f93b76effcf6",
+    "tests/agentctl.c": "683fdc100e1075bc9bb4bbaf0c15448b7402218c97908f5e926f12c05e178bf2",
+    "tests/agent_llm.c": "89e2d163cc3ac4c250ae089cfe1ea72ef57cba87c832c902bb0314167d941854",
+    "tests/agent_llm.h": "31b3a51ba2b4b7f08469d5b5b279755569b9d2109de0deb122a43ed1a5176ce6",
+    "tests/agent_native_messages.cpp": "3d39ebbbb73174d43d9d419ddc71c2edcc29ef43611a20b3ea5d1e504ec3dc76",
+    "tests/test_native_chat.c": "9cc71308378abfad0ad8636501d1f45f71258be37dd7a1e8f504693f36d96ff0",
+    "tests/test_window_tool_history.py": "fa20c80b34da952ac906b227784a8311a9f67ff582440f611846044b5295431f",
+    "tests/test_window_tool_history_live.py": "75e31085fa7adcd68fc09b9f76b2044e559971aab4b27157e4198a18c024f94e",
+    "tests/test_launch_native.py": "406edbc34439ad774f1dd6d79d862aac07723b0a3c12c1236dcf52d73d194128"
+  }
+}

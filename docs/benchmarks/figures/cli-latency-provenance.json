@@ -1,0 +1,11 @@
+{
+  "renderer": "ReportLab 4.4.9",
+  "renderer_source_sha256": "9d4b985de79496e4b6024d7e5a0c094ac4f5d3f2843338c1effec505e3226f30",
+  "evidence_sha256": {
+    "cli-latency-20261113.json": "e9fed67cae8500b4cf9b86f7ad6597b3c6cd0756455e95d9c1009581eeb469e0"
+  },
+  "figures": {
+    "cli-latency.svg": "f31e7bf4f34186ebc718faab7778a727e2a2affee6701ed5a33a5d8835097126",
+    "cli-latency.png": "e176ce9e2ec0c1c393becc31ed6590a3c8ef04f55d85665469d1461003a3c19e"
+  }
+}

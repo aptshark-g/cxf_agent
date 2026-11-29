@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "contract": "D-TUI",
+  "kind": "functional",
+  "verified_on": "2026-11-26",
+  "scope": "One launch and two real tool turns, Mac controller and Windows NInfer via LAN SSH; fresh temporary device profile. No simultaneous 7B engine.",
+  "entry": "Actual cxf.command PTY. Temporary copy of the saved win-27b profile, through a Windows loopback recording proxy in front of the configured engine. No inference response or tool result substituted.",
+  "system_prompt": "Same Chinese example as the Mac xLAM acceptance, using note.txt and GREEN.",
+  "initial_file": "RED",
+  "turns": [
+    {
+      "user": "把 answer.txt 的内容改为 BLUE，只写四个字节。",
+      "answer": "已修改，answer.txt 现在为 BLUE（4 字节）。",
+      "dispatch": [
+        {
+          "name": "impl/fs.write_apply.fs",
+          "rc": 0
+        }
+      ],
+      "receipts": [
+        [
+          "fs.write_apply",
+          "answer.txt\nBLUE",
+          "wrote 4\n"
+        ]
+      ],
+      "file_after": "BLUE",
+      "private_trace_sha256": "18de766fcc4150a17d3c87edf523d28b32c83f6547030f7b2c28f7d5f6264b9c"
+    },
+    {
+      "user": "给刚才改的文件跑测试",
+      "answer": "测试通过：exit=0，无信号/超时/IO 错误，输出 TESTED_BLUE。",
+      "dispatch": [
+        {
+          "name": "impl/test.run.process",
+          "rc": 0
+        }
+      ],
+      "receipts": [
+        [
+          "test.run",
+          "",
+          "#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE"
+        ]
+      ],
+      "file_after": "BLUE",
+      "private_trace_sha256": "6923d5b559242befc8a2659a9a1a8a031180259bad9ae6aa97628a35d80b6402"
+    }
+  ],
+  "checks": {
+    "first_wrote_blue": true,
+    "switched_back": true,
+    "first_request_retained": true,
+    "paired_write_in_second": true,
+    "window_isolation": true,
+    "successful_writes": 1,
+    "second_write_attempts": 0,
+    "second_test_dispatches": 1,
+    "paired_test_receipt": true,
+    "final_bytes": "BLUE"
+  },
+  "requests": [
+    {
+      "status": 200,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "把 answer.txt 的内容改为 BLUE，只写四个字节。"
+        }
+      ],
+      "system_sha256": [
+        "eebc817ac1546d41943806b89d5bbbe6831917071b4f0e3d77abfe34dd249d93"
+      ],
+      "returned_tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"args\":\"answer.txt\\nBLUE\"}",
+            "name": "fs_write_apply"
+          },
+          "id": "call_9fa046d187d56f0d",
+          "type": "function"
+        }
+      ],
+      "answer": null
+    },
+    {
+      "status": 200,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "把 answer.txt 的内容改为 BLUE，只写四个字节。\n"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "fs_write_apply",
+                "arguments": "{\"args\":\"answer.txt\\nBLUE\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "wrote 4\n"
+        }
+      ],
+      "system_sha256": [
+        "eebc817ac1546d41943806b89d5bbbe6831917071b4f0e3d77abfe34dd249d93"
+      ],
+      "returned_tool_calls": null,
+      "answer": "已修改，answer.txt 现在为 BLUE（4 字节）。"
+    },
+    {
+      "status": 200,
+      "tools": [],
+      "messages": [
+        {
+          "role": "user",
+          "content": "请只回复 ORANGE。"
+        }
+      ],
+      "system_sha256": [
+        "9012ea943a299a6f15e6e153d184510a35e4119f5792eede71229baeffa6191f"
+      ],
+      "returned_tool_calls": null,
+      "answer": "ORANGE"
+    },
+    {
+      "status": 200,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "把 answer.txt 的内容改为 BLUE，只写四个字节。"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "fs_write_apply",
+                "arguments": "{\"args\":\"answer.txt\\nBLUE\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "wrote 4\n"
+        },
+        {
+          "role": "assistant",
+          "content": "已修改，answer.txt 现在为 BLUE（4 字节）。"
+        },
+        {
+          "role": "user",
+          "content": "给刚才改的文件跑测试"
+        }
+      ],
+      "system_sha256": [
+        "eebc817ac1546d41943806b89d5bbbe6831917071b4f0e3d77abfe34dd249d93"
+      ],
+      "returned_tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"args\":\"\"}",
+            "name": "test_run"
+          },
+          "id": "call_b993e90ff084faea",
+          "type": "function"
+        }
+      ],
+      "answer": null
+    },
+    {
+      "status": 200,
+      "tools": [
+        "fs_diff",
+        "fs_edit",
+        "fs_grep",
+        "fs_list",
+        "fs_read",
+        "fs_replace_line",
+        "fs_write_apply",
+        "test_run"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "把 answer.txt 的内容改为 BLUE，只写四个字节。"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "fs_write_apply",
+                "arguments": "{\"args\":\"answer.txt\\nBLUE\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c1",
+          "content": "wrote 4\n"
+        },
+        {
+          "role": "assistant",
+          "content": "已修改，answer.txt 现在为 BLUE（4 字节）。"
+        },
+        {
+          "role": "user",
+          "content": "给刚才改的文件跑测试\n"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "c2",
+              "type": "function",
+              "function": {
+                "name": "test_run",
+                "arguments": "{\"args\":\"\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "c2",
+          "content": "#test exit=0 signal=0 timeout=0 io_error=0 bytes=11\nTESTED_BLUE"
+        }
+      ],
+      "system_sha256": [
+        "eebc817ac1546d41943806b89d5bbbe6831917071b4f0e3d77abfe34dd249d93"
+      ],
+      "returned_tool_calls": null,
+      "answer": "测试通过：exit=0，无信号/超时/IO 错误，输出 TESTED_BLUE。"
+    }
+  ],
+  "observer_note": "The first scoring pass missed the final receipt because the user frame acquired a separator LF after an action. Offline scoring of the original packets preserves tool_call_id matching.",
+  "regression": "Other SSH aliases, changed endpoint configuration and other windows receive no workspace grant. The final launcher additionally withholds --write and --test-command from other local windows while this grant is active.",
+  "scorer_sha256": "71b5adca8ae8acb0fd05323058e745b92518a0fd96f58c06f3d9ae9083b4986c",
+  "measured_launcher_sha256": "3d62064ba993ccee42a871f4a493e2dd49b23969aeba1e182915430bcb2e07b0",
+  "limits": "This records one file and a single fixed Mac test command. The second service window shared the same physical inference engine; its request contained neither the file history nor tool declarations. Tool execution on Windows and generalized task reliability were not tested."
+}

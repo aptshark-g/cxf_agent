@@ -31,6 +31,8 @@ typedef struct AgentPolicyPath { int parent; char leaf[512]; } AgentPolicyPath;
 bool agent_policy_protect(AgentPolicy *,const char *);
 bool agent_policy_secret(AgentPolicy *,const char *);
 bool agent_policy_path(const AgentPolicy *,const char *,const char *,uint32_t,bool);
+/* For a previously verified canonical root held by a directory descriptor. */
+bool agent_policy_path_canonical(const AgentPolicy *,const char *,const char *,uint32_t,bool);
 bool agent_policy_stat(const AgentPolicy *,const struct stat *);
 cxf_result agent_policy_parent(const AgentPolicy *,const char *,const char *,uint32_t,AgentPolicyPath *);
 int agent_policy_open(const AgentPolicy *,const char *,const char *,uint32_t,bool,int);

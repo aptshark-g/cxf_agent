@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-TUI",
+  "verified_on": "2026-11-26",
+  "scope": "Real launcher PTY, one Mac and two existing Windows LAN loopback services on the same RTX 3080 Laptop GPU (16 GiB), Windows WDDM.",
+  "windows": {
+    "win-27b": {
+      "model": "bonsai2-27b",
+      "engine": "NInfer",
+      "file": "Ternary-Bonsai-2-27B-ninfer-v3-mtponly.ninfer",
+      "weight_file_bytes": 7654217216,
+      "transport": "launcher-owned SSH loopback forward"
+    },
+    "win-7b": {
+      "model": "ui-tars-1.5-7b",
+      "engine": "standalone CUDA llama-server",
+      "weight_file_bytes": 8098525504,
+      "transport": "pre-existing LAN SSH loopback forward",
+      "load_mode": "none",
+      "gpu_layers": 16,
+      "context": 2048,
+      "slots": 1
+    },
+    "local": {
+      "model": "Qwen3-0.6B-Q8_0.gguf",
+      "engine": "Mac Native Metal"
+    }
+  },
+  "scenario": {
+    "all_three_loaded": true,
+    "complete_messages_equal_after_switch": true,
+    "default_after_exit": "local",
+    "turns": [
+      {
+        "window": "win-27b",
+        "turn": 1,
+        "reply": "7319"
+      },
+      {
+        "window": "win-27b",
+        "turn": 2,
+        "reply": "7319"
+      },
+      {
+        "window": "win-7b",
+        "turn": 1,
+        "reply": "2648"
+      },
+      {
+        "window": "local",
+        "turn": 1,
+        "reply": "5803"
+      },
+      {
+        "window": "win-27b",
+        "turn": 3,
+        "reply": "7319"
+      },
+      {
+        "window": "win-7b",
+        "turn": 2,
+        "reply": "2648"
+      },
+      {
+        "window": "local",
+        "turn": 2,
+        "reply": "5803"
+      }
+    ],
+    "retained_turns": {
+      "win-27b": 3,
+      "win-7b": 2,
+      "local": 2
+    }
+  },
+  "residency": {
+    "process_counts_at_each_sample": {
+      "win-27b": 1,
+      "win-7b": 1
+    },
+    "same_pid_and_creation_time_all_phases": true,
+    "samples": {
+      "before_open": {
+        "win-27b": {
+          "working_set_bytes": 210833408,
+          "private_working_set_bytes": 60145664,
+          "private_commit_bytes": 12702277632,
+          "dedicated_gpu_bytes": 8821174272,
+          "shared_gpu_bytes": 2376073216,
+          "weight_file_mapped_bytes": 0,
+          "weight_file_resident_bytes": 0
+        },
+        "win-7b": {
+          "working_set_bytes": 4271353856,
+          "private_working_set_bytes": 4187398144,
+          "private_commit_bytes": 9201115136,
+          "dedicated_gpu_bytes": 4753543168,
+          "shared_gpu_bytes": 3890216960,
+          "weight_file_mapped_bytes": 0,
+          "weight_file_resident_bytes": 0
+        }
+      },
+      "three_windows_loaded": {
+        "win-27b": {
+          "working_set_bytes": 211099648,
+          "private_working_set_bytes": 60411904,
+          "private_commit_bytes": 12702314496,
+          "dedicated_gpu_bytes": 8821174272,
+          "shared_gpu_bytes": 2376073216,
+          "weight_file_mapped_bytes": 0,
+          "weight_file_resident_bytes": 0
+        },
+        "win-7b": {
+          "working_set_bytes": 4271366144,
+          "private_working_set_bytes": 4187410432,
+          "private_commit_bytes": 9201127424,
+          "dedicated_gpu_bytes": 4753543168,
+          "shared_gpu_bytes": 3890216960,
+          "weight_file_mapped_bytes": 0,
+          "weight_file_resident_bytes": 0
+        }
+      },
+      "after_tui_exit": {
+        "win-27b": {
+          "working_set_bytes": 211173376,
+          "private_working_set_bytes": 60485632,
+          "private_commit_bytes": 12702339072,
+          "dedicated_gpu_bytes": 8821174272,
+          "shared_gpu_bytes": 2376073216,
+          "weight_file_mapped_bytes": 0,
+          "weight_file_resident_bytes": 0
+        },
+        "win-7b": {
+          "working_set_bytes": 4271374336,
+          "private_working_set_bytes": 4187418624,
+          "private_commit_bytes": 9201135616,
+          "dedicated_gpu_bytes": 4753543168,
+          "shared_gpu_bytes": 3890216960,
+          "weight_file_mapped_bytes": 0,
+          "weight_file_resident_bytes": 0
+        }
+      }
+    }
+  },
+  "method": [
+    "Prompt each window with a distinct synthetic number in /chat. Ask the first twice before switching, and ask every window to recall its own number after switching back. Compare the entire role/content array from /ctx at every turn. Check /windows with all three active.",
+    "At each phase identify both listening server PIDs, enumerate all processes with their two image names and compare PID plus creation time. Read per-PID dedicated/shared GPU and private working set counters from WDDM/PerfProc. Read working set and private commit from the processes.",
+    "Walk committed MEM_MAPPED regions via VirtualQueryEx and GetMappedFileNameW, selecting .gguf or .ninfer. Count valid pages of each selected view via QueryWorkingSetEx. All three phases had zero matching views."
+  ],
+  "replay": [
+    "Prepare a saved native window and two running Windows model services. Configure SSH attach for the Bonsai service and verify its published model ID. Supply the three window names in 27B, 7B, local order. The last selected window becomes the default.",
+    "python3 -B tests/test_three_window_chat.py --state \"$LAUNCHER_STATE\" win-27b win-7b local",
+    "make test-repl"
+  ],
+  "limits": [
+    "Three point-in-time steady-state samples. No measurement of transient peaks, load time, allocator contents, system standby pages, or remote physical KV retention.",
+    "Working set, private commit, dedicated GPU and shared GPU measure different things and may overlap. Zero matching file views does not exclude private copies, driver buffers or OS file cache. The weight file size is not a total memory budget."
+  ],
+  "sources_sha256": {
+    "cxf.command": "6ac85bd2ee3eaa18235ec363fd53425e21b28a6004276335ef6a36219effd5b6",
+    "tools/launch_tui.py": "43f363e8a08a12013c4906f75d81dcfc4b366eed528dc65f38899cba9c997079",
+    "tools/launcher_context.py": "43b9d5bd9fb8ef1ae412e80931bece2e1632f1b1f0364ee5efbc1a88bf3f7681",
+    "tools/ssh_service.py": "47e909108541944980e9c590cfacb5809c45e97b56809a54f48902fea9181f35",
+    "tests/agentctl.c": "f4ee3e17c617a31046e1c6677c19b2e6da2364b50187a86885f9ad14b4f6017e",
+    "tests/test_launch_tui.py": "c8b5450a7ae4229b21aabfb2ce4595670fff8f49a70a8acae7f2158aeffac1ec",
+    "tests/test_three_window_chat.py": "75fc4e4e02200709837755303c12f1cc966bc3c509fdd3ae9084c32d39f6f4ca",
+    "tests/test_launch_native.py": "65aab92fed7d5625bd06f284577399ced0c5f8972de88e19926198591a357950"
+  }
+}

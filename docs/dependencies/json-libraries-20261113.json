@@ -1,0 +1,67 @@
+{
+  "versions": {
+    "simdjson": {
+      "tag": "v5.1.1",
+      "repository": "simdjson/simdjson",
+      "files": {
+        "simdjson.h": "singleheader/simdjson.h",
+        "simdjson.cpp": "singleheader/simdjson.cpp",
+        "LICENSE-MIT": "LICENSE-MIT",
+        "LICENSE": "LICENSE"
+      }
+    },
+    "yyjson": {
+      "tag": "0.13.0",
+      "repository": "ibireme/yyjson",
+      "files": {
+        "yyjson.h": "src/yyjson.h",
+        "yyjson.c": "src/yyjson.c",
+        "LICENSE": "LICENSE"
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "simdjson/simdjson.h",
+      "url": "https://raw.githubusercontent.com/simdjson/simdjson/v5.1.1/singleheader/simdjson.h",
+      "bytes": 10071593,
+      "sha256": "f3e5ee5f39051960b5ce65762ee4b6919caf270675eb52240ebd92f21a5bcefd"
+    },
+    {
+      "path": "simdjson/simdjson.cpp",
+      "url": "https://raw.githubusercontent.com/simdjson/simdjson/v5.1.1/singleheader/simdjson.cpp",
+      "bytes": 3382592,
+      "sha256": "3ea5f501cef6c2e16e28095b566feeb56021ca473aaf50aad32102f45d734195"
+    },
+    {
+      "path": "simdjson/LICENSE-MIT",
+      "url": "https://raw.githubusercontent.com/simdjson/simdjson/v5.1.1/LICENSE-MIT",
+      "bytes": 1065,
+      "sha256": "9ed0a34979f22fc33fc13d942233f22d44906c236d876bd05fadf18cb5abf7da"
+    },
+    {
+      "path": "simdjson/LICENSE",
+      "url": "https://raw.githubusercontent.com/simdjson/simdjson/v5.1.1/LICENSE",
+      "bytes": 11355,
+      "sha256": "5fa8894e890bd77958f93b165433e0fb0dffa5bc982bfb147e4748e95bad24e5"
+    },
+    {
+      "path": "yyjson/yyjson.h",
+      "url": "https://raw.githubusercontent.com/ibireme/yyjson/0.13.0/src/yyjson.h",
+      "bytes": 330896,
+      "sha256": "ef803cda5c06b8962face6dfa39c3284b3bcf3e73f4d7317664690cc779679ca"
+    },
+    {
+      "path": "yyjson/yyjson.c",
+      "url": "https://raw.githubusercontent.com/ibireme/yyjson/0.13.0/src/yyjson.c",
+      "bytes": 424765,
+      "sha256": "d2d58ef0a3b2267862dc363832c4f3185fd375aea933d5d3419d1a940d6ece2e"
+    },
+    {
+      "path": "yyjson/LICENSE",
+      "url": "https://raw.githubusercontent.com/ibireme/yyjson/0.13.0/LICENSE",
+      "bytes": 1084,
+      "sha256": "45e384d3d52c73cba3a64d6e6c25d47cd738cd8a55c30629e3201046eda62947"
+    }
+  ]
+}

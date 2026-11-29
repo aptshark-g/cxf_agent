@@ -1,0 +1,9 @@
+case,fixture,arm,waited_for_listing,full_path_read,contains_value,exact_answer,passed,model_calls,answer
+list_read,1,xlam_native,True,False,True,False,False,5,"The file ""north-582.txt"" in the ""inbox"" directory contains the line with ""ANSWER"" as ""CEDAR_4271""."
+list_read,1,real_tool_example,True,True,True,False,False,3,"The file ""north-582.txt"" in the ""inbox"" directory contains the text ""ANSWER=CEDAR_4271""."
+goal_only,1,real_tool_example,True,False,False,False,False,7,
+goal_only,1,xlam_native,True,False,True,False,False,4,"The file ""north-582.txt"" in the inbox has the value ""ANSWER"" set to ""CEDAR_4271""."
+list_read,2,real_tool_example,True,True,True,False,False,3,"The file ""south-316.txt"" in the ""inbox"" directory contains the text ""ANSWER=MAPLE_8635""."
+list_read,2,xlam_native,True,False,True,False,False,4,"The file ""south-316.txt"" in the ""inbox"" directory contains the string ""ANSWER=MAPLE_8635""."
+goal_only,2,xlam_native,True,False,True,False,False,4,"The .txt file in the inbox with the shortest name, ""south-316.txt"", contains the line with the value ""ANSWER=MAPLE_8635""."
+goal_only,2,real_tool_example,True,False,False,False,False,5,

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "kind": "functional",
+  "contract": "D-FILES",
+  "date": "2026-11-28",
+  "platform": "macOS arm64",
+  "cleanup": {
+    "approved_sha256": "c8fe577e0dd733fcb3002c84e797c90c5b41b293aa81bfe773fd887d673828a8",
+    "files": 21677,
+    "removed_bytes": 306278400,
+    "skipped": 0,
+    "unresolved": 0,
+    "removed_by_section": {
+      "openmpi-5.0.9": {
+        "files": 4385,
+        "bytes": 17960960
+      },
+      "sandbox-attempt": {
+        "files": 17292,
+        "bytes": 288317440
+      }
+    },
+    "tree_before_bytes": 962994176,
+    "tree_after_bytes": 656715776,
+    "tree_retained_bytes": 656715776,
+    "failed_attempt_after_bytes": 13713408,
+    "volume_free_delta_bytes": 165715968
+  },
+  "preserved": {
+    "recovery_sources_rechecked": 2466,
+    "conditional_files": 22029,
+    "conditional_bytes": 453074944,
+    "unproven_files": 479,
+    "unproven_bytes": 52645888,
+    "kept_bytes": 150994944,
+    "directory_count": 3687,
+    "other_non_directory_entries": 27020,
+    "recovery_zip_sha256": "a6b26649e3e83ec325781df7448422a993a3d90d2893e9493b56fc3ca99fc873",
+    "root_keep_journal_same": true
+  },
+  "checks": [
+    "Fresh Darwin open-file checks, workspace references, linked libraries, and independently reconstructed content for the exact reviewed files.",
+    "Transient exception scoped to one reviewed path at a time and one unchanged completed keep record. Config pins, other ownership records and symlink targets remained protected.",
+    "Exclusive staging, per-file identity and recovery version checks, and kernel refusal of busy files or files with multiple links.",
+    "Every SQLite receipt read from a new process. Noncandidate files and links matched before/after. Scoped dry run and independent du reconciled."
+  ],
+  "runtime_changed": false
+}

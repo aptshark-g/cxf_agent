@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="640" height="255" preserveAspectRatio="xMinYMin meet" viewBox="0 0 640 255" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="640" height="255"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-255)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="640" height="255" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="20" y="222" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,444) scale(1,-1)">Pi and cxf with the same xLAM 1B</text>
+			<text x="20" y="200" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,400) scale(1,-1)">Tasks reaching each stage, out of four per host</text>
+			<text x="215" y="170" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,340) scale(1,-1)">0</text>
+			<text x="462" y="170" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,340) scale(1,-1)">4</text>
+			<rect x="500" y="146" width="12" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,39%,50%); fill-rule: evenodd;"/>
+			<text x="520" y="147" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,294) scale(1,-1)">Pi</text>
+			<rect x="500" y="120" width="12" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(76%,40%,15%); fill-rule: evenodd;"/>
+			<text x="520" y="121" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,242) scale(1,-1)">cxf</text>
+			<text x="20" y="142" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,284) scale(1,-1)">Listed target directory</text>
+			<rect x="219" y="147" width="248" height="7" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,92%,93%); fill-rule: evenodd;"/>
+			<text x="477.22" y="146" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,292) scale(1,-1)">0</text>
+			<rect x="219" y="136" width="248" height="7" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,92%,93%); fill-rule: evenodd;"/>
+			<rect x="219" y="136" width="248" height="7" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(76%,40%,15%); fill-rule: evenodd;"/>
+			<text x="477.22" y="135" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,270) scale(1,-1)">4</text>
+			<text x="20" y="109" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,218) scale(1,-1)">Read target file</text>
+			<rect x="219" y="114" width="248" height="7" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,92%,93%); fill-rule: evenodd;"/>
+			<text x="477.22" y="113" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,226) scale(1,-1)">0</text>
+			<rect x="219" y="103" width="248" height="7" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,92%,93%); fill-rule: evenodd;"/>
+			<text x="477.22" y="102" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,204) scale(1,-1)">0</text>
+			<text x="20" y="76" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,152) scale(1,-1)">Value in final reply</text>
+			<rect x="219" y="81" width="248" height="7" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,92%,93%); fill-rule: evenodd;"/>
+			<text x="477.22" y="80" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,160) scale(1,-1)">0</text>
+			<rect x="219" y="70" width="248" height="7" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,92%,93%); fill-rule: evenodd;"/>
+			<rect x="219" y="70" width="248" height="7" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(76%,40%,15%); fill-rule: evenodd;"/>
+			<text x="477.22" y="69" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,138) scale(1,-1)">4</text>
+			<text x="20" y="43" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,86) scale(1,-1)">Only the value</text>
+			<rect x="219" y="48" width="248" height="7" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,92%,93%); fill-rule: evenodd;"/>
+			<text x="477.22" y="47" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,94) scale(1,-1)">0</text>
+			<rect x="219" y="37" width="248" height="7" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,92%,93%); fill-rule: evenodd;"/>
+			<text x="477.22" y="36" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,72) scale(1,-1)">0</text>
+			<text x="20" y="15" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,30) scale(1,-1)">Pi 0.85.1 default tools (E91) and cxf native-instructions controls (E90) on Apple M5.</text>
+		</g>
+	</g>
+</svg>

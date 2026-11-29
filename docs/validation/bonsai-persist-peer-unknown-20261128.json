@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "kind": "functional",
+  "contract": "D-DIST",
+  "case": "auto-reconnect-both-unknown",
+  "question": "去 Windows 找一份文件，交给 Mac 分析",
+  "window": "win-27b",
+  "task": "ac2639c2d91859f023f67a9b3aff5764-1",
+  "read_op": "2854549f547d52e171433a709fbbbb02afcfbf69ba4ed257f0f44fc8bdc2dce4",
+  "analysis_op": "10616147402a76c6816addf16cbb82b9e198ad79f8ce942f845f61c3b765f0b3",
+  "summary_op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae",
+  "primary": "bonsai2-27b",
+  "analyzer": "qwen3-1.7b-tool-q3_k_m.gguf",
+  "file_sha256": "4c29af22270fba0c18c6e4e31b2dec5c1a9dd5422e5aac79ea2a496f83a3c824",
+  "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f",
+  "analysis_online": true,
+  "worker_exit": {
+    "event": "worker_exit",
+    "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae",
+    "action": "run",
+    "code": 1,
+    "stdout_bytes": 0,
+    "mac_status": "unknown"
+  },
+  "windows_events": [
+    {
+      "event": "request",
+      "action": "run",
+      "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae"
+    },
+    {
+      "event": "model_request",
+      "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae",
+      "analysis_sha256": "1480d71647353be4ded81d31dfb2fcc2bfa89008167d8c76090e4e945c18b16f"
+    },
+    {
+      "event": "model_reply",
+      "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae",
+      "answer_sha256": "f61393289a5e8f7f0ba4c83cf5b011fbb1e9b1cf5d94785ab2480a5168c1fdee",
+      "answer_bytes": 74
+    },
+    {
+      "event": "precommit_exit",
+      "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae",
+      "status": "unknown",
+      "has_answer": false
+    },
+    {
+      "event": "request",
+      "action": "id",
+      "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae"
+    },
+    {
+      "event": "lookup_reply",
+      "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae",
+      "status": "unknown",
+      "has_answer": false
+    },
+    {
+      "event": "request",
+      "action": "id",
+      "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae"
+    },
+    {
+      "event": "lookup_reply",
+      "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae",
+      "status": "unknown",
+      "has_answer": false
+    }
+  ],
+  "stages": {
+    "worker_exit_before_controller_restart": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 0,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1,
+      "peer_unknown_recorded": false
+    },
+    "unknown-first-lookup": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 1,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1,
+      "peer_unknown_recorded": true
+    },
+    "online_boot_before_manual_lookup": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 1,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1,
+      "peer_unknown_recorded": true
+    },
+    "after_manual_lookup": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 2,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1,
+      "peer_unknown_recorded": true
+    },
+    "second_window_stopped": {
+      "mac": "unknown",
+      "windows": "unknown",
+      "windows_id_queries": 2,
+      "counts": {
+        "windows_lists": 1,
+        "windows_reads": 1,
+        "snapshot_fetches": 1,
+        "mac_native_requests": 1,
+        "mac_native_replies": 1
+      },
+      "primary_selection_calls": 3,
+      "windows_model_requests": 1,
+      "windows_model_replies": 1,
+      "peer_unknown_recorded": true
+    }
+  },
+  "final_answer": null,
+  "worker_executor_sha256": "a32e37b25f7af92a992f9fe20216acba965daa9c9828a92103bd032b94e5e59b",
+  "recovery": {
+    "direct_tcp_denial_errno": 1,
+    "offline_mac_status": "unknown",
+    "offline_windows_id_queries": 0,
+    "attempts": [
+      {
+        "event": "unavailable",
+        "action": "id",
+        "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae"
+      },
+      {
+        "event": "reply",
+        "status": "unknown",
+        "action": "id",
+        "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae"
+      },
+      {
+        "event": "reply",
+        "status": "unknown",
+        "action": "id",
+        "op": "6163994ead21a6368019cd533d35c65ec6fb94f81b5fe759e7b62a0985ec93ae"
+      }
+    ],
+    "watcher_exits": [
+      {
+        "event": "watcher_ended",
+        "phase": "unknown-first-lookup",
+        "stopped_by_shutdown": false
+      },
+      {
+        "event": "no_watcher",
+        "phase": "unknown-manual-lookup"
+      }
+    ],
+    "explicit_id_queries": 1,
+    "commands_before_watcher_exit": [],
+    "automatic_windows_queries_per_boot": [
+      1,
+      0
+    ],
+    "second_boot_online": true,
+    "history_final_entries": [
+      0,
+      0
+    ],
+    "generated_text_absent_from_all_transcripts": true,
+    "recovery_processes": [
+      {
+        "event": "spawn",
+        "binary": "ssh",
+        "policy_only": false
+      },
+      {
+        "event": "spawn",
+        "binary": "ssh",
+        "policy_only": false
+      },
+      {
+        "event": "spawn",
+        "binary": "ssh",
+        "policy_only": false
+      }
+    ]
+  },
+  "method": [
+    "One submission on the physical Mac and Windows LAN hosts. The dedicated Windows worker saw the real Bonsai reply and exited before committing it. No answer bytes reached the controller. Its original TUI stopped before a fallback lookup.",
+    "The first restarted window had direct IP denied and its dedicated SSH receipt channel disconnected. While offline, a separate Mac SQLite connection saw no peer observation and Windows received zero lookups. Restoring the pinned channel allowed an automatic lookup of the original operation. An independent connection verified a single observation matching both the operation and Windows deployment.",
+    "The second boot kept that channel online. Before any input, the reopened window showed a manual lookup hint, had no recovery thread and Windows still had only one lookup. Explicit /receipts with the same ID performed one additional read-only lookup. The original intent, observation count and model and file counters were unchanged.",
+    "Neither history contained a final answer. Each transcript was checked against the digest of the generated Windows text at its observed byte length."
+  ],
+  "limits": [
+    "The Windows host remained powered. The outage affected the test window's application routes. This is one functional run with a worker interruption, not a latency or availability measurement."
+  ],
+  "source_sha256": {
+    "tools/launch_tui.py": "9bec0d39d0b595f7c206425a038b0cf54d8d7e847e7e77dc24fea58d66bfb2c4",
+    "tools/node_window.py": "46068e7475459d1f571650d6c2a1efeb5c62f1388211eaac98124971310e0027",
+    "tools/node_files.py": "588a2f09264d0e437ea6dfd3c0446927b6233620b5e0b8fdec74e1ee90d749b3",
+    "tools/windows_summary.py": "bc8c8dd7fa03a17c94f11421a85b4a802463581035cecebe16c796bf01133e3a",
+    "tests/agentctl.c": "b717115aa3574796fcfc8de19e3fc15df8dce508136d15b090879a7989985bb7",
+    "tests/test_node_window_disconnect.py": "c70935ec0bd04ac357d253c17e15d505cbed14f2d63bbafe8cdf4085784d5a32",
+    "tests/windows_summary_witness.py": "f43ebf15d01df7624e496c09c984d05009af9ce15db09018e8ae96c8c66c4b40",
+    "tests/node_disconnect_worker.py": "e05921c381d2cdcad1b3926ce2ab656b821613a0e2967ee24b96a09ddfb35303",
+    "tests/node_windows_receipt_live.py": "29911704c5dc47552b5552f00eb10eb411dda661902206f9cb15ad2e97d51c39"
+  },
+  "mac_controller_binary_sha256": "770f5a1b92b161fa0ae58149fca9c0f6d64d0d683b48538c72a49824c4012524",
+  "mac_native_binary_sha256": "b8fccba770fc5333f1f6e58de8a2f9977c3b31df768d70e5b27b5d1b0724c717",
+  "transcript_sha256": {
+    "initial": "a943c99639ee18ae04c6005b5661e1fe02d0654e2e5660b3c7da5df0f84e9994",
+    "reconnected": "c4236f8107aacfa3446443dc3eb4fdd96e221795d65d6ddfd4f6a3e121c68374",
+    "second_boot": "9e8e9bb269571a0efdfe73338263619ca97446135188a79c62bfcfb9d35db9a9"
+  }
+}

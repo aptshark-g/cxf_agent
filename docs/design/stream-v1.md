@@ -1,5 +1,7 @@
 # Stream 宿主 v1
 
+Mac 终端同一条消息的版本化草稿和 Windows 提前预填充由 [D-DRAFT](draft-prefill-v1.md) 管理。
+
 | 项目 | 说明 |
 | --- | --- |
 | 契约 ID / 状态 | D-STREAM / 当前实现契约，2026-10-30 从源码与阶段记录整理 |

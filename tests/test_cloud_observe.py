@@ -68,7 +68,7 @@ def cli_tests():
                 system=fixture.bodies[-1]['messages'][0]['content'];tools={t['function']['name'] for t in fixture.bodies[-1]['tools']}
                 assert len(system.encode('utf-8'))<512
                 assert ('整文件写入 args' in system)==(flags[1] or flags[2])
-                assert ('fs.edit' in system)==flags[2] and ('fs.edit' in tools)==flags[2]
+                assert ('fs.edit' in system)==flags[2] and ('fs_edit' in tools)==flags[2]
                 assert system.startswith('你是工作区代码助手。') and '每轮只调一个工具' in system
                 if not any(flags):assert not any(x in system for x in ['写入','fs.edit','fs.append'])
             trace=Path(cd)/'trace.txt'
