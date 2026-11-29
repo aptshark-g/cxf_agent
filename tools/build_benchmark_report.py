@@ -1633,9 +1633,13 @@ def validation_rows(evidence):
     assert maintenance['reminder_mode'] == 'on_read' and maintenance['remind_after_days'] == 10
     assert not maintenance['blocking'] and not maintenance['scheduled_job']
     docs = maintenance['validation']
-    assert docs['passed'] and docs['tools'] == 13 and docs['profiles'] == 11 and docs['document_tests'] == 14
+    tool_catalog = json.loads((ROOT/'docs/tools-catalog.json').read_text())
+    assert docs['passed'] and docs['checked_on'] == maintenance['last_reviewed']
+    assert docs['tools'] == len(tool_catalog['tools']) and docs['profiles'] == len(tool_catalog['profiles'])
+    assert docs['document_tests'] > 0 and docs['model_requests'] == 0 and not docs['runtime_changed']
     add('functional', 'D-TOOLS:handbook_catalog', 'PASS', 'docs/maintenance-state.json:validation',
-        '13 tools,11 actual /tools profiles,14 document tests; no model requests or runtime/performance change')
+        f"{docs['tools']} tools, {docs['profiles']} actual /tools profiles, {docs['document_tests']} document tests; "
+        f"reviewed {docs['checked_on']}; no model requests or runtime/performance change")
     add('maintenance', 'read_time_reminder', 'CONFIGURED', 'docs/maintenance-state.json',
         'Read-time reminder only when review age exceeds10 days; no scheduled job; checks never advance review date')
     # Functional supplements are separate from numbered performance experiments.

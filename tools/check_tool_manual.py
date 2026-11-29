@@ -114,7 +114,21 @@ def check_manual(text, catalog):
         if parameters != {'type': 'object', 'properties': {'args': parameters['properties']['args']},
                           'required': ['args'], 'additionalProperties': False} or parameters['properties']['args']['type'] != 'string':
             raise ValueError('parameter schema needs handbook review: ' + internal)
-    if re.search(r'\bE\d{2}\b', text):
+    node_rows = re.findall(r'^\| `([a-z_]+)` \| `(\{[^\n]*?\})` \|', text, re.M)
+    node_names = [row['function']['name'] for row in catalog['scoped_tools']['node_tools']]
+    if sorted(name for name, _ in node_rows) != sorted(node_names):
+        raise ValueError('node window examples differ from its scoped /tools declarations')
+    node_args = {}
+    for name, raw in node_rows:
+        args = json.loads(raw)
+        if set(args) != {'args'} or not isinstance(args['args'], str):
+            raise ValueError('invalid node window arguments: ' + name)
+        node_args[name] = args['args']
+    node, _, filename = node_args['fs_read'].partition('/')
+    if (node_args['fs_list'] != 'windows' or node != 'windows' or not filename
+            or '/' in filename or node_args['llm_local'] != 'mac/' + filename):
+        raise ValueError('node examples must pass the same listed filename to the Mac')
+    if re.search(r'(?<![A-Za-z0-9_])E[0-9]{2,}(?![A-Za-z0-9_])', text):
         raise ValueError('historical experiments belong in history, not the current handbook')
     return len(pairs)
 

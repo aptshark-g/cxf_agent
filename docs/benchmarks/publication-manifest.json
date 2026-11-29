@@ -40,18 +40,18 @@
     },
     {
       "path": "docs/adaptation-status.md",
-      "bytes": 83619,
-      "sha256": "d5e2d8d21f62c8b7caeb0a3918c1966702b4e40706bf0b24ed65c59ad7892491"
+      "bytes": 83847,
+      "sha256": "b744ea1d7a3a2d7f4a48fec86a0d7278f0ad44cc00f6ad1de7e529930c92b0b5"
     },
     {
       "path": "docs/basic-agent.md",
-      "bytes": 5268,
-      "sha256": "c02e98e0e87a5143df30d3a3a41118c1997f042cfdd9f0464d41948df711a47e"
+      "bytes": 5364,
+      "sha256": "be934bcc980ea4c4b48bddf17a5644d27a05b8f08512d20ab780883682343e9d"
     },
     {
       "path": "docs/benchmarks/CHANGELOG.md",
-      "bytes": 117667,
-      "sha256": "f196a0aee4b6c867521a020e292986ad70ab0a16854da6e9218a25a089e9d46c"
+      "bytes": 117949,
+      "sha256": "0966239c18ae0cfc33ed22757730816084d51dfaef18211a5226ed87be15f25b"
     },
     {
       "path": "docs/benchmarks/MAINTENANCE.md",
@@ -960,8 +960,8 @@
     },
     {
       "path": "docs/benchmarks/data/validation.csv",
-      "bytes": 292372,
-      "sha256": "cdd3c281a5fe79d8dae0abe99080c08941494e567162f6ce77e9402b70a4c5c5"
+      "bytes": 292395,
+      "sha256": "652a9ca05ef5b380cabe7467e43ab55101305177c1de9d31edcc13aef3193dc2"
     },
     {
       "path": "docs/benchmarks/data/versioned-edit-model-tasks.csv",
@@ -2075,8 +2075,8 @@
     },
     {
       "path": "docs/design/README.md",
-      "bytes": 12531,
-      "sha256": "0210bf994172865335b34c4ddda71e7298519f8d010065a220f3de1c909ee98b"
+      "bytes": 9642,
+      "sha256": "bfedefb33ab8b5c63a2ebb42d7add7139c3d9d07244a80d2381b9d5f3a5e9ac9"
     },
     {
       "path": "docs/design/action-granularity-v1.md",
@@ -2095,13 +2095,13 @@
     },
     {
       "path": "docs/design/data-policy-v1.md",
-      "bytes": 8089,
-      "sha256": "2cd97c39bdcc4f15ad64347a6699721acaf9015fc97043b48903ea75d1f9ceec"
+      "bytes": 8339,
+      "sha256": "0c1b59223b73488730b5aaa255e2ea636e5fd896e2671f5292cd405e126d6a38"
     },
     {
       "path": "docs/design/distributed-control-v1.md",
-      "bytes": 62466,
-      "sha256": "7030f269de51f7a066071d8d25332137c858eaa623a4dcb53921e0ae91878f14"
+      "bytes": 62762,
+      "sha256": "a02e6974f68a07110487167b5bf40ac38ad2814f51192d407c1676f42c277de5"
     },
     {
       "path": "docs/design/draft-prefill-v1.md",
@@ -2115,8 +2115,8 @@
     },
     {
       "path": "docs/design/hybrid-v1.md",
-      "bytes": 26084,
-      "sha256": "5b0456afe4d7959007dc59354a16376ad4c5e58e0509dca0e3fabd5a4e390a7b"
+      "bytes": 26190,
+      "sha256": "ea2fa1f833f8f575af8a75f123b857c46743429b4ccbed5efc38ea84f3c348dc"
     },
     {
       "path": "docs/design/json-backends-v1.md",
@@ -2745,8 +2745,8 @@
     },
     {
       "path": "docs/llama-chat-v1.md",
-      "bytes": 24282,
-      "sha256": "8d7a7766e89caeef2cf3d6d514a805d18b75acf656d70a4dbfc22fbd92eb6217"
+      "bytes": 23921,
+      "sha256": "f7330161c43c05c73a102a95a61e85071e028e34d9ded84ca6ad025e54130498"
     },
     {
       "path": "docs/llama-context-experiment.md",
@@ -2755,13 +2755,13 @@
     },
     {
       "path": "docs/llama-context-v1.md",
-      "bytes": 46124,
-      "sha256": "aef4712e1640cee2fd2f8ccbb627acb2b786dd31017a507261d7a6256841cdef"
+      "bytes": 46185,
+      "sha256": "db03ec6de23895af393e063344ebe0593b011d0ca7dd987e3ea4e937056ff448"
     },
     {
       "path": "docs/maintenance-state.json",
-      "bytes": 3717,
-      "sha256": "9837222f257a2afef21754e0c5fa0c8a9000b26a23e60729a750ca36523696cf"
+      "bytes": 4656,
+      "sha256": "bc6d66ee02bd0134ce123121e931866b8d020cec1fb8fb2455c27ac56fe9216a"
     },
     {
       "path": "docs/research/action-recovery-20261102.md",
@@ -2825,8 +2825,8 @@
     },
     {
       "path": "docs/tools-manual.md",
-      "bytes": 27675,
-      "sha256": "ffbeda32be20da8e38cfc9cd0f5ea076c958adf24ed48ad882421ccfd1c9a54a"
+      "bytes": 26945,
+      "sha256": "fe437cac38bc71064457d51ad20b86240c14351fc1ec5ff3898f3152cb5953e0"
     },
     {
       "path": "docs/tui.md",
@@ -3750,8 +3750,8 @@
     },
     {
       "path": "tests/test_tool_docs.py",
-      "bytes": 5424,
-      "sha256": "a10812ad3157096014dff7ed175c979036478331fede748094e386a3ea5bee81"
+      "bytes": 6129,
+      "sha256": "6a5c76344614dfe7b5f0640560ea15a7c3ca3aa8c20059fd7d02e4c9dd8c30c4"
     },
     {
       "path": "tests/test_tool_model_tui.py",
@@ -4095,8 +4095,8 @@
     },
     {
       "path": "tools/build_benchmark_report.py",
-      "bytes": 797017,
-      "sha256": "b2b93cf5799bdae0fd7ff2e51a12ee190362eef30d640bfa855da5e1900b2033"
+      "bytes": 797372,
+      "sha256": "5a243f5ebd38f270f5608e07ae554f4c5681af29339e109b1004aeb214e2b59c"
     },
     {
       "path": "tools/build_cli_latency.py",
@@ -4155,8 +4155,8 @@
     },
     {
       "path": "tools/check_tool_manual.py",
-      "bytes": 7890,
-      "sha256": "f390c853f0910b4e28f2b6a690102db9959877ee2dd1e0a8e0221cf498333d96"
+      "bytes": 8826,
+      "sha256": "ae345ed759a2a715f8a6d5056797279fc2c5b31df380b957e459c6e26d073e95"
     },
     {
       "path": "tools/context_editor.py",

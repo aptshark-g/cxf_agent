@@ -1,18 +1,24 @@
 # 工具使用手册
 
-最后更新：2026-11-28。覆盖当前 `agentctl` 的公开工具及相关宿主操作。维护与提醒规则见[维护协议](benchmarks/MAINTENANCE.md)。
+最后更新：2026-11-29。覆盖当前 `agentctl` 的公开工具及相关宿主操作。维护与提醒规则见[维护协议](benchmarks/MAINTENANCE.md)。
 
 本页是使用入口；接口和安全边界仍以[设计登记](design/README.md)中各主题的唯一契约为准。工具定义快照见[实际清单](tools-catalog.json)，可用 `python3 tools/check_tool_manual.py --live` 与当前二进制逐项核对。
 
 本机窗口可先授权写目录和固定测试命令，再分两条指令改文件、跑测试。SSH 模型参与时，启动参数 `--ssh-workspace 窗口名 目录` 将工具回执授权给指定窗口，文件和测试位于控制器。切窗保留各自的工具回执。[使用、去重和重置](tui.md#同一窗口的跨轮工具任务)
 
-使用 `./cxf.sh launch --node-tools 窗口名 配置文件` 将三个工具授给指定 SSH 窗口。目录参数是 `windows`，读取参数是 `windows/实际文件名`，Mac 分析参数是 `mac/实际文件名`。直接输入任务即可。`/receipts [任务或操作ID]` 对账，结果未知时只查原 ID。原窗口可离线查看已提交的分析。显示待汇总时，恢复连接会自动补最终答复。重开窗口可用宿主命令 `/resume-final 分析操作ID`。启用 Windows 汇总账本后，在线和恢复连接后的最终答复均可用 `/receipts 汇总操作ID` 查询。重启同一授权窗口会自动显示 Mac 已确认且记有窗口归属的答复、原汇总 ID。离线再重启，`/history` 里同一 ID 仍只有一条。旧回执可手动按 ID 查。仅 Windows 已落账时，原窗口先显示 `unknown`，连接恢复后自动按原 ID 查回并补记。Windows 明确返回 `unknown` 后，Mac 在账本中记下该部署与原汇总 ID。下次启动只显示手动查账提示，输入 `/receipts 汇总操作ID` 可再查一次。若原 worker 已提交，Mac 保存并显示答复，以后可离线回看。启用单笔租约时，Windows 备用进程等到期后才竞争接管，原窗口按同一 ID 查账。[TUI 入口](tui.md#跨节点工具窗口) · [宿主接管命令](design/distributed-control-v1.md#已派发汇总的控制器接管)
+同机 `agentctl-mpi` 和使用 `--read-worker-socket PATH` 的 Linux 只读部署均只公开 `fs.read`。前者由工具 rank 执行，后者经本机 bridge 调用授权的远端读根，要求本地主提供者。工具结果未知时暂停任务，按原操作 ID 查账。[MPI 与 ULFM](design/distributed-control-v1.md#单机-ulfm-验收) · [Linux worker](linux-worker.md)
 
-可选的同机 `agentctl-mpi` 首版只公开 `fs.read`。控制 rank 根据工具动作发给独立的只读 rank，回执交回驻留 Native 会话。启动方式见[单机 MPI 契约](design/distributed-control-v1.md#单机-mpi-首版2026-11-24)。
+## Windows 文件与 Mac 分析窗口
 
-ULFM 验收入口把工具回执缺失的任务标为效果未知并暂停。仍有确认历史的会话可以续跑，故障后进入只推理状态。 [单机 ULFM 验收](design/distributed-control-v1.md#单机-ulfm-验收)。
+用 `./cxf.sh launch --node-tools 窗口名 配置文件` 授权一个 SSH 推理窗口。该窗口的实际 `/tools` 只有下表三项，每轮最多派发一个动作。示例假设目录回执已经列出 `report.md`，实际调用须使用本任务回执中的名称。
 
-可选的 `--read-worker-socket PATH` 通过本机 bridge 调用 Linux 只读 worker，工具清单只有 `fs.read`。模型使用本地提供者，远端读根由 Linux worker 启动者授权。 [安装和查账](linux-worker.md)。
+| HTTP 对外名 | arguments 示例 | 作用与成功回执 |
+| --- | --- | --- |
+| `fs_list` | `{"args":"windows"}` | 列出 Windows 授权目录，返回 `#list windows` 和逐行的 `f 文件名`。 |
+| `fs_read` | `{"args":"windows/report.md"}` | 在 Windows 封存整份 UTF-8 文件（最多 4096 字节）。回执为 `#file windows/文件名 bytes=N sha256=摘要`，模型拿到引用。 |
+| `llm_local` | `{"args":"mac/report.md"}` | Mac 取回本任务已确认的文件、校验摘要并交给所配 Native 模型，成功返回 `#local Mac analysis` 和分析正文。 |
+
+未知结果用 `/receipts 操作ID` 查账。启用双端汇总账本后，原窗口可离线恢复 Mac 已提交的答复；仅 Windows 已提交时，重连后按原 ID 查询。Windows 明确返回 `unknown` 后保留手动查询，同一 ID 的已确认答复在历史中只显示一次。宿主命令及历史回执的恢复条件见[跨节点窗口](tui.md#跨节点工具窗口)和[汇总接管契约](design/distributed-control-v1.md#已派发汇总的控制器接管)。
 
 ## 宿主操作：查文件归属
 
@@ -72,7 +78,7 @@ make build/agentctl
 
 每个工具都只有一个字符串参数 `args`。本页示例是解码后的 `{name, arguments}`，用于展示内容；实际 Chat Completions 的 `function.arguments` 要将 `arguments` 对象再编码成 JSON 字符串。不能把正文中的换行替换成两个普通字符 `\\n`。
 
-单工具参数及其 JSON 编码受当前 1KiB 边界限制，包装／转义会占空间；完整请求上限16KiB。超限失败，不靠截断执行。表中路径均相对于部署根目录；敏感文件、配置、链接、越界路径及已知秘密继续受统一策略约束。
+单工具参数及其 JSON 编码受当前 1KiB 边界限制，包装／转义会占空间；常规 HTTP Agent 请求缓冲为 16 KiB。超限失败，不靠截断执行。下表是常规部署；节点窗口的三个同名工具使用上方专用参数和回执。常规文件路径相对于部署根目录；敏感文件、配置、链接、越界路径及已知秘密继续受统一策略约束。
 
 | 内部名 | HTTP 对外名 | 用途 | 启用条件 |
 | --- | --- | --- | --- |
@@ -119,7 +125,7 @@ Linux 通过 `--test-cgroup DIR` 指定已委派的 cgroup v2 父目录。启动
 
 **启用**：`--root DIR`。
 
-**用途**：查看目录的直接子项，按名称排序，不递归。节点工具窗口使用 `{"args":"windows"}`，返回 Windows 授权目录内可选的真实文件名。
+**用途**：查看目录的直接子项，按名称排序，不递归。
 
 **参数**：`args` 是相对目录；根目录使用 `.`。
 
@@ -138,7 +144,7 @@ Linux 通过 `--test-cgroup DIR` 指定已委派的 cgroup v2 父目录。启动
 
 **启用**：本地用 `--root DIR`。跨机用 `--read-worker-socket PATH`，读取 Linux 端授权目录。
 
-**用途**：读取普通文本，取得后续编辑所需版本；每页最多4096字节。节点工具窗口使用 `{"args":"windows/report.md"}`；文件名须来自本任务的目录回执。Windows 保存完整快照并返回引用、长度和 SHA-256。
+**用途**：读取普通文本，取得后续编辑所需版本；每页最多4096字节。
 
 **参数**：`path`，或 `path\n十进制字节偏移`。偏移省略为0；显式偏移必须是完整十进制整数，不能停在 UTF-8 续字节中间。
 
@@ -303,7 +309,7 @@ Linux 通过 `--test-cgroup DIR` 指定已委派的 cgroup v2 父目录。启动
 
 **返回值**：`#test exit=N signal=N timeout=N io_error=N` 加合并的 stdout/stderr。输出过长有 `#truncated`。默认墙钟超时 30000 ms，可由启动者设置 `--test-timeout-ms`。Linux 每任务限一个 CPU 的带宽、512 MiB 内存、零 swap、64 个线程／进程和 64 MiB 私有临时盘。
 
-**错误处理**：同时检查exit、signal、timeout和io_error；stdout的PASS不能盖过非零退出或超时。命令失败不回滚此前文件副作用。当前默认OS隔离验收平台为macOS，其他平台无后端时失败关闭；详细权限与环境见[进程契约](design/test-sandbox-v1.md)。段模式下必须通过 task.segment 执行。
+**错误处理**：同时检查exit、signal、timeout和io_error；stdout的PASS不能盖过非零退出或超时。命令失败不回滚此前文件副作用。默认隔离已在 macOS 和 Linux arm64 VM 验收。缺少所需后端或部署条件时拒绝执行，详见[进程契约](design/test-sandbox-v1.md)。段模式下必须通过 task.segment 执行。
 
 ## http.post
 
@@ -330,7 +336,7 @@ Linux 通过 `--test-cgroup DIR` 指定已委派的 cgroup v2 父目录。启动
 
 **启用**：`--local-config FILE`，使用独立的回环文本服务配置；段模式不支持执行此工具。
 
-**用途**：把明确选定的文本交给辅助模型，结果只作为数据回到主模型。节点工具窗口使用 `{"args":"mac/report.md"}` 指定本任务已确认的快照。Mac 核对字节、保存副本，用 Native 模型分析并返回 `#local` 分析正文。
+**用途**：把明确选定的文本交给辅助模型，结果只作为数据回到主模型。
 
 **参数**：非空文本，不包含端点、模型选择、凭据或工具权限。受当前1KiB参数边界限制。
 
@@ -366,4 +372,4 @@ Linux 通过 `--test-cgroup DIR` 指定已委派的 cgroup v2 父目录。启动
 
 工具返回 `CXF_OK` 不保证语义任务完成：仍须检查exists／absent、edit状态、测试退出事实或HTTP状态。参数错误先修正格式；权限错误核对启动配置和 `/tools`，不能通过参数提权。I/O或结果交付失败时，先确认实际副作用再决定重试；段内unknown保持停止。
 
-本页描述已经可用的工具。动态发现／按需加载定义、云SSE、持久恢复和任意Shell入口不在当前公开工具清单。独立自预测／流式实验不作为额外默认工具列出。历史阶段和性能结果见[历史入口](history/basic-agent-20261116.md)及[成果报告](benchmarks/README.zh-CN.md)，不据历史样本声称当前版本速度或模型能力。
+当前工具定义随部署固定。动态发现与按需加载仍在[设计阶段](design/tool-names-v1.md#按需加载待实现协议)。节点回执可按原 ID 跨进程查询，普通串行段的进度只在当前任务有效。独立实验与测量数据见[历史入口](history/basic-agent-20261116.md)和[成果报告](benchmarks/README.zh-CN.md)。

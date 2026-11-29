@@ -2,10 +2,12 @@
 
 Mac 输入期间向 Windows 本机 Qwen3 发送可编辑草稿的单连接实验见 [D-DRAFT](draft-prefill-v1.md)。
 
-D-DIST，2026-11-28。可选入口覆盖同机三 rank MPI、单 worker 掉线 ULFM、Linux 跨机只读工具和在 Mac 回环和 Mac ↔ Windows WSL2 局域网验收的[交付文件操作回执](#交付文件操作回执)。常规 CLI 可选择 HTTP 或 Native 作为主提供者，可按部署挂载回环文本辅助工具。MPI 会话由 Native rank 独占，跨节点推理调度和自动路由待实施。
+D-DIST，2026-11-29。可选入口覆盖同机三 rank MPI、单 worker 掉线 ULFM、Linux 跨机只读工具和在 Mac 回环和 Mac ↔ Windows WSL2 局域网验收的[交付文件操作回执](#交付文件操作回执)。常规 CLI 可选择 HTTP 或 Native 作为主提供者，可按部署挂载回环文本辅助工具。MPI 会话由 Native rank 独占，跨节点推理调度和自动路由待实施。
 [D-HYBRID](hybrid-v1.md)及[D-KV](kv-worker-v1.md)。
 
 ## 跨机 Agent 流式预填充
+
+当前可用路径包括同机 A → B、[双连接正文回放](#双连接正文审查)以及 [Windows 实时生成与 Mac 审查](../tui.md#windows-实时生成与-mac-审查)。以下派发、扇出／汇合及断点传输是通用方案的设计和验收目标；四机调度尚待实现。
 
 2026-11-25 验收顺序先建立 Mac 同机双进程 `A → B` 基线，再在局域网测两台机器，最后扩展到 `A → B/C → D` 和多轮并发。E79 已验证 C 推理端能在上游输出期间预填充并在终态生成。E74/E75 已验证 Mac→Windows 草稿流与 mTLS。[E79 的本地审查与复跑](hybrid-v1.md#云端正文流与本地审查)、[双机草稿](draft-prefill-v1.md)。
 

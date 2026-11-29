@@ -1,5 +1,5 @@
 category,case,result,evidence,detail
-functional,D-TOOLS:handbook_catalog,PASS,docs/maintenance-state.json:validation,"13 tools,11 actual /tools profiles,14 document tests; no model requests or runtime/performance change"
+functional,D-TOOLS:handbook_catalog,PASS,docs/maintenance-state.json:validation,"13 tools, 13 actual /tools profiles, 17 document tests; reviewed 2026-11-29; no model requests or runtime/performance change"
 maintenance,read_time_reminder,CONFIGURED,docs/maintenance-state.json,Read-time reminder only when review age exceeds10 days; no scheduled job; checks never advance review date
 functional,D-FILES:crash_reconciliation,PASS,docs/validation/file-ownership-20261128.json,Two independent readers held one cache. SIGKILL released exactly one lease. A fresh process found the other reference and the killed task directory. The final release made the created cache eligible.
 functional,D-FILES:inherited_descriptor,PASS,docs/validation/file-ownership-20261128.json,A child kept its inherited lease after its parent closed the journal. Concurrent read-only inventory observers did not count as users.

@@ -6,13 +6,13 @@
   "blocking": false,
   "scheduled_job": false,
   "last_updated": "2026-11-29",
-  "last_reviewed": "2026-11-16",
+  "last_reviewed": "2026-11-29",
   "latest_scoped_review": {
     "date": "2026-11-29",
-    "scope": "E109 fixed-body model and prompt comparison, archived answers and assessment criteria",
-    "record": "docs/evidence/review-content-20261129.json"
+    "scope": "Public agentctl tools, scoped node examples, dispatch, SSH egress, test isolation, receipt recovery and design status index",
+    "record": "docs/benchmarks/CHANGELOG.md"
   },
-  "review_scope": "Current tool handbook, mounted declarations, tool contracts and maintenance entry points; not a semantic audit of every historical design.",
+  "review_scope": "Manual review of 13 tool entries and 13 real /tools profiles on macOS, including the three node-specific definitions. Checked current design registry, tool contract owners, dispatch code, node handlers, window grants, isolation and recovery scope against existing evidence. Historical model outputs, benchmarks and other hardware were not rerun.",
   "contract_owners": {
     "D-FILES": "docs/design/file-ownership-v1.md",
     "D-TOOLS": "docs/basic-agent.md",
@@ -22,7 +22,8 @@
     "D-HYBRID": "docs/design/hybrid-v1.md",
     "D-DIST": "docs/design/distributed-control-v1.md",
     "D-DATA": "docs/design/data-policy-v1.md",
-    "D-EXEC": "docs/design/test-sandbox-v1.md"
+    "D-EXEC": "docs/design/test-sandbox-v1.md",
+    "D-TUI": "docs/tui.md"
   },
   "history_documents": [
     "docs/history/basic-agent-20261116.md",
@@ -30,34 +31,40 @@
   ],
   "size_baseline": {
     "docs/tools-manual.md": {
-      "lines": 298,
-      "bytes": 16862
+      "lines": 375,
+      "bytes": 26945
     },
     "docs/basic-agent.md": {
-      "lines": 61,
-      "bytes": 4300
+      "lines": 67,
+      "bytes": 5364
     },
     "docs/benchmarks/MAINTENANCE.md": {
       "lines": 90,
       "bytes": 6827
     },
     "docs/design/README.md": {
-      "lines": 60,
-      "bytes": 8491
+      "lines": 67,
+      "bytes": 9642
     }
   },
   "reviewed_sha256": {
-    "docs/tools-manual.md": "49af5f14d0df8f164d6e133a809a067139565681cf6bd4823f9cb832558b29b4",
-    "docs/basic-agent.md": "19a59587f09a710560cae85f878276ea124efe3beca527ce1b4417f20b5a6603",
+    "docs/basic-agent.md": "be934bcc980ea4c4b48bddf17a5644d27a05b8f08512d20ab780883682343e9d",
     "docs/benchmarks/MAINTENANCE.md": "c6f8ba70caf62bc5648cd24cad6f6c22b93575ca895bc3a1cb29e0a1a22e8cae",
-    "docs/design/README.md": "971d6216c1ea8ed9381ca8eb0fc45e6927aa1509c6d3fc5f13317798539318c9",
-    "docs/tools-catalog.json": "a43846ec827d209b9b03c3a28b4fd5332dee648da8641802f1af72167030eab1",
-    "docs/design/tool-names-v1.md": "b1a39c5ce7e987b1843952f38c7119ab72db1f23961ae76012c36d7b347ae2a7",
-    "docs/design/versioned-edit-v1.md": "7a459563b805501f46add9d99822d558d6149571b8c2ba1e7ca0f2670378f0df",
+    "docs/design/README.md": "bfedefb33ab8b5c63a2ebb42d7add7139c3d9d07244a80d2381b9d5f3a5e9ac9",
     "docs/design/action-granularity-v1.md": "0ebe2155f7bc9746c0b1a2907e607c5179d898541a88cda6bb993ccc47fa3ea7",
-    "docs/design/hybrid-v1.md": "351525887274809f5eda586e10e17ebee67d73e8cc46a1a2966bb5b0028b3280",
-    "docs/design/data-policy-v1.md": "6d995d33b3d84469cf828ee4b643ac4472bce19b186e2d0e31ff370db5d1817a",
-    "docs/design/test-sandbox-v1.md": "1e182c9f2460e018c93dfe2b18e813f49b921ba2ba8ee8da0a2ae41028ba0f7e"
+    "docs/design/data-policy-v1.md": "0c1b59223b73488730b5aaa255e2ea636e5fd896e2671f5292cd405e126d6a38",
+    "docs/design/distributed-control-v1.md": "a02e6974f68a07110487167b5bf40ac38ad2814f51192d407c1676f42c277de5",
+    "docs/design/file-ownership-v1.md": "e0b2a63fcd1560b13235ed96720baf449631dfa7f4990466dd52b33d3ff4c46a",
+    "docs/design/hybrid-v1.md": "ea2fa1f833f8f575af8a75f123b857c46743429b4ccbed5efc38ea84f3c348dc",
+    "docs/design/test-sandbox-portability.md": "c3a4675a85ccd31a6cdbab7487ef595167375c00ab0afb3e0d929e97edb95344",
+    "docs/design/test-sandbox-v1.md": "881b698486f8cf1adc7b207a641573cfce5314a5f2d6eb4418ebaa2ab43d8176",
+    "docs/design/tool-names-v1.md": "a119415de4670c3c828ec5451c65cbf1c75a33f78f2ddd729bde5d6d1f7e90e4",
+    "docs/design/versioned-edit-v1.md": "7a459563b805501f46add9d99822d558d6149571b8c2ba1e7ca0f2670378f0df",
+    "docs/llama-chat-v1.md": "f7330161c43c05c73a102a95a61e85071e028e34d9ded84ca6ad025e54130498",
+    "docs/llama-context-v1.md": "db03ec6de23895af393e063344ebe0593b011d0ca7dd987e3ea4e937056ff448",
+    "docs/tools-catalog.json": "6b854444b7b35afc4259bab31b8e7b9204ce0c79241317d5b795c2c5bb68d6c0",
+    "docs/tools-manual.md": "fe437cac38bc71064457d51ad20b86240c14351fc1ec5ff3898f3152cb5953e0",
+    "docs/tui.md": "21ebaeff9566351392f260fc24e0dbc0d8faa3c4bcb7e02a0635a48e46d0d647"
   },
   "checks": [
     "make test-docs",
@@ -72,16 +79,18 @@
   "validation": {
     "passed": true,
     "tools": 13,
-    "profiles": 11,
-    "document_tests": 14,
+    "profiles": 13,
+    "document_tests": 17,
     "model_requests": 0,
     "runtime_changed": false,
-    "historical_evidence_unchanged": 71,
-    "checked_on": "2026-11-16"
+    "historical_evidence_unchanged": 110,
+    "checked_on": "2026-11-29",
+    "dispatch_cli_cases": 10,
+    "node_window_tests": 20
   },
   "check_sources_sha256": {
-    "tools/check_tool_manual.py": "9b6691a18597fc7903cae66b98714c9e2df37e99dd95d870bd48b9ba3ea6e11a",
+    "tools/check_tool_manual.py": "ae345ed759a2a715f8a6d5056797279fc2c5b31df380b957e459c6e26d073e95",
     "tools/check_docs_maintenance.py": "9294b5a2ed8293ba73cbe68fcd66ae3e83530e39d68d6684a47f07c3cd5de7d1",
-    "tests/test_tool_docs.py": "a10812ad3157096014dff7ed175c979036478331fede748094e386a3ea5bee81"
+    "tests/test_tool_docs.py": "6a5c76344614dfe7b5f0640560ea15a7c3ca3aa8c20059fd7d02e4c9dd8c30c4"
   }
 }

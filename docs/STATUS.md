@@ -1,5 +1,7 @@
 # 项目状态（一页纸）
 
+当前 Agent 工具按部署挂载。参数与回执见[工具手册](tools-manual.md)，普通工作区和 Windows 文件／Mac 分析窗口分别列出。
+
 E109 复盘两份固定仓库交接材料。原提示和加一句核算要求时，Windows Bonsai 27B 均答对 2/2，Mac 1.7B 均为 0/2。[八份实际答复与判读](benchmarks/data/warehouse-review-answers.md)
 
 E108 已将 Windows Bonsai 的实时正文接入 TUI。Mac 可边收边预填充、按源操作回放，并按版本复盘。20 对任务的整任务 p95 为实时 4.006 秒、收齐 4.559 秒。延长输出仍未答对仓库数量题。[用法](tui.md#windows-实时生成与-mac-审查) · [实测](benchmarks/METHODOLOGY.md#e108)

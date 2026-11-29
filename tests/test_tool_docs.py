@@ -37,6 +37,19 @@ class ToolDocs(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_manual(self.manual.replace('**错误处理**', '**省略**', 1), self.catalog)
 
+    def test_node_example_missing(self):
+        broken = '\n'.join(s for s in self.manual.splitlines() if not s.startswith('| `fs_list`'))
+        with self.assertRaisesRegex(ValueError, 'scoped /tools'):
+            check_manual(broken, self.catalog)
+
+    def test_node_handoff_requires_the_same_filename(self):
+        with self.assertRaisesRegex(ValueError, 'same listed filename'):
+            check_manual(self.manual.replace('"mac/report.md"', '"mac/other.md"'), self.catalog)
+
+    def test_three_digit_experiment_in_chinese_prose(self):
+        with self.assertRaisesRegex(ValueError, 'historical experiments'):
+            check_manual(self.manual + '\n本次E109实验结果。', self.catalog)
+
     def test_wrong_argument_envelope(self):
         with self.assertRaises(ValueError):
             check_manual(self.manual.replace('"args":"."', '"path":"."', 1), self.catalog)

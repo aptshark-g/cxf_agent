@@ -1,5 +1,7 @@
 # llama.cpp 适配现状
 
+当前公开工具覆盖普通工作区、Linux 只读 worker 和 Windows 文件／Mac 分析窗口。挂载条件、节点参数和回执格式见[工具手册](tools-manual.md)。
+
 E109 单独检验审查内容，两款部署使用相同题文与配对提示。模型替换改变 4/4 个配对的判定，加一句核算要求改变 0/4；两份相似材料只支持本用例的结论。[固定材料与实测](benchmarks/METHODOLOGY.md#e109)
 
 TUI 的 Bonsai 服务窗口已支持显式实时审查。Windows 模型只生成一次，Mac 用 Native 稳定前缀审查，按原 ID 可做配对回放和逐版复盘。20 对最终 token 一致，单题延长预算后仍判断错误。[E108 验收](benchmarks/METHODOLOGY.md#e108)
@@ -62,7 +64,7 @@ Mac Native 窗口 `tool-1.7b` 已通过启动、执行任务和切回验收。Qw
 
 2026-11-25 单机 TUI 新增统一 runtime 控制面。严格 JSON 的 `runtimes` 支持命名 HTTP 与 Native profile；`/runtime` 展示实际能力，`/runtime use` 先准备候选再提交切换。HTTP 与真实 b10938 Native 双向切换、损坏模型失败保留、默认完整回归及真实 Native CLI 回归通过。Native 仍直接持有 token／KV，HTTP 仅标 fallback；独立服务托管见上方本轮更新，KV 迁移和持久会话仍未实现。[TUI 契约](tui.md#统一运行时控制面2026-11-25第一二阶段已实现)。
 
-2026-11-25 Mac 同机两个 C 推理进程已跑通 A→B。E80 的逐次记录可分辨上游生成、交接和审查解码。当前优先定位本机长尾，局域网、四机和多轮并发分别待验。[计算与优化验收](design/distributed-control-v1.md#本机计算与优化验收)、[分段实测](benchmarks/README.zh-CN.md#e80--同机双推理进程流水线)及[本轮功能核查](validation/pipeline-compute-audit-20261125.json)。
+2026-11-25 Mac 同机两个 C 推理进程已跑通 A→B。E80 的逐次记录可分辨上游生成、交接和审查解码。该阶段只验同机。后续局域网回放和实时双机审查见 E107、E108；四机扇出和多轮并发仍待验收。[计算与优化验收](design/distributed-control-v1.md#本机计算与优化验收)、[分段实测](benchmarks/README.zh-CN.md#e80--同机双推理进程流水线)及[本轮功能核查](validation/pipeline-compute-audit-20261125.json)。
 
 2026-11-25 C SSE 审查支持按正文节奏自适应预填充。E79 复测 E78 三源并按实际提示 token 分档。[契约与复跑](design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](validation/adaptive-sse-review-20261125.json)及[长度图](benchmarks/figures/adaptive-sse-review.png)。
 
