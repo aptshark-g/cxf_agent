@@ -180,11 +180,12 @@ cxf_result agent_http_post(const AgentHttpReq *req, char *buf, uint32_t cap,
                  "Host: %s:%u\r\n"
                  "Content-Type: application/json\r\n"
                  "Content-Length: %u\r\n"
-                 "Accept: application/json\r\n"
+                 "Accept: %s\r\n"
                  "Connection: close\r\n"
                  "%s%s%s"
                  "\r\n",
                  req->path, req->host, (unsigned)req->port, (unsigned)req->body_len,
+                 req->read_sse ? "text/event-stream" : "application/json",
                  req->auth != NULL ? "Authorization: " : "",
                  req->auth != NULL ? req->auth : "",
                  req->auth != NULL ? "\r\n" : "");
@@ -208,6 +209,31 @@ cxf_result agent_http_post(const AgentHttpReq *req, char *buf, uint32_t cap,
         return CXF_ERR_IO;
     }
 
+    if (req->read_sse) {
+        /* The local bridge uses close-delimited SSE; the gateway handles upstream chunking. */
+        FILE *stream = fdopen(fd, "r");
+        if (!stream) { close(fd); return CXF_ERR_IO; }
+        uint32_t used = 0;
+        cxf_result rc = CXF_ERR_FORMAT;
+        while (used < sizeof(head) - 1) {
+            int ch = fgetc(stream);
+            if (ch == EOF || ch == 0) break;
+            head[used++] = (char)ch;
+            if (used < 4 || memcmp(head + used - 4, "\r\n\r\n", 4)) continue;
+            head[used] = 0;
+            *resp = (AgentHttpResp){.body=buf};
+            if (sscanf(head, "HTTP/1.%*1[01] %3d", &resp->status) != 1) break;
+            if (resp->status != 200) { rc = CXF_OK; break; }
+            if (!hdr_has(head, used, "\r\ncontent-type: text/event-stream\r\n") ||
+                hdr_has(head, used, "\r\ntransfer-encoding:") || hdr_has(head, used, "\r\ncontent-encoding:")) break;
+            rc = req->read_sse(stream, buf, cap, &resp->body_len);
+            if (rc == CXF_OK && !agent_policy_text(req->policy, buf, resp->body_len)) rc = CXF_ERR_RANGE;
+            break;
+        }
+        if (rc != CXF_OK) { memset(buf, 0, cap); memset(resp, 0, sizeof *resp); }
+        fclose(stream);
+        return rc;
+    }
     raw = read_until_eof(fd, buf, cap);
     (void)close(fd);
 

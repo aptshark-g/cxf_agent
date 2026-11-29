@@ -1,0 +1,76 @@
+{
+  "verified_on": "2026-11-29",
+  "scope": "Regular C agentctl, mock provider, mTLS gateway, controller bridge, scripted reviewer. E110 separately exercises real Metal inference.",
+  "command": "make test-inference-gateway",
+  "cases": [
+    {
+      "name": "text",
+      "passed": true,
+      "observed": "One streamed request returned the local review."
+    },
+    {
+      "name": "text-drop",
+      "passed": true,
+      "observed": "Disconnect after stop but before DONE produced no review or retry."
+    },
+    {
+      "name": "split-secret",
+      "passed": true,
+      "observed": "A credential split across two text deltas aborted the request."
+    },
+    {
+      "name": "tool-drop",
+      "passed": true,
+      "observed": "Complete tool arguments and finish without DONE produced no write or retry."
+    },
+    {
+      "name": "invalid-batch",
+      "passed": true,
+      "observed": "A numeric argument in the second call rejected the first write as well."
+    },
+    {
+      "name": "hidden-tool",
+      "passed": true,
+      "observed": "An unadvertised second tool rejected the complete batch before execution."
+    },
+    {
+      "name": "valid-batch",
+      "passed": true,
+      "observed": "Fragmented arguments produced one successful file creation and a tool receipt in the following model request."
+    },
+    {
+      "name": "bridge-commit",
+      "passed": true,
+      "observed": "Regular C response reader rejected EOF before DONE, a missing finish and events after tool finish."
+    },
+    {
+      "name": "launcher-review",
+      "passed": true,
+      "observed": "The local demo REPL completed one simulated upstream request with one actual Metal review and displayed the confirmed answer."
+    },
+    {
+      "name": "review-as-data",
+      "passed": true,
+      "observed": "The local reviewer returned text shaped like a legacy write action. It was displayed verbatim. The authorized workspace contained no new file and only one upstream request occurred."
+    },
+    {
+      "name": "mid-text",
+      "passed": true,
+      "observed": "EOF within the draft, before finish, yielded no published review or retry."
+    },
+    {
+      "name": "mid-tool",
+      "passed": true,
+      "observed": "EOF halfway through the arguments yielded no dispatch or retry."
+    },
+    {
+      "name": "runtime-selection",
+      "passed": true,
+      "observed": "A named HTTP runtime received a normal JSON request. Switching back to the original bridge in the same REPL restored the SSE review and made one upstream request."
+    }
+  ],
+  "additional_checks": [
+    "build/test_llm",
+    "./cxf.sh gateway --demo --review-model \"$MODEL\" --review-backend \"$LLAMA_RUNTIME\""
+  ]
+}

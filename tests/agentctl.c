@@ -2381,6 +2381,7 @@ static void ctl_runtime_use(const char *arg) {
                 fputs("agentctl: 候选 runtime 配置非法；旧 runtime 保持不变\n", stderr);
                 return;
             }
+            next.sse_review = false; /* The explicit review protocol belongs to the original bridge. */
             memcpy(next.model, p->model, sizeof(next.model));
             memcpy(next.api_key, p->key, sizeof(next.api_key));
             next.timeout_ms = p->timeout_ms ? p->timeout_ms : 30000u;
@@ -2927,6 +2928,7 @@ int main(int argc, char **argv) {
     const char *load_mode = getenv("CXF_LLAMA_LOAD_MODE");
 #endif
 
+    bool sse_review = false;
     g_model_scope=ctl_scope(getenv("CXF_MODEL_SCOPE"));g_net_scope=ctl_scope(getenv("CXF_NET_SCOPE"));
     g_policy.cloud_egress=ctl_egress(getenv("CXF_CLOUD_EGRESS"));
     for (int i = 1; i < argc; i++) {
@@ -2972,7 +2974,8 @@ int main(int argc, char **argv) {
             continue;
         }
 #endif
-        if (!strcmp(argv[i],"--model-scope")&&i+1<argc) g_model_scope=ctl_scope(argv[++i]);
+        if (!strcmp(argv[i],"--sse-review")) sse_review = true;
+        else if (!strcmp(argv[i],"--model-scope")&&i+1<argc) g_model_scope=ctl_scope(argv[++i]);
         else if(!strcmp(argv[i],"--net-scope")&&i+1<argc)g_net_scope=ctl_scope(argv[++i]);
         else if(!strcmp(argv[i],"--cloud-egress")&&i+1<argc)g_policy.cloud_egress=ctl_egress(argv[++i]);
         else if (!strcmp(argv[i], "--agent-history")) window_history.enabled = true;
@@ -3033,7 +3036,7 @@ int main(int argc, char **argv) {
             config = argv[++i]; config_explicit = true;
         } else {
             fprintf(stderr,
-                    "用法: agentctl [--repl] (--root DIR | --read-worker-socket PATH | --node-worker-socket PATH) [--config FILE=agentctl.json]"
+                    "用法: agentctl [--repl] [--sse-review] (--root DIR | --read-worker-socket PATH | --node-worker-socket PATH) [--config FILE=agentctl.json]"
                     " [--diff DIR=只看] [--create DIR=只建]"
                     " [--write DIR=能改(含 diff)] [--append DIR=能追] [--net HOST:PORT=能发]"
                     " [--test-command COMMAND] [--test-timeout-ms N=30000] [--test-env clean|inherit] [--test-isolation on|off] [--test-read DIR] [--test-write DIR] [--test-net deny|allow] [--test-toolchain BIN_DIR --test-sdk SDK_DIR] [--test-cgroup DIR (Linux)]"
@@ -3094,6 +3097,7 @@ int main(int argc, char **argv) {
     }
     ctl_model_dirs_init();
     ctl_config_init(config, config_explicit);
+    g_llm.sse_review = sse_review;
     if (!ctl_runtime_register_current()) die("runtime registry initialization failed");
     if (atexit(ctl_owned_cleanup) != 0) die("owned runtime cleanup registration failed");
     if(!agent_policy_protect(&g_policy,config)||!agent_policy_secret(&g_policy,g_llm.api_key))die("model data policy registration failed");

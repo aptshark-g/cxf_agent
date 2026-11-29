@@ -1,0 +1,18 @@
+{
+  "verified_on": "2026-11-29",
+  "cloud_requests": 0,
+  "native_sha256": "d09fb33955b3922d416a25676a364726ed91382c85cd523f7e39fa3088926fc7",
+  "checks": {
+    "pressure": "Both policies used the E115 long drafts and the same 2080-token total budget. Bravo kept 512 and evaluated 883 on commit. Alpha kept 0 or 653 and evaluated 1595 or 942. Recorded receipt values match in all 44 pairs including warmups.",
+    "parity": "All 88 CLI replies matched isolated runs by final input digest, full output token IDs, answer digest and displayed answer. Each pair sent exactly two upstream requests.",
+    "trim_abort": "The trimmed alpha stream lost its terminal frame after bravo completed. Alpha produced no token or final receipt and acknowledged abort and idle. A fresh pair then matched isolated references with one model load across the phase.",
+    "isolation": "Both slot assignments passed upstream truncation with a live peer, survivor parity and new-request admission. Lost cancellation confirmation retired the worker before replacement.",
+    "canonical": "A direct native trim from 128 to 73 preserved revision and all 128 canonical IDs. Exactly 55 tokens restored the same greedy prediction. Stale revision and a keep limit above the evaluated frontier were rejected without changing the frontier."
+  },
+  "test_sha256": {
+    "tests/test_llama_context.c": "9cd69f07f42d847ae87f56c89f6f01518657b9bb92b1c13aef8475a5ea42443e",
+    "tests/test_gateway_shared.py": "8eea8c6ae2088e81afd97d45c21c421a5780d306a1f581fd96528fba716a7238",
+    "tests/bench_gateway_tail_reclaim.py": "40a021f785057e016307e729f1df575cfbe54d5c7a9fd0d53c2032121371f49b",
+    "tests/test_gateway_concurrent.py": "ab3f26aa142f72980b9fba85dd150ed920b7b185de89511f7b657e10650c7019"
+  }
+}

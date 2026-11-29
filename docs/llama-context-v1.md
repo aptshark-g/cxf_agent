@@ -19,7 +19,9 @@ v1 把已验证的机制变成 cxf 可调用的可选 C 后端：一个引擎实
 session 使用有世代的句柄；调用者给出追加或明确的替换边界，引擎不再扫描全文猜前缀。
 支持预算内分块预填充、同模型公共前缀分支、回退与单步 greedy 采样。
 
-单步 greedy 的私有观测入口可分别计量读取 logits 和原有整词表扫描。公开 C API 仍使用相同的选择逻辑。逐 token 采样、CPU 时间及核对口径见 [E81 归因](design/distributed-control-v1.md#e81-逐-token-归因)。
+Mac 双槽审查在同一 llama context 中为每笔请求分配独立序列。引擎互斥锁覆盖 KV 操作，最终提示计算与 greedy 生成连续进行。默认按两槽峰值保留容量。共享预算下，宿主可按序列和修订号裁剪已算 KV 的尾部，成功后只移动该序列的已算边界，保留规范 token 和修订号。后续提交对仍匹配的前缀逐 token 复用。[共享预算规则](design/hybrid-v1.md#双槽-kv-预算对照) · [双会话所有权](design/hybrid-v1.md#双会话常驻审查)
+
+单步 greedy 的私有观测入口可分别计量读取 logits 和原有整词表扫描。公开 C API 仍使用相同的选择逻辑。E112 在最后一批提示提交前开始记录 decode 与显式同步，首 token 直接选自该批 logits。按笔重置 KV 的离线常驻对照见 [E112](benchmarks/METHODOLOGY.md#e112)。逐 token 采样、CPU 时间及核对口径见 [E81 归因](design/distributed-control-v1.md#e81-逐-token-归因)。
 
 本轮交付 `include/cxf/llama.h` / `src/llama.c`、真实模型验收程序与复现入口。
 可由 `CapImpl.ctx` 绑定一个 session；验收须覆盖 cxf 的真实 WorkItem 调用。

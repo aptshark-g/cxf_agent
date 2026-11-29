@@ -2,6 +2,20 @@
 
 当前 Agent 工具按部署挂载。参数与回执见[工具手册](tools-manual.md)，普通工作区和 Windows 文件／Mac 分析窗口分别列出。
 
+E116 两条长草稿争用共享 KV 时按缺口回收尾部。Mac 实测保留 653 个 token，吞吐从 0.978 升至 1.069 笔/秒，整任务 p95 从 2089 降至 1888 ms，Native 峰值约 376 MiB。最终 token 与断流隔离通过。[对照与复跑](benchmarks/METHODOLOGY.md#e116)
+
+E115 复核确认双槽多分配 224 MiB Metal KV，Metal 计算缓冲相同。双槽共享总预算后，三档 Native 峰值减少 223.7–224.4 MiB，吞吐变化均在 0.5% 以内。120 笔 token、断流隔离与超预算复算均通过。[分项与复跑](benchmarks/METHODOLOGY.md#e115)
+
+E114 Mac 常驻审查支持双槽共享一份模型。一笔已预填充后断流，另一笔的最终 token 与串行相同。三档吞吐为串行的 1.90–1.96 倍，Native 峰值物理占用多约 224–226 MiB，954 token 档单笔 p95 增加 19 ms。[对照与复跑](benchmarks/METHODOLOGY.md#e114)
+
+E113 普通 agentctl 和持钥网关可用 `--review-resident` 让 Mac 审查模型常驻。断流只丢当笔 KV；连续 60 笔只加载一次，三档最终 token 全部吻合。整任务 p95 分别节省 274、243、299 ms。[使用、验收与逐笔数据](benchmarks/METHODOLOGY.md#e113)
+
+E112 复核原报 322 ms 的 954-token 样本。E111 跨进程时钟偏移约 266 ms，原机日志估算实际间隔约 56 ms。同一正文、同样剩余 92 token 的常驻诊断为 58.2 ms，其中显式同步 49.3 ms。关探针时长档整任务 p95 从重启 4409 降至常驻 4128 ms，三档最终 token 一致。[归因与复跑](benchmarks/METHODOLOGY.md#e112)
+
+E111 用真实 DeepSeek Flash 在线生成，Mac 同时审查。126、432、954 个实际输出 token 三档各完成 19 对；最长档首 token p95 从 4354 降至 4082 ms，整任务从 4550 降至 4287 ms。三笔未确认请求保留 unknown。[长度曲线与复跑](benchmarks/METHODOLOGY.md#e111)
+
+E110 在普通 agentctl 上验收了持钥网关 SSE 与 Mac 稳定前缀审查。20 对 E78 回放中，每次复用 128/161 个提示 token，最终 32 个 token 一致。源端结束至首 token 的 p95 从 93.7 降至 24.4 ms，含启动的整任务 p95 从 3061.4 降至 2995.9 ms。[运行方法](inference-gateway.md#流式本地审查) · [逐笔实测](benchmarks/METHODOLOGY.md#e110)
+
 E109 复盘两份固定仓库交接材料。原提示和加一句核算要求时，Windows Bonsai 27B 均答对 2/2，Mac 1.7B 均为 0/2。[八份实际答复与判读](benchmarks/data/warehouse-review-answers.md)
 
 E108 已将 Windows Bonsai 的实时正文接入 TUI。Mac 可边收边预填充、按源操作回放，并按版本复盘。20 对任务的整任务 p95 为实时 4.006 秒、收齐 4.559 秒。延长输出仍未答对仓库数量题。[用法](tui.md#windows-实时生成与-mac-审查) · [实测](benchmarks/METHODOLOGY.md#e108)
@@ -68,7 +82,7 @@ Mac 已验证 Pi 0.85.1 默认工具直连本地 xLAM。在四道目录题中，
 
 2026-11-25 Mac 同机 A→B 已有可复跑的原生流水线。E80 分开呈现上游生成、下游交接及首 token 后的耗时。当前核查本机调度和算子，局域网双机、四机及多轮并发待验。[分段实测](benchmarks/README.zh-CN.md#e80--同机双推理进程流水线)、[接入范围](adaptation-status.md#接入方式与验证范围)及[本轮功能核查](validation/pipeline-compute-audit-20261125.json)。
 
-独立入口已在一次真实 DeepSeek Flash SSE 请求期间驱动 Mac 的 C 审查进程。E79 用该次时序回放、匀速和突发源评估自适应预填充。常规 Agent HTTP 工具循环仍在收齐响应后派发。[契约与复跑](design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](validation/adaptive-sse-review-20261125.json)及[长度图](benchmarks/figures/adaptive-sse-review.png)。
+独立入口已在一次真实 DeepSeek Flash SSE 请求期间驱动 Mac 的 C 审查进程。E79 用该次时序回放、匀速和突发源评估自适应预填充。E110 将稳定前缀预填充接入[普通 agentctl 与持钥网关](inference-gateway.md#流式本地审查)。工具轮仍在终帧后整批校验，截断流零派发。[配对实测](benchmarks/METHODOLOGY.md#e110)。[契约与复跑](design/hybrid-v1.md#云端正文流与本地审查)、[功能验收](validation/adaptive-sse-review-20261125.json)及[长度图](benchmarks/figures/adaptive-sse-review.png)。
 
 2026-11-25 Mac C 草稿完成本机 CPU／Metal 性能对照和分阶段验收。已知编辑边界时先算稳定块，停顿或回车补齐。跨后端输出差异与单后端复用正确性分别记录。[E77](evidence/native-draft-edits-20261125.json)及[分阶段验收](validation/native-draft-prefill-stages-20261125.json)。
 

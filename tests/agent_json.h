@@ -2,6 +2,11 @@
 #define CXF_AGENT_JSON_H
 #include "agent_llm.h"
 
+#include <stdio.h>
+cxf_result agent_llm_read_review(FILE *, char *, uint32_t, uint32_t *);
+
+cxf_result agent_llm_review_actions(const char *, uint32_t, char *, uint32_t, uint32_t *, uint32_t *);
+
 /* Internal strict data-only entry; all public response parsers live in agent_json.c. */
 cxf_result agent_llm_parse_text_only(const char *, uint32_t, char *, uint32_t, uint32_t *);
 

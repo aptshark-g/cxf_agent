@@ -7,28 +7,33 @@ from threading import Thread
 from time import monotonic, monotonic_ns
 
 
+def read_events(output, clock):
+    observed = Queue()
+
+    def observe():
+        with open(output.fileno(), 'rb', closefd=False) as stream:
+            for line in stream:
+                observed.put((clock(), line))
+        observed.put((clock(), None))
+
+    monitor = Thread(target=observe, daemon=True)
+    monitor.start()
+
+    def receive(deadline):
+        try:
+            instant, line = observed.get(timeout=max(0,deadline-monotonic()))
+        except Empty as exc:
+            raise TimeoutError("native review deadline exceeded") from exc
+        return instant, json.loads(line) if line else None
+
+    return receive, monitor
+
+
 @contextmanager
-def native(command):
+def native(command, clock=monotonic_ns, *, pass_fds=()):
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL, bufsize=0) as process:
-        observed = Queue()
-
-        def observe():
-            with open(process.stdout.fileno(), 'rb', closefd=False) as stream:
-                for line in stream:
-                    observed.put((monotonic_ns(), line))
-            observed.put((monotonic_ns(), None))
-
-        monitor = Thread(target=observe, daemon=True)
-        monitor.start()
-
-        def receive(deadline):
-            try:
-                instant, line = observed.get(timeout=max(0,deadline-monotonic()))
-            except Empty as exc:
-                raise TimeoutError("native review deadline exceeded") from exc
-            return instant, json.loads(line) if line else None
-
+                          stderr=subprocess.DEVNULL, bufsize=0, pass_fds=pass_fds) as process:
+        receive, monitor = read_events(process.stdout, clock)
         try:
             yield process, receive
         finally:

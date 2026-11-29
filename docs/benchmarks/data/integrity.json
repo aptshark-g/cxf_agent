@@ -1,7 +1,7 @@
 {
-  "raw_records": 45408,
-  "evidence_files": 110,
-  "performance_record_files": 101,
+  "raw_records": 46198,
+  "evidence_files": 117,
+  "performance_record_files": 108,
   "metal_auxiliary_records": 23465,
   "metal_command_records": 16530,
   "metal_batch_records": 1397,
@@ -10,7 +10,7 @@
   "all_archived_summary_values_match_raw": true,
   "stream_token_and_timestamp_invariants": true,
   "stream_paired_summaries_match_raw": true,
-  "metric_summary_rows": 116138,
-  "validation_rows": 1606,
+  "metric_summary_rows": 119710,
+  "validation_rows": 1651,
   "inference_rerun_during_consolidation": false
 }

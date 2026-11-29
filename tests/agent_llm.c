@@ -724,6 +724,14 @@ static cxf_result chat_do(AgentLlmCfg *c,
     req.path     = c->path;
     req.auth     = (c->api_key[0] != '\0') ? c->api_key : NULL;
     req.extra_hdr = c->hdr;
+    if (mode == 1 && c->sse_review) {
+        static const char suffix[] = ",\"stream\":true}";
+        if (!need || body[need - 1] != '}' || need - 1 + sizeof suffix > sizeof body)
+            return CXF_ERR_RANGE;
+        memcpy(body + need - 1, suffix, sizeof suffix);
+        need += sizeof suffix - 2;
+        req.read_sse = agent_llm_read_review;
+    }
     req.body     = body;
     req.body_len = need;
     req.timeout_ms = c->timeout_ms;
@@ -746,8 +754,11 @@ static cxf_result chat_do(AgentLlmCfg *c,
         return agent_llm_parse_text_only(resp.body, resp.body_len, out, out_cap, out_len);
     }
     if (mode == 1) {
-        rc = agent_llm_actions_from_response(resp.body, resp.body_len,
-                                             out, out_cap, out_len, &ncall);
+        if (req.read_sse)
+            rc = agent_llm_review_actions(resp.body, resp.body_len, out, out_cap, out_len, &ncall);
+        else
+            rc = agent_llm_actions_from_response(resp.body, resp.body_len, out, out_cap, out_len, &ncall);
+        if (req.read_sse && rc == CXF_ERR_FULL) rc = CXF_ERR_RANGE;
         if (rc == CXF_OK && c->tool_names) rc = agent_llm_map_actions(c->tool_names, out, *out_len);
         if (rc != CXF_OK) *out_len = 0;
         return rc;

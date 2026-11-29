@@ -2558,6 +2558,131 @@
       "historical_source_hashes_describe_the_measured_revision": true
     },
     {
+      "id": "E110",
+      "title": "Agentctl and mTLS gateway with local stable-prefix review",
+      "evidence_level": "raw",
+      "file": "docs/evidence/agentctl-gateway-sse-20261129.json",
+      "sha256": "ba10dc26bc4700cf9623ea42547128d814542c048e984a571911859c9aed7d65",
+      "raw_records": 42,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 42
+      },
+      "official_run": null,
+      "scope": "Mac Metal; real C agentctl, loopback mTLS and timed E78 provider replay",
+      "limits": [
+        "One archived source, no new cloud calls. Cold reviewer startup and CLI exit included.",
+        "First token observed at the native reviewer. Terminal answer displayed only after validation."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E111",
+      "title": "Live Flash gateway review latency by actual output tokens",
+      "evidence_level": "raw",
+      "file": "docs/evidence/gateway-live-lengths-20261129.json",
+      "sha256": "610b7a32eeaa1b1ffac22aca264c732bbf18def58c810c6e090fc577aa46df27",
+      "raw_records": 120,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 120
+      },
+      "official_run": null,
+      "scope": null,
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E112",
+      "title": "Offline gateway first-token attribution and Mac reviewer lifetime",
+      "evidence_level": "raw",
+      "file": "docs/evidence/gateway-review-tail-20261129.json",
+      "sha256": "354870653ea2a41a855d97431afa7f0c38bb28250b927706192b676dfb24b245",
+      "raw_records": 180,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 180
+      },
+      "official_run": null,
+      "scope": "Offline Mac Metal replay of all 60 confirmed E111 captures. Matched CLI, per-task fresh KV and no provider route.",
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E113",
+      "title": "Optional resident review through the regular gateway",
+      "evidence_level": "raw",
+      "file": "docs/evidence/gateway-resident-review-20261129.json",
+      "sha256": "4833016cd6a49a34e6a02c7f58ba14bf411b956671c79c27a7b49bd0209a352b",
+      "raw_records": 120,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 120
+      },
+      "official_run": null,
+      "scope": "Mac Metal; regular agentctl and bridge; 60 matched E111 captures, two reviewer lifetimes.",
+      "limits": [
+        "Offline replay only. Per length, nearest-rank p95 is the largest of 19 measured requests.",
+        "The single resident preload is measured separately. OS caches were not cleared."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E114",
+      "title": "Two concurrent review sessions on one Mac model",
+      "evidence_level": "raw",
+      "file": "docs/evidence/gateway-concurrent-review-20261129.json",
+      "sha256": "61014361a967687e3013f5df47d041b79da56c9226f68a2e692166fe09364070",
+      "raw_records": 120,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 120
+      },
+      "official_run": null,
+      "scope": "Regular CLI, offline E111 gateway frames, Mac Metal. Extra warmups excluded.",
+      "limits": [
+        "Reviewer lifetime physical footprint only. Closed-loop workload, no admission queue."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E115",
+      "title": "Two reviewer slots with one total KV budget",
+      "evidence_level": "raw",
+      "file": "docs/evidence/gateway-kv-budget-20261129.json",
+      "sha256": "1d4d7d3dbe783bfebeb9712701408d94194574cc9e3857972abe2c6c08671fb7",
+      "raw_records": 120,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 120
+      },
+      "official_run": null,
+      "scope": "Regular CLI, offline E111 gateway frames, Mac Metal. Extra warmups excluded.",
+      "limits": [
+        "Reviewer lifetime physical footprint only. Closed-loop workload, no admission queue."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E116",
+      "title": "Exact suffix KV reclamation under two-slot pressure",
+      "evidence_level": "raw",
+      "file": "docs/evidence/gateway-tail-reclaim-20261129.json",
+      "sha256": "633c1d4f91dd0091f00c2a4594c7c7cd67523a005bd8f0b09a620fd6b201e8bd",
+      "raw_records": 88,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 88
+      },
+      "official_run": null,
+      "scope": "Mac Metal, E115 synchronized long draft pair, two slots sharing 2080 logical tokens.",
+      "limits": [
+        "Ordered two-request waves, no supplier traffic. Phase startup and one warmup pair excluded from timing.",
+        "Peak is native lifetime physical footprint and includes preload and warmup."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
       "id": "L01",
       "title": "Earlier service, budget and copy observations",
       "evidence_level": "reported_only",

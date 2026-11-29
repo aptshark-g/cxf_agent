@@ -159,6 +159,7 @@ typedef struct AgentLlmCfg {
     uint32_t message_count;
     const struct AgentConvoView *history; /* Immutable prefix owned by this window. */
     uint32_t history_count;
+    bool sse_review; /* Primary Agent requests through a keyless review bridge. */
 } AgentLlmCfg;
 
 /* Validate every decoded role/content against the deployment before inference. */

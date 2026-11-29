@@ -4,6 +4,9 @@
 #include <inttypes.h>
 #include <limits.h>
 #include <stdio.h>
+#include <pthread.h>
+#include <signal.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -21,11 +24,17 @@ enum { TEXT_LIMIT = 8192, FRAME_LIMIT = 32768, PROMPT_LIMIT = 2048,
 static const char user_frame[] = "<|im_start|>user\n";
 static const char assistant_frame[] = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
 
-typedef struct {
+typedef struct Draft {
+    struct Draft *peer; /* shared-budget slots only, protected by engine_lock */
+    uint32_t kv_tokens, shared_limit, peer_evicted;
+    FILE *input, *output;
+    pthread_mutex_t *engine_lock;
     cxf_llama *engine;
     cxf_llama_session session;
     bool active, stable;
-    bool trace_review;
+    bool trace_review, trace_first;
+    uint64_t terminal_ns, final_ns;
+    cxf_llama_decode_trace trace_base;
     DraftTokenProfile *profile;
     uint32_t revision, bytes, deferred_count, user_count, assistant_count, output_limit;
     char text[TEXT_LIMIT];
@@ -123,8 +132,8 @@ static void token_digest(const int32_t *ids, uint32_t count, char hex[65]) {
     for (unsigned i = 0; i < sizeof(data); i++) snprintf(hex + i * 2, 3, "%02x", data[i]);
 }
 
-static void work_fields(const Work *w) {
-    printf(",\"revision\":%u,\"prompt_tokens\":%u,\"cached_tokens\":%u,\"reused\":%u,"
+static void work_fields(FILE *output, const Work *w) {
+    fprintf(output, ",\"revision\":%u,\"prompt_tokens\":%u,\"cached_tokens\":%u,\"reused\":%u,"
            "\"discarded\":%u,\"replayed\":%u,\"evaluated\":%u,\"prefill_ns\":%" PRIu64,
            w->revision, w->prompt, w->cached, w->reused, w->discarded, w->replayed,
            w->evaluated, w->ns);
@@ -140,7 +149,7 @@ static unsigned utf8_width(unsigned char lead) {
 
 /* Byte-fallback tokens can end in the middle of a character. Keep that part for
  * the next token event and emit valid JSON even if the model emits invalid bytes. */
-static bool write_piece(int32_t id, char *bytes, uint32_t count, bool final, uint32_t *pending) {
+static bool write_piece(FILE *output, int32_t id, char *bytes, uint32_t count, bool final, uint32_t *pending) {
     char text[3 * (512 + 4)];
     uint32_t out = 0, pos = 0;
     while (pos < count) {
@@ -171,9 +180,9 @@ static bool write_piece(int32_t id, char *bytes, uint32_t count, bool final, uin
     char *json = yyjson_mut_write(doc, 0, NULL);
     yyjson_mut_doc_free(doc);
     if (!json) return false;
-    printf("{\"event\":\"token\",\"id\":%" PRId32 ",\"text\":%s}\n", id, json);
+    fprintf(output, "{\"event\":\"token\",\"id\":%" PRId32 ",\"text\":%s}\n", id, json);
     free(json);
-    return !fflush(stdout);
+    return !fflush(output);
 }
 
 static cxf_result generate(Draft *draft, uint32_t limit, const Work *work, const int32_t *prompt) {
@@ -192,8 +201,10 @@ static cxf_result generate(Draft *draft, uint32_t limit, const Work *work, const
         if (rc != CXF_OK) return rc;
         int32_t id = 0;
         cxf_llama_greedy_times times;
+        bool first = draft->trace_first && !count;
+        uint64_t select_start = first ? now_ns() : 0;
         rc = cxf_llama_greedy_timed(draft->engine, draft->session, view.revision, &id,
-                                    draft->profile ? &times : NULL);
+                                    (first || draft->profile) ? &times : NULL);
         if (rc != CXF_OK) return rc;
         ids[count++] = id;
         bool eog = cxf_llama_is_eog(draft->engine, id), last = eog || count == limit;
@@ -202,7 +213,20 @@ static cxf_result generate(Draft *draft, uint32_t limit, const Work *work, const
             rc = cxf_llama_piece(draft->engine, id, bytes + pending, 512, &size);
             if (rc != CXF_OK) return rc;
         }
-        if (!write_piece(id, bytes, pending + size, last, &pending)) return CXF_ERR_IO;
+        uint64_t emit = first ? now_ns() : 0;
+        if (!write_piece(draft->output, id, bytes, pending + size, last, &pending)) return CXF_ERR_IO;
+        if (first) {
+            cxf_llama_decode_trace t;
+            cxf_llama_trace_get(draft->engine, &t);
+            fprintf(draft->output, "{\"event\":\"first_profile\",\"terminal_ns\":%" PRIu64 ",\"final_ns\":%" PRIu64
+                   ",\"select_ns\":%" PRIu64 ",\"emit_ns\":%" PRIu64 ",\"decode_ns\":%" PRIu64
+                   ",\"sync_ns\":%" PRIu64 ",\"logits_ns\":%" PRIu64 ",\"scan_ns\":%" PRIu64
+                   ",\"decode_calls\":%" PRIu64 ",\"eval_tokens\":%u}\n",
+                   draft->terminal_ns, draft->final_ns, select_start, emit,
+                   t.decode_ns - draft->trace_base.decode_ns, t.sync_ns - draft->trace_base.sync_ns,
+                   times.logits_ns, times.scan_ns, t.decode_calls - draft->trace_base.decode_calls, work->evaluated);
+            cxf_llama_trace_enable(draft->engine, false);
+        }
         if (draft->profile) draft_profile_emitted(draft->profile, draft->engine, &times);
         if (last) break;
         rc = cxf_llama_append(draft->engine, draft->session, view.revision, &id, 1);
@@ -216,11 +240,13 @@ static cxf_result generate(Draft *draft, uint32_t limit, const Work *work, const
     cxf_result rc = cxf_llama_session_close(draft->engine, draft->session);
     if (rc != CXF_OK) return rc;
     draft->active = false;
-    printf("{\"event\":\"done\",\"input_sha256\":\"%s\",\"output_sha256\":\"%s\"", input_hex, output_hex);
-    work_fields(work);
-    puts("}");
+    draft->kv_tokens = 0;
+    fprintf(draft->output, "{\"event\":\"done\",\"input_sha256\":\"%s\",\"output_sha256\":\"%s\"", input_hex, output_hex);
+    if (draft->peer) fprintf(draft->output, ",\"peer_evicted\":%u", draft->peer_evicted);
+    work_fields(draft->output, work);
+    fputs("}\n", draft->output);
     if (draft->profile) {
-        if (fflush(stdout)) return CXF_ERR_IO;
+        if (fflush(draft->output)) return CXF_ERR_IO;
         draft_profile_done(draft->profile);
     }
     return CXF_OK;
@@ -269,8 +295,31 @@ static cxf_result apply_draft(Draft *draft, const char *text, uint32_t bytes, ui
         stable -= stable % QUANTUM;
         target = same_tokens > stable ? same_tokens : stable;
     }
+    if (draft->peer) {
+        Draft *peer = draft->peer;
+        uint32_t available = draft->shared_limit - peer->kv_tokens;
+        if (final && target + max_tokens > available) {
+            /* Only the active owner can generate. The peer holds reconstructible prefill. */
+            cxf_llama_view other;
+            rc = cxf_llama_session_view(draft->engine, peer->session, &other);
+            if (rc != CXF_OK) return rc;
+            if (other.evaluated != peer->kv_tokens) return CXF_ERR_IO;
+            uint32_t release = target + max_tokens - available;
+            uint32_t retain = peer->kv_tokens - release;
+            rc = cxf_llama_kv_trim(draft->engine, peer->session, other.revision, retain);
+            if (rc != CXF_OK) return rc;
+            draft->peer_evicted += release;
+            peer->kv_tokens = retain;
+        } else if (bounded && target > available) {
+            uint32_t aligned = available - available % QUANTUM;
+            target = aligned > same_tokens ? aligned : same_tokens;
+        }
+    }
     uint32_t keep = same_tokens;
-    if (target > keep) keep -= keep % QUANTUM;
+    /* A budget trim can end inside a quantum. Reuse its last valid cell when
+     * the entire evaluated prefix matches; ordinary edit replay stays aligned. */
+    bool retained = draft->peer && keep == previous;
+    if (target > keep && !retained) keep -= keep % QUANTUM;
     uint64_t start = now_ns();
     if (keep == view.committed)
         rc = cxf_llama_append(draft->engine, draft->session, view.revision, ids + keep, target - keep);
@@ -288,6 +337,7 @@ static cxf_result apply_draft(Draft *draft, const char *text, uint32_t bytes, ui
         .reused = keep, .discarded = previous - same_tokens, .replayed = same_tokens - keep,
         .evaluated = processed, .ns = now_ns() - start
     };
+    draft->kv_tokens = target;
     if (final) return generate(draft, max_tokens, &work, ids);
 
     memcpy(draft->text, text, bytes);
@@ -295,9 +345,9 @@ static cxf_result apply_draft(Draft *draft, const char *text, uint32_t bytes, ui
     draft->revision = revision;
     draft->deferred_count = count - target;
     memcpy(draft->deferred, ids + target, draft->deferred_count * sizeof(*ids));
-    printf("{\"event\":\"%s\"", response);
-    work_fields(&work);
-    puts("}");
+    fprintf(draft->output, "{\"event\":\"%s\"", response);
+    work_fields(draft->output, &work);
+    fputs("}\n", draft->output);
     return CXF_OK;
 }
 
@@ -384,6 +434,11 @@ static const char review_suffix[] = "\n</DRAFT>\nFinding:";
 static cxf_result review_update(void *context, const char *content, uint32_t size, bool final) {
     Draft *draft = context;
     char text[TEXT_LIMIT];
+    if (final && draft->trace_first) {
+        draft->final_ns = now_ns();
+        cxf_llama_trace_get(draft->engine, &draft->trace_base);
+        cxf_llama_trace_enable(draft->engine, true);
+    }
     uint32_t bytes = sizeof(review_prefix) - 1;
     memcpy(text, review_prefix, bytes);
     memcpy(text + bytes, content, size);
@@ -391,22 +446,95 @@ static cxf_result review_update(void *context, const char *content, uint32_t siz
     if (final) {
         memcpy(text + bytes, review_suffix, sizeof(review_suffix) - 1);
         bytes += sizeof(review_suffix) - 1;
-        puts("{\"event\":\"cloud_complete\"}");
-        if (fflush(stdout)) return CXF_ERR_IO;
+        fputs("{\"event\":\"cloud_complete\"}\n", draft->output);
+        if (fflush(draft->output)) return CXF_ERR_IO;
     }
+    if (draft->engine_lock) pthread_mutex_lock(draft->engine_lock);
     cxf_result rc = apply_draft(draft, text, bytes, draft->revision + 1, !final, bytes,
                                 final ? OUTPUT_LIMIT : 0, "drafted");
-    if (rc == CXF_OK && fflush(stdout)) rc = CXF_ERR_IO;
+    if (draft->engine_lock) pthread_mutex_unlock(draft->engine_lock);
+    if (rc == CXF_OK && fflush(draft->output)) rc = CXF_ERR_IO;
     return rc;
 }
 
-static cxf_result run_review(Draft *draft, cxf_review_policy policy) {
+static cxf_result run_review(Draft *draft, cxf_review_policy policy, bool resident) {
+    if (draft->engine_lock) pthread_mutex_lock(draft->engine_lock);
     cxf_result rc = cxf_llama_session_new(draft->engine, &draft->session);
+    if (draft->engine_lock) pthread_mutex_unlock(draft->engine_lock);
     if (rc != CXF_OK) return rc;
     draft->active = true;
-    rc = cxf_review_sse(policy, TEXT_LIMIT - ((sizeof(review_prefix) - 1) + (sizeof(review_suffix) - 1)),
-                        review_update, draft);
-    if (rc != CXF_OK) error("cloud stream or review failed");
+    bool aborted = false;
+    rc = cxf_review_sse(draft->input, policy, TEXT_LIMIT - ((sizeof(review_prefix) - 1) + (sizeof(review_suffix) - 1)),
+                        review_update, draft, draft->trace_first ? &draft->terminal_ns : NULL, resident ? &aborted : NULL);
+    if (rc == CXF_OK && aborted) {
+        if (draft->engine_lock) pthread_mutex_lock(draft->engine_lock);
+        rc = cxf_llama_session_close(draft->engine, draft->session);
+        if (rc == CXF_OK) draft->kv_tokens = 0;
+        if (draft->engine_lock) pthread_mutex_unlock(draft->engine_lock);
+        if (rc == CXF_OK) {
+            draft->active = false;
+            fputs("{\"event\":\"aborted\"}\n", draft->output);
+        }
+    }
+    if (rc != CXF_OK) fputs("{\"event\":\"error\",\"message\":\"cloud stream or review failed\"}\n", draft->output);
+    return rc;
+}
+
+typedef struct {
+    Draft draft;
+    cxf_review_policy policy;
+    cxf_result result;
+} ReviewSlot;
+
+static cxf_result resident_loop(Draft *draft, cxf_review_policy policy) {
+    char begin[16];
+    while (fgets(begin, sizeof(begin), draft->input)) {
+        if (strcmp(begin, "BEGIN\n")) return CXF_ERR_FORMAT;
+        draft->bytes = draft->revision = draft->deferred_count = draft->peer_evicted = 0;
+        cxf_result rc = run_review(draft, policy, true);
+        if (rc != CXF_OK) return rc;
+        fputs("{\"event\":\"idle\"}\n", draft->output);
+        if (fflush(draft->output)) return CXF_ERR_IO;
+    }
+    return ferror(draft->input) ? CXF_ERR_IO : CXF_OK;
+}
+
+static void *second_slot(void *arg) {
+    ReviewSlot *slot = arg;
+    fputs("{\"event\":\"slot_ready\"}\n", slot->draft.output);
+    fflush(slot->draft.output);
+    slot->result = resident_loop(&slot->draft, slot->policy);
+    fclose(slot->draft.input);
+    fclose(slot->draft.output);
+    return NULL;
+}
+
+static cxf_result two_slots(Draft *draft, cxf_review_policy policy, int fd) {
+    pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+    draft->engine_lock = &lock;
+    ReviewSlot second = {.draft = *draft, .policy = policy};
+    if (draft->shared_limit) {
+        draft->peer = &second.draft;
+        second.draft.peer = draft;
+    }
+    second.draft.input = fdopen(fd, "r");
+    int out = dup(fd);
+    second.draft.output = out >= 0 ? fdopen(out, "w") : NULL;
+    cxf_result rc = CXF_ERR_IO;
+    pthread_t thread;
+    if (second.draft.input && second.draft.output && !pthread_create(&thread, NULL, second_slot, &second)) {
+        rc = resident_loop(draft, policy);
+        if (rc != CXF_OK) fclose(draft->output);
+        pthread_join(thread, NULL);
+        if (rc == CXF_OK) rc = second.result;
+        if (second.draft.active) cxf_llama_session_close(draft->engine, second.draft.session);
+    } else {
+        if (second.draft.input) fclose(second.draft.input); else close(fd);
+        if (second.draft.output) fclose(second.draft.output); else if (out >= 0) close(out);
+    }
+    pthread_mutex_destroy(&lock);
+    draft->engine_lock = NULL;
+    draft->peer = NULL;
     return rc;
 }
 
@@ -421,7 +549,7 @@ static bool number(const char *text, int32_t min, int32_t *out) {
 
 static int usage(int status) {
     fputs("usage: draftctl --model GGUF [--backend DIR] [--threads N] [--gpu-layers N] "
-          "[--output-limit N | --review-sse wait-all|overlap|adaptive [--trace-review-tokens]]\n",
+          "[--output-limit N | --review-sse wait-all|overlap|adaptive [--trace-review-tokens | --trace-review-first] [--review-resident]]\n",
           status ? stderr : stdout);
     return status;
 }
@@ -432,10 +560,14 @@ int main(int argc, char **argv) {
     params.batch_tokens = params.prefill_min_tokens = QUANTUM;
     params.gpu_layers = 0;
     const char *review = NULL;
-    bool trace_review = false;
-    int32_t output_limit = 0;
+    bool trace_review = false, trace_first = false, resident = false;
+    bool shared_kv = false;
+    int32_t output_limit = 0, slot_fd = -1;
     for (int i = 1; i < argc; i++) {
         const char *option = argv[i];
+        if (!strcmp(option, "--review-shared-kv")) { shared_kv = true; continue; }
+        if (!strcmp(option, "--review-resident")) { resident = true; continue; }
+        if (!strcmp(option, "--trace-review-first")) { trace_first = true; continue; }
         if (!strcmp(option, "--help")) return usage(0);
         if (!strcmp(option, "--trace-review-tokens")) { trace_review = true; continue; }
         if (i + 1 == argc) return usage(2);
@@ -445,17 +577,21 @@ int main(int argc, char **argv) {
         else if (!strcmp(option, "--review-sse") &&
                  (!strcmp(value, "wait-all") || !strcmp(value, "overlap") || !strcmp(value, "adaptive")))
             review = value;
+        else if (!strcmp(option, "--review-slot-fd") && number(value, 3, &slot_fd)) continue;
         else if (!strcmp(option, "--threads") && number(value, 1, &params.threads)) continue;
         else if (!strcmp(option, "--gpu-layers") && number(value, 0, &params.gpu_layers)) continue;
         else if (!strcmp(option, "--output-limit") && number(value, 1, &output_limit) &&
                  output_limit <= MAX_OUTPUT_LIMIT) continue;
         else return usage(2);
     }
-    if (!params.model_path || (review && output_limit) || (trace_review && !review)) return usage(2);
+    if (!params.model_path || (review && output_limit) || ((trace_review || trace_first || resident) && !review) || (trace_review && (trace_first || resident))) return usage(2);
+    if (shared_kv && slot_fd < 0) return usage(2);
+    if (slot_fd >= 0 && (!resident || trace_first || trace_review)) return usage(2);
+    if (slot_fd >= 0) { params.max_sessions = 2; signal(SIGPIPE, SIG_IGN); }
     if (!output_limit) output_limit = OUTPUT_LIMIT;
-    params.context_tokens = PROMPT_LIMIT + (uint32_t)output_limit;
+    params.context_tokens = (PROMPT_LIMIT + (uint32_t)output_limit) * (shared_kv ? 1 : params.max_sessions);
 
-    Draft draft = { .output_limit = (uint32_t)output_limit, .trace_review = trace_review };
+    Draft draft = { .shared_limit = shared_kv ? params.context_tokens : 0, .input = stdin, .output = stdout, .output_limit = (uint32_t)output_limit, .trace_review = trace_review, .trace_first = trace_first };
     cxf_result rc = cxf_llama_open_with_attention(&params, true, &draft.engine);
     if (rc != CXF_OK) {
         fprintf(stderr, "native model initialization failed (%d)\n", rc);
@@ -475,16 +611,22 @@ int main(int argc, char **argv) {
         rc = cxf_llama_tokenize_ex(draft.engine, assistant_frame, sizeof(assistant_frame) - 1, false, true,
                                    draft.assistant, 32, &draft.assistant_count);
     if (rc == CXF_OK) {
-        printf("{\"event\":\"ready\",\"version\":1,\"features\":[\"draft-edits\",\"review-sse\"],"
+        printf("{\"event\":\"ready\",\"version\":1,\"features\":[\"draft-edits\",\"review-sse\"%s],"
                "\"engine\":{\"binding\":\"cxf-libllama-b10938\",\"architecture\":\"qwen3\","
                "\"flash_attention\":\"disabled\",\"threads\":%" PRId32 ",\"gpu_layers\":%" PRId32 ",\"batch\":%d}}\n",
-               params.threads, params.gpu_layers, QUANTUM);
+               slot_fd >= 0 ? ",\"resident-abort-v1\",\"review-two-slots-v1\"" : resident ? ",\"resident-abort-v1\"" : "", params.threads, params.gpu_layers, QUANTUM);
         fflush(stdout);
     }
     if (rc == CXF_OK && review) {
         cxf_review_policy policy = !strcmp(review, "adaptive") ? CXF_REVIEW_ADAPTIVE :
                                    !strcmp(review, "overlap") ? CXF_REVIEW_FIXED : CXF_REVIEW_WAIT_ALL;
-        rc = run_review(&draft, policy);
+        if (!resident) {
+            rc = run_review(&draft, policy, resident);
+        } else if (slot_fd >= 0) {
+            rc = two_slots(&draft, policy, slot_fd);
+        } else {
+            rc = resident_loop(&draft, policy);
+        }
     }
     char line[FRAME_LIMIT];
     size_t len = 0;

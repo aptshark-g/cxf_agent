@@ -6,6 +6,7 @@
 
 #include "agent_action.h"
 #include "agent_llm.h"
+#include "agent_json.h"
 #include "loopback.h"
 
 /*
@@ -1167,9 +1168,40 @@ static void test_config(void) {
     (void)unsetenv("CXF_LLM_SYSTEM");
 }
 
+/* Even an authenticated bridge can disappear between finish and DONE. */
+static void test_review_commit_barrier(void) {
+    const char *text = "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"draft\"},\"finish_reason\":null}]}\n\n";
+    const char *finish = "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n";
+    const char *tools = "data: {\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"id\":\"id\","
+                        "\"function\":{\"name\":\"fs_list\",\"arguments\":\"{\\\"args\\\":\\\".\\\"}\"}}]},"
+                        "\"finish_reason\":\"tool_calls\"}]}\n\n";
+    const char *done = "data: [DONE]\n\n";
+    struct { const char *first, *second, *third; bool valid; } cases[] = {
+        {text, finish, done, true}, {tools, done, "", true},
+        {text, finish, "", false}, {tools, "", "", false},
+        {text, done, "", false}, {text, tools, done, false},
+        {tools, text, done, false}
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        FILE *stream = tmpfile();
+        CHECK(stream != NULL);
+        if (!stream) return;
+        fputs(cases[i].first, stream);
+        fputs(cases[i].second, stream);
+        fputs(cases[i].third, stream);
+        rewind(stream);
+        char reply[512];
+        uint32_t size = 0;
+        CHECK((agent_llm_read_review(stream, reply, sizeof reply, &size) == CXF_OK) == cases[i].valid);
+        CHECK((size > 0) == cases[i].valid);
+        fclose(stream);
+    }
+}
+
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
 
+    test_review_commit_barrier();
     test_build_request();
     test_parse_response();
     test_transport();

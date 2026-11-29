@@ -34,6 +34,8 @@ typedef struct cxf_llama_kv_image {
 } cxf_llama_kv_image;
 cxf_result cxf_llama_kv_save_file(cxf_llama *, cxf_llama_session, uint64_t,
                                  const char *, uint64_t budget, cxf_llama_kv_image *);
+/* Keep [0, keep) evaluated, preserving the entire canonical sequence and its revision. */
+cxf_result cxf_llama_kv_trim(cxf_llama *, cxf_llama_session, uint64_t revision, uint32_t keep);
 cxf_result cxf_llama_kv_evict(cxf_llama *, cxf_llama_session, uint64_t);
 cxf_result cxf_llama_kv_restore_file(cxf_llama *, const cxf_llama_kv_image *, const char *);
 #ifdef __cplusplus

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="800" height="245" preserveAspectRatio="xMinYMin meet" viewBox="0 0 800 245" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="800" height="245"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-245)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="800" height="245" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="24" y="209" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,418) scale(1,-1)">Final prompt work after the other review commits</text>
+			<text x="24" y="182" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,364) scale(1,-1)">Mac Metal / 2,080-token shared budget / same long draft and greedy output</text>
+			<text x="24" y="129" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,258) scale(1,-1)">Whole eviction</text>
+			<rect x="142" y="125" width="605.0" height="25" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,40%,50%); fill-rule: evenodd;"/>
+			<text x="398.246" y="133" style="font-family: Helvetica; font-size: 13px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,266) scale(1,-1)">1,595 evaluated</text>
+			<text x="24" y="81" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,162) scale(1,-1)">Tail eviction</text>
+			<rect x="142" y="77" width="247.68965517241378" height="25" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="233.32532758620687" y="85" style="font-family: Helvetica; font-size: 13px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,170) scale(1,-1)">653 reused</text>
+			<rect x="389.6896551724138" y="77" width="357.3103448275862" height="25" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,40%,50%); fill-rule: evenodd;"/>
+			<text x="527.5118275862069" y="85" style="font-family: Helvetica; font-size: 13px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,170) scale(1,-1)">942 evaluated</text>
+			<text x="24" y="27" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,54) scale(1,-1)">Counts come from the native final prefill receipt for each of 20 measured pressure pairs per policy.</text>
+		</g>
+	</g>
+</svg>

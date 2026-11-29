@@ -999,3 +999,153 @@ python3 -B tests/archive_review_content.py .cxf-launcher/e109-new/responses.json
 ```
 
 `grades.json` 以“题号/提示组/模型”为键，值含 `answer_sha256`、`facts` 和 `rationale`；字段示例可在原始证据每行的 `assessment` 中查看。归档器由四项事实推导整题结果，校验八格唯一、输入摘要、回答哈希和 Mac 基线 token 一致性。
+
+<a id="e110"></a>
+## E110 · 普通 agentctl 经持钥网关流式审查
+
+在 Apple Silicon Mac（arm64、macOS 26.5.1），模拟上游按 E78 原始间隔发送同一份 DeepSeek Flash SSE。每笔启动普通 C CLI，经过回环 bridge 和 mTLS 持钥网关。bridge 为该笔启动独立 C 审查器。两组均使用 E78 的 Qwen3-0.6B Q8_0、Metal、4 线程和 32 token 上限。每对交替安排先后，排除首对预热，每臂 20 次。p95 取排序后的第 19 个值。首 token 从 CLI 启动前计至审查器首次产出；另记上游终帧刷新至该 token 的时间。整任务计至 CLI 退出，含模型加载、mTLS 和关闭。终端在校验完成后显示答复。
+
+```sh
+make build/agentctl
+make test-inference-gateway
+python3 -B tests/test_gateway_sse.py --capture "$E78_CAPTURE" --model "$MODEL" \
+  --backend "$LLAMA_RUNTIME" --binary build/draftctl --pairs 20 --out build/e110-new.json
+```
+
+公开记录只含计时、摘要和审查 token ID。原始捕获保存在 E78 采集机器，复跑器会核对模型指纹、最终提示摘要及输出 token。对照中两组均有 SSE 转发，唯一策略变量为 wait-all 或 adaptive。此组测同一条短输出在本机的重放，不包含新的供应商生成或跨机往返。[逐笔数据](../evidence/agentctl-gateway-sse-20261129.json) · [功能验收](../validation/agentctl-gateway-sse-20261129.json)
+
+正式数据只取交付版的 20 对。开发中先后两次各 20 对的测量，整任务 p95（收齐／自适应）分别为 3007.1／3037.1 ms 和 3075.4／3028.1 ms，CLI 指纹前缀分别为 `face86e09498` 和 `1edece341a1e`。两次源端结束至首 token 的 p95 均降低，整任务 p95 的方向有变化。这些试跑保留作波动参考，不与正式样本合并。
+
+<a id="e111"></a>
+## E111 · 真实 Flash 的网关 SSE 长度对照
+
+在同一台 Mac 用常规 C `agentctl --sse-review` 发起合成仓库交接任务。控制器通过回环 bridge 和 mTLS 访问独立持钥网关，网关通过 HTTPS 请求真实 DeepSeek Flash。每对在线生成一次，Mac 用 E110 的 Qwen3-0.6B Q8_0、libllama b10938、Metal、4 线程、最多 32 个审查 token 自适应预填充。收齐组重新启动同一 CLI 和模型，从网关相同写出位置按原始间隔传递每帧，保留网关收到请求至首帧的等待。记录的是过滤元数据后的正文 SSE 和终帧；原始帧、正文和请求放在本机私有目录，公开记录使用摘要。
+
+任务分别请求 7、24、53 行合成记录，按供应商终帧报告的实际 `completion_tokens` 分入 1–199、200–549、550 以上三档。轮换各档顺序，每档首对预热单列。在线臂总在其自身回放之前。首 token 从启动 CLI 前计至本地 C 审查器首次产出；终帧指标从网关写出终帧前计时；整任务至 CLI 退出，包含模型加载、云等待、两次本地连接和关闭。每档各臂 p95 取排序后的第 ⌈0.95 × n⌉ 个值。采样同时保留每笔回放的最大帧偏差和云请求派发前的原请求标记。没有完整流、最终提示摘要或逐个生成 token 对不上时，不作为有效配对。
+
+```sh
+make build/agentctl
+make test-inference-gateway
+python3 -Bu tests/bench_gateway_lengths.py --key-file "$PROVIDER_SECRET" \
+  --model "$MODEL" --backend "$LLAMA_RUNTIME" --out build/e111-new --pairs 20
+python3 -B tests/archive_gateway_lengths.py build/e111-new build/e111-public.json
+```
+
+`build/draftctl` 与网关部署要求见[启动手册](../inference-gateway.md#流式本地审查)。以上复跑会产生最多 63 次付费在线请求，含三次预热。中断后，使用同一命令及同一输出目录加 `--resume`。已有结果从本机读取，只有已封存的原帧可回放；已发出但查不清的请求保留 unknown。归档校验原帧顺序、终帧、原请求摘要、审查正文及全部 token ID；图中仅统计完整配对。[逐笔数据](../evidence/gateway-live-lengths-20261129.json) · [图表](figures/gateway-live-lengths.png)
+
+
+本次三档有效正文实际为 126、432、954 个 Flash token。63 笔在线请求中确认 60 笔，逐笔回放 60 次，其中三对用于预热。57 对正式样本的最终提示摘要、完整审查文本和所有输出 token 一致。三笔原请求结果不明，其中两笔记录到网关超时（已送 2 帧／0 帧），另一笔缺少足以定位原因的记录；均未重发。各档计时只含成功的 19 对，最近秩 p95 等于该臂最慢的完成样本。网关回放的单帧最大时序偏差为 10.1 ms 以内。E112 核查撤回本次跨进程的终帧至首 token 和提前完成次数；E111 的启动至首 token 与整任务在同一控制器计时。详见 [E112 计时复核](#e112)。此结果限于同一模型、合成交接文本和本次网络窗口。
+
+<a id="e112"></a>
+## E112 · Mac 审查器终帧归因与常驻对照
+
+E111 使用的 macOS Python 3.9.6 在每个进程中独立给 `time.monotonic_ns()` 选零点。网关记录终帧，控制器记录本地首 token，直接相减引入了进程启动偏移。E111 归档保留原字节。E112 的网关、控制器读事件线程及 C 推理进程均使用同一主机的 `CLOCK_MONOTONIC`，适用范围为同机。后续 E111 采样器也使用共享时钟，并拒绝在旧时钟日志上续跑。
+
+**原读数复核。** 从 E111 原机私有目录按文件创建时序辨认两段进程生命周期。每对在线及回放均有四个时间约束：网关创建派发标记早于网关计时起点，源端日志创建晚于发送终帧；控制器先完成上一次结果文件再发起下一笔，CLI 退出早于该结果文件创建。结合原始帧偏移、实际回放 jitter、整任务时长，在同一对内求两个时钟零点的可行区间。结果是附条件的回溯估算，依赖原始 APFS 文件及短时间内稳定的文件系统墙钟；复制或重建目录后不可照搬。新测量直接读共享时钟。
+
+**重放与计时。** 使用 E111 的 60 份已封存正文，含三份预热。网关只能从回环 mTLS 返回原帧，不加载供应商凭据。核对私有捕获指纹及原始 Agent 请求摘要；每次独立启动普通 agentctl 和同样的自适应审查，用 E111 的 Qwen3-0.6B Q8_0、Metal、4 线程与 32 token 上限。正式样本保持各档 19 对。先测前半组重启，再由同一个已加载进程串行处理全部 60 笔，最后测后半组重启。常驻只保留引擎，每笔新建会话，完成后先关闭会话再回 idle。启动至 CLI 退出按控制器计时，常驻首次准备另列。这里的重启是新建进程，操作系统文件缓存和 Metal 缓存未清空。原 E111 二进制另测长档重启，用作同帧复现。
+
+**长档诊断。** 两种生命周期各重放全部长档，独立开启 C 轻量探针。网关发终帧、bridge 向 C 提交、C 读完和推理线程接手均有时间戳。随后记录剩余后缀的 `llama_decode` 调用墙钟、显式 `llama_synchronize`、其余提示准备、首 token 的 logits 获取和 greedy 扫描、输出及观测余量。剩余提示 eval 同时产出首 token 所需 logits；首 token 之前额外单 token 模型 decode 次数为零。每笔分项之和等于该笔终帧到首 token 的墙钟。显式同步是主机等待设备的区间，不能解释成纯同步开销。展示选取产生 p95 的整笔，不相加各分项各自的 p95；正式整任务使用关探针结果。
+
+```sh
+make draftctl DRAFTCTL_OUT=build/draftctl-e112 LLAMA_RUNTIME="$LLAMA_RUNTIME"
+python3 -Bu tests/bench_gateway_tail.py --captures "$E111_PRIVATE" --original "$E111_DRAFTCTL" \
+  --binary build/draftctl-e112 --model "$MODEL" --backend "$LLAMA_RUNTIME" --out build/e112-new
+python3 -B tests/test_gateway_tail.py --binary build/draftctl-e112 --model "$MODEL" --backend "$LLAMA_RUNTIME"
+```
+
+复跑需要 E111 本机原始捕获和匹配的原二进制。常驻为显式 `draftctl --review-sse adaptive --review-resident` 与串行实验 bridge；E112 时普通网关按笔创建审查器。后续生产入口见 [E113](#e113)。[逐笔证据](../evidence/gateway-review-tail-20261129.json) · [功能验收](../validation/gateway-review-tail-20261129.json)
+
+原报 322.034 ms 的是 E111 block 1。该对 APFS 日志所约束的时钟偏移约 265.8–266.5 ms，扣除后该笔约 55.5–56.2 ms。对长档 19 笔分别校正，再取最近秩 p95，历史长档约为 72.3–73.8 ms。原二进制本轮用共享时钟重启回放的长档 p95 为 83.1 ms。原来没有逐阶段探针，分项归因只能引用同源回放。
+
+关探针时，954-token 档从终帧至首 token 的 p95 为重启 95.0 ms、常驻 94.3 ms。对应的整任务缩短 281.0 ms，常驻引擎的一次性启动为 201.9 ms。开探针的该档两个 p95 样本各约 83 ms，但所处阶段不同：重启时最终提交 156 个 token，显式同步 71.6 ms；常驻时只剩 28 个 token，推理线程接手之前已过 54.9 ms，最终提交中的显式同步为 21.0 ms。接手前的区间可能跨越上一轮草稿计算，本探针未将这段等待进一步归入 GPU 或线程调度。
+
+<a id="e113"></a>
+
+## E113 · 常规网关中的 Mac 常驻审查器
+
+使用与 E111 相同的普通 C agentctl、Qwen3-0.6B Q8_0、4 线程、Metal、adaptive 和 32 token 输出上限。两组使用同一个本轮构建的 Native 程序。每次从 CLI 启动计到退出，包含原始帧的间隔与本地审查；常驻 bridge 在首笔前准备，其耗时单列。时间取宿主 CLOCK_MONOTONIC。网关进程通过回环 mTLS 按 E111 捕获的帧和间隔回放，校验请求与捕获摘要；断流验收另走实际持钥网关和模拟供应商。所有请求都在本机完成。
+
+每档 20 对（1 对预热、19 对正式）。先测前半批重启，再在单个常驻引擎处理全部 60 笔，最后测后半批重启。每档最近秩 p95 在这个样本量下是最慢的一笔；逐对胜数单列。文件缓存与 Metal 缓存保持系统原状。按捕获核对 E111 最终提示摘要、完整输出 token、答复摘要以及实际 CLI 输出。本实验只测模型常驻后连续请求的收益。
+
+```sh
+make build/agentctl
+make draftctl DRAFTCTL_OUT=build/draftctl-resident LLAMA_RUNTIME="$LLAMA_RUNTIME"
+python3 -B tests/test_gateway_resident.py --model "$MODEL" --backend "$LLAMA_RUNTIME"
+python3 -B tests/bench_gateway_resident.py --captures "$E111_PRIVATE" \
+  --model "$MODEL" --backend "$LLAMA_RUNTIME" --out "$NEW_RUN_DIRECTORY"
+python3 -B tools/gateway_resident_report.py "$NEW_RUN_DIRECTORY/result.json" "$NEW_ARCHIVE_JSON"
+```
+
+回放脚本要求原机封存的 E111 文件，输出目录须为新目录。日常隔离回归使用自带的模拟上游，可直接运行 `make test-inference-gateway`。[逐笔耗时与指纹](../evidence/gateway-resident-review-20261129.json) · [功能验收](../validation/gateway-resident-review-20261129.json)
+
+三档整任务 p95 从 1979.6／4004.7／4395.3 ms 降为 1705.7／3761.5／4096.8 ms，57 对正式样本均更快。常驻 bridge 首次准备为 259.8 ms；三份预热也在同一进程中完成。截断回归观察到已提前计算草稿，随后关闭该会话、保持引擎就绪。下一笔不同正文与独立进程的提示摘要、所有 token 和答复完全一致。
+
+<a id="e114"></a>
+
+## E114 · 单模型双会话并发审查
+
+普通 agentctl 经本机 bridge 和回环 mTLS 接收 E111 原始帧。回放端按完整请求指纹选择捕获，同时保持每笔原始 SSE 到达间隔。单槽和双槽使用同一份新构建的 draftctl、同一个 Qwen3-0.6B Q8_0、Metal、4 线程、adaptive 策略和 32 token 上限。单槽最多一笔在途，双槽最多两笔在途，终端一笔退出后立即提交下一笔。每个长度与模式组合启动一个审查器，处理完该组合才卸载。三档的模式顺序依次为串行先、并发先、串行先。
+
+每组先用同档两份捕获额外预热，随后计时全部 20 份捕获，含 E111 当时标记为预热的输入。各任务从自身 CLI 启动计到退出，最近秩 p95 取排序后的第 19 笔。吞吐为 20 除以首个 CLI 启动至末个 CLI 退出的实测秒数。每笔核对最终提示摘要、每个输出 token ID、完整答复摘要及 CLI 输出。机器没有向供应商发请求。该吞吐包含 SSE 等待；单次测量没有给出置信区间。
+
+在各组合结束、卸载前读取 Darwin 内核为 Native 审查进程记录的 `ri_lifetime_max_phys_footprint`。峰值覆盖加载、预热和正式推理，包含该进程的 KV 容量及运行时缓冲。未单独拆分各项分配，整机、bridge 和客户端内存另属其他口径。双槽保持每个请求的提示上限，原生 context 总容量从 2080 增至 4160 个配置 token，后端可另作对齐。
+
+```sh
+make build/agentctl
+make draftctl DRAFTCTL_OUT=build/draftctl-dual LLAMA_RUNTIME="$LLAMA_RUNTIME"
+python3 -B tests/test_gateway_concurrent.py --model "$MODEL" --backend "$LLAMA_RUNTIME"
+python3 -B tests/bench_gateway_concurrent.py --model "$MODEL" --backend "$LLAMA_RUNTIME" \
+  --captures "$E111_PRIVATE" --out "$NEW_RESULT_JSON"
+```
+
+回放需要 E111 已封存的私有捕获。隔离回归自带模拟上游，可以独立复跑。[逐笔计时、进程峰值与源码指纹](../evidence/gateway-concurrent-review-20261129.json) · [双槽故障验收](../validation/gateway-concurrent-review-20261129.json)
+
+126、432、954 token 三档双槽吞吐分别为串行的 1.92、1.96、1.90 倍。整任务 p95 分别变动 −14、−56、+19 ms；峰值物理占用增加 224.4、225.5、225.6 MiB。此处的收益来自允许同时推进两条流，不能外推为单笔模型推理提速。[完整对照表与图](README.zh-CN.md#e114--mac-单模型双会话并发审查)
+
+<a id="e115"></a>
+
+## E115 · 双槽共享总 KV 预算
+
+先核对 E114 原二进制指纹，分别以单槽和双槽启动、释放同一个模型，读取 llama.cpp b10938 的 KV 分配、实际 context 容量、CPU 输出缓冲及销毁时的计算缓冲大小。在正式对照中，新构建的两臂都开两槽，使用同一 GGUF、CLI、回放请求及 SSE 时间。两边收集完整阶段的同类后端计数，进程峰值仍由 Darwin 的 `ri_lifetime_max_phys_footprint` 在卸载前读取。映射大小、分配量和进程物理峰值分别记录，不能逐字节互相替代。
+
+沿用 E114 每档每臂两笔额外预热、20 笔正式回放和闭环提交；三档交替先跑各自预留、共享、各自预留。吞吐为完成数除以从首笔启动到末笔退出的秒数，p95 取第 19 个有序耗时。普通工具网关继续使用回环 mTLS；合成断流与超过预算的两条长草稿在独立验收中进行。三档最长的最终本地提示为 988 token，与上游的 954 个输出 token 口径不同。每档只测了一个连续窗口。
+
+```sh
+make build/agentctl
+make draftctl DRAFTCTL_OUT=build/draftctl-shared LLAMA_RUNTIME="$LLAMA_RUNTIME"
+python3 -B tests/test_gateway_shared.py --model "$MODEL" --backend "$LLAMA_RUNTIME"
+python3 -B tests/bench_gateway_concurrent.py --compare-kv --e114-binary "$E114_BINARY" \
+  --model "$MODEL" --backend "$LLAMA_RUNTIME" --captures "$E111_PRIVATE" --out "$NEW_RESULT_JSON"
+```
+
+[逐笔时序与缓冲分项](../evidence/gateway-kv-budget-20261129.json) · [故障与预算压力验收](../validation/gateway-kv-budget-20261129.json)
+
+单槽与按槽预留双槽的实际容量为 2304 和 4352 个 KV 单元，多出的 2048 个单元合计 224 MiB。两者 Metal 计算缓冲均为 37.3438 MiB；CPU 计算缓冲多 0.5000 MiB，CPU 输出缓冲约多 0.58 MiB。进程峰值还受其他分配与驻留时序影响。共享总预算的三档吞吐相对各自预留变动 +0.42%、+0.24%、+0.12%，单笔 p95 分别变动 −16、−23、−40 ms；这个单窗口仅支持吞吐相近的判断。压力单测中，两条最终提示分别为 1395 和 1595 token，后提交者重算了已让出的草稿；这一代价没有计入三档回放。
+
+<a id="e116"></a>
+
+## E116 · 两条长草稿争用共享 KV 时按缺口裁剪
+
+在 Mac Metal 上用普通 agentctl、持钥网关的本机模拟上游和一个双槽常驻审查器，固定 E115 压力用例的正文、到达顺序、总预算及输出预留。甲先算 1536 个草稿 token，乙再算 512 个。乙先提交，需要 1395 个提示 token，并预留最多 32 个输出 token。共享预算 2080，因此甲仍能保留 653 个。裁剪乙所需的 883 个尾部单元后，甲从第 654 个 token 接着算。甲 1595 个最终提示 token 中，883 个需要重算，另有 59 个首次计算。整段回收时甲的 1536 个草稿 token 全部需要重算。两种方式下乙提交时均复用 512 个并计算 883 个。
+
+| 正式样本 | 甲实际重算（token） | 甲提交时计算总量（token） | 吞吐（笔/秒） | 整任务 p95（ms） | Native 峰值（MiB） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| E115 整段回收 | 1536 | 1595 | 0.978 | 2088.5 | 376.8 |
+| E116 按缺口裁尾 | 883 | 942 | 1.069 | 1888.4 | 375.8 |
+
+按整段、裁尾、裁尾、整段的顺序启动四个阶段。每阶段模型加载一次，先预热一对，再正式测十对。每臂的 40 笔取第 38 个有序整任务耗时，覆盖 CLI 启动到退出及等同伴提交的时间。吞吐按完成数除以两阶段正式窗口总时长。峰值取两阶段卸载前测得的最大 Native 进程生命周期物理占用，包含加载和预热。这两条固定长草稿上的吞吐提高 9.2%，p95 缩短 200.1 ms；两组使用同一大小的 KV 池，约 1 MiB 的峰值差不足以证明物理内存节省。
+
+每笔核对独立运行的提示摘要、完整 greedy token ID、答复摘要以及 CLI 显示的答复。故障回归覆盖甲被裁剪后丢失上游终帧、乙独立完成、下一对在同一进程中复用两槽，也覆盖两槽互换时的在途断流。本轮供应商请求为零。
+
+复跑须先保留 E115 原版执行文件（其 SHA-256 记录在原始数据中）。基准启动时核验该文件、模型及 agentctl 的指纹。两条正文随脚本提供。
+
+```sh
+make build/agentctl
+make draftctl DRAFTCTL_OUT=build/draftctl-shared LLAMA_RUNTIME="$LLAMA_RUNTIME"
+python3 -B tests/bench_gateway_tail_reclaim.py --baseline "$E115_BINARY" \
+  --model "$MODEL" --backend "$LLAMA_RUNTIME" --out "$NEW_RESULT_JSON"
+python3 -B tests/test_gateway_shared.py --model "$MODEL" --backend "$LLAMA_RUNTIME"
+```
+
+[逐笔计时与输出 token](../evidence/gateway-tail-reclaim-20261129.json) · [正确性与断流验收](../validation/gateway-tail-reclaim-20261129.json) · [重算量对照图](figures/gateway-tail-reclaim.png)

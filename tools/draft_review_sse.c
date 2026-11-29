@@ -15,14 +15,15 @@
 enum { LINE_LIMIT = 32768, CONTENT_LIMIT = 8192, STEP_BYTES = 256 };
 enum { PACED_GAP_NS = 8000000, BURST_IDLE_NS = 12000000, PACED_GAPS = 2 };
 typedef struct {
+    FILE *input;
     pthread_mutex_t mutex;
     pthread_cond_t changed;
     char text[CONTENT_LIMIT];
     uint32_t size, limit;
     cxf_review_policy policy;
-    uint64_t last_content_ns;
+    uint64_t last_content_ns, *terminal_ns;
     unsigned paced_gaps;
-    bool stopped, finished;
+    bool stopped, finished, allow_abort, aborted;
     cxf_result result;
 } Stream;
 
@@ -125,7 +126,7 @@ static cxf_result read_events(Stream *s) {
     size_t n = 0, used = 0;
     bool stopped = false, first_data = true, event_error = false;
     int ch;
-    while ((ch = getchar()) != EOF) {
+    while ((ch = fgetc(s->input)) != EOF) {
         if (ch != '\n') {
             if (n == sizeof(line)) return CXF_ERR_RANGE;
             line[n++] = (char)ch;
@@ -135,6 +136,10 @@ static cxf_result read_events(Stream *s) {
         if (!n) {
             if (event_error) return CXF_ERR_FORMAT;
             if (!first_data) {
+                if (s->allow_abort && used == 11 && !memcmp(event, "[CXF_ABORT]", 11)) {
+                    s->aborted = true;
+                    return CXF_OK;
+                }
                 if (used == 6 && !memcmp(event, "[DONE]", 6))
                     return stopped && s->size ? CXF_OK : CXF_ERR_FORMAT;
                 if (!event_text(s, event, used, &stopped)) return CXF_ERR_FORMAT;
@@ -163,6 +168,7 @@ static void *read_source(void *arg) {
     Stream *s = arg;
     cxf_result rc = read_events(s);
     pthread_mutex_lock(&s->mutex);
+    if (s->terminal_ns) *s->terminal_ns = clock_ns();
     s->result = rc;
     s->finished = true;
     pthread_cond_signal(&s->changed);
@@ -170,9 +176,9 @@ static void *read_source(void *arg) {
     return NULL;
 }
 
-cxf_result cxf_review_sse(cxf_review_policy policy, uint32_t limit, cxf_review_sink sink, void *context) {
+cxf_result cxf_review_sse(FILE *input, cxf_review_policy policy, uint32_t limit, cxf_review_sink sink, void *context, uint64_t *terminal_ns, bool *aborted) {
     if (limit > CONTENT_LIMIT || !sink) return CXF_ERR_RANGE;
-    Stream stream = {.limit = limit, .policy = policy};
+    Stream stream = {.input = input, .limit = limit, .policy = policy, .terminal_ns = terminal_ns, .allow_abort = aborted != NULL};
     if (pthread_mutex_init(&stream.mutex, NULL)) return CXF_ERR_IO;
     if (init_changed(&stream.changed)) {
         pthread_mutex_destroy(&stream.mutex);
@@ -192,10 +198,12 @@ cxf_result cxf_review_sse(cxf_review_policy policy, uint32_t limit, cxf_review_s
             consumed = stream.size;
             if (rc == CXF_OK) memcpy(snapshot, stream.text, consumed);
             pthread_mutex_unlock(&stream.mutex);
+            if (done && stream.aborted) break;
             if (rc == CXF_OK) rc = sink(context, snapshot, consumed, done);
         } while (rc == CXF_OK && !done);
         if (!done) pthread_cancel(source);
         pthread_join(source, NULL);
+        if (aborted) *aborted = stream.aborted;
     }
     pthread_cond_destroy(&stream.changed);
     pthread_mutex_destroy(&stream.mutex);

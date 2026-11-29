@@ -38,7 +38,7 @@ CLI 单 owner 在注册／sync 后创建一份不可变映射表，表借用 Cap
 
 - Claude：`defer_loading` 与搜索的 `tool_reference`；定义在会话内按需引入。
 - OpenAI Responses：`tool_search`／`defer_loading`；搜索加载通常追加到上下文尾部。`additional_tools` 可在指定输入位置引入定义，只从该位置以后可用；保留历史位置。具体模型／服务能力必须由独立适配验收确定，不能从“OpenAI 兼容”推断支持。
-- 当前 cxf 是非流式 Chat Completions，不实现上述厂商原生发现 API。请求 JSON 的字段顺序不决定模型 token 布局；也不能对所有模板声称 tools 永远位于 messages 之前。
+- 当前 cxf 的 Chat Completions 在普通 JSON 和持钥网关流式审查中均固定本轮工具清单，不实现上述厂商原生发现 API。请求 JSON 的字段顺序不决定模型 token 布局；也不能对所有模板声称 tools 永远位于 messages 之前。
 - 动态定义加载、模型输出工具参数的 delta、工具执行结果提前预填充为三种不同能力，分别验收。已支持 Native 的工具输出预填充不代表支持云端按需定义加载。
 - 新定义不能修改已确认的旧前缀；实际 token／cache usage、命中和成本要分别实测，不能仅凭追加策略声称缓存或速度改善。
 

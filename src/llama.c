@@ -448,15 +448,20 @@ cxf_result cxf_llama_kv_save_file(cxf_llama *e, cxf_llama_session h, uint64_t re
     return CXF_OK;
 }
 
-cxf_result cxf_llama_kv_evict(cxf_llama *e, cxf_llama_session h, uint64_t revision) {
+cxf_result cxf_llama_kv_trim(cxf_llama *e, cxf_llama_session h, uint64_t revision, uint32_t keep) {
     Session *s = versioned(e, h, revision);
     if (!s) return CXF_ERR_BAD_HANDLE;
+    if (keep > s->evaluated) return CXF_ERR_RANGE;
     llama_synchronize(e->ctx);
-    if (!llama_memory_seq_rm(llama_get_memory(e->ctx), (llama_seq_id)h.slot.index, -1, -1))
+    if (!llama_memory_seq_rm(llama_get_memory(e->ctx), (llama_seq_id)h.slot.index, keep, -1))
         return CXF_ERR_IO;
-    s->evaluated = 0;
+    s->evaluated = keep;
     if (cxf_handle_eq(e->logits_session, h.slot)) e->logits_session = none();
     return CXF_OK;
+}
+
+cxf_result cxf_llama_kv_evict(cxf_llama *e, cxf_llama_session h, uint64_t revision) {
+    return cxf_llama_kv_trim(e, h, revision, 0);
 }
 
 cxf_result cxf_llama_kv_restore_file(cxf_llama *e, const cxf_llama_kv_image *image, const char *path) {

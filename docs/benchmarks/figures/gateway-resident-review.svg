@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="860" height="345" preserveAspectRatio="xMinYMin meet" viewBox="0 0 860 345" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="860" height="345"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-345)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="860" height="345" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="24" y="307" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,614) scale(1,-1)">Regular agentctl review on Mac Metal</text>
+			<text x="24" y="281" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,562) scale(1,-1)">Task p95 / CLI launch to exit / original E111 SSE timing</text>
+			<rect x="515" y="279" width="12" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,40%,49%); fill-rule: evenodd;"/>
+			<text x="532" y="279" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,558) scale(1,-1)">Restart</text>
+			<rect x="660" y="279" width="12" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,47%,34%); fill-rule: evenodd;"/>
+			<text x="677" y="279" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,558) scale(1,-1)">Resident</text>
+			<text x="24" y="230" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,460) scale(1,-1)">126 tokens</text>
+			<rect x="136" y="238" width="254.47428694546647" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,40%,49%); fill-rule: evenodd;"/>
+			<text x="399.4742869454665" y="239" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,478) scale(1,-1)">1980 ms</text>
+			<rect x="136" y="217" width="219.25809998644013" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,47%,34%); fill-rule: evenodd;"/>
+			<text x="364.25809998644013" y="218" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,436) scale(1,-1)">1706 ms</text>
+			<text x="24" y="161" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,322) scale(1,-1)">432 tokens</text>
+			<rect x="136" y="169" width="514.7831452846622" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,40%,49%); fill-rule: evenodd;"/>
+			<text x="659.7831452846622" y="170" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,340) scale(1,-1)">4005 ms</text>
+			<rect x="136" y="148" width="483.5318291108081" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,47%,34%); fill-rule: evenodd;"/>
+			<text x="628.5318291108081" y="149" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,298) scale(1,-1)">3762 ms</text>
+			<text x="24" y="92" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,184) scale(1,-1)">954 tokens</text>
+			<rect x="136" y="100" width="565.0" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,40%,49%); fill-rule: evenodd;"/>
+			<text x="710.0" y="101" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,202) scale(1,-1)">4395 ms</text>
+			<rect x="136" y="79" width="526.6249252613464" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,47%,34%); fill-rule: evenodd;"/>
+			<text x="671.6249252613464" y="80" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,160) scale(1,-1)">4097 ms</text>
+			<text x="24" y="30" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,60) scale(1,-1)">19 pairs per length. One resident load (260 ms) before timed requests. Fresh KV every turn.</text>
+		</g>
+	</g>
+</svg>

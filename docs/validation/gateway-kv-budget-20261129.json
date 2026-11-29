@@ -1,0 +1,24 @@
+{
+  "verified_on": "2026-11-29",
+  "cloud_requests": 0,
+  "native_sha256": "db19137ff1b3d8df40f1b2736ee78ac0e90108a33efd0d6321f2bb6a160af2f2",
+  "checks": {
+    "allocations": "The original E114 binary matched its archived SHA-256. Its one-slot and two-slot allocations were 252 and 476 MiB of Metal KV, with 37.3438 MiB Metal compute for both. All six E115 phase teardown profiles were read from the real native process.",
+    "replay": "The identical three E111 capture sets each supplied 20 measured requests per budget after two extra warmups. Each of the 120 final input digests, complete output token sequences and answer digests matched its capture; the CLI displayed the confirmed answer.",
+    "isolation": "Both real dual-slot budgets passed upstream truncation after both sessions had evaluated tokens, comparison of the survivor with the serial oracle, third-request admission, missing abort acknowledgement and safe retirement. There was no provider retry.",
+    "pressure": "One live review had evaluated 1536 speculative tokens; its peer used 512 of the remaining cells and needed 1395 prompt tokens to commit. It evicted the first review’s 1536 provisional KV tokens under the engine lock. The first review rebuilt its 1595-token prompt with zero reuse. Both entire token sequences and input digests matched fresh references, using one load and two upstream requests."
+  },
+  "pressure": {
+    "logical_budget": 2080,
+    "held_prefill_tokens": 1536,
+    "other_prefill_tokens": 512,
+    "peer_evicted": 1536,
+    "other_final_prompt": 1395,
+    "rebuilt_prompt": 1595
+  },
+  "test_sha256": {
+    "tests/test_gateway_shared.py": "a40e481e7df6b17c078a8a93c90816ee9b463bee69f1c78eacff6b3c0f413548",
+    "tests/test_gateway_concurrent.py": "ab3f26aa142f72980b9fba85dd150ed920b7b185de89511f7b657e10650c7019",
+    "tests/review_buffer_profile.py": "5271583cc0d9bab8936cac4a0f1c33f9f7ce5c4971c1008d2ec8649a7b399210"
+  }
+}

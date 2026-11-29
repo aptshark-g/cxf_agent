@@ -24,7 +24,7 @@
 | D-JSON | [JSON 后端及默认完整校验 v1](json-backends-v1.md) | 默认纯 C yyjson 完整校验 | simdjson 与其他性能候选的对照保留在契约和成果报告 |
 | D-ACT | [动作粒度与失败后续做 v1](action-granularity-v1.md) | 可选串行段，默认关闭 | 成功前缀保留在当前任务内，unknown 后停止。跨进程查账适用范围见 D-DIST |
 | D-EDIT | [多行编辑与版本前置条件v1](versioned-edit-v1.md) | 当前契约／CLI已接入 | E59：34状态／安全＋4CLI、363开销记录；E60：真实云DeepSeek Flash三任务；E61：153独立成本诊断；冲突不自动覆盖，默认权限未放宽 |
-| D-HYBRID | [端云协同基础 v1](hybrid-v1.md) | 当前基础契约；E50功能与E62/E63逐轮云观测通过 | 主提供者调用回环文本辅助；只读提示按权限、relay紧凑UTF-8，50轮usage／缓存／等待与60离线block保留负对；自动路由／通用云SSE／跨模型KV待做；独立 draftctl SSE 审查已验收 E78，E79 自适应与长度复测；E102 [云端多 Agent 证据视图对照](hybrid-v1.md#云端多-agent-共享证据试验)和 E103 [匿名会话预测循环](hybrid-v1.md#匿名消息的会话续接与盲预测)均为独立实验 |
+| D-HYBRID | [端云协同基础 v1](hybrid-v1.md) | 当前基础契约；E50功能与E62/E63逐轮云观测通过 | 主提供者调用回环文本辅助；只读提示按权限、relay紧凑UTF-8，50轮usage／缓存／等待与60离线block保留负对；自动路由／通用云SSE／跨模型KV待做；常规 Agent 和持钥网关按 D-HYBRID 接入流式审查（E110），E111 验收真实 Flash 及按输出长度的延迟，E112 校正时钟，E113 接入单槽常驻，E114 接入双槽并发和独立取消，E115 支持共享总 KV 预算，E116 在争用时按缺口裁剪同伴尾部；独立 draftctl SSE 审查已验收 E78，E79 自适应与长度复测；E102 [云端多 Agent 证据视图对照](hybrid-v1.md#云端多-agent-共享证据试验)和 E103 [匿名会话预测循环](hybrid-v1.md#匿名消息的会话续接与盲预测)均为独立实验 |
 | D-DIST | [分布式控制与端云组合 v1](distributed-control-v1.md) | 同机 MPI／ULFM、Linux 只读 worker、持钥网关、[交付回执](distributed-control-v1.md#交付文件操作回执)、[单笔汇总接管](distributed-control-v1.md#已派发汇总的控制器接管)已实现 | [双机回放](distributed-control-v1.md#双连接正文审查)和 [TUI 实时审查](../tui.md#windows-实时生成与-mac-审查)已验收。自动多模型调度、Slurm 多机及网关高可用仍待验收 |
 | D-DATA | [敏感文件与外发策略 v1](data-policy-v1.md) | 云外发默认拒绝，SSH 窗口默认 task | 显式工作区与节点授权各自限定窗口、可见工具和可发送数据。子进程隔离见 D-EXEC |
 | D-EXEC | [test.run 进程隔离 v1](test-sandbox-v1.md) | 当前契约，含 [Linux 轻量后端](test-sandbox-portability.md#linux-轻量后端) | macOS Seatbelt，E70 候选未采纳。Linux arm64 VM 的禁网、失败关闭、进程树及资源限额通过功能验收。WSL2、Windows 和 gVisor 待验证 |

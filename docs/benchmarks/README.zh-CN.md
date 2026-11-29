@@ -60,6 +60,133 @@ Windows Bonsai 2 27B 与 Flash 交换提案、评审角色，两条讨论完成�
 
 两名 DeepSeek Flash Agent 交换反例后修改了无会话 ID 的亲和方案。[两组方案与适用边界](../research/session-affinity-design-20261127.md) · [完整讨论原话](../research/session-affinity-dialogue-20261127.md)。
 
+## E116 · 共享 KV 压力下保留稳定前缀
+
+| 回收方式 | 回收 KV | 保留前缀 | 甲提交时实算 | 吞吐（笔/秒） | 整任务 p95（ms） | Native 峰值（MiB） |
+| --- | --- | --- | --- | --- | --- | --- |
+| 整段 | 1536 | 0 | 1595 | 0.978 | 2088.5 | 376.8 |
+| 尾部 | 883 | 653 | 942 | 1.069 | 1888.4 | 375.8 |
+
+![Final prompt evaluation after reclamation](figures/gateway-tail-reclaim.png)
+
+每组正式 20 对长草稿，预热另计。所有提示摘要和输出 token 均与独立运行一致；峰值覆盖同一个常驻审查进程中的两笔任务。
+
+[计时口径、断流隔离与复跑](METHODOLOGY.md#e116)
+
+## E115 · 两笔审查共享总 KV 预算
+
+| 配置 | 实际 KV 单元 | KV (MiB) | Metal 计算（MiB） | CPU 计算（MiB） | CPU 输出（MiB） |
+| --- | --- | --- | --- | --- | --- |
+| E114 单槽 | 2304 | 252.0 | 37.3438 | 1.5637 | 0.58 |
+| E114 双槽 | 4352 | 476.0 | 37.3438 | 2.0637 | 1.16 |
+| E115 各自预留 | 4352 | 476.0 | 37.3438 | 2.0637 | 1.16 |
+| E115 共享预算 | 2304 | 252.0 | 37.3438 | 1.5637 | 1.16 |
+
+原 E114 二进制双槽比单槽多分配 224 MiB KV，Metal 计算缓冲大小相同。下表在相同双槽并发下比较各自预留 → 共享总预算。
+
+| Flash token | 吞吐（笔/秒） | 整任务 p95（ms） | Native 峰值物理占用（MiB） |
+| --- | --- | --- | --- |
+| 126 | 1.736 → 1.744 | 1693.2 → 1677.6 | 599.2 → 374.8 |
+| 432 | 1.030 → 1.032 | 2373.8 → 2351.0 | 599.1 → 374.6 |
+| 954 | 0.622 → 0.622 | 3699.7 → 3659.8 | 600.2 → 376.5 |
+
+![Two-slot KV budget comparison](figures/gateway-kv-budget.png)
+
+所有回放均逐 token 匹配 E111，另用超预算长草稿和中断流验收隔离与重建。
+
+[复跑、口径和逐笔数据](METHODOLOGY.md#e115)
+
+## E114 · Mac 单模型双会话并发审查
+
+每格依次为单槽串行和双槽并发。120 笔任务的最终 token 均与对应 E111 记录一致。
+
+| Flash token | 吞吐（笔/秒） | 整任务 p95（ms） | Native 峰值物理占用（MiB） |
+| --- | --- | --- | --- |
+| 126 | 0.912 → 1.751 | 1684.5 → 1670.2 | 374.1 → 598.5 |
+| 432 | 0.531 → 1.040 | 2403.2 → 2347.0 | 374.5 → 600.0 |
+| 954 | 0.329 → 0.624 | 3626.5 → 3645.9 | 374.1 → 599.7 |
+
+![Throughput, task p95 and peak footprint](figures/gateway-concurrent-review.png)
+
+两路收流重叠，共用的原生 context 按段计算，每笔使用独立 KV 序列。计时包括原始 SSE 间隔，从预热后的 CLI 启动开始。
+
+[计时口径与断流验收](METHODOLOGY.md#e114)
+
+## E113 · 常规网关可选常驻审查器
+
+同一个 Mac 引擎加载一次，连续处理 60 笔，每笔新建 KV。所有最终提示摘要、答复摘要和输出 token 均与 E111 对应记录一致。
+
+| Flash token | 配对数 | 重启整任务 p95（ms） | 常驻整任务 p95（ms） | 节省（ms） | 常驻更快对数 |
+| --- | --- | --- | --- | --- | --- |
+| 126 | 19 | 1979.6 | 1705.7 | 274.0 | 19 |
+| 432 | 19 | 4004.7 | 3761.5 | 243.1 | 19 |
+| 954 | 19 | 4395.3 | 4096.8 | 298.5 | 19 |
+
+![Task p95 by Flash token count](figures/gateway-resident-review.png)
+
+常驻 bridge 首次准备耗时 259.8 ms，单列在首笔计时之外。上游帧全部在本机回放。
+
+[复跑方法与断流隔离验收](METHODOLOGY.md#e113)
+
+## E112 · 离线终帧归因与 Mac 审查器常驻
+
+E111 原报 322 ms 混用了进程相对时钟。依据原机文件时序回溯，该笔实际间隔约 56 ms。此次回放在网关、控制器及 C 引擎使用同一宿主时钟。
+
+| Flash token | 配对数 | 重启整任务 p95（ms） | 常驻整任务 p95（ms） | 常驻更快对数 |
+| --- | --- | --- | --- | --- |
+| 126 | 19 | 2099.2 | 1765.2 | 19 |
+| 432 | 19 | 4082.2 | 3792.2 | 19 |
+| 954 | 19 | 4409.3 | 4128.4 | 19 |
+
+| 生命周期 | 诊断选样 | 原 block | 末段 token | 终帧至首 token（ms） | 等推理线程接手 | 后缀 decode | 显式同步 | 首 token 选择 | 其余 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| restart | trace_p95 | 13 | 156 | 83.17 | 0.05 | 8.69 | 71.59 | 0.61 | 2.23 |
+| restart | E111_block_1 | 1 | 28 | 62.67 | 30.28 | 5.27 | 23.96 | 1.25 | 1.92 |
+| resident | trace_p95 | 13 | 28 | 83.36 | 54.90 | 4.12 | 20.95 | 0.73 | 2.66 |
+| resident | E111_block_1 | 1 | 92 | 58.19 | 0.01 | 6.93 | 49.32 | 0.49 | 1.45 |
+
+![Offline review and first-token tail](figures/gateway-review-tail.png)
+
+整任务计时关闭探针，每次新建 KV 会话。诊断表的每一行以毫秒拆分同一笔回放，首 token 的 logits 来自最后一批提示求值。
+
+[原记录校正、计时与复跑](METHODOLOGY.md#e112)
+
+## E111 · 真实 Flash 输出长度与本地审查延迟
+
+Flash 每次在线生成时，Mac 同时预填充。收齐组回放同一份网关正文帧，保留首帧前的等待。两臂均重新启动 CLI 和审查器。
+
+| Flash 实际输出 token | 配对数 | 策略 | 首 token p95（ms） | 整任务 p95（ms） |
+| --- | --- | --- | --- | --- |
+| 126 | 19 | wait-all | 1619.6 | 1886.3 |
+| 126 | 19 | adaptive | 1583.4 | 1832.3 |
+| 432 | 19 | wait-all | 3778.1 | 4077.3 |
+| 432 | 19 | adaptive | 3679.3 | 3948.1 |
+| 954 | 19 | wait-all | 4354.4 | 4550.4 |
+| 954 | 19 | adaptive | 4082.3 | 4287.4 |
+
+E112 复核发现，E111 的网关终帧时间与控制器使用了不同进程的时钟零点。原终帧至首 token 和提前完成次数撤回；上表两列均在控制器内计时。
+
+![Live Flash review p95 by output length](figures/gateway-live-lengths.png)
+
+含预热共 63 次在线请求，3 对未完整确认，已单列且未重发。
+
+[计时边界、复跑与逐笔数据](METHODOLOGY.md#e111)
+
+## E110 · 普通 Agent 的网关 SSE 审查
+
+按 E78 原始时序经过普通 CLI、回环 mTLS 网关，每笔重新启动 Mac Metal 审查器。首 token 在审查器观测，整任务计至 CLI 退出。
+
+| 策略 | 首 token p95（ms） | 源端结束至首 token p95（ms） | 整任务 p95（ms） | 终帧前预填充 |
+| --- | --- | --- | --- | --- |
+| wait-all | 2727.7 | 93.7 | 3061.4 | 0/20 |
+| adaptive | 2676.5 | 24.4 | 2995.9 | 20/20 |
+
+![Gateway SSE latency](figures/agentctl-gateway-sse.png)
+
+自适应组每次复用 161 个提示 token 中的 128 个，最终再算 33 个，32 个审查 token 全部相同。20 对中有 20 对整任务更快。
+
+[复跑方法与限制](METHODOLOGY.md#e110)
+
 ## E109 · 两份固定交接记录的内容复盘
 
 | 审查模型 | 提示 | E107 | E108 | 整题答对 |
@@ -1398,7 +1525,7 @@ E50历史边界（文件／外发准入见E51）：当时尚无OS沙箱、统一
 | Execution | 4 CPU threads · batch 512 · FP16 KV · warm runs |
 | KV allocation | E01–02: 3328 tokens / 364 MiB; E05–06, E10–11, E13–19: 8192 / 896 MiB; E07–09: 16384 / 1792 MiB |
 
-下表索引 110 份证据。其中 101 份共含 45408 条原始记录，包含元数据、正确性、文件时间线和耗时估算样本，**不等于 45408 个独立延迟样本**。功能验收、脱敏摘要与仅文档读数分开。源码哈希对应各自实测版本。
+下表索引 117 份证据。其中 108 份共含 46198 条原始记录，包含元数据、正确性、文件时间线和耗时估算样本，**不等于 46198 个独立延迟样本**。功能验收、脱敏摘要与仅文档读数分开。源码哈希对应各自实测版本。
 
 | ID | 实验 | 证据等级 | 记录数 |
 | --- | --- | --- | --- |
@@ -1511,6 +1638,13 @@ E50历史边界（文件／外发准入见E51）：当时尚无OS沙箱、统一
 | E107 | [Two-host stable-prefix replay with a separate lease channel](../evidence/lan-review-20261129.json) | raw | 42 |
 | E108 | [Live Windows Bonsai generation and Mac native review in TUI](../evidence/bonsai-live-review-20261129.json) | raw | 42 |
 | E109 | [Warehouse review quality by model and one added instruction](../evidence/review-content-20261129.json) | raw | 8 |
+| E110 | [Agentctl and mTLS gateway with local stable-prefix review](../evidence/agentctl-gateway-sse-20261129.json) | raw | 42 |
+| E111 | [Live Flash gateway review latency by actual output tokens](../evidence/gateway-live-lengths-20261129.json) | raw | 120 |
+| E112 | [Offline gateway first-token attribution and Mac reviewer lifetime](../evidence/gateway-review-tail-20261129.json) | raw | 180 |
+| E113 | [Optional resident review through the regular gateway](../evidence/gateway-resident-review-20261129.json) | raw | 120 |
+| E114 | [Two concurrent review sessions on one Mac model](../evidence/gateway-concurrent-review-20261129.json) | raw | 120 |
+| E115 | [Two reviewer slots with one total KV budget](../evidence/gateway-kv-budget-20261129.json) | raw | 120 |
+| E116 | [Exact suffix KV reclamation under two-slot pressure](../evidence/gateway-tail-reclaim-20261129.json) | raw | 88 |
 | L01 | [Earlier service, budget and copy observations](../evidence/legacy-observations-20261020.json) | reported_only | 0 |
 
 ## E01–02 · 直接 API 可行性

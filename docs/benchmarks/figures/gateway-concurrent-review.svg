@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="980" height="365" preserveAspectRatio="xMinYMin meet" viewBox="0 0 980 365" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="980" height="365"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-365)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="980" height="365" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="24" y="328" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,656) scale(1,-1)">Two concurrent reviews on one Mac model</text>
+			<text x="24" y="302" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,604) scale(1,-1)">Qwen3-0.6B / Metal / 20 completed CLI tasks per length and mode</text>
+			<rect x="714" y="302" width="13" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,40%,48%); fill-rule: evenodd;"/>
+			<text x="731" y="302" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,604) scale(1,-1)">Serial</text>
+			<rect x="814" y="302" width="13" height="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="831" y="302" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,604) scale(1,-1)">Dual</text>
+			<text x="132" y="255" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,510) scale(1,-1)">Throughput (tasks/s)</text>
+			<text x="24" y="200" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,400) scale(1,-1)">126 tokens</text>
+			<rect x="132" y="208" width="96.3950494406721" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,40%,48%); fill-rule: evenodd;"/>
+			<text x="233.3950494406721" y="208" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,416) scale(1,-1)">0.91</text>
+			<rect x="132" y="190" width="185.0" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="322.0" y="190" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,380) scale(1,-1)">1.75</text>
+			<text x="24" y="135" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,270) scale(1,-1)">432 tokens</text>
+			<rect x="132" y="143" width="56.13463258580697" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,40%,48%); fill-rule: evenodd;"/>
+			<text x="193.13463258580697" y="143" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">0.53</text>
+			<rect x="132" y="125" width="109.84506133626712" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="246.84506133626712" y="125" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,250) scale(1,-1)">1.04</text>
+			<text x="24" y="70" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,140) scale(1,-1)">954 tokens</text>
+			<rect x="132" y="78" width="34.779636786613736" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,40%,48%); fill-rule: evenodd;"/>
+			<text x="171.77963678661374" y="78" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,156) scale(1,-1)">0.33</text>
+			<rect x="132" y="60" width="65.95809208901787" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="202.95809208901787" y="60" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,120) scale(1,-1)">0.62</text>
+			<text x="415" y="255" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,510) scale(1,-1)">Task p95 (ms)</text>
+			<rect x="415" y="208" width="85.47687153773848" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,40%,48%); fill-rule: evenodd;"/>
+			<text x="505.4768715377385" y="208" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,416) scale(1,-1)">1685</text>
+			<rect x="415" y="190" width="84.75101202193468" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="504.7510120219347" y="190" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,380) scale(1,-1)">1670</text>
+			<rect x="415" y="143" width="121.94165860514181" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,40%,48%); fill-rule: evenodd;"/>
+			<text x="541.9416586051418" y="143" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">2403</text>
+			<rect x="415" y="125" width="119.08921591510943" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="539.0892159151094" y="125" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,250) scale(1,-1)">2347</text>
+			<rect x="415" y="78" width="184.01474909343847" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,40%,48%); fill-rule: evenodd;"/>
+			<text x="604.0147490934385" y="78" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,156) scale(1,-1)">3627</text>
+			<rect x="415" y="60" width="185.0" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="605.0" y="60" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,120) scale(1,-1)">3646</text>
+			<text x="698" y="255" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,510) scale(1,-1)">Peak footprint (MiB)</text>
+			<rect x="698" y="208" width="115.34749954717665" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,40%,48%); fill-rule: evenodd;"/>
+			<text x="818.3474995471767" y="208" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,416) scale(1,-1)">374</text>
+			<rect x="698" y="190" width="184.52787106387768" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="887.5278710638777" y="190" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,380) scale(1,-1)">598</text>
+			<rect x="698" y="143" width="115.47277048622834" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,40%,48%); fill-rule: evenodd;"/>
+			<text x="818.4727704862283" y="143" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,286) scale(1,-1)">375</text>
+			<rect x="698" y="125" width="185.0" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="888.0" y="125" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,250) scale(1,-1)">600</text>
+			<rect x="698" y="78" width="115.35232417435941" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,40%,48%); fill-rule: evenodd;"/>
+			<text x="818.3523241743594" y="78" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,156) scale(1,-1)">374</text>
+			<rect x="698" y="60" width="184.91326962251026" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(4%,46%,37%); fill-rule: evenodd;"/>
+			<text x="887.9132696225103" y="60" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,120) scale(1,-1)">600</text>
+			<text x="24" y="24" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,48) scale(1,-1)">Offline playback at recorded SSE timings. Footprint is the lifetime high-water mark of the native reviewer process.</text>
+		</g>
+	</g>
+</svg>

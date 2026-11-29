@@ -9,8 +9,14 @@
   "last_reviewed": "2026-11-29",
   "latest_scoped_review": {
     "date": "2026-11-29",
-    "scope": "Public agentctl tools, scoped node examples, dispatch, SSH egress, test isolation, receipt recovery and design status index",
-    "record": "docs/benchmarks/CHANGELOG.md"
+    "scope": "E116 suffix-only peer KV reclamation, exact retained-prefix replay, two-request contention and cancellation isolation",
+    "record": "docs/benchmarks/CHANGELOG.md",
+    "documents": [
+      "docs/design/README.md",
+      "docs/design/hybrid-v1.md",
+      "docs/llama-context-v1.md",
+      "docs/inference-gateway.md"
+    ]
   },
   "review_scope": "Manual review of 13 tool entries and 13 real /tools profiles on macOS, including the three node-specific definitions. Checked current design registry, tool contract owners, dispatch code, node handlers, window grants, isolation and recovery scope against existing evidence. Historical model outputs, benchmarks and other hardware were not rerun.",
   "contract_owners": {
@@ -48,20 +54,20 @@
     }
   },
   "reviewed_sha256": {
-    "docs/basic-agent.md": "be934bcc980ea4c4b48bddf17a5644d27a05b8f08512d20ab780883682343e9d",
+    "docs/basic-agent.md": "81c577eab8aaa425cca0c327b098669310103f1ebc92053bdfbf006415b86e71",
     "docs/benchmarks/MAINTENANCE.md": "c6f8ba70caf62bc5648cd24cad6f6c22b93575ca895bc3a1cb29e0a1a22e8cae",
-    "docs/design/README.md": "bfedefb33ab8b5c63a2ebb42d7add7139c3d9d07244a80d2381b9d5f3a5e9ac9",
+    "docs/design/README.md": "270cb167951f546d48c17bb38bcc84ff365bf5c38f180bd7cc4d308b77dbbce1",
     "docs/design/action-granularity-v1.md": "0ebe2155f7bc9746c0b1a2907e607c5179d898541a88cda6bb993ccc47fa3ea7",
     "docs/design/data-policy-v1.md": "0c1b59223b73488730b5aaa255e2ea636e5fd896e2671f5292cd405e126d6a38",
-    "docs/design/distributed-control-v1.md": "a02e6974f68a07110487167b5bf40ac38ad2814f51192d407c1676f42c277de5",
+    "docs/design/distributed-control-v1.md": "57c74a317d4f1bc058eb7ec1695bd816d63bd88406d089a116cf78f0bb08bc48",
     "docs/design/file-ownership-v1.md": "e0b2a63fcd1560b13235ed96720baf449631dfa7f4990466dd52b33d3ff4c46a",
-    "docs/design/hybrid-v1.md": "ea2fa1f833f8f575af8a75f123b857c46743429b4ccbed5efc38ea84f3c348dc",
+    "docs/design/hybrid-v1.md": "a41cd7a191dd5b96e8616556bb6ddc4582bf8a9712ed751c72ac1895473ae692",
     "docs/design/test-sandbox-portability.md": "c3a4675a85ccd31a6cdbab7487ef595167375c00ab0afb3e0d929e97edb95344",
     "docs/design/test-sandbox-v1.md": "881b698486f8cf1adc7b207a641573cfce5314a5f2d6eb4418ebaa2ab43d8176",
-    "docs/design/tool-names-v1.md": "a119415de4670c3c828ec5451c65cbf1c75a33f78f2ddd729bde5d6d1f7e90e4",
+    "docs/design/tool-names-v1.md": "99163a5487169f25be223cd44631432580f9fbe413d55b7888df7a3fd3e4c6c9",
     "docs/design/versioned-edit-v1.md": "7a459563b805501f46add9d99822d558d6149571b8c2ba1e7ca0f2670378f0df",
     "docs/llama-chat-v1.md": "f7330161c43c05c73a102a95a61e85071e028e34d9ded84ca6ad025e54130498",
-    "docs/llama-context-v1.md": "db03ec6de23895af393e063344ebe0593b011d0ca7dd987e3ea4e937056ff448",
+    "docs/llama-context-v1.md": "d3ffade4e75b64042459aa65ec9993659c15777e38ad31797db65de59d893c22",
     "docs/tools-catalog.json": "6b854444b7b35afc4259bab31b8e7b9204ce0c79241317d5b795c2c5bb68d6c0",
     "docs/tools-manual.md": "fe437cac38bc71064457d51ad20b86240c14351fc1ec5ff3898f3152cb5953e0",
     "docs/tui.md": "21ebaeff9566351392f260fc24e0dbc0d8faa3c4bcb7e02a0635a48e46d0d647"

@@ -1,0 +1,14 @@
+{
+  "verified_on": "2026-11-29",
+  "commands": [
+    "make test-inference-gateway",
+    "python3 -B tests/archive_gateway_lengths.py PRIVATE_DIR NEW_PUBLIC_JSON"
+  ],
+  "checks": {
+    "paired": "60 real Flash streams through the ordinary agentctl and mTLS key holder, with 60 wait-all replays of identical authorized frames; all final prompt hashes, review token IDs and answer digests match.",
+    "unknown": "Three unsealed requests were retained as unknown. Exactly 63 online reservation markers and 60 replay markers were found, including warmups.",
+    "wire_limits": "Offline regression covers a provider envelope beyond 128 KiB, the 1 MiB ingress cap, the 128 KiB normalized cap and the 8 KiB text cap.",
+    "replay": "Offline checks cover complete usage, exact frame replay, a single upstream call, recovery from a prior attempt, token mismatches and inconsistent KV accounting.",
+    "percentile": "Bins use observed Flash completion tokens; warmups excluded. Nearest-rank p95 tested for n=19 and n=20."
+  }
+}

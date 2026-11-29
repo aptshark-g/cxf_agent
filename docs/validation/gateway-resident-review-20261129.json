@@ -1,0 +1,13 @@
+{
+  "verified_on": "2026-11-29",
+  "cloud_requests": 0,
+  "checks": {
+    "regular_entry": "The demo launcher started a real key holder with a local mock provider, the keyless bridge and regular agentctl. The REPL completed two consecutive reviews using the Mac native model.",
+    "parity": "Both lifecycle modes matched the E111 canonical prompt digest, every review token ID and complete answer digest in all 60 replay pairs. The resident process loaded once and stayed alive across all 60.",
+    "cancel_isolation": "In the real native A / partial / B sequence, the interrupted turn emitted a speculative draft before abort, followed by aborted and idle with no generated token or done. B matched the isolated input digest, token IDs and reply, including control-marker text in the body.",
+    "tools": "A verified tool round discarded its speculative draft. The CLI wrote the delivery file, returned one tool receipt and completed the following review with the isolated B result.",
+    "admission": "While a first request was held open, a concurrent CLI request failed and the simulated provider saw no second request.",
+    "consumer_close": "Closing the bridge response iterator after the first token drained the native generation to idle. A following A review in the same process matched its isolated reference.",
+    "lost_abort_ack": "A deliberately unconfirmed native cancellation retired the worker. The scripted upstream observed exactly one request for that failed operation. Only a new B request started the replacement, and server shutdown reaped it."
+  }
+}

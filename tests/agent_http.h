@@ -3,6 +3,7 @@
 #include "agent_policy.h"
 
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdint.h>
 
 #include "cxf/base.h"
@@ -41,6 +42,7 @@ typedef struct AgentHttpReq {
     uint32_t    timeout_ms;/* 0 = 用默认值 */
     const AgentPolicy *policy;
     uint32_t scope, data_class; /* UNKNOWN is denied unless cloud egress is enabled */
+    cxf_result (*read_sse)(FILE *, char *, uint32_t, uint32_t *);
 } AgentHttpReq;
 
 typedef struct AgentHttpResp {

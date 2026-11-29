@@ -136,6 +136,13 @@ SPECS = [
     ('E107','lan-review','Two-host stable-prefix replay with a separate lease channel','raw',42,None),
     ('E108','bonsai-live-review','Live Windows Bonsai generation and Mac native review in TUI','raw',42,None),
     ('E109','review-content','Warehouse review quality by model and one added instruction','raw',8,None),
+    ('E110','agentctl-gateway-sse','Agentctl and mTLS gateway with local stable-prefix review','raw',42,None),
+    ('E111','gateway-live-lengths','Live Flash gateway review latency by actual output tokens','raw',120,None),
+    ('E112','gateway-review-tail','Offline gateway first-token attribution and Mac reviewer lifetime','raw',180,None),
+    ('E113','gateway-resident-review','Optional resident review through the regular gateway','raw',120,None),
+    ('E114','gateway-concurrent-review','Two concurrent review sessions on one Mac model','raw',120,None),
+    ('E115','gateway-kv-budget','Two reviewer slots with one total KV budget','raw',120,None),
+    ('E116','gateway-tail-reclaim','Exact suffix KV reclamation under two-slot pressure','raw',88,None),
     ('L01', 'legacy-observations', 'Earlier service, budget and copy observations', 'reported_only', 0, ''),
 ]
 DIMS = ('kind', 'scenario', 'shape', 'size', 'prefix_lines', 'words', 'records',
@@ -159,7 +166,7 @@ def csv_text(fields, rows):
 
 
 def evidence_date(eid):
-    if eid in ('E106','E107','E108','E109'): return '20261129'
+    if eid in ('E106','E107','E108','E109','E110','E111','E112','E113','E114','E115','E116'): return '20261129'
     if eid in ('E104','E105'): return '20261128'
     if eid in ('E102','E103'): return '20261127'
     if eid in ('E84', 'E85', 'E86', 'E87', 'E88', 'E89', 'E90', 'E91', 'E92', 'E93', 'E94', 'E95', 'E96', 'E97', 'E98','E99','E100','E101'): return '20261126'
@@ -1520,6 +1527,24 @@ def data_products(evidence):
             if row['kind'] == 'memory':
                 row['heap_extra_bytes'] = max(0, row['sampled_heap_peak']-row['heap_before'])
             dimensions = {k: row[k] for k in DIMS if k in row}
+            if eid=='E116':
+                dimensions.update(mode=row['mode'],role=row['role'],block=row['block'],pair=row['pair'],warmup=row['warmup'])
+                row={k:row[k] for k in ('task_ms','evaluated','reused','peer_evicted','prefill_evaluated')}
+            if eid in ('E114','E115'):
+                dimensions.update(mode=row['mode'],block=row['block'],provider_tokens=row['provider_tokens'])
+                row={'task_ms':row['task_ms']}
+            if eid=='E113':
+                dimensions.update(mode=row['mode'],block=row['block'],warmup=row['warmup'],provider_tokens=row['provider_tokens'])
+                row={k:row[k] for k in ('first_ms','task_ms','reused','evaluated')}
+            if eid=='E112':
+                dimensions.update(mode=row['mode'],trace=row['trace'],block=row['block'],warmup=row['warmup'],provider_tokens=row['provider_tokens'])
+                row={**{k:row[k] for k in ('first_ms','after_end_ms','task_ms','evaluated','reused','early')},**row.get('parts_ms',{})}
+            if eid=='E111':
+                dimensions.update(mode=row['mode'],band=row['band'],block=row['block'],warmup=row['warmup'])
+                row={k:row[k] for k in ('provider_tokens','first_ms','task_ms','reused','evaluated','max_replay_jitter_ms')}
+            if eid=='E110':
+                dimensions.update(mode=row['mode'],pair=row['pair'],warmup=row['warmup'])
+                row={k:row[k] for k in ('first_ms','after_end_ms','task_ms','early','reused','evaluated')}
             if eid=='E109':
                 dimensions.update(case=row['case'],arm=row['arm'],model=row['model'])
                 row=dict(passed=int(row['assessment']['passed']),completion_tokens=row['tokens'])
@@ -1884,6 +1909,28 @@ def validation_rows(evidence):
         assert seen['primary_selection_calls']==3 and seen['windows_summary_requests']==seen['windows_summary_replies']==1
     add('functional','D-DIST:windows_late_commit','PASS',late_path,
         'The original Windows worker committed after Mac recorded unknown. Online startup issued zero queries, manual lookup recovered the original reply, and offline history held one entry.')
+    path='docs/validation/agentctl-gateway-sse-20261129.json'
+    for case in json.loads((ROOT/path).read_bytes())['cases']:
+        assert case['passed'] is True
+        add('functional','D-HYBRID:gateway_sse:'+case['name'],'PASS',path,case['observed'])
+    path='docs/validation/gateway-tail-reclaim-20261129.json'
+    for name, observed in json.loads((ROOT/path).read_bytes())['checks'].items():
+        add('functional','D-HYBRID:tail_reclaim:'+name,'PASS',path,observed)
+    path='docs/validation/gateway-kv-budget-20261129.json'
+    for name, observed in json.loads((ROOT/path).read_bytes())['checks'].items():
+        add('functional','D-HYBRID:shared_budget:'+name,'PASS',path,observed)
+    path='docs/validation/gateway-concurrent-review-20261129.json'
+    for name, observed in json.loads((ROOT/path).read_bytes())['checks'].items():
+        add('functional','D-HYBRID:concurrent_review:'+name,'PASS',path,observed)
+    path='docs/validation/gateway-resident-review-20261129.json'
+    for name, observed in json.loads((ROOT/path).read_bytes())['checks'].items():
+        add('functional','D-HYBRID:resident_review:'+name,'PASS',path,observed)
+    path='docs/validation/gateway-review-tail-20261129.json'
+    for name,observed in json.loads((ROOT/path).read_bytes())['checks'].items():
+        add('functional','D-HYBRID:offline_review:'+name,'PASS',path,observed)
+    path='docs/validation/gateway-live-lengths-20261129.json'
+    for name, observed in json.loads((ROOT/path).read_bytes())['checks'].items():
+        add('functional','D-HYBRID:gateway_lengths:'+name,'PASS',path,observed)
     content_path='docs/evidence/review-content-20261129.json'
     content=json.loads((ROOT/content_path).read_bytes())
     for row in content['rows']:
@@ -4044,6 +4091,167 @@ def warehouse_answers(data):
     return '\n'.join(lines)
 
 
+def reclaim_report(data, previous, tr):
+    from reclaim_report import metrics
+    rows=metrics(data)
+    assert data['baseline_sha256']==previous['native_sha256'] and data['model_sha256']==previous['model_sha256']
+    assert data['e115_sha256']==sha(ROOT/'docs/evidence/gateway-kv-budget-20261129.json')
+    return ['## '+tr('E116 · Preserve the stable prefix under KV pressure','E116 · 共享 KV 压力下保留稳定前缀'),'',
+            table([tr('Reclaim','回收方式'),tr('KV freed','回收 KV'),tr('Prefix kept','保留前缀'),
+                   tr('Final prompt evaluated','甲提交时实算'),tr('Tasks/s','吞吐（笔/秒）'),tr('Task p95 (ms)','整任务 p95（ms）'),
+                   tr('Peak native MiB','Native 峰值（MiB）')],
+                  [[tr('Whole','整段') if r['mode']=='whole' else tr('Tail','尾部'),r['freed'],r['kept'],r['evaluated'],
+                    f"{r['rate']:.3f}",f"{r['p95']:.1f}",f"{r['peak']:.1f}"] for r in rows]),'',
+            '![Final prompt evaluation after reclamation](figures/gateway-tail-reclaim.png)','',
+            tr('20 measured pressure pairs per policy, plus warmups. All prompt digests and output IDs match isolated runs. The footprint includes both reviews in the same resident process.',
+               '每组正式 20 对长草稿，预热另计。所有提示摘要和输出 token 均与独立运行一致；峰值覆盖同一个常驻审查进程中的两笔任务。'),'',
+            tr('[Timing, failure cases and reproduction](METHODOLOGY.md#e116)','[计时口径、断流隔离与复跑](METHODOLOGY.md#e116)'),'']
+
+
+def gateway_budget_report(data, original, previous, tr):
+    from gateway_concurrent_report import summarize
+    rows=summarize(data,original,(('per-slot',2),('shared',2)))
+    assert data['e114_sha256']==sha(ROOT/'docs/evidence/gateway-concurrent-review-20261129.json')
+    assert data['e114_binary_sha256']==previous['native_sha256']
+    assert data['e111_sha256']==sha(ROOT/'docs/evidence/gateway-live-lengths-20261129.json')
+    buffers=data['historical_buffers']
+    profiles=[buffers['1'],buffers['2']]
+    for mode in ('per-slot','shared'):
+        matches=[p['buffers'] for p in data['phases'] if p['mode']==mode]
+        assert all(b==matches[0] for b in matches)
+        profiles.append(matches[0])
+    titles=[tr('E114 serial','E114 单槽'),tr('E114 dual','E114 双槽'),tr('E115 per-slot','E115 各自预留'),tr('E115 shared','E115 共享预算')]
+    return ['## '+tr('E115 · One KV budget for two reviews','E115 · 两笔审查共享总 KV 预算'),'',
+            table([tr('Configuration','配置'),tr('KV cells','实际 KV 单元'), 'KV (MiB)',tr('Metal compute (MiB)','Metal 计算（MiB）'),
+                   tr('CPU compute (MiB)','CPU 计算（MiB）'),tr('CPU output (MiB)','CPU 输出（MiB）')],
+                  [[name,b['context_cells'],b['kv_mib'],b['metal_compute_mib'],b['cpu_compute_mib'],b['cpu_output_mib']] for name,b in zip(titles,profiles)]),'',
+            tr('The E114 binary allocated another 224 MiB of KV and the same Metal compute buffer with two slots. E115 reserves a single pool for both sequences. The next table shows per-slot → shared budgets at the same concurrency.',
+               '原 E114 二进制双槽比单槽多分配 224 MiB KV，Metal 计算缓冲大小相同。下表在相同双槽并发下比较各自预留 → 共享总预算。'),'',
+            table([tr('Flash tokens','Flash token'),tr('Throughput (tasks/s)','吞吐（笔/秒）'),tr('Task p95 (ms)','整任务 p95（ms）'),
+                   tr('Peak native footprint (MiB)','Native 峰值物理占用（MiB）')],
+                  [[r['tokens']]+[f"{r['per-slot'][k]:.{d}f} → {r['shared'][k]:.{d}f}" for k,d in [('rate',3),('p95',1),('peak_mib',1)]] for r in rows]),'',
+            '![Two-slot KV budget comparison](figures/gateway-kv-budget.png)','',
+            tr('Every replay matched the E111 final tokens. Separate pressure and interrupted-stream cases checked isolated recovery.',
+               '所有回放均逐 token 匹配 E111，另用超预算长草稿和中断流验收隔离与重建。'),'',
+            tr('[Reproduction, limits and raw measurements](METHODOLOGY.md#e115)','[复跑、口径和逐笔数据](METHODOLOGY.md#e115)'),'']
+
+
+def gateway_concurrent_report(data, original, tr):
+    from gateway_concurrent_report import summarize
+    rows=summarize(data,original)
+    assert data['e111_sha256']==sha(ROOT/'docs/evidence/gateway-live-lengths-20261129.json')
+    return ['## '+tr('E114 · Two concurrent reviews on one Mac model','E114 · Mac 单模型双会话并发审查'),'',
+            tr('Each cell compares serial and dual-slot review, in that order. All 120 tasks matched the E111 reference tokens.',
+               '每格依次为单槽串行和双槽并发。120 笔任务的最终 token 均与对应 E111 记录一致。'),'',
+            table([tr('Flash tokens','Flash token'),tr('Throughput (tasks/s)','吞吐（笔/秒）'),
+                   tr('Task p95 (ms)','整任务 p95（ms）'),tr('Peak native footprint (MiB)','Native 峰值物理占用（MiB）')],
+                  [[r['tokens']]+[f"{r['serial'][k]:.{d}f} → {r['dual'][k]:.{d}f}" for k,d in [('rate',3),('p95',1),('peak_mib',1)]] for r in rows]),'',
+            '![Throughput, task p95 and peak footprint](figures/gateway-concurrent-review.png)','',
+            tr('The streams overlap while native evaluation uses one shared context. Each turn has an independent sequence. The measurements exclude startup and include the captured SSE intervals.',
+               '两路收流重叠，共用的原生 context 按段计算，每笔使用独立 KV 序列。计时包括原始 SSE 间隔，从预热后的 CLI 启动开始。'),'',
+            tr('[Measurement and interruption tests](METHODOLOGY.md#e114)','[计时口径与断流验收](METHODOLOGY.md#e114)'),'']
+
+
+def gateway_resident_report(data, original, tr):
+    from gateway_resident_report import summarize
+    rows = summarize(data, original)
+    assert rows==data['metrics']
+    assert data['e111_sha256']==sha(ROOT/'docs/evidence/gateway-live-lengths-20261129.json')
+    return ['## '+tr('E113 · Optional resident reviewer in the regular gateway','E113 · 常规网关可选常驻审查器'),'',
+            tr('One preloaded Mac engine served 60 requests with fresh KV. Every final prompt digest, reply digest and output token matched its E111 reference.',
+               '同一个 Mac 引擎加载一次，连续处理 60 笔，每笔新建 KV。所有最终提示摘要、答复摘要和输出 token 均与 E111 对应记录一致。'),'',
+            table([tr('Flash tokens','Flash token'),tr('Pairs','配对数'),tr('Restart task p95 (ms)','重启整任务 p95（ms）'),
+                   tr('Resident task p95 (ms)','常驻整任务 p95（ms）'),tr('Time saved (ms)','节省（ms）'),tr('Faster pairs','常驻更快对数')],
+                  [[r['tokens'],r['n'],f"{r['restart']:.1f}",f"{r['resident']:.1f}",f"{r['saved']:.1f}",r['faster']] for r in rows]),'',
+            '![Task p95 by Flash token count](figures/gateway-resident-review.png)','',
+            tr(f"Resident bridge setup took {data['preload_ms']:.1f} ms before the first request. The upstream replay ran entirely on loopback.",
+               f"常驻 bridge 首次准备耗时 {data['preload_ms']:.1f} ms，单列在首笔计时之外。上游帧全部在本机回放。"),'',
+            tr('[Reproduce and check session isolation](METHODOLOGY.md#e113)','[复跑方法与断流隔离验收](METHODOLOGY.md#e113)'),'']
+
+
+def gateway_tail_report(data,tr):
+    from gateway_tail_report import summarize
+    metrics=summarize(data)
+    assert data['metrics']==metrics and data['cloud_requests']==0
+    rows=[]
+    for t in metrics['tasks']:
+        rows.append([t['tokens'],t['n'],f"{t['restart']['task_ms']:.1f}",f"{t['resident']['task_ms']:.1f}",t['faster']])
+    profiles=[]
+    for r in metrics['profiles']:
+        p=r['parts_ms']
+        profiles.append([r['mode'],r['which'],r['block'],r['evaluated'],f"{r['total']:.2f}",
+            *[f"{p[k]:.2f}" for k in ('owner_wait','suffix_decode','explicit_sync','first_select')],
+            f"{r['total']-p['owner_wait']-p['suffix_decode']-p['explicit_sync']-p['first_select']:.2f}"])
+    return ['## '+tr('E112 · Offline review tail and Mac reviewer lifetime','E112 · 离线终帧归因与 Mac 审查器常驻'),'',
+            tr('The E111 322 ms observation mixed process-relative clocks. Original file journals put its true interval at approximately 56 ms. Replay uses one host clock, including the native engine.',
+               'E111 原报 322 ms 混用了进程相对时钟。依据原机文件时序回溯，该笔实际间隔约 56 ms。此次回放在网关、控制器及 C 引擎使用同一宿主时钟。'),'',
+            table([tr('Flash tokens','Flash token'),tr('Pairs','配对数'),tr('Restart task p95 (ms)','重启整任务 p95（ms）'),
+                   tr('Resident task p95 (ms)','常驻整任务 p95（ms）'),tr('Resident faster (pairs)','常驻更快对数')],rows),'',
+            table([tr('Lifetime','生命周期'),tr('Sample','诊断选样'),tr('Block','原 block'),tr('Tail tokens','末段 token'),
+                   tr('Tail (ms)','终帧至首 token（ms）'),tr('Owner wait','等推理线程接手'),tr('Prompt decode','后缀 decode'),tr('Device sync','显式同步'),
+                   tr('First selection','首 token 选择'),tr('Other','其余')],profiles),'',
+            '![Offline review and first-token tail](figures/gateway-review-tail.png)','',
+            tr('Probe-off task timing includes startup or use of an already-loaded engine. Every turn opens fresh KV. The diagnostic table partitions each individual replay in milliseconds. First-token logits come from the final prompt batch.',
+               '整任务计时关闭探针，每次新建 KV 会话。诊断表的每一行以毫秒拆分同一笔回放，首 token 的 logits 来自最后一批提示求值。'),'',
+            tr('[Correction, clocks and reproduction](METHODOLOGY.md#e112)','[原记录校正、计时与复跑](METHODOLOGY.md#e112)'),'']
+
+
+def gateway_lengths_report(data,tr):
+    from gateway_length_report import summaries
+    groups=summaries(data)
+    assert groups==data['length_summary']
+    rows=[]
+    for g in groups:
+        for mode in ('wait-all','adaptive'):
+            times=g[mode]
+            rows.append([f"{g['low']}–{g['high']}" if g['low']!=g['high'] else str(g['low']),g['n'],mode,
+                         *[f"{times[k]:.1f}" for k in ('first_ms','task_ms')]])
+    return ['## '+tr('E111 · Live Flash review by actual output length','E111 · 真实 Flash 输出长度与本地审查延迟'),'',
+            tr('Each live response drove Mac prefill immediately. Its authorized gateway frames and initial wait were replayed to the wait-all arm. Both arms launched a fresh CLI and reviewer.',
+               'Flash 每次在线生成时，Mac 同时预填充。收齐组回放同一份网关正文帧，保留首帧前的等待。两臂均重新启动 CLI 和审查器。'),'',
+            table([tr('Actual Flash tokens','Flash 实际输出 token'),tr('Pairs','配对数'),tr('Policy','策略'),
+                   tr('First local token p95 (ms)','首 token p95（ms）'),
+                   tr('Task p95 (ms)','整任务 p95（ms）')],rows),'',
+            tr('E112 found that the E111 terminal timestamp used a different process clock origin. Terminal-to-first and early-prefill counts are withdrawn. Both columns above were timed entirely by the controller.',
+               'E112 复核发现，E111 的网关终帧时间与控制器使用了不同进程的时钟零点。原终帧至首 token 和提前完成次数撤回；上表两列均在控制器内计时。'), '',
+            '![Live Flash review p95 by output length](figures/gateway-live-lengths.png)','',
+            tr(f"{len(data['failures'])} incomplete pairs across {data['online_requests']} live requests, including warmups. Incomplete operations were retained and never reissued.",
+               f"含预热共 {data['online_requests']} 次在线请求，{len(data['failures'])} 对未完整确认，已单列且未重发。"),'',
+            tr('[Scope, reproduction and raw samples](METHODOLOGY.md#e111)','[计时边界、复跑与逐笔数据](METHODOLOGY.md#e111)'),'']
+
+
+def gateway_review_report(evidence,tr):
+    data=evidence['E110']
+    reference=evidence['E78']['live_observation']
+    measures=[]
+    by_policy={}
+    for mode in ('wait-all','adaptive'):
+        runs=[r for r in data['rows'] if r['mode']==mode]
+        assert [r['pair'] for r in runs]==list(range(21))
+        for r in runs:
+            assert r['warmup']==(r['pair']==0)
+            assert r['input_sha256']==reference['input_sha256'] and r['output_ids']==reference['output_ids']
+            assert 0 <= r['after_end_ms'] <= r['first_ms'] <= r['task_ms']
+            assert (r['early']>0)==(mode=='adaptive') and r['reused']+r['evaluated']==161
+        group=runs[1:]
+        by_policy[mode]=group
+        assert all(r['reused']==(128 if mode=='adaptive' else 0) for r in group)
+        measures.append([mode,*[f"{sorted(r[k] for r in group)[18]:.1f}" for k in ('first_ms','after_end_ms','task_ms')],
+                         f"{sum(r['early']>0 for r in group)}/20"])
+    wait,adaptive=by_policy['wait-all'],by_policy['adaptive']
+    faster=sum(b['task_ms'] < a['task_ms'] for a,b in zip(wait,adaptive))
+    return ['## '+tr('E110 · Gateway SSE in the ordinary agent','E110 · 普通 Agent 的网关 SSE 审查'),'',
+            tr('Timed E78 capture through the CLI, loopback mTLS gateway and a fresh Mac Metal reviewer on each request. The first token is measured at the reviewer. The task ends at CLI exit.',
+               '按 E78 原始时序经过普通 CLI、回环 mTLS 网关，每笔重新启动 Mac Metal 审查器。首 token 在审查器观测，整任务计至 CLI 退出。'),'',
+            table([tr('Policy','策略'),tr('First token p95 (ms)','首 token p95（ms）'),
+                   tr('Body end to first p95 (ms)','源端结束至首 token p95（ms）'),tr('Task p95 (ms)','整任务 p95（ms）'),
+                   tr('Prefilled before source end','终帧前预填充')],measures),'',
+            '![Gateway SSE latency](figures/agentctl-gateway-sse.png)','',
+            tr(f'All adaptive runs reused 128 of 161 prompt tokens and evaluated 33 at commit. All 32 review IDs matched. Adaptive finished earlier in {faster} of 20 pairs.',
+               f'自适应组每次复用 161 个提示 token 中的 128 个，最终再算 33 个，32 个审查 token 全部相同。20 对中有 {faster} 对整任务更快。'),'',
+            tr('[Reproduction and limits](METHODOLOGY.md#e110)','[复跑方法与限制](METHODOLOGY.md#e110)'),'']
+
+
 def bonsai_review_report(data,tr):
     rows=data['rows']
     measures=[]
@@ -4410,6 +4618,13 @@ def report(e, catalog, zh=False):
            '同一份甲提案的双向遮蔽与全共享对照。[方案修订](../research/session-affinity-two-way-20261127.md) · [每轮可见内容和发言](../research/session-affinity-two-way-transcript-20261127.md)。'), '',
         tr('Design discussion: two DeepSeek Flash agents revised anonymous session-affinity rules after exchanging counterexamples. [Compared proposals](../research/session-affinity-design-20261127.md) · [Complete dialogue (Chinese)](../research/session-affinity-dialogue-20261127.md).',
            '两名 DeepSeek Flash Agent 交换反例后修改了无会话 ID 的亲和方案。[两组方案与适用边界](../research/session-affinity-design-20261127.md) · [完整讨论原话](../research/session-affinity-dialogue-20261127.md)。'), '',
+        *reclaim_report(e['E116'],e['E115'],tr),
+        *gateway_budget_report(e['E115'],e['E111'],e['E114'],tr),
+        *gateway_concurrent_report(e['E114'],e['E111'],tr),
+        *gateway_resident_report(e['E113'],e['E111'],tr),
+        *gateway_tail_report(e['E112'],tr),
+        *gateway_lengths_report(e['E111'],tr),
+        *gateway_review_report(e,tr),
         *content_review_report(e['E109'],tr),
         *bonsai_review_report(e['E108'],tr),
         *lan_review_report(e['E107'],tr),
@@ -5417,7 +5632,7 @@ def outputs(evidence, refresh_inventory=False):
         'docs/benchmarks/README.md': report(evidence,catalog),
         'docs/benchmarks/README.zh-CN.md': report(evidence,catalog,True),
         'docs/benchmarks/data/warehouse-review-answers.md': warehouse_answers(evidence['E109']),
-        'docs/benchmarks/data/catalog.json': dump({'schema_version':1,'snapshot':evidence['E109']['measured_on'],'experiments':catalog}),
+        'docs/benchmarks/data/catalog.json': dump({'schema_version':1,'snapshot':evidence['E116']['measured_on'],'experiments':catalog}),
         'docs/benchmarks/data/affinity-loop.csv':csv_text(list(evidence['E103']['rows'][0]),
             [dict(r,confirmed=json.dumps(r['confirmed'])) for r in evidence['E103']['rows']]),
         'docs/benchmarks/data/shared-evidence.csv':csv_text(
@@ -5630,6 +5845,22 @@ def allowlist():
               ROOT/'docs/validation/linux-worker-reconnect-20261124.json']
     files += [ROOT/'tools/render_linux_worker_failover.py', ROOT/'tools/test_linux_worker_failover.py',
               ROOT/'docs/validation/linux-worker-tailnet-20261124.json']
+    files += [ROOT/'tools/reclaim_report.py', ROOT/'tools/render_reclaim.py', ROOT/'tests/bench_gateway_tail_reclaim.py',
+              ROOT/'docs/validation/gateway-tail-reclaim-20261129.json']
+    files += [ROOT/'tests/review_buffer_profile.py',ROOT/'tests/test_gateway_shared.py',
+              ROOT/'docs/validation/gateway-kv-budget-20261129.json']
+    files += [ROOT/'tools/gateway_review_slots.py',ROOT/'tools/gateway_concurrent_report.py',ROOT/'tools/render_gateway_concurrent.py',
+              ROOT/'tests/bench_gateway_concurrent.py',ROOT/'tests/test_gateway_concurrent.py',ROOT/'tests/mac_review_footprint.c',
+              ROOT/'docs/validation/gateway-concurrent-review-20261129.json']
+    files += [ROOT/'tools/gateway_resident_report.py',ROOT/'tools/render_gateway_resident.py',
+              ROOT/'tests/bench_gateway_resident.py',ROOT/'tests/test_gateway_resident.py',
+              ROOT/'docs/validation/gateway-resident-review-20261129.json']
+    files += [ROOT/'tools/gateway_tail_report.py',ROOT/'tools/render_gateway_tail.py',ROOT/'tests/bench_gateway_tail.py',
+              ROOT/'tests/archive_gateway_tail.py',ROOT/'tests/e111_clock_bounds.py',ROOT/'tests/test_gateway_tail.py',
+              ROOT/'docs/validation/gateway-review-tail-20261129.json']
+    files += [ROOT/'tools/gateway_length_report.py',ROOT/'tools/render_gateway_lengths.py',ROOT/'tests/bench_gateway_lengths.py',
+              ROOT/'tests/test_gateway_lengths.py',ROOT/'tests/archive_gateway_lengths.py',ROOT/'docs/validation/gateway-live-lengths-20261129.json']
+    files += [ROOT/'tools/gateway_sse.py',ROOT/'tests/test_gateway_sse.py',ROOT/'docs/validation/agentctl-gateway-sse-20261129.json']
     files += [ROOT/'tools/inference_gateway.py', ROOT/'tests/test_inference_gateway.py',
               ROOT/'docs/inference-gateway.md', ROOT/'docs/validation/inference-gateway-20261124.json']
     files += [ROOT/'cxf.command', ROOT/'tools/launch_tui.py', ROOT/'tools/native_launcher.py',
@@ -5925,7 +6156,7 @@ def main():
     files=allowlist()
     privacy_and_links(files)
     latest_attach = json.loads((ROOT/'docs/validation/tui-attached-windows-20261126.json').read_text())
-    manifest={'schema_version':1,'snapshot':max(evidence['E109']['measured_on'], latest_attach['verified_on']),
+    manifest={'schema_version':1,'snapshot':max(evidence['E116']['measured_on'], latest_attach['verified_on']),
               'scope':'Benchmark data release only; not a whole-repository credential audit or inference rerun',
               'files':[{'path':str(p.relative_to(ROOT)),'bytes':p.stat().st_size,'sha256':sha(p)} for p in files]}
     manifest_path=OUT/'publication-manifest.json'

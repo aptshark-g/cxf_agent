@@ -270,6 +270,18 @@ static void test_exhaustion(cxf_llama_params p, const int32_t *t) {
     char path[128]; (void)snprintf(path, sizeof path, "%s/image.kv", directory);
     OK(cxf_llama_session_new(e, &a)); append(e, a, t, 128); finish(e, a);
     int32_t expected = greedy(e, a); cxf_llama_kv_image image;
+    uint64_t revision = view(e, a).revision;
+    assert(cxf_llama_kv_trim(e, a, revision + 1, 73) == CXF_ERR_BAD_HANDLE);
+    assert(cxf_llama_kv_trim(e, a, revision, 129) == CXF_ERR_RANGE);
+    assert(view(e, a).evaluated == 128);
+    OK(cxf_llama_kv_trim(e, a, revision, 73));
+    cxf_llama_view trimmed = view(e, a);
+    assert(trimmed.evaluated == 73 && trimmed.committed == 128 && trimmed.revision == revision);
+    int32_t canonical[128];
+    OK(cxf_llama_read(e, a, 0, canonical, 128));
+    assert(!memcmp(canonical, t, sizeof canonical));
+    OK(cxf_llama_prefill(e, a, revision, 128, true, &done));
+    assert(done == 55 && greedy(e, a) == expected);
     assert(cxf_llama_kv_save_file(e, a, view(e,a).revision, path, 1, &image) == CXF_ERR_FULL);
     assert(view(e,a).evaluated == 128);
     OK(cxf_llama_kv_save_file(e, a, view(e,a).revision, path, 64u*1024u*1024u, &image));

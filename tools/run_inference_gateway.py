@@ -5,6 +5,7 @@ from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
+import json
 from pathlib import Path
 import secrets
 import select
@@ -61,7 +62,9 @@ def daemon(stack, folder, env, mode, cert, *args, token=None):
     if token:
         with process.stdin as stream:
             stream.write(token)
-    readable, _, _ = select.select([process.stdout], [], [], 10)
+    # A resident bridge announces readiness only after the local model has loaded.
+    timeout = 95 if mode == 'bridge' and '--review-resident' in args else 10
+    readable, _, _ = select.select([process.stdout], [], [], timeout)
     fields = process.stdout.readline().split() if readable else []
     if len(fields) != 3 or fields[:2] != [mode, 'ready']:
         raise RuntimeError(f'{mode} 未能启动')
@@ -82,13 +85,19 @@ def demo_provider(stack, token):
                 self.send_error(413)
                 return
             self.connection.settimeout(2)
-            if len(self.rfile.read(size)) != size:
+            request = self.rfile.read(size)
+            if len(request) != size:
                 self.send_error(400)
                 return
             body = json_bytes({'choices': [{'message': {'role': 'assistant', 'content': DEMO_REPLY},
                                             'finish_reason': 'stop'}]})
             self.send_response(200)
-            self.send_header('Content-Type', 'application/json')
+            if json.loads(request).get('stream') is True:
+                from gateway_sse import event, DONE
+                body = event({'content':DEMO_REPLY}) + event({},'stop') + DONE
+                self.send_header('Content-Type', 'text/event-stream')
+            else:
+                self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -100,7 +109,7 @@ def demo_provider(stack, token):
 
 
 @contextmanager
-def gateway_bridge(demo, key_file, env):
+def gateway_bridge(demo, key_file, env, review_args=()):
     with tempfile.TemporaryDirectory(prefix='cxf-gateway-') as temporary, ExitStack() as stack:
         folder = Path(temporary)
         fingerprint = certificates(folder, env)
@@ -114,7 +123,7 @@ def gateway_bridge(demo, key_file, env):
         gateway_env = env if demo else dict(env, CXF_PROVIDER_HOST=provider_host())
         gateway = daemon(stack, folder, gateway_env, 'serve', 'server', *gateway_args, token=token)
         bridge = daemon(stack, folder, env, 'bridge', 'client', '--gateway', '127.0.0.1',
-                        '--gateway-port', gateway, '--server-name', SAN)
+                        '--gateway-port', gateway, '--server-name', SAN, *review_args)
         yield gateway, bridge
 
 
@@ -123,7 +132,16 @@ def launch(args):
            if not key.startswith(('CXF_', 'DEEPSEEK_', 'OPENAI_', 'ANTHROPIC_'))}
     subprocess.run(['make', 'build/agentctl'], cwd=ROOT, env=env, check=True,
                    stdout=sys.stderr)
-    with gateway_bridge(args.demo, args.key_file, env) as (gateway, bridge), tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
+    review_args = []
+    if args.review_model:
+        review_args = ['--review-model', str(args.review_model.resolve()), '--review-backend',
+                       str(args.review_backend.resolve()), '--review-policy', args.review_policy]
+        if args.review_resident:
+            review_args.extend(['--review-resident','--review-slots',str(args.review_slots),
+                                '--review-kv-budget',args.review_kv_budget])
+        if args.review_binary:
+            review_args.extend(['--review-binary', str(args.review_binary.resolve())])
+    with gateway_bridge(args.demo, args.key_file, env, review_args) as (gateway, bridge), tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
         config = Path(folder) / 'agentctl.json'
         config.write_text('{}\n')
         agent_env = dict(env, CXF_LLM_URL=f'http://127.0.0.1:{bridge}{ROUTE}', CXF_LLM_MODEL=MODEL,
@@ -131,7 +149,8 @@ def launch(args):
         mode = '模拟上游，仅本机' if args.demo else 'DeepSeek Flash，仅授权外发任务文本'
         print(f'cxf: {mode}（网关 {gateway}，bridge {bridge}）', flush=True)
         agent = subprocess.Popen([str(ROOT / 'build/agentctl'), '--repl', '--config', str(config),
-                                  '--root', str(args.root), '--model-scope', 'cloud', '--cloud-egress', 'task'],
+                                  '--root', str(args.root), '--model-scope', 'cloud', '--cloud-egress', 'task',
+                                  *(['--sse-review'] if review_args else [])],
                                  env=agent_env)
         stack.callback(stop, agent)
         return agent.wait()
@@ -154,7 +173,22 @@ def main():
     source.add_argument('--demo', action='store_true', help='run the mock upstream without a vendor key')
     source.add_argument('--key-file', type=Path, help='private file read by the gateway only')
     parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument('--review-kv-budget', choices=('per-slot','shared'), default='per-slot')
+    parser.add_argument('--review-slots', type=int, choices=(1,2), default=1)
+    parser.add_argument('--review-resident', action='store_true')
+    parser.add_argument('--review-binary', type=Path)
+    parser.add_argument('--review-model', type=Path)
+    parser.add_argument('--review-backend', type=Path)
+    parser.add_argument('--review-policy', choices=['wait-all','overlap','adaptive'], default='adaptive')
     args = parser.parse_args()
+    if args.review_kv_budget == 'shared' and args.review_slots != 2:
+        parser.error('shared KV budget requires --review-slots 2')
+    if args.review_slots == 2 and not args.review_resident:
+        parser.error('--review-slots 2 requires --review-resident')
+    if bool(args.review_model) != bool(args.review_backend):
+        parser.error('supply both --review-model and --review-backend')
+    if (args.review_resident or args.review_binary) and not args.review_model:
+        parser.error('review options require --review-model and --review-backend')
     os.umask(0o077)
     signal.signal(signal.SIGINT, interrupt)
     signal.signal(signal.SIGTERM, interrupt)

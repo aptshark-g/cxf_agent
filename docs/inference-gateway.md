@@ -22,6 +22,52 @@ Finder 启动器可选已有 bridge、本机持钥或本机模拟，并与本地
 
 本地启动器用独立配置，只授权外发任务文本。网关进程负责读取供应商 key。接入已经部署的远端网关时，按[控制器接入](#接入控制器)使用该机器的 mTLS 证书。[本机启动验收](validation/inference-gateway-local-20261124.json)
 
+## 流式本地审查
+
+准备包含 `build/draftctl` 的本机构建、已验收的 Qwen3 GGUF 和配套 libllama 后端后，可用模拟上游启动普通 Agent REPL。
+
+```sh
+./cxf.sh gateway --demo --review-model "$MODEL" --review-backend "$LLAMA_RUNTIME"
+```
+
+默认策略为 `adaptive`，按到达节奏提前计算稳定前缀。加 `--review-policy wait-all` 可对照收齐后计算。连接已部署的网关时，在控制器的 `bridge` 命令上添加同样的模型和后端参数，再给普通 `agentctl` 加 `--sse-review`。供应商 key 留在持钥进程。网关支持已固定的 Flash Chat Completions 协议。
+
+文本轮在 Mac 生成事实一致性审查并作为本轮答复，使用 E78 的固定提示和 32 token 上限。工具轮由云模型选工具，等完整结束标记、所有参数和工具权限通过后，宿主才开始派发。执行中的工具依然受各自的权限和错误处理约束。断流会结束本次请求并丢弃临时 KV。尚未通过校验的回复不进入终端，不自动重发。切到其他已配置的 HTTP runtime 使用其普通 JSON 路径，切回初始 bridge 恢复 SSE 审查。普通 JSON 模式仍是默认值。供应商 SSE 线缆预算为 1 MiB，规范化帧流为 128 KiB，正文上限为 8 KiB。[真实 Flash 按输出长度实测](benchmarks/METHODOLOGY.md#e111)。默认按笔启动；早期实验的时钟校正见 [E112](benchmarks/METHODOLOGY.md#e112)。[协议](design/hybrid-v1.md#常规-agent-经持钥网关流式审查) · [验收与计时](benchmarks/METHODOLOGY.md#e110)
+
+### 保留 Mac 审查模型
+
+在有匹配的 b10938 SDK、运行时和 Qwen3 GGUF 的 Mac 上，首次构建常驻审查器，然后用模拟上游启动。随后启动同一配置只需运行第二条命令。
+
+```sh
+make draftctl DRAFTCTL_OUT=build/draftctl-resident LLAMA_RUNTIME="$LLAMA_RUNTIME"
+./cxf.sh gateway --demo --review-resident --review-model "$MODEL" --review-backend "$LLAMA_RUNTIME"
+```
+
+分开部署时，把 `--review-resident`、模型和后端参数传给 Mac 的 `bridge`，普通 Agent 继续使用 `--sse-review`。可以用 `--review-binary PATH` 指定刚构建的程序。省略常驻开关即按笔启动。bridge 就绪表示模型已加载，退出 bridge 会释放模型。
+
+默认的单槽常驻 bridge 同时审查一笔。槽位占用时第二笔收到 HTTP 503，此时还没向持钥端发请求。每笔从空 KV 开始；上游截断时丢弃当笔草稿。已生成的答复只有完整校验通过后才进入 Agent。无法确认会话已关闭时，bridge 回收引擎；下一笔新请求才可重新加载。[三档离线对照与断流验收](benchmarks/METHODOLOGY.md#e113)
+
+### 两笔同时审查
+
+在 Mac 上构建双槽版本，启动时在常驻开关后加 `--review-slots 2`。两个普通 `agentctl --sse-review` 客户端须连接到**同一个** Mac bridge 的回环地址，才能共用这份模型。启动器打印 bridge 端口；单个 REPL 依然顺序提交。
+
+```sh
+make draftctl DRAFTCTL_OUT=build/draftctl-dual LLAMA_RUNTIME="$LLAMA_RUNTIME"
+./cxf.sh gateway --demo --review-resident --review-slots 2 --review-model "$MODEL" --review-backend "$LLAMA_RUNTIME"
+```
+
+两笔分别持有输入、输出和 KV。模型和 llama context 各加载一份，稳定前缀和最终生成轮流使用引擎。双槽占满时第三笔收到 HTTP 503，上游请求数保持不变。单笔断流后收到明确取消确认即可复用该槽；确认丢失时，bridge 等另一笔结束后回收进程，由下一笔新请求重新加载。吞吐、内存代价与延迟见 [E114 对照](benchmarks/METHODOLOGY.md#e114)。
+
+默认双槽按每笔最多 2048 个提示 token 和 32 个输出 token 预留容量。在内存较小的 Mac 上，可以让两笔按需分配同一个 2080-token 总预算。使用支持共享预算的构建，然后给同一个 bridge 加 `--review-kv-budget shared`。
+
+```sh
+make draftctl DRAFTCTL_OUT=build/draftctl-shared LLAMA_RUNTIME="$LLAMA_RUNTIME"
+./cxf.sh gateway --demo --review-resident --review-slots 2 --review-kv-budget shared \
+  --review-model "$MODEL" --review-backend "$LLAMA_RUNTIME"
+```
+
+两笔长请求争用时，先为正在提交的提示和输出预留空间，仅从另一笔已算的 KV 尾部回收缺口。另一笔提交时复用仍匹配的前缀，按其实际长度续算。[双草稿实测](benchmarks/METHODOLOGY.md#e116) 每笔的提示上限、输出上限和独立取消语义相同。按每槽峰值配置容量可显式选 `per-slot`。[内存分项与对照](benchmarks/METHODOLOGY.md#e115)
+
 ## 部署网关
 
 给网关签发带 `serverAuth` 和准确 SAN 的证书。给每台控制器签发带 `clientAuth` 的独立证书。分别保存私钥。在网关端提供受信客户端 CA 及每台已授权客户端的公有证书指纹。
@@ -37,7 +83,7 @@ python3 tools/inference_gateway.py serve --port 17445 \
 
 实模式需在持钥进程的环境变量 `CXF_PROVIDER_HOST` 或项目私有文件 `.cxf-launcher/provider-host` 中填写官方 API 主机名（仅主机名）。启动时核对允许的主机摘要，测试和模拟模式可离线运行。
 
-`provider.secret` 由部署者在网关机用秘密管理器提供，属网关账号且权限为 `0600`。也可用 `--key-stdin` 由管道供给。网关固定通过 HTTPS 调用 DeepSeek 官方 Chat Completions 的 `deepseek-flash`，使用非思考、非流式模式。轮换 key 或撤销证书时更新配置后重启进程。未获授权的连接在请求转发前关闭。[DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/)
+`provider.secret` 由部署者在网关机用秘密管理器提供，属网关账号且权限为 `0600`。也可用 `--key-stdin` 由管道供给。网关固定通过 HTTPS 调用 DeepSeek 官方 Chat Completions 的 `deepseek-flash`，禁用思考，默认使用非流式响应，可显式启用本地流式审查。轮换 key 或撤销证书时更新配置后重启进程。未获授权的连接在请求转发前关闭。[DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/)
 
 ### 同一局域网
 

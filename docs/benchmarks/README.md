@@ -60,6 +60,133 @@ Bilateral reveal: [two Flash design reviews](../research/session-affinity-two-wa
 
 Design discussion: two DeepSeek Flash agents revised anonymous session-affinity rules after exchanging counterexamples. [Compared proposals](../research/session-affinity-design-20261127.md) · [Complete dialogue (Chinese)](../research/session-affinity-dialogue-20261127.md).
 
+## E116 · Preserve the stable prefix under KV pressure
+
+| Reclaim | KV freed | Prefix kept | Final prompt evaluated | Tasks/s | Task p95 (ms) | Peak native MiB |
+| --- | --- | --- | --- | --- | --- | --- |
+| Whole | 1536 | 0 | 1595 | 0.978 | 2088.5 | 376.8 |
+| Tail | 883 | 653 | 942 | 1.069 | 1888.4 | 375.8 |
+
+![Final prompt evaluation after reclamation](figures/gateway-tail-reclaim.png)
+
+20 measured pressure pairs per policy, plus warmups. All prompt digests and output IDs match isolated runs. The footprint includes both reviews in the same resident process.
+
+[Timing, failure cases and reproduction](METHODOLOGY.md#e116)
+
+## E115 · One KV budget for two reviews
+
+| Configuration | KV cells | KV (MiB) | Metal compute (MiB) | CPU compute (MiB) | CPU output (MiB) |
+| --- | --- | --- | --- | --- | --- |
+| E114 serial | 2304 | 252.0 | 37.3438 | 1.5637 | 0.58 |
+| E114 dual | 4352 | 476.0 | 37.3438 | 2.0637 | 1.16 |
+| E115 per-slot | 4352 | 476.0 | 37.3438 | 2.0637 | 1.16 |
+| E115 shared | 2304 | 252.0 | 37.3438 | 1.5637 | 1.16 |
+
+The E114 binary allocated another 224 MiB of KV and the same Metal compute buffer with two slots. E115 reserves a single pool for both sequences. The next table shows per-slot → shared budgets at the same concurrency.
+
+| Flash tokens | Throughput (tasks/s) | Task p95 (ms) | Peak native footprint (MiB) |
+| --- | --- | --- | --- |
+| 126 | 1.736 → 1.744 | 1693.2 → 1677.6 | 599.2 → 374.8 |
+| 432 | 1.030 → 1.032 | 2373.8 → 2351.0 | 599.1 → 374.6 |
+| 954 | 0.622 → 0.622 | 3699.7 → 3659.8 | 600.2 → 376.5 |
+
+![Two-slot KV budget comparison](figures/gateway-kv-budget.png)
+
+Every replay matched the E111 final tokens. Separate pressure and interrupted-stream cases checked isolated recovery.
+
+[Reproduction, limits and raw measurements](METHODOLOGY.md#e115)
+
+## E114 · Two concurrent reviews on one Mac model
+
+Each cell compares serial and dual-slot review, in that order. All 120 tasks matched the E111 reference tokens.
+
+| Flash tokens | Throughput (tasks/s) | Task p95 (ms) | Peak native footprint (MiB) |
+| --- | --- | --- | --- |
+| 126 | 0.912 → 1.751 | 1684.5 → 1670.2 | 374.1 → 598.5 |
+| 432 | 0.531 → 1.040 | 2403.2 → 2347.0 | 374.5 → 600.0 |
+| 954 | 0.329 → 0.624 | 3626.5 → 3645.9 | 374.1 → 599.7 |
+
+![Throughput, task p95 and peak footprint](figures/gateway-concurrent-review.png)
+
+The streams overlap while native evaluation uses one shared context. Each turn has an independent sequence. The measurements exclude startup and include the captured SSE intervals.
+
+[Measurement and interruption tests](METHODOLOGY.md#e114)
+
+## E113 · Optional resident reviewer in the regular gateway
+
+One preloaded Mac engine served 60 requests with fresh KV. Every final prompt digest, reply digest and output token matched its E111 reference.
+
+| Flash tokens | Pairs | Restart task p95 (ms) | Resident task p95 (ms) | Time saved (ms) | Faster pairs |
+| --- | --- | --- | --- | --- | --- |
+| 126 | 19 | 1979.6 | 1705.7 | 274.0 | 19 |
+| 432 | 19 | 4004.7 | 3761.5 | 243.1 | 19 |
+| 954 | 19 | 4395.3 | 4096.8 | 298.5 | 19 |
+
+![Task p95 by Flash token count](figures/gateway-resident-review.png)
+
+Resident bridge setup took 259.8 ms before the first request. The upstream replay ran entirely on loopback.
+
+[Reproduce and check session isolation](METHODOLOGY.md#e113)
+
+## E112 · Offline review tail and Mac reviewer lifetime
+
+The E111 322 ms observation mixed process-relative clocks. Original file journals put its true interval at approximately 56 ms. Replay uses one host clock, including the native engine.
+
+| Flash tokens | Pairs | Restart task p95 (ms) | Resident task p95 (ms) | Resident faster (pairs) |
+| --- | --- | --- | --- | --- |
+| 126 | 19 | 2099.2 | 1765.2 | 19 |
+| 432 | 19 | 4082.2 | 3792.2 | 19 |
+| 954 | 19 | 4409.3 | 4128.4 | 19 |
+
+| Lifetime | Sample | Block | Tail tokens | Tail (ms) | Owner wait | Prompt decode | Device sync | First selection | Other |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| restart | trace_p95 | 13 | 156 | 83.17 | 0.05 | 8.69 | 71.59 | 0.61 | 2.23 |
+| restart | E111_block_1 | 1 | 28 | 62.67 | 30.28 | 5.27 | 23.96 | 1.25 | 1.92 |
+| resident | trace_p95 | 13 | 28 | 83.36 | 54.90 | 4.12 | 20.95 | 0.73 | 2.66 |
+| resident | E111_block_1 | 1 | 92 | 58.19 | 0.01 | 6.93 | 49.32 | 0.49 | 1.45 |
+
+![Offline review and first-token tail](figures/gateway-review-tail.png)
+
+Probe-off task timing includes startup or use of an already-loaded engine. Every turn opens fresh KV. The diagnostic table partitions each individual replay in milliseconds. First-token logits come from the final prompt batch.
+
+[Correction, clocks and reproduction](METHODOLOGY.md#e112)
+
+## E111 · Live Flash review by actual output length
+
+Each live response drove Mac prefill immediately. Its authorized gateway frames and initial wait were replayed to the wait-all arm. Both arms launched a fresh CLI and reviewer.
+
+| Actual Flash tokens | Pairs | Policy | First local token p95 (ms) | Task p95 (ms) |
+| --- | --- | --- | --- | --- |
+| 126 | 19 | wait-all | 1619.6 | 1886.3 |
+| 126 | 19 | adaptive | 1583.4 | 1832.3 |
+| 432 | 19 | wait-all | 3778.1 | 4077.3 |
+| 432 | 19 | adaptive | 3679.3 | 3948.1 |
+| 954 | 19 | wait-all | 4354.4 | 4550.4 |
+| 954 | 19 | adaptive | 4082.3 | 4287.4 |
+
+E112 found that the E111 terminal timestamp used a different process clock origin. Terminal-to-first and early-prefill counts are withdrawn. Both columns above were timed entirely by the controller.
+
+![Live Flash review p95 by output length](figures/gateway-live-lengths.png)
+
+3 incomplete pairs across 63 live requests, including warmups. Incomplete operations were retained and never reissued.
+
+[Scope, reproduction and raw samples](METHODOLOGY.md#e111)
+
+## E110 · Gateway SSE in the ordinary agent
+
+Timed E78 capture through the CLI, loopback mTLS gateway and a fresh Mac Metal reviewer on each request. The first token is measured at the reviewer. The task ends at CLI exit.
+
+| Policy | First token p95 (ms) | Body end to first p95 (ms) | Task p95 (ms) | Prefilled before source end |
+| --- | --- | --- | --- | --- |
+| wait-all | 2727.7 | 93.7 | 3061.4 | 0/20 |
+| adaptive | 2676.5 | 24.4 | 2995.9 | 20/20 |
+
+![Gateway SSE latency](figures/agentctl-gateway-sse.png)
+
+All adaptive runs reused 128 of 161 prompt tokens and evaluated 33 at commit. All 32 review IDs matched. Adaptive finished earlier in 20 of 20 pairs.
+
+[Reproduction and limits](METHODOLOGY.md#e110)
+
 ## E109 · Reviewing two fixed warehouse handovers
 
 | Reviewer | Instruction | E107 | E108 | Correct |
@@ -1398,7 +1525,7 @@ Paired task savings/regressions, worst pairs and allocation measurements are lab
 | Execution | 4 CPU threads · batch 512 · FP16 KV · warm runs |
 | KV allocation | E01–02: 3328 tokens / 364 MiB; E05–06, E10–11, E13–19: 8192 / 896 MiB; E07–09: 16384 / 1792 MiB |
 
-110 evidence files are indexed below. 101 contain 45408 raw records, including metadata, correctness, file timelines and cost-estimation samples; this is **not 45408 independent latency samples**. Functional, sanitized-summary and reported-only evidence remain separate. Source hashes identify the measured revisions.
+117 evidence files are indexed below. 108 contain 46198 raw records, including metadata, correctness, file timelines and cost-estimation samples; this is **not 46198 independent latency samples**. Functional, sanitized-summary and reported-only evidence remain separate. Source hashes identify the measured revisions.
 
 | ID | Experiment | Evidence class | Records |
 | --- | --- | --- | --- |
@@ -1511,6 +1638,13 @@ Paired task savings/regressions, worst pairs and allocation measurements are lab
 | E107 | [Two-host stable-prefix replay with a separate lease channel](../evidence/lan-review-20261129.json) | raw | 42 |
 | E108 | [Live Windows Bonsai generation and Mac native review in TUI](../evidence/bonsai-live-review-20261129.json) | raw | 42 |
 | E109 | [Warehouse review quality by model and one added instruction](../evidence/review-content-20261129.json) | raw | 8 |
+| E110 | [Agentctl and mTLS gateway with local stable-prefix review](../evidence/agentctl-gateway-sse-20261129.json) | raw | 42 |
+| E111 | [Live Flash gateway review latency by actual output tokens](../evidence/gateway-live-lengths-20261129.json) | raw | 120 |
+| E112 | [Offline gateway first-token attribution and Mac reviewer lifetime](../evidence/gateway-review-tail-20261129.json) | raw | 180 |
+| E113 | [Optional resident review through the regular gateway](../evidence/gateway-resident-review-20261129.json) | raw | 120 |
+| E114 | [Two concurrent review sessions on one Mac model](../evidence/gateway-concurrent-review-20261129.json) | raw | 120 |
+| E115 | [Two reviewer slots with one total KV budget](../evidence/gateway-kv-budget-20261129.json) | raw | 120 |
+| E116 | [Exact suffix KV reclamation under two-slot pressure](../evidence/gateway-tail-reclaim-20261129.json) | raw | 88 |
 | L01 | [Earlier service, budget and copy observations](../evidence/legacy-observations-20261020.json) | reported_only | 0 |
 
 ## E01–02 · direct API feasibility

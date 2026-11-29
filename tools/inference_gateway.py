@@ -14,6 +14,7 @@ from socketserver import ThreadingMixIn
 import ssl
 import stat
 import sys
+from time import monotonic_ns
 from threading import BoundedSemaphore
 
 ROUTE = '/v1/chat/completions'
@@ -55,7 +56,7 @@ def normalize(body, output_limit):
         value = strict_json(body)
         if not isinstance(value, dict) or value.keys() - FIELDS:
             raise ValueError('unsupported request field')
-        if value.get('model') != MODEL or value.get('stream', False) is not False:
+        if value.get('model') != MODEL or type(value.get('stream', False)) is not bool:
             raise ValueError('model or stream unsupported')
         messages = value.get('messages')
         if not isinstance(messages, list) or not 0 < len(messages) <= 128:
@@ -72,7 +73,7 @@ def normalize(body, output_limit):
         tokens = value.get('max_tokens', output_limit)
         if type(tokens) is not int or not 1 <= tokens <= output_limit:
             raise ValueError('invalid token budget')
-        value.update(max_tokens=tokens, stream=False, thinking={'type': 'disabled'})
+        value.update(max_tokens=tokens, stream=value.get('stream',False), thinking={'type': 'disabled'})
         encoded = json_bytes(value)
     except (ValueError, TypeError, RecursionError):
         raise Reject(400, 'invalid or unsupported inference request') from None
@@ -120,6 +121,8 @@ def provider_host():
 
 
 class Upstream:
+    decode_frame = staticmethod(strict_json)
+
     def __init__(self, key, output_limit, mock_port):
         self.key = key
         self.output_limit = output_limit
@@ -127,7 +130,7 @@ class Upstream:
         self.host = None if mock_port else provider_host()
         self.context = ssl.create_default_context()
 
-    def __call__(self, body):
+    def prepare(self, body):
         body = normalize(body, self.output_limit)
         if self.key.encode() in body:
             raise Reject(400, 'invalid inference request')
@@ -136,6 +139,15 @@ class Upstream:
         else:
             conn = http.client.HTTPSConnection(self.host, 443, context=self.context,
                                                timeout=UPSTREAM_TIMEOUT)
+        return conn, body
+
+    def stream(self, body):
+        from gateway_sse import relay
+        conn, body = self.prepare(body)
+        return relay(conn, '/chat/completions', body, self.decode_frame, self.key)
+
+    def __call__(self, body):
+        conn, body = self.prepare(body)
         status, data = exchange(conn, '/chat/completions', body, self.key)
         if status == 429:
             raise Reject(429, 'upstream rate limit')
@@ -199,12 +211,54 @@ class PrivateHTTPS(http.client.HTTPSConnection):
 
 
 class Bridge:
-    def __init__(self, args):
+    def __init__(self, args, *, clock=monotonic_ns):
         self.address, self.port, self.name = str(args.gateway), args.gateway_port, args.server_name
         self.socks5_port = args.socks5_port
+        self.review_command = None
+        self.review_observer = None
+        self.review_clock = clock
+        self.reviewer = None
+        resident = getattr(args, 'review_resident', False)
+        slots = getattr(args, 'review_slots', 1)
+        budget = getattr(args, 'review_kv_budget', 'per-slot')
+        if budget not in ('shared','per-slot') or (budget == 'shared' and slots != 2):
+            raise ValueError('shared KV budget requires two resident slots')
+        if slots not in (1, 2) or (slots == 2 and not resident):
+            raise ValueError('two review slots require a resident reviewer')
+        if resident and not args.review_model:
+            raise ValueError('resident review requires a local model')
+        if args.review_model:
+            if not args.review_backend:
+                raise ValueError('review backend required')
+            binary = args.review_binary or Path(__file__).resolve().parents[1]/'build'/(
+                'draftctl-shared' if budget == 'shared' else 'draftctl-dual' if slots == 2 else 'draftctl-resident' if resident else 'draftctl')
+            self.review_command = [str(binary.resolve()), '--model', str(args.review_model.resolve()),
+                                   '--backend', str(args.review_backend.resolve()), '--gpu-layers', '99',
+                                   '--threads', '4', '--review-sse', args.review_policy]
         self.context = ssl.create_default_context(cafile=str(args.ca))
         self.context.minimum_version = ssl.TLSVersion.TLSv1_2
         self.context.load_cert_chain(args.cert, args.key)
+        if slots == 2:
+            from gateway_review_slots import TwoSessionReviewer
+            if budget == 'shared':
+                self.review_command.append('--review-shared-kv')
+            self.reviewer = TwoSessionReviewer(self.review_command, clock)
+        elif resident:
+            from gateway_sse import ResidentReviewer
+            self.reviewer = ResidentReviewer(self.review_command, clock)
+
+    def close(self):
+        if self.reviewer:
+            self.reviewer.close()
+
+    def stream(self, body):
+        from gateway_sse import review_stream
+        if not self.review_command:
+            raise Reject(400, 'controller has no local reviewer')
+        conn = PrivateHTTPS(self.address, self.port, self.name, self.context, self.socks5_port)
+        if self.reviewer:
+            return self.reviewer.stream(conn, ROUTE, body, strict_json, self.review_observer)
+        return review_stream(conn, ROUTE, body, strict_json, self.review_command, self.review_observer, self.review_clock)
 
     def health(self):
         conn = PrivateHTTPS(self.address, self.port, self.name, self.context, self.socks5_port)
@@ -278,9 +332,41 @@ class Handler(BaseHTTPRequestHandler):
             body = self.rfile.read(size)
             if len(body) != size:
                 raise Reject(400, 'incomplete request')
-            self.result(200, self.server.forward(body))
+            try:
+                value = strict_json(body)
+            except (ValueError, RecursionError):
+                raise Reject(400, 'invalid request') from None
+            if isinstance(value, dict) and value.get('stream') is True:
+                self.send_stream(body)
+            else:
+                self.result(200, self.server.forward(body))
         except Reject as error:
             self.result(error.status, json_bytes({'error': str(error)}))
+
+
+    def send_stream(self, body):
+        from contextlib import closing
+        from gateway_sse import ReviewerBusy
+        started = False
+        try:
+            with closing(self.server.forward.stream(body)) as stream:
+                for frame in stream:
+                    if not started:
+                        self.send_response(200)
+                        self.send_header('Content-Type', 'text/event-stream')
+                        self.send_header('Connection', 'close')
+                        self.end_headers()
+                        started = True
+                    self.wfile.write(frame)
+                    self.wfile.flush()
+        except ReviewerBusy as error:
+            raise Reject(503, str(error)) from None
+        except Reject:
+            raise
+        except (OSError, ValueError, TypeError, RecursionError, http.client.HTTPException, EOFError):
+            # Once headers have gone out, incomplete SSE is itself the error signal.
+            if not started:
+                raise Reject(502, 'incomplete inference stream') from None
 
 
 class Server(ThreadingMixIn, HTTPServer):
@@ -291,6 +377,13 @@ class Server(ThreadingMixIn, HTTPServer):
         self.tls, self.allow, self.forward = tls, frozenset(allow), forward
         self.slots = BoundedSemaphore(8)
         super().__init__(bind, handler)
+
+    def server_close(self):
+        try:
+            super().server_close()
+        finally:
+            if isinstance(self.forward, Bridge):
+                self.forward.close()
 
     def process_request(self, request, address):
         if not self.slots.acquire(blocking=False):
@@ -371,6 +464,13 @@ def main():
     tls_credentials(serve)
     bridge = modes.add_parser('bridge')
     bridge.add_argument('--port', type=listener_port, default=17446)
+    bridge.add_argument('--review-binary', type=Path)
+    bridge.add_argument('--review-kv-budget', choices=('per-slot','shared'), default='per-slot')
+    bridge.add_argument('--review-slots', type=int, choices=(1,2), default=1)
+    bridge.add_argument('--review-resident', action='store_true')
+    bridge.add_argument('--review-model', type=Path)
+    bridge.add_argument('--review-backend', type=Path)
+    bridge.add_argument('--review-policy', choices=['adaptive','wait-all','overlap'], default='adaptive')
     bridge.add_argument('--gateway', type=IPv4Address, required=True)
     bridge.add_argument('--gateway-port', type=port, default=7445)
     bridge.add_argument('--server-name', required=True)

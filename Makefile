@@ -164,7 +164,7 @@ build/test_agent_basic: tests/agent_basic.o tests/agent_policy.o tests/agent_san
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 # 头文件改动必须触发重编，否则改了结构体布局而 .o 没跟上会静默错位。
--include $(OBJ:.o=.d) $(LLM_OBJ:.o=.d) tests/agent_basic.d
+-include $(OBJ:.o=.d) $(AGENT_OBJ:.o=.d) $(LLM_OBJ:.o=.d) tests/agent_basic.d tests/agent_segment.d
 
 build/test_self_speculate: tests/agent_basic.o tests/agent_policy.o tests/agent_sandbox.o tests/agent_speculate.cpp tests/agent_speculate.h tests/test_self_speculate.cpp
 	@mkdir -p build
@@ -260,6 +260,12 @@ test-linux-worker: build/agentctl build/cxf-worker-read
 
 test-inference-gateway: build/agentctl
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_inference_gateway.py
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_gateway_sse.py
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_gateway_lengths.py
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_gateway_tail.py
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_gateway_resident.py
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_gateway_concurrent.py
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_gateway_shared.py
 
 test-draft-prefill:
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_draft_prefill.py

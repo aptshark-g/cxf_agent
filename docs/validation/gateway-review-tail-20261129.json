@@ -1,0 +1,11 @@
+{
+  "verified_on": "2026-11-29",
+  "cloud_requests": 0,
+  "checks": {
+    "parity": "All 180 recorded offline arms match their E111 capture, canonical prompt hash, answer digest and every review token ID, including the original E111 binary control.",
+    "isolation": "Three sequential A/B/A reviews in one Mac native process matched the isolated prompt and output digests. An incomplete second stream terminated the worker with only the previously committed result.",
+    "clock": "Independent Python interpreters read the same host CLOCK_MONOTONIC. Tests reject out-of-order boundaries and double-counted partitions; the 40 traced native replays reconcile to their first-token wall time.",
+    "compatibility": "The native edit regression, SSE terminal and bounded-input regressions, and mock mTLS gateway regressions passed. The standard gateway continues to use a fresh reviewer per request.",
+    "corrected_collector": "The corrected E111 collector also passed three real-native live/replay pairs against an isolated loopback SSE fixture on separate gateway and controller processes. No provider credentials or cloud endpoints were used."
+  }
+}

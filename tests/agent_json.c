@@ -231,7 +231,7 @@ cxf_result agent_llm_parse_tool_call(const char *json, uint32_t len,
 }
 
 static cxf_result actions(const char *json, uint32_t len, char *out, uint32_t cap,
-                          uint32_t *written, uint32_t *count, bool single) {
+                          uint32_t *written, uint32_t *count, bool single, bool legacy_text) {
     if (written) *written = 0;
     if (count) *count = 0;
     if (!json || !out || !written || !count) return CXF_ERR_RANGE;
@@ -259,8 +259,8 @@ static cxf_result actions(const char *json, uint32_t len, char *out, uint32_t ca
         else {
             const char *text = yyjson_get_str(r.content);
             uint32_t size = (uint32_t)yyjson_get_len(r.content);
-            bool control = (size >= 5 && !memcmp(text, "CALL|", 5)) ||
-                           (size >= 4 && !memcmp(text, "DONE", 4));
+            bool control = legacy_text && ((size >= 5 && !memcmp(text, "CALL|", 5)) ||
+                           (size >= 4 && !memcmp(text, "DONE", 4)));
             uint32_t body = size;
             if (body && text[body - 1] == '\n') body--;
             if (body && text[body - 1] == '\r') body--;
@@ -281,10 +281,84 @@ static cxf_result actions(const char *json, uint32_t len, char *out, uint32_t ca
 
 cxf_result agent_llm_actions_from_response(const char *json, uint32_t len, char *out,
                                            uint32_t cap, uint32_t *written, uint32_t *count) {
-    return actions(json, len, out, cap, written, count, false);
+    return actions(json, len, out, cap, written, count, false, true);
+}
+cxf_result agent_llm_review_actions(const char *json, uint32_t len, char *out, uint32_t cap,
+                                    uint32_t *written, uint32_t *count) {
+    return actions(json, len, out, cap, written, count, false, false);
 }
 cxf_result agent_llm_action_from_response(const char *json, uint32_t len, char *out,
                                           uint32_t cap, uint32_t *written) {
     uint32_t count;
-    return actions(json, len, out, cap, written, &count, true);
+    return actions(json, len, out, cap, written, &count, true, true);
+}
+
+/* The local bridge emits canonical, single-line SSE. Content is provisional;
+ * only one sealed tool batch can arrive. Upstream fragment assembly belongs to
+ * the authenticated gateway. Publish a normal response only at the DONE barrier. */
+static bool review_line(FILE *stream, char *line, size_t cap, size_t *remaining) {
+    size_t n = 0;
+    while (*remaining && n + 1 < cap) {
+        int c = fgetc(stream);
+        if (c == EOF || c == 0) return false;
+        (*remaining)--;
+        if (c == '\n') { line[n] = 0; return true; }
+        line[n++] = (char)c;
+    }
+    return false;
+}
+
+cxf_result agent_llm_read_review(FILE *stream, char *out, uint32_t cap, uint32_t *written) {
+    char *line = malloc(32768), *payload = NULL;
+    yyjson_doc *doc = NULL;
+    size_t left = 128 * 1024, used = 0;
+    char separator[2];
+    const char *finish = NULL;
+    cxf_result rc = CXF_ERR_FORMAT;
+    *written = 0;
+    if (!line) return CXF_ERR_NOMEM;
+    while (review_line(stream, line, 32768, &left) &&
+           review_line(stream, separator, sizeof separator, &left) && !separator[0]) {
+        if (!strcmp(line,"data: [DONE]")) {
+            if (!finish || !payload) break;
+            int n = snprintf(out, cap, "{\"choices\":[{\"message\":{%s:%s},\"finish_reason\":\"%s\"}]}",
+                             !strcmp(finish,"stop") ? "\"content\"" : "\"tool_calls\"", payload, finish);
+            if (n > 0 && (uint32_t)n < cap) { *written = (uint32_t)n; rc = CXF_OK; }
+            break;
+        }
+        if (finish || strncmp(line,"data: ",6)) break;
+        if (document(line+6, strlen(line+6), &doc) != CXF_OK) break;
+        yyjson_val *root = yyjson_doc_get_root(doc), *choices, *index, *delta, *reason, *text, *calls;
+        if (!depth_valid(root,0) || !unique(root,"choices",&choices) || yyjson_arr_size(choices) != 1) break;
+        yyjson_val *item = yyjson_arr_get_first(choices);
+        if (!unique(item,"index",&index) || !yyjson_is_raw(index) || yyjson_get_len(index) != 1 ||
+            *yyjson_get_raw(index) != '0' || !unique(item,"delta",&delta) || !unique(item,"finish_reason",&reason) ||
+            !unique(delta,"content",&text) || !unique(delta,"tool_calls",&calls) ||
+            yyjson_obj_size(delta) != (size_t)(!!text + !!calls)) break;
+        if (calls) {
+            if (used || text || !yyjson_arr_size(calls) || !string_is(reason,"tool_calls")) break;
+            finish = "tool_calls";
+            payload = yyjson_val_write(calls,0,NULL);
+        } else {
+            if (text) {
+                if (!text_valid(text) || yyjson_get_len(text) >= cap-used) break;
+                memcpy(out+used, yyjson_get_str(text), yyjson_get_len(text));
+                used += yyjson_get_len(text);
+            }
+            if (string_is(reason,"stop") && used) {
+                yyjson_mut_doc *str = yyjson_mut_doc_new(NULL);
+                if (!str) break;
+                yyjson_mut_doc_set_root(str,yyjson_mut_strn(str,out,used));
+                payload = yyjson_mut_write(str,0,NULL);
+                yyjson_mut_doc_free(str);
+                finish = "stop";
+            } else if (!yyjson_is_null(reason)) break;
+        }
+        yyjson_doc_free(doc);
+        doc = NULL;
+    }
+    yyjson_doc_free(doc);
+    free(payload);
+    free(line);
+    return rc;
 }

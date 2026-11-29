@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="980" height="445" preserveAspectRatio="xMinYMin meet" viewBox="0 0 980 445" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="980" height="445"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-445)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="980" height="445" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="28" y="409" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,818) scale(1,-1)">How local review latency changes with cloud output length</text>
+			<text x="28" y="383" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,766) scale(1,-1)">DeepSeek Flash over HTTPS / Mac Metal reviewer / paired p95 in milliseconds</text>
+			<path d="M 30,355 L 52,355 Z" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 3;"/>
+			<text x="59" y="350" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,700) scale(1,-1)">Live: stable-prefix prefill</text>
+			<path d="M 265,355 L 287,355 Z" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 3;"/>
+			<text x="294" y="350" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,700) scale(1,-1)">Replay: wait for full text</text>
+			<text x="30" y="310" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,620) scale(1,-1)">Launch to first local token</text>
+			<path d="M 63,101 L 453,101 Z" style="stroke: rgb(86%,88%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="48.884" y="97.0" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,194) scale(1,-1)">0</text>
+			<path d="M 63,146.25 L 453,146.25 Z" style="stroke: rgb(86%,88%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="30.535999999999998" y="142.25" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,284) scale(1,-1)">1250</text>
+			<path d="M 63,191.5 L 453,191.5 Z" style="stroke: rgb(86%,88%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="30.535999999999998" y="187.5" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,375) scale(1,-1)">2500</text>
+			<path d="M 63,236.75 L 453,236.75 Z" style="stroke: rgb(86%,88%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="30.535999999999998" y="232.75" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,465) scale(1,-1)">3750</text>
+			<path d="M 63,282 L 453,282 Z" style="stroke: rgb(86%,88%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="30.535999999999998" y="278.0" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,556) scale(1,-1)">5000</text>
+			<text x="100.24836143326986" y="82" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,164) scale(1,-1)">126</text>
+			<text x="215.01381062835378" y="82" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,164) scale(1,-1)">432</text>
+			<text x="410.7901651376147" y="82" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,164) scale(1,-1)">954</text>
+			<circle cx="110.25636143326986" cy="159.6281971796" r="4" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 110.256361,159.628197 L 225.021811,237.768 Z" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 2.5; stroke-dasharray: 5, 3;"/>
+			<circle cx="225.0218106283538" cy="237.7679998204" r="4" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 225.021811,237.768 L 420.798165,258.628085 Z" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 2.5; stroke-dasharray: 5, 3;"/>
+			<circle cx="420.79816513761466" cy="258.62808540000003" r="4" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="110.25636143326986" cy="158.31907851580002" r="4" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,43%,30%); fill-rule: evenodd;"/>
+			<path d="M 110.256361,158.319079 L 225.021811,234.190236 Z" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<circle cx="225.0218106283538" cy="234.1902361704" r="4" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,43%,30%); fill-rule: evenodd;"/>
+			<path d="M 225.021811,234.190236 L 420.798165,248.777636 Z" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<circle cx="420.79816513761466" cy="248.777635525" r="4" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,43%,30%); fill-rule: evenodd;"/>
+			<text x="139.95600000000002" y="58" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,116) scale(1,-1)">Actual Flash completion tokens (bin median)</text>
+			<text x="513" y="310" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,620) scale(1,-1)">Launch to CLI exit</text>
+			<path d="M 546,101 L 936,101 Z" style="stroke: rgb(86%,88%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="531.884" y="97.0" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,194) scale(1,-1)">0</text>
+			<path d="M 546,146.25 L 936,146.25 Z" style="stroke: rgb(86%,88%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="513.536" y="142.25" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,284) scale(1,-1)">1250</text>
+			<path d="M 546,191.5 L 936,191.5 Z" style="stroke: rgb(86%,88%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="513.536" y="187.5" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,375) scale(1,-1)">2500</text>
+			<path d="M 546,236.75 L 936,236.75 Z" style="stroke: rgb(86%,88%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="513.536" y="232.75" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,465) scale(1,-1)">3750</text>
+			<path d="M 546,282 L 936,282 Z" style="stroke: rgb(86%,88%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="513.536" y="278.0" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,556) scale(1,-1)">5000</text>
+			<text x="583.2483614332698" y="82" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,164) scale(1,-1)">126</text>
+			<text x="698.0138106283538" y="82" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,164) scale(1,-1)">432</text>
+			<text x="893.7901651376146" y="82" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,164) scale(1,-1)">954</text>
+			<circle cx="593.2563614332698" cy="169.2850917" r="4" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 593.256361,169.285092 L 708.021811,248.59694 Z" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 2.5; stroke-dasharray: 5, 3;"/>
+			<circle cx="708.0218106283538" cy="248.59694022040003" r="4" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 708.021811,248.59694 L 903.798165,265.725059 Z" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 2.5; stroke-dasharray: 5, 3;"/>
+			<circle cx="903.7981651376147" cy="265.72505920000003" r="4" style="stroke: rgb(36%,42%,54%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<circle cx="593.2563614332698" cy="167.3296929158" r="4" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,43%,30%); fill-rule: evenodd;"/>
+			<path d="M 593.256361,167.329693 L 708.021811,243.922436 Z" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<circle cx="708.0218106283538" cy="243.9224357408" r="4" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,43%,30%); fill-rule: evenodd;"/>
+			<path d="M 708.021811,243.922436 L 903.798165,256.202854 Z" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<circle cx="903.7981651376147" cy="256.2028543092" r="4" style="stroke: rgb(8%,43%,30%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,43%,30%); fill-rule: evenodd;"/>
+			<text x="622.956" y="58" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,116) scale(1,-1)">Actual Flash completion tokens (bin median)</text>
+			<text x="28" y="20" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,40) scale(1,-1)">Completed pairs by length: 19 / 19 / 19. Warmups excluded. Each replay includes the original first-frame wait.</text>
+		</g>
+	</g>
+</svg>

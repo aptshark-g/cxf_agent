@@ -1,0 +1,18 @@
+{
+  "verified_on": "2026-11-29",
+  "cloud_requests": 0,
+  "native_sha256": "57677b1ae9c184e3bc233cd083f319627e46b46e4f4c9f7347f13250f55749c5",
+  "test_sha256": {
+    "tests/test_gateway_concurrent.py": "55092b08fc7bf817a8e5c37a7080e56d036e5e4a0eebceb258f135bab3417291",
+    "tests/test_gateway_resident.py": "809dffe00ff0160321be3e2f814dfd03d676aa4d0030d7151ffc22efe28b937d",
+    "tests/test_gateway_sse.py": "82aa256906c9570b2d1e8bc804375c6f410e2512386f4c1531d0e423fd5f0e6d"
+  },
+  "checks": {
+    "one_model": "The regular Mac bridge and agentctl completed all three length pairs with one native process and one model load per mode and length. The two-slot worker opens one llama context with independent sequence handles.",
+    "isolated_abort": "Two actual Metal sessions both emitted drafted events with evaluated tokens before a scripted upstream truncation. The interrupted session returned aborted/idle, no output token or done. The sibling stayed live and matched the complete serial token list, input digest and answer.",
+    "reuse": "After a confirmed cancellation a new request matched the reference using the original model process. The interrupted request was sent upstream exactly once.",
+    "missing_ack": "With the slot assignments reversed, the host lost the abort confirmation. It refused new work, let the in-flight sibling finish on the same process, then retired it. Only a new request loaded a replacement.",
+    "admission": "With two live sessions a third CLI received failure before any additional provider request. The demo launcher also accepted the explicit two-slot option.",
+    "replay": "Both arms matched E111 for all 60 captured prompts, answer digests and all review token IDs. Closed-loop task intervals reached one and two concurrent CLI tasks respectively; macOS reported the lifetime native physical footprint for every phase."
+  }
+}
