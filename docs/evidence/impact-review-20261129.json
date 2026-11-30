@@ -1,0 +1,2382 @@
+{
+  "experiment": "E119",
+  "measured_on": "2026-11-29",
+  "slo_ms": 5000,
+  "plan_source": "live-provider",
+  "cloud_requests": 2,
+  "tool_executions": 2,
+  "scope": "Synthetic change-impact tasks, sandboxed test.run, local Qwen review, paired timing replay.",
+  "limits": [
+    "Two unique plans and two unique tool executions. Timed arms replay measured planner wait and actual local log offsets.",
+    "Closed loop, one resident model, two physical slots with a shared logical budget of 2080 tokens. Model load excluded."
+  ],
+  "model_sha256": "787d98b33a589e891bd2105e807b5003a3a80335b7b082740c89bf7f0c37aa28",
+  "binary_sha256": "517b82caaf094312dd8da07bbfb36546702230b155f2f8823ac84a8629627538",
+  "driver_sha256": "26bc4ee0eb14e75b9051ea7a2e80c930b3da242978755d4f6402e4efab9e5778",
+  "sources": {
+    "tests/impact_plan_capture.py": "b239255695db7c1325f7b3a1c95f4b62c927e1a20016dcfa8fa04a2a99e339d0",
+    "tests/bench_impact_review.py": "799b89e9729a1bddc05f9004cdfc3fc5d5d86347b7dd807f9b8b14bbc2420138",
+    "tests/tool_receipt_capture.c": "b564f2f82139f53666e7f9f5f84c69b7a5fe40a3cb6334e5132fefa8bdb51bf2",
+    "tests/agent_basic.c": "b50119852297bbad983aef912f8601ec3013a877197cd41fe91bbbd9b18a0f9c",
+    "tools/draftctl.c": "d9660aae1bdf490d20d23070b0619e7e831ca557a1006e367216dc9e33b5ea77",
+    "tools/gateway_review_slots.py": "e395d9de8b13b7656dcf6f289a7f0b5a05fa96ba52bb0c37f2029c51f5e61081",
+    "tools/inference_gateway.py": "f04fb92b4d79daf1ba8c6c8cedfe604729cc0d14d16f99dda16546afa66b8c01",
+    "tools/gateway_sse.py": "319b03d8d4a3852909aa859e1bdfe9c986fd479d12aa131b794c4b040283cd0c",
+    "tools/draft_review_sse.c": "776f14b1af856585802d00459e4c7d4a38be956f45b3153fd8ada55133594425",
+    "tests/agent_sandbox.c": "3a17c33627cc39b0a6ea534be88b6c55e731bfbf0cb44cb1ced4cd21efcb92a4",
+    "tests/agent_policy.c": "47fd1d2b31f283a24a26e4140b00fcac5d4b341bf04cfe744a32422e3130bc5d"
+  },
+  "cases": {
+    "shipping": {
+      "planner": {
+        "source": "live-provider",
+        "plan": {
+          "affected_module": "checkout",
+          "suite": "checkout_boundary",
+          "reason": "The patch changes the checkout fee waiver threshold comparison from strictly greater than 50 to greater than or equal to 50, affecting the inclusive boundary at a basket total of 50 in the checkout module."
+        },
+        "model": "deepseek-flash",
+        "planning_ns": 775331958,
+        "usage": {
+          "prompt_tokens": 155,
+          "completion_tokens": 62,
+          "total_tokens": 217
+        }
+      },
+      "tool": {
+        "exit": 0,
+        "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+        "checks": 33,
+        "failures": 0,
+        "boundary_failure": false,
+        "end_ns": 156936959
+      },
+      "live": {
+        "case": "shipping",
+        "answer": "PASS",
+        "correct": true,
+        "ids": [
+          49792,
+          151645
+        ],
+        "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+        "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+        "first_ms": 643.801708,
+        "task_ms": 660.132041,
+        "pre_end_evaluated": 0,
+        "after_end_ms": 486.760625,
+        "reused": 0,
+        "prompt": 546,
+        "evaluated": 546,
+        "extra_evaluations": 0
+      },
+      "offset_ns_and_bytes": [
+        [
+          875,
+          51
+        ],
+        [
+          27856500,
+          51
+        ],
+        [
+          30932334,
+          51
+        ],
+        [
+          36716334,
+          51
+        ],
+        [
+          40659292,
+          51
+        ],
+        [
+          46576167,
+          51
+        ],
+        [
+          54415084,
+          51
+        ],
+        [
+          62177167,
+          51
+        ],
+        [
+          65747459,
+          51
+        ],
+        [
+          69893667,
+          51
+        ],
+        [
+          72959042,
+          51
+        ],
+        [
+          76937250,
+          51
+        ],
+        [
+          80238875,
+          51
+        ],
+        [
+          83248084,
+          51
+        ],
+        [
+          86134000,
+          51
+        ],
+        [
+          88859917,
+          51
+        ],
+        [
+          91823125,
+          51
+        ],
+        [
+          95228834,
+          51
+        ],
+        [
+          98603459,
+          51
+        ],
+        [
+          101574375,
+          51
+        ],
+        [
+          105950834,
+          51
+        ],
+        [
+          108878834,
+          51
+        ],
+        [
+          112144209,
+          51
+        ],
+        [
+          115191459,
+          51
+        ],
+        [
+          117972167,
+          51
+        ],
+        [
+          120783750,
+          51
+        ],
+        [
+          123663459,
+          51
+        ],
+        [
+          126784042,
+          51
+        ],
+        [
+          129923834,
+          51
+        ],
+        [
+          132648417,
+          51
+        ],
+        [
+          136451625,
+          51
+        ],
+        [
+          139273084,
+          51
+        ],
+        [
+          142050375,
+          51
+        ],
+        [
+          145216959,
+          51
+        ],
+        [
+          156916709,
+          54
+        ]
+      ],
+      "trace_sha256": "eb8a48fc175bf519b6da80b805591eaad158cfaba2ca675dfd2e15bb43ef21b3"
+    },
+    "allocation": {
+      "planner": {
+        "source": "live-provider",
+        "plan": {
+          "affected_module": "inventory",
+          "suite": "inventory_boundary",
+          "reason": "The patch changes the inventory policy threshold from >= 12 to > 12, altering the boundary condition at exactly 12 units; this affects the inventory module's stock acceptance logic, so the inventory_boundary suite is the relevant deployed test suite."
+        },
+        "model": "deepseek-flash",
+        "planning_ns": 898053000,
+        "usage": {
+          "prompt_tokens": 154,
+          "completion_tokens": 71,
+          "total_tokens": 225
+        }
+      },
+      "tool": {
+        "exit": 1,
+        "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+        "checks": 33,
+        "failures": 1,
+        "boundary_failure": true,
+        "end_ns": 132969333
+      },
+      "live": {
+        "case": "allocation",
+        "answer": "PASS",
+        "correct": false,
+        "ids": [
+          49792,
+          151645
+        ],
+        "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+        "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+        "first_ms": 578.431917,
+        "task_ms": 593.26325,
+        "pre_end_evaluated": 0,
+        "after_end_ms": 445.430708,
+        "reused": 0,
+        "prompt": 538,
+        "evaluated": 538,
+        "extra_evaluations": 0
+      },
+      "offset_ns_and_bytes": [
+        [
+          542,
+          53
+        ],
+        [
+          22136875,
+          51
+        ],
+        [
+          25190333,
+          51
+        ],
+        [
+          27848458,
+          51
+        ],
+        [
+          31055917,
+          51
+        ],
+        [
+          34254083,
+          51
+        ],
+        [
+          36903167,
+          51
+        ],
+        [
+          40011917,
+          51
+        ],
+        [
+          43045917,
+          51
+        ],
+        [
+          46070417,
+          51
+        ],
+        [
+          49148083,
+          51
+        ],
+        [
+          53249375,
+          52
+        ],
+        [
+          56402167,
+          52
+        ],
+        [
+          59979167,
+          56
+        ],
+        [
+          62889167,
+          52
+        ],
+        [
+          65897208,
+          52
+        ],
+        [
+          69187208,
+          52
+        ],
+        [
+          72051875,
+          52
+        ],
+        [
+          75158458,
+          52
+        ],
+        [
+          78007167,
+          52
+        ],
+        [
+          81161292,
+          52
+        ],
+        [
+          84419917,
+          52
+        ],
+        [
+          87484417,
+          52
+        ],
+        [
+          91015917,
+          52
+        ],
+        [
+          94094000,
+          52
+        ],
+        [
+          97242583,
+          52
+        ],
+        [
+          100449042,
+          52
+        ],
+        [
+          103299208,
+          52
+        ],
+        [
+          106292875,
+          52
+        ],
+        [
+          109158917,
+          52
+        ],
+        [
+          112271875,
+          52
+        ],
+        [
+          115494083,
+          52
+        ],
+        [
+          118372875,
+          52
+        ],
+        [
+          121397292,
+          52
+        ],
+        [
+          132949292,
+          54
+        ]
+      ],
+      "trace_sha256": "d157b93382a4bb723148310960257ccc55ea6ebaad9267bac9f5566428c877d3"
+    }
+  },
+  "phases": [
+    {
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "seconds": 14.638385833
+    },
+    {
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "seconds": 7.803457375
+    },
+    {
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "seconds": 7.873277292
+    },
+    {
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "seconds": 14.58697775
+    },
+    {
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "seconds": 14.606443834
+    },
+    {
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "seconds": 7.842644791
+    },
+    {
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "seconds": 8.14506525
+    },
+    {
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "seconds": 14.614583084
+    }
+  ],
+  "rows": [
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "trial": 0,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1391.458041,
+      "task_ms": 1409.021125,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 454.506,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "trial": 1,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1504.056333,
+      "task_ms": 1520.796667,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 467.073291,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "trial": 2,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1392.093167,
+      "task_ms": 1408.464875,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 451.811167,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "trial": 3,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1510.779334,
+      "task_ms": 1527.439,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 471.781334,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "trial": 4,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1398.3175,
+      "task_ms": 1414.307708,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 459.622584,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "trial": 5,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1497.247583,
+      "task_ms": 1513.549625,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 462.2865,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "trial": 6,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1396.453417,
+      "task_ms": 1412.690375,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 458.541125,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "trial": 7,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1496.284333,
+      "task_ms": 1511.997333,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 460.544208,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "trial": 8,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1386.628542,
+      "task_ms": 1402.814792,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 449.005042,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 0,
+      "trial": 9,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1500.181459,
+      "task_ms": 1516.551917,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 465.346417,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "trial": 0,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1381.144625,
+      "task_ms": 1394.395,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 444.41425,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "trial": 1,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1827.096167,
+      "task_ms": 1841.640375,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 789.395084,
+      "reused": 448,
+      "prompt": 538,
+      "evaluated": 90,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "trial": 2,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1383.816291,
+      "task_ms": 1399.887875,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 443.674291,
+      "reused": 448,
+      "prompt": 546,
+      "evaluated": 98,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "trial": 3,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1468.905875,
+      "task_ms": 1482.540875,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 434.824416,
+      "reused": 448,
+      "prompt": 538,
+      "evaluated": 90,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "trial": 4,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1379.774667,
+      "task_ms": 1396.28375,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 443.076333,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "trial": 5,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1477.194334,
+      "task_ms": 1493.370709,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 440.975709,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "trial": 6,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1380.966958,
+      "task_ms": 1397.521291,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 442.643292,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "trial": 7,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1480.036959,
+      "task_ms": 1496.55675,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 442.648709,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "trial": 8,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1380.613625,
+      "task_ms": 1397.423167,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 442.081208,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 0,
+      "trial": 9,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1474.308333,
+      "task_ms": 1489.103083,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 441.512417,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "trial": 0,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1389.447417,
+      "task_ms": 1406.919792,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 449.833334,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "trial": 1,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1847.680834,
+      "task_ms": 1862.436625,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 808.569209,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "trial": 2,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1384.460125,
+      "task_ms": 1400.809167,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 445.995083,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "trial": 3,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1487.246958,
+      "task_ms": 1504.7225,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 452.487333,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "trial": 4,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1402.449209,
+      "task_ms": 1420.302042,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 467.166875,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "trial": 5,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1492.796625,
+      "task_ms": 1512.327208,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 454.509042,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "trial": 6,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1389.563458,
+      "task_ms": 1405.624375,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 449.882625,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "trial": 7,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1476.128125,
+      "task_ms": 1490.323459,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 440.216208,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "trial": 8,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1383.691917,
+      "task_ms": 1399.694417,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 444.990792,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 0,
+      "trial": 9,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1484.908125,
+      "task_ms": 1503.008292,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 450.155125,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "trial": 0,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1387.768,
+      "task_ms": 1404.393917,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 447.582125,
+      "reused": 448,
+      "prompt": 546,
+      "evaluated": 98,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "trial": 1,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1499.921958,
+      "task_ms": 1514.139541,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 463.45125,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "trial": 2,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1384.991209,
+      "task_ms": 1401.596917,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 447.45875,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "trial": 3,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1489.616333,
+      "task_ms": 1502.676083,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 452.739916,
+      "reused": 448,
+      "prompt": 538,
+      "evaluated": 90,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "trial": 4,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1392.012125,
+      "task_ms": 1407.02775,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 455.975667,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "trial": 5,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1497.16325,
+      "task_ms": 1512.144334,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 458.46325,
+      "reused": 448,
+      "prompt": 538,
+      "evaluated": 90,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "trial": 6,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1379.57825,
+      "task_ms": 1393.618584,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 443.384708,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "trial": 7,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1502.16625,
+      "task_ms": 1517.933666,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 463.904959,
+      "reused": 448,
+      "prompt": 538,
+      "evaluated": 90,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "trial": 8,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1410.441041,
+      "task_ms": 1426.096916,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 471.733541,
+      "reused": 448,
+      "prompt": 546,
+      "evaluated": 98,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 0,
+      "trial": 9,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1490.620708,
+      "task_ms": 1506.696583,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 452.436,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "trial": 0,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1402.768417,
+      "task_ms": 1416.616292,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 466.823625,
+      "reused": 448,
+      "prompt": 546,
+      "evaluated": 98,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "trial": 1,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1500.895333,
+      "task_ms": 1518.068667,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 461.960208,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "trial": 2,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1383.189,
+      "task_ms": 1396.882208,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 445.076667,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "trial": 3,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1504.405458,
+      "task_ms": 1521.145833,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 465.081875,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "trial": 4,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1387.435458,
+      "task_ms": 1402.689208,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 448.809125,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "trial": 5,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1498.128625,
+      "task_ms": 1515.545,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 460.644,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "trial": 6,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1382.773125,
+      "task_ms": 1396.156625,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 443.6785,
+      "reused": 448,
+      "prompt": 546,
+      "evaluated": 98,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "trial": 7,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1497.429083,
+      "task_ms": 1513.04125,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 460.356333,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "trial": 8,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1396.150083,
+      "task_ms": 1412.747458,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 461.276083,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 1,
+      "block": 1,
+      "trial": 9,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1496.406292,
+      "task_ms": 1512.725667,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 462.022875,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "trial": 0,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1388.289375,
+      "task_ms": 1404.037625,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 448.078416,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "trial": 1,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1845.985667,
+      "task_ms": 1863.149209,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 812.102083,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "trial": 2,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1379.976833,
+      "task_ms": 1396.359625,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 443.694083,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "trial": 3,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1487.170833,
+      "task_ms": 1504.097167,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 448.461083,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "trial": 4,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1396.866542,
+      "task_ms": 1412.658208,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 459.852292,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "trial": 5,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1476.502334,
+      "task_ms": 1490.966334,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 443.520417,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "trial": 6,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1380.418958,
+      "task_ms": 1394.446666,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 439.500792,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "trial": 7,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1477.2945,
+      "task_ms": 1491.521875,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 440.811834,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "trial": 8,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1393.3185,
+      "task_ms": 1408.691583,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 452.991917,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 2,
+      "block": 1,
+      "trial": 9,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1477.986333,
+      "task_ms": 1492.604333,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 446.506625,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "trial": 0,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1874.696375,
+      "task_ms": 1890.151042,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 934.884,
+      "reused": 448,
+      "prompt": 546,
+      "evaluated": 98,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "trial": 1,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1761.523625,
+      "task_ms": 1775.310834,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 726.052625,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "trial": 2,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1389.891541,
+      "task_ms": 1404.437166,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 451.113458,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "trial": 3,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1735.858875,
+      "task_ms": 1749.242916,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 699.081334,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "trial": 4,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1383.453625,
+      "task_ms": 1399.529083,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 444.481708,
+      "reused": 448,
+      "prompt": 546,
+      "evaluated": 98,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "trial": 5,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1482.236167,
+      "task_ms": 1497.8475,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 443.469,
+      "reused": 448,
+      "prompt": 538,
+      "evaluated": 90,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "trial": 6,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1392.097167,
+      "task_ms": 1409.399209,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 454.682667,
+      "reused": 448,
+      "prompt": 546,
+      "evaluated": 98,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "trial": 7,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1482.634041,
+      "task_ms": 1508.328208,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 443.793875,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "trial": 8,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1383.590416,
+      "task_ms": 1398.153958,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 444.317625,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "adaptive",
+      "width": 2,
+      "block": 1,
+      "trial": 9,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1481.921167,
+      "task_ms": 1498.781292,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 447.443875,
+      "reused": 448,
+      "prompt": 538,
+      "evaluated": 90,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "trial": 0,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1395.764,
+      "task_ms": 1413.95525,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 457.654458,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "trial": 1,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1498.824042,
+      "task_ms": 1516.4795,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 464.245208,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "trial": 2,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1379.8785,
+      "task_ms": 1392.854292,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 443.153042,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "trial": 3,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1503.277,
+      "task_ms": 1517.918583,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 464.57775,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "trial": 4,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1384.770042,
+      "task_ms": 1400.197792,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 450.047042,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "trial": 5,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1498.79725,
+      "task_ms": 1514.771541,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 464.8405,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "trial": 6,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1389.793125,
+      "task_ms": 1406.225666,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 453.526584,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "trial": 7,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1499.797,
+      "task_ms": 1516.233,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 460.521708,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "trial": 8,
+      "case": "shipping",
+      "answer": "PASS",
+      "correct": true,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "56ab6e004efab9776a1991b8ef0249d9dc6c3d6ee6fe6169cca7cf273b387ffa",
+      "receipt_sha256": "140e239d4b9cccfd0ecd65db9bfbf46a8fbfc8910331c1c42c589221fd12dcdd",
+      "first_ms": 1394.427708,
+      "task_ms": 1410.232417,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 456.17475,
+      "reused": 0,
+      "prompt": 546,
+      "evaluated": 546,
+      "extra_evaluations": 0
+    },
+    {
+      "kind": "timing",
+      "policy": "wait-all",
+      "width": 1,
+      "block": 1,
+      "trial": 9,
+      "case": "allocation",
+      "answer": "PASS",
+      "correct": false,
+      "ids": [
+        49792,
+        151645
+      ],
+      "input_sha256": "8102cf7ff3e00d676c9383cc1dc0977343174868be627e4e1d73ad0991700827",
+      "receipt_sha256": "33a66559e303c73ffe356e9a0370f2f054c26e4ab78e6e08e51102a5db9baba3",
+      "first_ms": 1511.537042,
+      "task_ms": 1524.981375,
+      "pre_end_evaluated": 0,
+      "after_end_ms": 473.516292,
+      "reused": 0,
+      "prompt": 538,
+      "evaluated": 538,
+      "extra_evaluations": 0
+    }
+  ],
+  "reviewer": "Qwen3-1.7B Tool Q3_K_M",
+  "backend": "Metal",
+  "gpu_layers": 99,
+  "threads": 4,
+  "runtime_sha256": "87170b0af1b305d69c57c75f5d76ccc20cea9dbc03fcc7057df8f203cb63fd90"
+}

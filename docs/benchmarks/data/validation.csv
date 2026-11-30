@@ -1,6 +1,10 @@
 category,case,result,evidence,detail
-functional,D-TOOLS:handbook_catalog,PASS,docs/maintenance-state.json:validation,"13 tools, 13 actual /tools profiles, 17 document tests; reviewed 2026-11-29; no model requests or runtime/performance change"
+functional,D-TOOLS:handbook_catalog,PASS,docs/maintenance-state.json:validation,"13 tools, 13 actual /tools profiles, 17 document tests; reviewed 2026-11-30; no model requests or runtime/performance change"
 maintenance,read_time_reminder,CONFIGURED,docs/maintenance-state.json,Read-time reminder only when review age exceeds10 days; no scheduled job; checks never advance review date
+functional,same_model_kv_cpu_80,PASS,docs/validation/kv-handoff-20261130.json,"80 prefix tokens, 9177036 state bytes, receiver cold oracle"
+functional,same_model_kv_gpu_80,PASS,docs/validation/kv-handoff-20261130.json,"80 prefix tokens, 9177036 state bytes, receiver cold oracle"
+functional,same_model_kv_cpu_320,PASS,docs/validation/kv-handoff-20261130.json,"320 prefix tokens, 36705996 state bytes, receiver cold oracle"
+functional,same_model_kv_gpu_320,PASS,docs/validation/kv-handoff-20261130.json,"320 prefix tokens, 36705996 state bytes, receiver cold oracle"
 functional,D-FILES:crash_reconciliation,PASS,docs/validation/file-ownership-20261128.json,Two independent readers held one cache. SIGKILL released exactly one lease. A fresh process found the other reference and the killed task directory. The final release made the created cache eligible.
 functional,D-FILES:inherited_descriptor,PASS,docs/validation/file-ownership-20261128.json,A child kept its inherited lease after its parent closed the journal. Concurrent read-only inventory observers did not count as users.
 functional,D-FILES:conservative_inventory,PASS,docs/validation/file-ownership-20261128.json,"Checked legacy hits, modified and replaced files, nested deliveries, partial scans, hard links and a torn journal. A user process opening an unregistered file was observed only during its open interval."
@@ -86,6 +90,7 @@ model_capability,E109:E107:Windows-27B:quantity,PASS,docs/evidence/review-conten
 model_capability,E109:E108:Mac-1.7B:quantity,FAIL,docs/evidence/review-content-20261129.json,正确整理四箱各有 12 杯，却用四箱总数 48 与只针对两箱的 30 比较，并引出与数量核算无关的凹痕。
 model_capability,E109:E108:Windows-27B:quantity,PASS,docs/evidence/review-content-20261129.json,引用两箱报 30 杯，分别关联第一、第二箱的 twelve blue cups，核算应为 24 杯。
 functional,D-TUI:bonsai_live_review,PASS,docs/evidence/bonsai-live-review-20261129.json,"Live SSE over mTLS, confirmed-body replay, matching token IDs and extended-output diagnosis."
+functional,D-DIST:paired_length_replay,PASS,docs/evidence/bonsai-lan-lengths-20261129.json,"Each live body and its replay matched on provider token count, timeline digest, final prompt and all review IDs. Retained and newly evaluated tokens close the final Mac prompt."
 functional,D-DIST:lan_review,PASS,docs/evidence/lan-review-20261129.json,"Two authenticated channels, both journals matched, original-ID recovery and no repeat commit after body loss."
 functional,D-DIST:lan_review_summary_lease,PASS,docs/validation/lan-review-lease-20261129.json,Existing Windows summary lease renewed during native review. Reconciled the original ID without resending.
 functional,D-DIST:resident_checkpoint,PASS,docs/validation/resident-checkpoint-20261129.json,One winner after expiry; uncertain checkpoint queried by original ID.
@@ -1650,3 +1655,51 @@ not_validated,general_agent_scheduling,NOT_MEASURED,E10:limits; E11:limits,"E21 
 not_validated,physical_kv_buffer_release,NOT_MEASURED,E10:limits; E11:limits,"Logical cells reusable, preallocated KV buffer size unchanged"
 not_validated,cold_ssd_and_tail_latency,NOT_MEASURED,E10:limits; E11:limits,Warm OS cache; n=7 does not support p95/p99 or stability claims
 not_validated,general_coding_or_summary_quality,NOT_MEASURED,E10:limits; E11:limits,"0.6B used as compatibility vehicle, no capability benchmark"
+cross-session KV,E126 80 tokens,COLD_TOKEN_DIVERGENCE,docs/evidence/resident-prefix-20261130.json,30 resident vs retransfer matched; 27 matched cold; zero transfers/imports
+cross-session KV,E126 320 tokens,COLD_TOKEN_DIVERGENCE,docs/evidence/resident-prefix-20261130.json,30 resident vs retransfer matched; 21 matched cold; zero transfers/imports
+per-token Metal timing,E125 stock known,PASS,docs/evidence/metal-tail-20261130.json,"20/20 correct, 20/20 exact token sequences"
+per-token Metal timing,E125 stock stream,PASS,docs/evidence/metal-tail-20261130.json,"20/20 correct, 20/20 exact token sequences"
+per-token Metal timing,E125 probe known,PASS,docs/evidence/metal-tail-20261130.json,"20/20 correct, 20/20 exact token sequences"
+per-token Metal timing,E125 probe stream,PASS,docs/evidence/metal-tail-20261130.json,"20/20 correct, 20/20 exact token sequences"
+paired latency diagnosis,E124 e123 known,PASS,docs/evidence/impact-tail-20261130.json,"20/20 correct diagnoses, 20/20 matching token sequences"
+paired latency diagnosis,E124 e123 stream,PASS,docs/evidence/impact-tail-20261130.json,"20/20 correct diagnoses, 20/20 matching token sequences"
+paired latency diagnosis,E124 stock_1 known,PASS,docs/evidence/impact-tail-20261130.json,"20/20 correct diagnoses, 20/20 matching token sequences"
+paired latency diagnosis,E124 stock_1 stream,PASS,docs/evidence/impact-tail-20261130.json,"20/20 correct diagnoses, 20/20 matching token sequences"
+paired latency diagnosis,E124 probe known,PASS,docs/evidence/impact-tail-20261130.json,"20/20 correct diagnoses, 20/20 matching token sequences"
+paired latency diagnosis,E124 probe stream,PASS,docs/evidence/impact-tail-20261130.json,"20/20 correct diagnoses, 20/20 matching token sequences"
+paired latency diagnosis,E124 stock_2 known,PASS,docs/evidence/impact-tail-20261130.json,"20/20 correct diagnoses, 20/20 matching token sequences"
+paired latency diagnosis,E124 stock_2 stream,PASS,docs/evidence/impact-tail-20261130.json,"20/20 correct diagnoses, 20/20 matching token sequences"
+length-banded review,E123 1 1–110 wait-all,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 1 1–110 known,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 1 1–110 stream,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 1 111–240 wait-all,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 1 111–240 known,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 1 111–240 stream,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 1 241+ wait-all,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 1 241+ known,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 1 241+ stream,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 2 1–110 wait-all,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 2 1–110 known,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 2 1–110 stream,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 2 111–240 wait-all,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 2 111–240 known,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 2 111–240 stream,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 2 241+ wait-all,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 2 241+ known,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+length-banded review,E123 2 241+ stream,PASS,docs/evidence/impact-bands-20261130.json,"20/20 correct at both stages, 20 three-way token matches"
+paired review,E122 1 concurrent,PASS,docs/evidence/impact-pairs-20261129.json,"20/20 correct diagnoses and summaries, 20/20 identical output token sequences"
+paired review,E122 2 concurrent,PASS,docs/evidence/impact-pairs-20261129.json,"20/20 correct diagnoses and summaries, 20/20 identical output token sequences"
+model diagnosis,E120 whole 1 wait-all,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 whole 1 adaptive,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 whole 2 wait-all,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 whole 2 adaptive,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 excerpt 1 wait-all,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 excerpt 1 adaptive,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 excerpt 2 wait-all,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 excerpt 2 adaptive,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 question 1 wait-all,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 question 1 adaptive,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 question 2 wait-all,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model diagnosis,E120 question 2 adaptive,FAIL,docs/evidence/impact-long-20261129.json,"10/20 correct diagnoses, 20 matching token sequences"
+model verdict,E119 shipping,PASS,docs/evidence/impact-review-20261129.json,"Host exit 0, local answer PASS"
+model verdict,E119 allocation,FAIL,docs/evidence/impact-review-20261129.json,"Host exit 1, local answer PASS"

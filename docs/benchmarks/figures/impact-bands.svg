@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="990" height="408" preserveAspectRatio="xMinYMin meet" viewBox="0 0 990 408" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="990" height="408"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-408)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="990" height="408" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="26" y="366" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,732) scale(1,-1)">What does streaming the Windows explanation add?</text>
+			<text x="26" y="338" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,676) scale(1,-1)">Known evidence prefill vs. known evidence + Windows text / 20 matched tasks per row</text>
+			<text x="26" y="299" style="font-family: Helvetica-Bold; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,598) scale(1,-1)">Sessions / Windows tokens</text>
+			<text x="265" y="299" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,598) scale(1,-1)">Paired time saved (ms)</text>
+			<path d="M 289,62 L 289,277 Z" style="stroke: rgb(67%,70%,74%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="26" y="258" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,516) scale(1,-1)">1 / 79</text>
+			<rect x="289.0" y="256" width="37.97627431781592" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="331.9762743178159" y="258" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,516) scale(1,-1)">67</text>
+			<text x="26" y="223" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,446) scale(1,-1)">1 / 147</text>
+			<rect x="289.0" y="221" width="78.84632959099196" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="372.84632959099196" y="223" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,446) scale(1,-1)">140</text>
+			<text x="26" y="188" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,376) scale(1,-1)">1 / 372</text>
+			<rect x="289.0" y="186" width="165.5344920726934" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="459.5344920726934" y="188" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,376) scale(1,-1)">294</text>
+			<text x="26" y="153" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,306) scale(1,-1)">2 / 79</text>
+			<rect x="289.0" y="151" width="77.41707295373567" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="371.41707295373567" y="153" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,306) scale(1,-1)">138</text>
+			<text x="26" y="118" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,236) scale(1,-1)">2 / 147</text>
+			<rect x="289.0" y="116" width="77.41485617955584" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="371.41485617955584" y="118" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,236) scale(1,-1)">138</text>
+			<text x="26" y="83" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,166) scale(1,-1)">2 / 372</text>
+			<rect x="289.0" y="81" width="177.0" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="471.0" y="83" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,166) scale(1,-1)">314</text>
+			<text x="620" y="299" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,598) scale(1,-1)">New Mac tokens before EOF</text>
+			<path d="M 644,62 L 644,277 Z" style="stroke: rgb(67%,70%,74%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="644.0" y="256" width="0.0" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="649.0" y="258" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,516) scale(1,-1)">0</text>
+			<rect x="644.0" y="221" width="32.69426751592357" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="681.6942675159236" y="223" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,446) scale(1,-1)">58</text>
+			<rect x="644.0" y="186" width="140.92356687898086" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="789.9235668789809" y="188" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,376) scale(1,-1)">250</text>
+			<rect x="644.0" y="151" width="0.0" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="649.0" y="153" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,306) scale(1,-1)">0</text>
+			<rect x="644.0" y="116" width="32.69426751592357" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="681.6942675159236" y="118" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,236) scale(1,-1)">58</text>
+			<rect x="644.0" y="81" width="177.0" height="14" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,49%,43%); fill-rule: evenodd;"/>
+			<text x="826.0" y="83" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,166) scale(1,-1)">314</text>
+			<text x="26" y="25" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,50) scale(1,-1)">Both panels show medians. A positive time saving means an earlier completed Mac summary.</text>
+		</g>
+	</g>
+</svg>

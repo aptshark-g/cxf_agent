@@ -17,6 +17,9 @@
 #include "sha256.h"
 #include "draft_review_sse.h"
 #include "draft_token_profile.h"
+#ifdef CXF_METAL_TAIL
+#include "../tests/agent_metal_probe.h"
+#endif
 #include "../third_party/yyjson/yyjson.h"
 
 enum { TEXT_LIMIT = 8192, FRAME_LIMIT = 32768, PROMPT_LIMIT = 2048,
@@ -26,14 +29,19 @@ static const char assistant_frame[] = "<|im_end|>\n<|im_start|>assistant\n<think
 
 typedef struct Draft {
     struct Draft *peer; /* shared-budget slots only, protected by engine_lock */
-    uint32_t kv_tokens, shared_limit, peer_evicted;
+    uint32_t kv_tokens, shared_limit, context_limit, peer_evicted;
     FILE *input, *output;
+    const char *review_prompt, *review_end;
     pthread_mutex_t *engine_lock;
     cxf_llama *engine;
     cxf_llama_session session;
     bool active, stable;
     bool trace_review, trace_first;
     uint64_t terminal_ns, final_ns;
+#ifdef CXF_REVIEW_LOCK_TRACE
+    uint64_t lock_requested_ns, lock_acquired_ns, first_emitted_ns;
+    cxf_llama_decode_trace after_first;
+#endif
     cxf_llama_decode_trace trace_base;
     DraftTokenProfile *profile;
     uint32_t revision, bytes, deferred_count, user_count, assistant_count, output_limit;
@@ -55,6 +63,26 @@ static uint64_t now_ns(void) {
     clock_gettime(CLOCK_MONOTONIC, &time);
     return (uint64_t)time.tv_sec * 1000000000 + (uint64_t)time.tv_nsec;
 }
+
+/* Benchmark-only, measured under the engine lock in the process clock domain. */
+#ifdef CXF_REVIEW_LOCK_TRACE
+static void write_lock_trace(Draft *draft, bool final) {
+    uint64_t observed = now_ns();
+    fprintf(draft->output, ",\"lock_requested_ns\":%" PRIu64 ",\"lock_acquired_ns\":%" PRIu64
+            ",\"hold_observed_ns\":%" PRIu64, draft->lock_requested_ns, draft->lock_acquired_ns, observed);
+    if (final) {
+        cxf_llama_decode_trace trace;
+        cxf_llama_trace_get(draft->engine, &trace);
+        fprintf(draft->output, ",\"native_terminal_ns\":%" PRIu64 ",\"first_emitted_ns\":%" PRIu64
+                ",\"tail_decode_ns\":%" PRIu64 ",\"tail_sync_ns\":%" PRIu64
+                ",\"tail_sync_cpu_ns\":%" PRIu64 ",\"tail_decode_calls\":%" PRIu64,
+                draft->terminal_ns, draft->first_emitted_ns, trace.decode_ns - draft->after_first.decode_ns,
+                trace.sync_ns - draft->after_first.sync_ns, trace.sync_cpu_ns - draft->after_first.sync_cpu_ns,
+                trace.decode_calls - draft->after_first.decode_calls);
+        cxf_llama_trace_enable(draft->engine, false);
+    }
+}
+#endif
 
 static bool uint_field(yyjson_val *v, uint32_t max, uint32_t *out) {
     if (!yyjson_is_uint(v) || yyjson_get_uint(v) > max) return false;
@@ -190,6 +218,9 @@ static cxf_result generate(Draft *draft, uint32_t limit, const Work *work, const
     uint32_t pending = 0;
     int32_t ids[MAX_OUTPUT_LIMIT];
     uint32_t count = 0;
+#ifdef CXF_METAL_TAIL
+    unsigned metal_scope = 0;
+#endif
     token_digest(prompt, work->prompt, input_hex);
     if (draft->trace_review) {
         draft->profile = draft_profile_begin(draft->engine, limit);
@@ -215,6 +246,17 @@ static cxf_result generate(Draft *draft, uint32_t limit, const Work *work, const
         }
         uint64_t emit = first ? now_ns() : 0;
         if (!write_piece(draft->output, id, bytes, pending + size, last, &pending)) return CXF_ERR_IO;
+#ifdef CXF_METAL_TAIL
+        if (count == 1) metal_scope = agent_metal_tail_begin();
+        agent_metal_tail_token(count, id);
+#endif
+#ifdef CXF_REVIEW_LOCK_TRACE
+        if (count == 1) {
+            draft->first_emitted_ns = now_ns();
+            cxf_llama_trace_get(draft->engine, &draft->after_first);
+            cxf_llama_trace_enable(draft->engine, true);
+        }
+#endif
         if (first) {
             cxf_llama_decode_trace t;
             cxf_llama_trace_get(draft->engine, &t);
@@ -244,6 +286,13 @@ static cxf_result generate(Draft *draft, uint32_t limit, const Work *work, const
     fprintf(draft->output, "{\"event\":\"done\",\"input_sha256\":\"%s\",\"output_sha256\":\"%s\"", input_hex, output_hex);
     if (draft->peer) fprintf(draft->output, ",\"peer_evicted\":%u", draft->peer_evicted);
     work_fields(draft->output, work);
+#ifdef CXF_METAL_TAIL
+    fprintf(draft->output, ",\"metal_process\":%ld,\"metal_scope\":%u", (long)getpid(), metal_scope);
+    agent_metal_tail_end();
+#endif
+#ifdef CXF_REVIEW_LOCK_TRACE
+    write_lock_trace(draft, true);
+#endif
     fputs("}\n", draft->output);
     if (draft->profile) {
         if (fflush(draft->output)) return CXF_ERR_IO;
@@ -278,6 +327,9 @@ static cxf_result apply_draft(Draft *draft, const char *text, uint32_t bytes, ui
     if (final) {
         memcpy(ids + count, draft->assistant, draft->assistant_count * sizeof(*ids));
         count += draft->assistant_count;
+        /* A single turn must fit even if its peer gives up its entire draft. */
+        if (count > draft->context_limit || max_tokens > draft->context_limit - count)
+            return CXF_ERR_FULL;
     }
     uint32_t previous = view.evaluated;
     uint32_t same_tokens = common_prefix(old, previous, ids, count);
@@ -347,6 +399,9 @@ static cxf_result apply_draft(Draft *draft, const char *text, uint32_t bytes, ui
     memcpy(draft->deferred, ids + target, draft->deferred_count * sizeof(*ids));
     fprintf(draft->output, "{\"event\":\"%s\"", response);
     work_fields(draft->output, &work);
+#ifdef CXF_REVIEW_LOCK_TRACE
+    write_lock_trace(draft, false);
+#endif
     fputs("}\n", draft->output);
     return CXF_OK;
 }
@@ -439,19 +494,26 @@ static cxf_result review_update(void *context, const char *content, uint32_t siz
         cxf_llama_trace_get(draft->engine, &draft->trace_base);
         cxf_llama_trace_enable(draft->engine, true);
     }
-    uint32_t bytes = sizeof(review_prefix) - 1;
-    memcpy(text, review_prefix, bytes);
+    uint32_t bytes = (uint32_t)strlen(draft->review_prompt);
+    memcpy(text, draft->review_prompt, bytes);
     memcpy(text + bytes, content, size);
     bytes += size;
     if (final) {
-        memcpy(text + bytes, review_suffix, sizeof(review_suffix) - 1);
-        bytes += sizeof(review_suffix) - 1;
+        uint32_t end_bytes = (uint32_t)strlen(draft->review_end);
+        memcpy(text + bytes, draft->review_end, end_bytes);
+        bytes += end_bytes;
         fputs("{\"event\":\"cloud_complete\"}\n", draft->output);
         if (fflush(draft->output)) return CXF_ERR_IO;
     }
+#ifdef CXF_REVIEW_LOCK_TRACE
+    draft->lock_requested_ns = now_ns();
+#endif
     if (draft->engine_lock) pthread_mutex_lock(draft->engine_lock);
+#ifdef CXF_REVIEW_LOCK_TRACE
+    draft->lock_acquired_ns = now_ns();
+#endif
     cxf_result rc = apply_draft(draft, text, bytes, draft->revision + 1, !final, bytes,
-                                final ? OUTPUT_LIMIT : 0, "drafted");
+                                final ? draft->output_limit : 0, "drafted");
     if (draft->engine_lock) pthread_mutex_unlock(draft->engine_lock);
     if (rc == CXF_OK && fflush(draft->output)) rc = CXF_ERR_IO;
     return rc;
@@ -464,8 +526,12 @@ static cxf_result run_review(Draft *draft, cxf_review_policy policy, bool reside
     if (rc != CXF_OK) return rc;
     draft->active = true;
     bool aborted = false;
-    rc = cxf_review_sse(draft->input, policy, TEXT_LIMIT - ((sizeof(review_prefix) - 1) + (sizeof(review_suffix) - 1)),
-                        review_update, draft, draft->trace_first ? &draft->terminal_ns : NULL, resident ? &aborted : NULL);
+    uint64_t *terminal_clock = draft->trace_first ? &draft->terminal_ns : NULL;
+#ifdef CXF_REVIEW_LOCK_TRACE
+    terminal_clock = &draft->terminal_ns;
+#endif
+    rc = cxf_review_sse(draft->input, policy, TEXT_LIMIT - strlen(draft->review_prompt) - strlen(draft->review_end),
+                        review_update, draft, terminal_clock, resident ? &aborted : NULL);
     if (rc == CXF_OK && aborted) {
         if (draft->engine_lock) pthread_mutex_lock(draft->engine_lock);
         rc = cxf_llama_session_close(draft->engine, draft->session);
@@ -549,7 +615,7 @@ static bool number(const char *text, int32_t min, int32_t *out) {
 
 static int usage(int status) {
     fputs("usage: draftctl --model GGUF [--backend DIR] [--threads N] [--gpu-layers N] "
-          "[--output-limit N | --review-sse wait-all|overlap|adaptive [--trace-review-tokens | --trace-review-first] [--review-resident]]\n",
+          "[--output-limit N | --review-sse wait-all|overlap|adaptive [--trace-review-tokens | --trace-review-first] [--review-resident] [--review-test-receipt | --review-test-failure | --review-host-question]]\n",
           status ? stderr : stdout);
     return status;
 }
@@ -561,10 +627,13 @@ int main(int argc, char **argv) {
     params.gpu_layers = 0;
     const char *review = NULL;
     bool trace_review = false, trace_first = false, resident = false;
-    bool shared_kv = false;
+    bool shared_kv = false, test_receipt = false, test_failure = false, host_question = false;
     int32_t output_limit = 0, slot_fd = -1;
     for (int i = 1; i < argc; i++) {
         const char *option = argv[i];
+        if (!strcmp(option, "--review-host-question")) { host_question = true; continue; }
+        if (!strcmp(option, "--review-test-failure")) { test_failure = true; continue; }
+        if (!strcmp(option, "--review-test-receipt")) { test_receipt = true; continue; }
         if (!strcmp(option, "--review-shared-kv")) { shared_kv = true; continue; }
         if (!strcmp(option, "--review-resident")) { resident = true; continue; }
         if (!strcmp(option, "--trace-review-first")) { trace_first = true; continue; }
@@ -585,18 +654,41 @@ int main(int argc, char **argv) {
         else return usage(2);
     }
     if (!params.model_path || (review && output_limit) || ((trace_review || trace_first || resident) && !review) || (trace_review && (trace_first || resident))) return usage(2);
-    if (shared_kv && slot_fd < 0) return usage(2);
+    if ((shared_kv && slot_fd < 0) || ((test_receipt || test_failure || host_question) && !review) || (test_receipt + test_failure + host_question > 1)) return usage(2);
     if (slot_fd >= 0 && (!resident || trace_first || trace_review)) return usage(2);
     if (slot_fd >= 0) { params.max_sessions = 2; signal(SIGPIPE, SIG_IGN); }
     if (!output_limit) output_limit = OUTPUT_LIMIT;
     params.context_tokens = (PROMPT_LIMIT + (uint32_t)output_limit) * (shared_kv ? 1 : params.max_sessions);
 
     Draft draft = { .shared_limit = shared_kv ? params.context_tokens : 0, .input = stdin, .output = stdout, .output_limit = (uint32_t)output_limit, .trace_review = trace_review, .trace_first = trace_first };
+    draft.context_limit = params.context_tokens;
+    draft.review_prompt = test_receipt ? "Read the quoted local test log. Determine the result from the final host receipt. Exit code 0 means PASS; a nonzero exit means FAIL. Reply with exactly PASS or FAIL.\n<LOG>\n" : review_prefix;
+    draft.review_end = test_receipt ? "\n</LOG>\nVerdict (PASS or FAIL):" : review_suffix;
+    if (test_failure) {
+        draft.review_prompt = "Diagnose the quoted test log using its final host exit code. "
+            "For exit 0 answer NONE. For exit 1 identify the failed assertion by copying its "
+            "module, input, expected and actual values from the mismatch line. "
+            "Use one line and do not invent a failure.\n<LOG>\n";
+        draft.review_end = "\n</LOG>\nFailed assertion and reason:";
+    }
+    if (host_question) {
+        draft.review_prompt = "Test execution log:\n";
+        draft.review_end = "";
+        draft.output_limit = 96; /* Per-turn generation headroom, within the existing KV pool. */
+    }
     cxf_result rc = cxf_llama_open_with_attention(&params, true, &draft.engine);
     if (rc != CXF_OK) {
         fprintf(stderr, "native model initialization failed (%d)\n", rc);
         return 1;
     }
+#ifdef CXF_METAL_TAIL
+    if (!agent_metal_tail_setup(getenv("CXF_METAL_TAIL_DIR"))) {
+        cxf_llama_close(draft.engine);
+        return 1;
+    }
+    cxf_llama_trace_observer(draft.engine, agent_metal_tail_api);
+    cxf_llama_trace_batch_observer(draft.engine, agent_metal_probe_batch);
+#endif
     char architecture[32];
     int size = llama_model_meta_val_str(cxf_llama_native_model(draft.engine), "general.architecture",
                                        architecture, sizeof(architecture));

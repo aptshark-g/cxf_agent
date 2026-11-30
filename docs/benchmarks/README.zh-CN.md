@@ -60,6 +60,264 @@ Windows Bonsai 2 27B 与 Flash 交换提案、评审角色，两条讨论完成�
 
 两名 DeepSeek Flash Agent 交换反例后修改了无会话 ID 的亲和方案。[两组方案与适用边界](../research/session-affinity-design-20261127.md) · [完整讨论原话](../research/session-affinity-dialogue-20261127.md)。
 
+## E126 · Windows 推理节点的 KV 前缀复用
+
+下表为后续独立会话的 p95，单位为毫秒，每格 30 笔。三组使用相同后缀。
+
+| Prefix tokens | Mode | First token p95 | Task p95 | Transfers / imports | Cold ID matches |
+|---:|---|---:|---:|---:|---:|
+| 80 | resident | 52.1 | 96.3 | 0 / 0 | 27 / 30 |
+| 80 | retransfer | 2366.9 | 2619.1 | 30 / 30 | 27 / 30 |
+| 80 | cold | 45.1 | 75.8 | 0 / 0 | 30 / 30 |
+| 320 | resident | 59.3 | 142.9 | 0 / 0 | 21 / 30 |
+| 320 | retransfer | 3890.6 | 4114.6 | 30 / 30 | 21 / 30 |
+| 320 | cold | 61.3 | 93.4 | 0 / 0 | 30 / 30 |
+
+![E126 task p95](figures/resident-prefix.png)
+
+[Method](METHODOLOGY.md#e126) · [All requests and follow-ups](data/resident-prefix.csv)
+
+## E125 · 首 token 后的 Metal 同步在等什么
+
+关探针用原 Mac 二进制；独立诊断轮记录 Metal 命令，并安装只记时间的完成回调。
+
+| 轮次 | 策略 | p95 样本 | 整任务 p95 ms | 正确/分钟 | 归因正确 | token 一致 |
+| --- | --- | --- | --- | --- | --- | --- |
+| stock | known | w2-p1-07 | 5511.1 | 21.90 | 20/20 | 20/20 |
+| stock | stream | w2-p1-03 | 5416.8 | 22.40 | 20/20 | 20/20 |
+| probe | known | w2-p1-16 | 5554.8 | 21.80 | 20/20 | 20/20 |
+| probe | stream | w2-p1-14 | 5413.3 | 22.32 | 20/20 | 20/20 |
+
+每笔先累计 59 次同步，再取逐笔中位数，单位 ms。GPU 执行覆盖与单纯排队互斥。通知交付与等待返回是可观测的主机区间。
+
+| 策略 | 总同步 | GPU 执行覆盖 | 单纯排队 | 完成通知交付 | 回调后等返回 | GPU 完成后其他 |
+| --- | --- | --- | --- | --- | --- | --- |
+| known | 822.97 | 815.65 | 0.37 | 4.32 | 0.53 | 0.98 |
+| stream | 811.47 | 805.33 | 0.39 | 4.08 | 0.50 | 0.94 |
+
+所有同步变慢的样本，按同步增量排序。各列为 stream 减 known，单位 ms。
+
+| 样本 | 同步 | GPU 执行覆盖 | 单纯排队 | GPU 完成后 | 整任务 |
+| --- | --- | --- | --- | --- | --- |
+| w2-p1-15 | +77.92 | +76.99 | +0.14 | +0.79 | -25.32 |
+| w2-p1-09 | +62.83 | +62.37 | +0.23 | +0.23 | -43.61 |
+| w2-p1-04 | +26.92 | +27.11 | -0.08 | -0.12 | -96.80 |
+| w2-p1-03 | +14.15 | +14.49 | +0.00 | -0.34 | -103.19 |
+| w2-p1-12 | +7.66 | +7.86 | -0.19 | -0.01 | -104.51 |
+| w2-p1-17 | +5.39 | +5.22 | -0.05 | +0.21 | -119.41 |
+
+![Per-token Metal timeline](figures/metal-tail.png)
+
+[口径、原始时间线与复跑](METHODOLOGY.md#e125) · [逐笔对照](data/metal-tail.csv) · [逐 token 分项](data/metal-tail-tokens.csv)
+
+## E124 · 双会话 147-token 档尾延迟归因
+
+同批 10 对并发请求按原时序离线回放。stock 使用原二进制，probe 单独记录共享引擎锁、最终提示计算和首 token 后的生成。
+
+| 轮次 | 策略 | p95 样本 | 整任务 p95 ms | 正确任务/分钟 | token 一致 | 提示重复求值 token |
+| --- | --- | --- | --- | --- | --- | --- |
+| e123 | known | w2-p1-11 | 5676.9 | 21.61 | 20/20 | 0 |
+| e123 | stream | w2-p1-11 | 5812.2 | 21.88 | 20/20 | 0 |
+| stock_1 | known | w2-p1-00 | 5660.4 | 21.60 | 20/20 | 0 |
+| stock_1 | stream | w2-p1-03 | 5514.1 | 22.31 | 20/20 | 0 |
+| probe | known | w2-p1-09 | 5618.1 | 21.52 | 20/20 | 0 |
+| probe | stream | w2-p1-09 | 5482.7 | 22.02 | 20/20 | 0 |
+| stock_2 | known | w2-p1-14 | 5560.3 | 21.59 | 20/20 | 0 |
+| stock_2 | stream | w2-p1-00 | 5481.9 | 22.15 | 20/20 | 0 |
+
+原始记录中流式变慢的各笔。各时间列均为 stream 减 known，单位 ms。
+
+| 样本 | 到终帧 | 终帧到首 token | 首 token 到完成 | 总差 |
+| --- | --- | --- | --- | --- |
+| w2-p1-00 | -4.8 | -120.8 | +150.3 | +24.7 |
+| w2-p1-01 | -0.4 | -102.4 | +179.5 | +76.7 |
+| w2-p1-02 | -1.9 | -108.9 | +157.0 | +46.2 |
+| w2-p1-03 | -0.3 | -103.1 | +121.8 | +18.3 |
+| w2-p1-08 | +0.6 | -109.2 | +672.9 | +564.4 |
+| w2-p1-09 | +2.2 | -89.4 | +574.9 | +487.7 |
+| w2-p1-10 | -4.5 | -132.1 | +199.7 | +63.0 |
+| w2-p1-11 | +2.1 | -103.7 | +236.9 | +135.3 |
+
+两次原二进制复测的 p95 都缩短。E123 决定 p95 的那笔提早约 102 ms 发出首 token，后段却多花 237 ms。探针轮唯一变慢的流式样本在显式设备同步内多花 155 ms，提示重复求值为零。
+
+探针回放，单位 ms。草稿等待先按笔累加再取中位数，最终等锁取最大值，其余各列取逐笔中位数。
+
+| 策略 | 草稿等锁 | 最终等锁最大值 | 最终预填 | 首 token 后 decode 耗时 | 首 token 后同步耗时 | 同步内线程 CPU |
+| --- | --- | --- | --- | --- | --- | --- |
+| known | 179.4 | 0.007 | 238.1 | 50.2 | 880.9 | 1.5 |
+| stream | 314.0 | 0.001 | 113.2 | 52.0 | 875.5 | 1.4 |
+
+![Paired historical latency breakdown](figures/impact-tail.png)
+
+[复跑、结论与限制](METHODOLOGY.md#e124) · [逐笔分解 CSV](data/impact-tail.csv)
+
+## E123 · 提前计算 Windows 新正文的净收益
+
+Windows 在对应并发下实时生成每份解释，Mac 按原节奏对同一份解释做三次审查。known 提前计算固定材料，终帧时交付 Windows 正文；stream 还将逐帧收到的新正文交给 Mac 预填充。
+
+| 并发 | Windows token | 策略 | 首 token p95 ms | 整任务 p95 ms | Windows 归因正确 | Mac 归因正确 | 达 96 token 上限 | 正确/分钟 | 提前 KV 中位数（日志／其他已有／新正文） |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 79 | wait-all | 1874 | 3065 | 20/20 | 20/20 | 0 | 21.74 | 0 / 0 / 0 |
+| 1 | 79 | known | 1429 | 2473 | 20/20 | 20/20 | 0 | 25.99 | 362 / 86 / 0 |
+| 1 | 79 | stream | 1359 | 2363 | 20/20 | 20/20 | 0 | 26.82 | 362 / 150 / 0 |
+| 1 | 147 | wait-all | 2854 | 3853 | 20/20 | 20/20 | 0 | 16.17 | 0 / 0 / 0 |
+| 1 | 147 | known | 2479 | 3603 | 20/20 | 20/20 | 0 | 18.02 | 362 / 86 / 0 |
+| 1 | 147 | stream | 2331 | 3276 | 20/20 | 20/20 | 0 | 18.89 | 362 / 156 / 58 |
+| 1 | 372 | wait-all | 6009 | 7745 | 20/20 | 20/20 | 20 | 8.12 | 0 / 0 / 0 |
+| 1 | 372 | known | 5612 | 7361 | 20/20 | 20/20 | 20 | 8.59 | 362 / 86 / 0 |
+| 1 | 372 | stream | 5236 | 6927 | 20/20 | 20/20 | 20 | 8.99 | 362 / 156 / 250 |
+| 2 | 79 | wait-all | 3352 | 4374 | 20/20 | 20/20 | 0 | 28.91 | 0 / 0 / 0 |
+| 2 | 79 | known | 2769 | 3780 | 20/20 | 20/20 | 0 | 33.34 | 362 / 86 / 0 |
+| 2 | 79 | stream | 2585 | 3594 | 20/20 | 20/20 | 0 | 34.18 | 362 / 150 / 0 |
+| 2 | 147 | wait-all | 5014 | 5936 | 20/20 | 20/20 | 0 | 20.52 | 0 / 0 / 0 |
+| 2 | 147 | known | 4654 | 5677 | 20/20 | 20/20 | 0 | 21.61 | 362 / 86 / 0 |
+| 2 | 147 | stream | 4545 | 5812 | 20/20 | 20/20 | 0 | 21.88 | 362 / 156 / 58 |
+| 2 | 372 | wait-all | 11037 | 12667 | 20/20 | 20/20 | 20 | 9.66 | 0 / 0 / 0 |
+| 2 | 372 | known | 10660 | 12299 | 20/20 | 20/20 | 20 | 9.93 | 362 / 86 / 0 |
+| 2 | 372 | stream | 10279 | 11894 | 20/20 | 20/20 | 20 | 10.24 | 362 / 156 / 314 |
+
+| 并发 | Windows token | 已有组减流式组逐对中位数 ms | 整任务 p95 缩短 ms | 流式更快 | 三组 token 一致 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 79 | 67 | 110 | 17/20 | 20/20 |
+| 1 | 147 | 140 | 326 | 19/20 | 20/20 |
+| 1 | 372 | 294 | 434 | 20/20 | 20/20 |
+| 2 | 79 | 138 | 186 | 15/20 | 20/20 |
+| 2 | 147 | 138 | -135 | 12/20 | 20/20 |
+| 2 | 372 | 314 | 405 | 19/20 | 20/20 |
+
+79-token 档多算的 64 个 Mac token 全来自已知尾部。双路 147-token 档有 12/20 笔更快，整任务 p95 却增加 135 ms。372-token 档的 Mac 摘要均在说清故障原因后达到 96-token 上限，末句没有写完。
+
+![Windows text prefill by length](figures/impact-bands.png)
+
+[计时范围、限制与复跑](METHODOLOGY.md#e123)
+
+## E122 · Windows → Mac 流式审查的单／双会话复测
+
+Windows 每份解释只实时生成一次，随后在 Mac 按同一正文与到达时序回放。每笔使用独立 KV 会话。正确吞吐要求 Windows 诊断和 Mac 摘要都说对相等边界的变化。
+
+| 并发 | 策略 | 首 token p95 ms | 整任务 p95 ms | 两级均正确 | 正确/分钟 | 提前日志 KV | 其他已知 KV | Windows 新增 KV |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | wait_all | 1584 | 2316 | 20/20 | 27.90 | 0 [0–0] | 0 [0–0] | 0 [0–0] |
+| 1 | adaptive | 1226 | 2018 | 20/20 | 33.80 | 362 [362–362] | 86 [86–86] | 0 [0–0] |
+| 2 | wait_all | 2956 | 3684 | 20/20 | 34.38 | 0 [0–0] | 0 [0–0] | 0 [0–0] |
+| 2 | adaptive | 2218 | 2939 | 20/20 | 42.73 | 362 [362–362] | 86 [86–86] | 0 [0–0] |
+
+KV 列为 Windows 终帧前 Mac 已确认求值的 token 数，中位数 [最小–最大]。原测试标准输出与模板、回执、补丁及提问分列。
+
+每份 Windows 解释都是 248 字节，下一次自适应快照需要 256 个新增字节。这次每笔终帧前算好的 448 个 token 全来自 Mac 已有的材料。
+
+| 并发 | 输出 token 一致对数 | 流式更快对数 | 节省 ≥370 ms 对数 | 逐对节省中位数 ms | 最大回放偏差 ms |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 20 | 20 | 13 | 382.8 | 10.0 |
+| 2 | 20 | 20 | 12 | 492.7 | 48.0 |
+
+![Paired Windows to Mac latency and throughput](figures/impact-pairs.png)
+
+[验收口径、限制与复跑](METHODOLOGY.md#e122)
+
+## E121 · Flash 在线规划、Mac 执行、Windows 27B 诊断
+
+Flash 经持钥网关在线规划两次。Mac 按计划各跑 576 项检查。Windows 27B 经 SSH 转发接收与 E120 相同的完整日志问题，输出同样限 96 token。
+
+| 用例 | 选中套件 | 宿主退出码 | Windows 往返 ms | 输出 token | Bonsai 原答复 |
+| --- | --- | --- | --- | --- | --- |
+| shipping | checkout_boundary | 0 | 611 | 2 | NONE |
+| allocation | inventory_boundary | 1 | 1487 | 77 | The test failed because the module `inventory` rejected input `12` (actual=REJECT) when it was expected to accept it (expected=ACCEPT), due to a change in `inventory/policy.sh` that altered the boundary condition from `-ge 12` (greater than or equal to) to `-gt 12` (strictly greater than). |
+
+另对失败行和补丁发起一笔独立诊断。Windows 边生成，Mac 边预填充已有日志与返回正文。收齐组按同一份输出及时序在 Mac 回放。下表从审查开始计时，不含模型启动、云规划和沙箱执行。
+
+| Mac 策略 | Windows 终帧前求值 | 提交复用 | 首 token ms | 整段 ms |
+| --- | --- | --- | --- | --- |
+| wait_all | 0 | 0 | 1464 | 2144 |
+| adaptive | 448 | 448 | 1093 | 1775 |
+
+两组本机输出逐 token 一致。此项为单对观测。[方法和边界](METHODOLOGY.md#e121)
+
+## E120 · 持续输出测试的失败诊断
+
+沿用 E119 两份 Flash 计划。每套沙箱测试检查 576 个输入，每 24 项记录一次进度，日志间隔来自实际执行。库存阈值由大于等于 12 改为大于 12，恰好 12 时应接受却被拒绝。测试通过或失败取宿主的已确认回执。
+
+| 用例 | 宿主退出码 | 日志时长（秒） | 完整日志答复 | 附失败行答复 | 状态提问及补丁答复 |
+| --- | --- | --- | --- | --- | --- |
+| shipping | 0 | 2.064 | NONE | NONE | NONE |
+| allocation | 1 | 2.018 | NONE | NONE | The failed assertion in the test log corresponds to the following:   **Module:** inventory   **Input:** 12   **Expected Result:** ACCEPT   **Actual Result:** REJECT   **Change at Equality:** The policy was changed from checking if `$1` is greater than 12 (i.e., ACCEPT for 13 and above) to checking if `$1` is greater than 12 (i.e., ACCEPT for 13 and above), but |
+
+第二组在完整日志后附上从已确认回执中提取的失败断言。第三组在提交时按已确认状态提问，失败时给出实际补丁，允许最多 96 个输出 token。正确吞吐要求模型给出对应诊断。延迟含原规划等待和本机生成。各组均回放同两份日志及其实际时间偏移。
+
+| 模型输入 | 并发 | 策略 | 断言正确 | 整题正确 | 提前 KV 中位数 [范围] | 提交复用中位数 | 首 token p95 ms | 整任务 p95 ms | 断言正确/分钟 | 整题正确/分钟 | 5 秒内整题正确/分钟 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 完整日志 | 1 | wait-all | 10/20 | 10/20 | 0 [0–0] | 0 | 3298 | 3312 | 9.21 | 9.21 | 9.21 |
+| 完整日志 | 1 | adaptive | 10/20 | 10/20 | 352 [320–384] | 384 | 3012 | 3026 | 10.01 | 10.01 | 10.01 |
+| 完整日志 | 2 | wait-all | 10/20 | 10/20 | 0 [0–0] | 0 | 3538 | 3550 | 17.97 | 17.97 | 17.97 |
+| 完整日志 | 2 | adaptive | 10/20 | 10/20 | 320 [320–384] | 384 | 3102 | 3115 | 19.70 | 19.70 | 19.70 |
+| 附失败行 | 1 | wait-all | 10/20 | 10/20 | 0 [0–0] | 0 | 3358 | 3372 | 9.09 | 9.09 | 9.09 |
+| 附失败行 | 1 | adaptive | 10/20 | 10/20 | 352 [320–384] | 384 | 3031 | 3047 | 9.91 | 9.91 | 9.91 |
+| 附失败行 | 2 | wait-all | 10/20 | 10/20 | 0 [0–0] | 0 | 3691 | 3706 | 17.53 | 17.53 | 17.53 |
+| 附失败行 | 2 | adaptive | 10/20 | 10/20 | 320 [320–384] | 384 | 3162 | 3177 | 19.51 | 19.51 | 19.51 |
+| 按状态提问＋补丁 | 1 | wait-all | 20/20 | 10/20 | 0 [0–0] | 0 | 3358 | 4726 | 15.20 | 7.60 | 7.60 |
+| 按状态提问＋补丁 | 1 | adaptive | 20/20 | 10/20 | 288 [256–320] | 320 | 3091 | 4591 | 15.89 | 7.94 | 7.94 |
+| 按状态提问＋补丁 | 2 | wait-all | 20/20 | 10/20 | 0 [0–0] | 0 | 4821 | 5071 | 24.62 | 12.31 | 12.31 |
+| 按状态提问＋补丁 | 2 | adaptive | 20/20 | 10/20 | 288 [0–320] | 320 | 4540 | 4578 | 26.84 | 13.42 | 13.42 |
+
+按状态提问组准确指出了库存失败断言，但把旧比较符说错，并达到 96 token 上限。整题通过来自结账用例。240 笔最终输出 token 均与各自参考一致。
+
+![Sustained test review](figures/impact-long.png)
+
+单独向本机模型提供宿主确认的失败行和修改前后代码，允许最多 96 个输出 token。以下是该笔原答复，未计入上表。
+
+> The failed assertion can be summarized as follows:  **Module:** `inventory`   **Input:** `12`   **Expected Result:** `ACCEPT`   **Actual Result:** `REJECT`   **What changed at equality:** The policy was adjusted from checking `>= 12` to `> 12`, causing the result to change from `ACCEPT` to `REJECT` when the input was `12`.
+
+[验收、限制与复跑](METHODOLOGY.md#e120)
+
+## E119 · 云端规划、本地测试与审查
+
+Flash 两次规划均选对套件，合计 442 个供应商 token。本机每套执行 33 项检查。库存恰好为 12 的检查失败，Mac 审查器对两份日志都回答了 PASS。
+
+每组 20 笔定时回放，来自两个独立任务。复用已测云端等待和日志到达时序，逐笔执行本机推理。目标内吞吐按测量总墙钟计算，仅计 5 秒内答对的任务。
+
+| 会话 | 策略 | 整题通过 | 首 token p95 ms | 整任务 p95 ms | 扣规划等待 p95 ms | 目标内正确/分钟 | 复用 KV 中位数 | 最多额外计算 token |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | wait-all | 10/20 | 1511 | 1525 | 639 | 20.5 | 0 | 0 |
+| 1 | adaptive | 10/20 | 1502 | 1518 | 641 | 20.6 | 0 | 0 |
+| 2 | wait-all | 10/20 | 1846 | 1862 | 964 | 38.2 | 0 | 0 |
+| 2 | adaptive | 10/20 | 1827 | 1842 | 944 | 37.6 | 0 | 0 |
+
+![Cloud planning and local review](figures/impact-review.png)
+
+[方法与复跑](METHODOLOGY.md#e119)
+
+## E118 · Windows → Mac 实时流水线的长度对照
+
+各延迟列为收齐回放 → 实时预填充。每对复用同一份源端正文、分块、发送偏移和终帧时间。Mac 提示包含审查模板，两端各用自己的分词器。
+
+1002 token 档有一笔在 Mac 休眠期间中断。Windows 确认 70 版，Mac 收到 24 版。时延统计覆盖 19 个确认对，中断的原操作保留 unknown。
+
+| Bonsai 输出 token | 对数 | Mac 提示 | 终帧前 KV 中位数 [范围] | 提交复用 | 首 token p95（ms） | 整任务 p95（ms） | 整任务 p95 节省（ms） | 逐对节省 ≥1 秒 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 125 | 20 | 153 | 64 [64–64] | 64 | 4559 → 4172 | 5189 → 4812 | 376.6 | 0/20 |
+| 288 | 20 | 310 | 64 [64–64] | 256 | 4408 → 3912 | 5218 → 4725 | 493.3 | 0/20 |
+| 582 | 20 | 590 | 128 [128–128] | 512 | 6190 → 5085 | 7069 → 5929 | 1140.0 | 16/20 |
+| 1002 | 19 | 990 | 320 [256–320] | 960 | 11350 → 9506 | 11804 → 9968 | 1835.8 | 19/19 |
+
+![Live review p95 and KV by actual length](figures/bonsai-lan-lengths.png)
+
+[逐对数据、计时与复跑](METHODOLOGY.md#e118)
+
+## E117 · Windows 到 Mac 实时流水线复测
+
+每对只请求 Bonsai 生成一次。Mac 实时审查后，Windows 按原节奏回放已确认的正文，Mac 收齐再算。审查模型使用两个 CPU 线程，排除一对预热。
+
+| 策略 | 起点至首 token p95 (ms) | 收齐至首 token p95 (ms) | 整任务 p95 (ms) | 提前完成有效预填充 |
+| --- | --- | --- | --- | --- |
+| wait-all | 3583.5 | 1437.8 | 4292.7 | 0/20 |
+| stable | 3055.5 | 922.7 | 3764.9 | 20/20 |
+
+![Matched live and replay review latency](figures/bonsai-lan-repeat.png)
+
+逐对比较，实时组有 20/20 对更早完成，20 对的审查输出 token 均完全一致。
+
+[配对结果、复跑与边界](METHODOLOGY.md#e117)
+
 ## E116 · 共享 KV 压力下保留稳定前缀
 
 | 回收方式 | 回收 KV | 保留前缀 | 甲提交时实算 | 吞吐（笔/秒） | 整任务 p95（ms） | Native 峰值（MiB） |
@@ -1525,7 +1783,7 @@ E50历史边界（文件／外发准入见E51）：当时尚无OS沙箱、统一
 | Execution | 4 CPU threads · batch 512 · FP16 KV · warm runs |
 | KV allocation | E01–02: 3328 tokens / 364 MiB; E05–06, E10–11, E13–19: 8192 / 896 MiB; E07–09: 16384 / 1792 MiB |
 
-下表索引 117 份证据。其中 108 份共含 46198 条原始记录，包含元数据、正确性、文件时间线和耗时估算样本，**不等于 46198 个独立延迟样本**。功能验收、脱敏摘要与仅文档读数分开。源码哈希对应各自实测版本。
+下表索引 127 份证据。其中 118 份共含 47142 条原始记录，包含元数据、正确性、文件时间线和耗时估算样本，**不等于 47142 个独立延迟样本**。功能验收、脱敏摘要与仅文档读数分开。源码哈希对应各自实测版本。
 
 | ID | 实验 | 证据等级 | 记录数 |
 | --- | --- | --- | --- |
@@ -1645,6 +1903,16 @@ E50历史边界（文件／外发准入见E51）：当时尚无OS沙箱、统一
 | E114 | [Two concurrent review sessions on one Mac model](../evidence/gateway-concurrent-review-20261129.json) | raw | 120 |
 | E115 | [Two reviewer slots with one total KV budget](../evidence/gateway-kv-budget-20261129.json) | raw | 120 |
 | E116 | [Exact suffix KV reclamation under two-slot pressure](../evidence/gateway-tail-reclaim-20261129.json) | raw | 88 |
+| E117 | [Paired rerun of live Windows generation and stable Mac prefill](../evidence/bonsai-lan-repeat-20261129.json) | raw | 42 |
+| E118 | [Live Windows to Mac review by actual Bonsai output length](../evidence/bonsai-lan-lengths-20261129.json) | raw | 168 |
+| E119 | [Cloud change-impact planning with local sandbox tests and review](../evidence/impact-review-20261129.json) | raw | 80 |
+| E120 | [Host-confirmed long tests and local failure diagnosis](../evidence/impact-long-20261129.json) | raw | 240 |
+| E121 | [Flash planning, Mac sandbox and Windows Bonsai diagnosis](../evidence/impact-windows-20261129.json) | raw | 4 |
+| E122 | [Repeated Windows SSE and Mac review at one and two concurrent sessions](../evidence/impact-pairs-20261129.json) | raw | 40 |
+| E123 | [Incremental prefill of Windows diagnosis by actual completion length](../evidence/impact-bands-20261130.json) | raw | 120 |
+| E124 | [Dual-review tail latency, lock intervals and KV accounting](../evidence/impact-tail-20261130.json) | raw | 20 |
+| E125 | [Per-token Metal execution, pending commands and host return](../evidence/metal-tail-20261130.json) | raw | 20 |
+| E126 | [Windows resident same-model KV across independent suffixes](../evidence/resident-prefix-20261130.json) | raw | 210 |
 | L01 | [Earlier service, budget and copy observations](../evidence/legacy-observations-20261020.json) | reported_only | 0 |
 
 ## E01–02 · 直接 API 可行性

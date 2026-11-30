@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="880" height="345" preserveAspectRatio="xMinYMin meet" viewBox="0 0 880 345" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="880" height="345"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-345)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="880" height="345" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="24" y="306" style="font-family: Helvetica-Bold; font-size: 24px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,612) scale(1,-1)">Cloud plans and local test reviews</text>
+			<text x="24" y="278" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,556) scale(1,-1)">20 timed replays per arm / 2 unique changes / same local model and shared KV budget</text>
+			<text x="155" y="231" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,462) scale(1,-1)">Correct tasks/min within 5 s</text>
+			<text x="24" y="191" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,382) scale(1,-1)">1 x wait-all</text>
+			<rect x="155" y="188" width="118.73047109158836" height="19" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(34%,42%,52%); fill-rule: evenodd;"/>
+			<text x="282.73047109158836" y="191" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,382) scale(1,-1)">20.5</text>
+			<text x="24" y="150" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,300) scale(1,-1)">1 x adaptive</text>
+			<rect x="155" y="147" width="118.97265177873368" height="19" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,47%,42%); fill-rule: evenodd;"/>
+			<text x="282.9726517787337" y="150" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,300) scale(1,-1)">20.6</text>
+			<text x="24" y="109" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,218) scale(1,-1)">2 x wait-all</text>
+			<rect x="155" y="106" width="221.0" height="19" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(34%,42%,52%); fill-rule: evenodd;"/>
+			<text x="385.0" y="109" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,218) scale(1,-1)">38.2</text>
+			<text x="24" y="68" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">2 x adaptive</text>
+			<rect x="155" y="65" width="217.7768350090672" height="19" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,47%,42%); fill-rule: evenodd;"/>
+			<text x="381.7768350090672" y="68" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">37.6</text>
+			<text x="555" y="231" style="font-family: Helvetica-Bold; font-size: 16px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,462) scale(1,-1)">Whole-task p95 (ms)</text>
+			<rect x="555" y="188" width="180.95696752902927" height="19" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(34%,42%,52%); fill-rule: evenodd;"/>
+			<text x="744.9569675290293" y="191" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,382) scale(1,-1)">1525.0</text>
+			<rect x="555" y="147" width="180.13669346037477" height="19" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,47%,42%); fill-rule: evenodd;"/>
+			<text x="744.1366934603748" y="150" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,300) scale(1,-1)">1518.1</text>
+			<rect x="555" y="106" width="221.0" height="19" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(34%,42%,52%); fill-rule: evenodd;"/>
+			<text x="785.0" y="109" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,218) scale(1,-1)">1862.4</text>
+			<rect x="555" y="65" width="218.53228046081836" height="19" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,47%,42%); fill-rule: evenodd;"/>
+			<text x="782.5322804608184" y="68" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">1841.6</text>
+			<text x="24" y="18" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,36) scale(1,-1)">Model verdict accuracy and timing use the same denominator. Planner and log timings are replayed.</text>
+		</g>
+	</g>
+</svg>

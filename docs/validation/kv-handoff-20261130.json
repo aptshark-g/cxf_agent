@@ -1,0 +1,216 @@
+{
+  "kind": "functional",
+  "verified_on": "2026-11-30",
+  "model": "Qwen3-0.6B-Q8_0.gguf",
+  "engine": "llama.cpp b10938",
+  "source": "macOS arm64 Apple M5",
+  "targets": {
+    "cpu": "Windows WSL2 x86_64 CPU",
+    "gpu": "Windows native CUDA, NVIDIA GeForce RTX 3080 Laptop GPU"
+  },
+  "transport": "Direct LAN TCP+mTLS. SSH used for staging and process launch.",
+  "input": {
+    "prefix_unit": "Warehouse record: each carton contains twelve cups.\n",
+    "repetitions": [
+      8,
+      32
+    ],
+    "suffix": "How many cups are in two cartons? Answer with the number:",
+    "greedy_tokens": 8
+  },
+  "gpu_witness": "Both lengths: 29/29 layers offloaded, MTL0 and CUDA0 KV buffers 224 MiB each.",
+  "runs": [
+    {
+      "source_device": "cpu",
+      "export_ms": 17.31341600000014,
+      "identity": {
+        "profile": "cxf-seq-v1-b10938-f16-f16-fa-off-ctx2048",
+        "build": "f1e44dcc1",
+        "gguf": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+        "count": 80,
+        "prefix_sha256": "aefc0de1fc8df7935832d4a26ece63fa0bb5c569bb5b04eab0ee391cd7001540"
+      },
+      "bytes": 9177036,
+      "receive_ms": 585.2792139921803,
+      "import_ms": 4.61970001924783,
+      "warm": {
+        "ids": [
+          220,
+          17,
+          19,
+          198,
+          16141,
+          25,
+          220,
+          17
+        ],
+        "cached": 80,
+        "first_ms": 93.28650200041011,
+        "done_ms": 277.864003990544
+      },
+      "request_to_first_ms": 683.1854160118382,
+      "cold": {
+        "ids": [
+          220,
+          17,
+          19,
+          198,
+          16141,
+          25,
+          220,
+          17
+        ],
+        "cached": 0,
+        "first_ms": 456.8344069994055,
+        "done_ms": 641.7553100036457
+      },
+      "matches": true
+    },
+    {
+      "source_device": "gpu",
+      "export_ms": 19.20262499999992,
+      "identity": {
+        "profile": "cxf-seq-v1-b10938-f16-f16-fa-off-ctx2048",
+        "build": "f1e44dcc1",
+        "gguf": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+        "count": 80,
+        "prefix_sha256": "aefc0de1fc8df7935832d4a26ece63fa0bb5c569bb5b04eab0ee391cd7001540"
+      },
+      "bytes": 9177036,
+      "receive_ms": 732.4583999999996,
+      "import_ms": 887.7243000000003,
+      "warm": {
+        "ids": [
+          220,
+          17,
+          19,
+          198,
+          16141,
+          25,
+          220,
+          17
+        ],
+        "cached": 80,
+        "first_ms": 40.69620000000018,
+        "done_ms": 81.34670000000011
+      },
+      "request_to_first_ms": 1660.8789000000002,
+      "cold": {
+        "ids": [
+          220,
+          17,
+          19,
+          198,
+          16141,
+          25,
+          220,
+          17
+        ],
+        "cached": 0,
+        "first_ms": 119.05439999999956,
+        "done_ms": 149.93959999999973
+      },
+      "matches": true
+    },
+    {
+      "source_device": "cpu",
+      "export_ms": 64.18416700000007,
+      "identity": {
+        "profile": "cxf-seq-v1-b10938-f16-f16-fa-off-ctx2048",
+        "build": "f1e44dcc1",
+        "gguf": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+        "count": 320,
+        "prefix_sha256": "3ace31755b8dbb1c2d623fed3ddfef48daaf6a1badf90805865406e6a6376561"
+      },
+      "bytes": 36705996,
+      "receive_ms": 1794.1916940035298,
+      "import_ms": 8.960100007243454,
+      "warm": {
+        "ids": [
+          220,
+          17,
+          19,
+          198,
+          16141,
+          25,
+          220,
+          17
+        ],
+        "cached": 320,
+        "first_ms": 89.72909901058301,
+        "done_ms": 280.7051989948377
+      },
+      "request_to_first_ms": 1892.8808930213563,
+      "cold": {
+        "ids": [
+          220,
+          17,
+          19,
+          198,
+          16141,
+          25,
+          220,
+          17
+        ],
+        "cached": 0,
+        "first_ms": 2016.003192984499,
+        "done_ms": 2216.5256929874886
+      },
+      "matches": true
+    },
+    {
+      "source_device": "gpu",
+      "export_ms": 51.239709000000076,
+      "identity": {
+        "profile": "cxf-seq-v1-b10938-f16-f16-fa-off-ctx2048",
+        "build": "f1e44dcc1",
+        "gguf": "710d7b1aa4e2ae03238a9e65e82f48cfa70edf501becae8979c35acf5830e1ed",
+        "count": 320,
+        "prefix_sha256": "3ace31755b8dbb1c2d623fed3ddfef48daaf6a1badf90805865406e6a6376561"
+      },
+      "bytes": 36705996,
+      "receive_ms": 1880.9099000000008,
+      "import_ms": 886.6643999999999,
+      "warm": {
+        "ids": [
+          220,
+          17,
+          19,
+          198,
+          16141,
+          25,
+          220,
+          17
+        ],
+        "cached": 320,
+        "first_ms": 16.118199999999305,
+        "done_ms": 67.26409999999916
+      },
+      "request_to_first_ms": 2783.6925,
+      "cold": {
+        "ids": [
+          220,
+          17,
+          19,
+          198,
+          16141,
+          25,
+          220,
+          17
+        ],
+        "cached": 0,
+        "first_ms": 125.11989999999962,
+        "done_ms": 157.10559999999953
+      },
+      "matches": true
+    }
+  ],
+  "tests": "make test-kv-handoff",
+  "source_sha256": {
+    "tools/kv_handoff.py": "b18eda108b2b28ffa0bc1d4e0dfb7428ed9734ffcc64014bc59fa8666eb0217b",
+    "tools/resident_checkpoint.py": "14afb5274cf6644a58e2914866c98cf3ce41482e8feca9cd26c332a86ac7fd7f",
+    "tools/windows_summary.py": "408e7e9438df38e40496aee0767014135ba1ad69fc9c67ae18f254d08957f90b",
+    "tests/test_kv_handoff.py": "562fda4eccd00f76a012e5e1b2e8ea5055ef08201f12d8caaf455886f85590f4"
+  },
+  "limits": "One handoff and one cold-slot oracle per final path and length. No p95 or crossover calibrated. The target engine is resident for both runs, restored first and cold second. Receive includes connect, mTLS, transfer, digest and file staging. Import includes the slot restore HTTP round trip. Source prefill, export and model loading precede the target clock. Preliminary 80-token runs before explicit device selection also matched, and are excluded from final observations."
+}

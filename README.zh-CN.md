@@ -19,7 +19,8 @@
 | 路径 | 入口与验收范围 |
 | --- | --- |
 | DeepSeek Flash → Mac | 独立审查入口用 HTTPS 接收 SSE 正文增量，随到随送给 C `draftctl --review-sse overlap`。E78 的一次真实在线调用在最终提交时复用 161 个提示 token 中的 128 个，只需再算 33 个。延迟对照回放同一份到达时序。E79 对比收齐、固定和自适应预填充，覆盖突发流退化。[契约与复跑](docs/design/hybrid-v1.md#云端正文流与本地审查) |
-| Windows Bonsai 27B → Mac | 在已配置的服务窗口运行 `/review tool-1.7b`。正文与控制各走一条 mTLS 连接，Mac 对稳定前缀预填充。E107 是双机回放；E108 是 Windows 实时生成，再用同一份输出做收齐对照。[窗口用法](docs/tui.md#windows-实时生成与-mac-审查) · [双机结果](docs/benchmarks/METHODOLOGY.md#e108) |
+| 云端规划 → 本机测试 | E119 独立验收入口按 Flash 选定的套件在 Mac 沙箱执行，并流式审查测试输出。宿主回执和模型判词分别核对。[端云用例与复跑](docs/benchmarks/METHODOLOGY.md#e119) · [长测试与失败诊断](docs/benchmarks/METHODOLOGY.md#e120) · [云端、Mac、Windows 实测](docs/benchmarks/METHODOLOGY.md#e121) · [单／双会话复测](docs/benchmarks/METHODOLOGY.md#e122) · [新正文的分档净收益](docs/benchmarks/METHODOLOGY.md#e123) |
+| Windows Bonsai 27B → Mac | 在已配置的服务窗口运行 `/review tool-1.7b`。正文与控制各走一条 mTLS 连接，Mac 对稳定前缀预填充。E107 是双机回放；E108 是 Windows 实时生成，再用同一份输出做收齐对照。[窗口用法](docs/tui.md#windows-实时生成与-mac-审查) · [双机结果](docs/benchmarks/METHODOLOGY.md#e108) · [双机复测（E117）](docs/benchmarks/METHODOLOGY.md#e117) · [按实际输出长度对照](docs/benchmarks/METHODOLOGY.md#e118) |
 | 跨节点工具与恢复 | Linux 只读 worker 已经由 mTLS 跨机读取；Windows 可封存获准文件，Mac 取回分析。文件和汇总按原操作 ID 查回执。单笔汇总租约过期后，两个备用进程中只有一个取得下一世代的查账权，结果未知时停止。[Linux worker](docs/linux-worker.md) · [汇总租约](docs/design/distributed-control-v1.md#单笔汇总的心跳与租约) |
 
 普通 HTTP Agent 现可用 `--sse-review` 经持钥网关流式接收。Mac 随云端正文到达提前算稳定前缀，文本轮返回本地审查；工具轮收到终帧、整批校验通过后才派发。E110 用 E78 同一份输出验收了这个入口。[启动方法](docs/inference-gateway.md#流式本地审查) · [实测](docs/benchmarks/METHODOLOGY.md#e110) · [真实 Flash 输出长度与延迟](docs/benchmarks/METHODOLOGY.md#e111) · [审查器常驻与首 token 归因](docs/benchmarks/METHODOLOGY.md#e112) Mac bridge 可加 `--review-resident` 保留模型，每笔新建 KV。[常规入口配对与断流验收](docs/benchmarks/METHODOLOGY.md#e113) [Mac 单模型双会话并发](docs/benchmarks/METHODOLOGY.md#e114) [共享 KV 预算与 Metal 缓冲实测](docs/benchmarks/METHODOLOGY.md#e115) · [两笔长草稿争用时保留稳定前缀](docs/benchmarks/METHODOLOGY.md#e116)

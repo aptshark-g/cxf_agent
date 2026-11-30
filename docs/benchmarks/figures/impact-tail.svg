@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1000" height="440" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1000" height="440"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-440)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1000" height="440" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="30" y="399" style="font-family: Helvetica-Bold; font-size: 24px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,798) scale(1,-1)">Where the original eight slower tasks spent time</text>
+			<text x="30" y="372" style="font-family: Helvetica; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,744) scale(1,-1)">E123 dual sessions, 147 Windows tokens / stream minus known, milliseconds</text>
+			<text x="30" y="327" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,654) scale(1,-1)">Task</text>
+			<text x="160" y="327" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,654) scale(1,-1)">Before first token</text>
+			<text x="455" y="327" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,654) scale(1,-1)">After first token</text>
+			<text x="812" y="327" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,654) scale(1,-1)">Net change</text>
+			<path d="M 430,57 L 430,310 Z" style="stroke: rgb(54%,58%,61%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="30" y="290" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,580) scale(1,-1)">w2-p1-00</text>
+			<rect x="367.2177085000003" y="288" width="62.7822914999997" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="338.2057085000003" y="290" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,580) scale(1,-1)">-126</text>
+			<rect x="430" y="288" width="75.12572949999958" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(72%,36%,15%); fill-rule: evenodd;"/>
+			<text x="510.1257294999996" y="290" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,580) scale(1,-1)">+150</text>
+			<text x="812" y="290" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,580) scale(1,-1)">+24.7 ms</text>
+			<text x="30" y="259" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,518) scale(1,-1)">w2-p1-01</text>
+			<rect x="378.6128335000001" y="257" width="51.38716649999992" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="349.6008335000001" y="259" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,518) scale(1,-1)">-103</text>
+			<rect x="430" y="257" width="89.74004149999996" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(72%,36%,15%); fill-rule: evenodd;"/>
+			<text x="524.7400415" y="259" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,518) scale(1,-1)">+179</text>
+			<text x="812" y="259" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,518) scale(1,-1)">+76.7 ms</text>
+			<text x="30" y="228" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,456) scale(1,-1)">w2-p1-02</text>
+			<rect x="374.60958299999993" y="226" width="55.39041700000007" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="345.59758299999993" y="228" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,456) scale(1,-1)">-111</text>
+			<rect x="430" y="226" width="78.49154199999998" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(72%,36%,15%); fill-rule: evenodd;"/>
+			<text x="513.491542" y="228" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,456) scale(1,-1)">+157</text>
+			<text x="812" y="228" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,456) scale(1,-1)">+46.2 ms</text>
+			<text x="30" y="197" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,394) scale(1,-1)">w2-p1-03</text>
+			<rect x="378.2594584999997" y="195" width="51.74054150000029" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="349.2474584999997" y="197" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,394) scale(1,-1)">-103</text>
+			<rect x="430" y="195" width="60.89825000000019" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(72%,36%,15%); fill-rule: evenodd;"/>
+			<text x="495.8982500000002" y="197" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,394) scale(1,-1)">+122</text>
+			<text x="812" y="197" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,394) scale(1,-1)">+18.3 ms</text>
+			<text x="30" y="166" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,332) scale(1,-1)">w2-p1-08</text>
+			<rect x="375.7323329999999" y="164" width="54.267667000000074" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="346.7203329999999" y="166" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,332) scale(1,-1)">-109</text>
+			<rect x="430" y="164" width="336.45145849999994" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(72%,36%,15%); fill-rule: evenodd;"/>
+			<text x="771.4514585" y="166" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,332) scale(1,-1)">+673</text>
+			<text x="812" y="166" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,332) scale(1,-1)">+564.4 ms</text>
+			<text x="30" y="135" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,270) scale(1,-1)">w2-p1-09</text>
+			<rect x="386.39162499999975" y="133" width="43.60837500000025" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="364.0516249999998" y="135" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,270) scale(1,-1)">-87</text>
+			<rect x="430" y="133" width="287.44816700000047" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(72%,36%,15%); fill-rule: evenodd;"/>
+			<text x="722.4481670000005" y="135" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,270) scale(1,-1)">+575</text>
+			<text x="812" y="135" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,270) scale(1,-1)">+487.7 ms</text>
+			<text x="30" y="104" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">w2-p1-10</text>
+			<rect x="361.6978755" y="102" width="68.30212449999999" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="332.6858755" y="104" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">-137</text>
+			<rect x="430" y="102" width="99.82572900000014" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(72%,36%,15%); fill-rule: evenodd;"/>
+			<text x="534.8257290000001" y="104" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">+200</text>
+			<text x="812" y="104" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,208) scale(1,-1)">+63.0 ms</text>
+			<text x="30" y="73" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,146) scale(1,-1)">w2-p1-11 *</text>
+			<rect x="379.1852079999999" y="71" width="50.814792000000125" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="350.1732079999999" y="73" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,146) scale(1,-1)">-102</text>
+			<rect x="430" y="71" width="118.44431250000025" height="13" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(72%,36%,15%); fill-rule: evenodd;"/>
+			<text x="553.4443125000003" y="73" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,146) scale(1,-1)">+237</text>
+			<text x="812" y="73" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,146) scale(1,-1)">+135.3 ms</text>
+			<text x="30" y="30" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,60) scale(1,-1)">* 19th of 20 in both arms. Bars are paired wall-clock durations from the archived run.</text>
+		</g>
+	</g>
+</svg>

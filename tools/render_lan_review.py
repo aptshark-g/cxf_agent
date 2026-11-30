@@ -6,8 +6,11 @@ from reportlab.lib.colors import HexColor
 from render_benchmark_figures import ROOT, label, save
 
 
-def main(live=False, gateway=False):
+def main(live=False, gateway=False, repeat=False):
+    live = live or repeat
     name = "bonsai-live-review" if live else "lan-review"
+    if repeat:
+        name = "bonsai-lan-repeat"
     if gateway:
         name = "agentctl-gateway-sse"
     evidence=json.loads((ROOT/f'docs/evidence/{name}-20261129.json').read_bytes())
@@ -38,5 +41,6 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('--live',action='store_true')
     ap.add_argument('--gateway',action='store_true')
+    ap.add_argument('--repeat',action='store_true',help='Render E117 LAN rerun')
     args=ap.parse_args()
-    main(args.live,args.gateway)
+    main(args.live,args.gateway,args.repeat)

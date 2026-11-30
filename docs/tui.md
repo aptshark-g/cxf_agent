@@ -96,7 +96,7 @@ win-27b 的日常启动参数为 `--host-kv-mib 0 --host-state-slots 0`，由 Wi
 
 审查显示回复和原 ID。`/review-replay 原ID` 在同一会话回放已确认的正文，等收齐后生成；可追加输出上限，例如 `/review-replay 原ID 256`。新审查与回放分别留账，回放不请求 Bonsai 再生成。`/review-id 原ID` 在当前会话查询 Windows 源端回执。遇到中断保留未知。仅当 Mac 也已确认时才允许显式回放。
 
-用 `/review-view 原ID 版本号` 查看当前窗口留存的接收正文、已提交给引擎的各版前缀。省略版本号可查看最终输入和回答；重开同名窗口仍可读取本机日志。正式测试另独立从 Windows 核对发送视图。[双机计时与内容复盘](benchmarks/METHODOLOGY.md#e108)
+用 `/review-view 原ID 版本号` 查看当前窗口留存的接收正文、已提交给引擎的各版前缀。省略版本号可查看最终输入和回答；重开同名窗口仍可读取本机日志。正式测试另独立从 Windows 核对发送视图。[双机计时与内容复盘](benchmarks/METHODOLOGY.md#e108) · [按实际输出长度核对提前计算与最终复用](benchmarks/METHODOLOGY.md#e118)
 
 
 HTTP 服务自行管理 KV。需要检查保留和重新预填充的提示 token 数时，cxf Native 的回执分别给出 `retained` 和 `evaluated`。Mac 到 WSL2 常驻 Native 的六组实测可单独复跑。[前缀验收](validation/windows-lan-editable-prefix-20261125.json)

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1010" height="690" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1010 690" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1010" height="690"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-690)" style="clip-path: url(#clip)">
+		<g transform="">
+			<g transform=" matrix(1,0,0,1,0,242)">
+				<rect x="0" y="0" width="1010" height="448" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+				<text x="30" y="404" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,808) scale(1,-1)">GPU execution inside each token synchronization</text>
+				<text x="30" y="377" style="font-family: Helvetica; font-size: 14px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,754) scale(1,-1)">Largest paired sync increase: w2-p1-15  /  147 Windows tokens, two sessions, diagnostic build</text>
+				<path d="M 77,88 L 953,88 Z" style="stroke: rgb(86%,89%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+				<text x="58.884" y="85" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,170) scale(1,-1)">0</text>
+				<path d="M 77,147 L 953,147 Z" style="stroke: rgb(86%,89%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+				<text x="58.884" y="144" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,288) scale(1,-1)">5</text>
+				<path d="M 77,206 L 953,206 Z" style="stroke: rgb(86%,89%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+				<text x="52.768" y="203" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,406) scale(1,-1)">10</text>
+				<path d="M 77,265 L 953,265 Z" style="stroke: rgb(86%,89%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+				<text x="52.768" y="262" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,524) scale(1,-1)">15</text>
+				<path d="M 77,324 L 953,324 Z" style="stroke: rgb(86%,89%,90%); stroke-linecap: butt; stroke-width: 1;"/>
+				<text x="52.768" y="321" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,642) scale(1,-1)">20</text>
+				<text x="31" y="337" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,674) scale(1,-1)">ms</text>
+				<path d="M 622,348 L 648,348 Z" style="stroke: rgb(27%,36%,52%); stroke-linecap: butt; stroke-width: 2;"/>
+				<text x="654" y="344" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,688) scale(1,-1)">known</text>
+				<polyline points="77 254.0506, 92.10345 245.116, 107.2069 252.7545, 122.3103 234.318, 137.4138 255.0192, 152.5172 241.5637, 167.6207 254.0309, 182.7241 245.915, 197.8276 235.8796, 212.931 256.9637, 228.0345 262.3814, 243.1379 257.8202, 258.2414 257.3221, 273.3448 254.4926, 288.4483 238.2671, 303.5517 271.9207, 318.6552 243.6474, 333.7586 256.6864, 348.8621 238.9127, 363.9655 255.9986, 379.069 256.9342, 394.1724 240.6104, 409.2759 262.8229, 424.3793 250.7205, 439.4828 276.887, 454.5862 273.055, 469.6897 272.6041, 484.7931 267.9672, 499.8966 270.9649, 515 259.8311, 530.1034 284.3191, 545.2069 255.1514, 560.3103 252.8357, 575.4138 247.6299, 590.5172 259.2888, 605.6207 241.9458, 620.7241 256.0905, 635.8276 239.0857, 650.931 240.9187, 666.0345 257.4854, 681.1379 261.4453, 696.2414 269.1315, 711.3448 240.9447, 726.4483 257.4672, 741.5517 258.4908, 756.6552 257.7779, 771.7586 257.1879, 786.8621 272.5195, 801.9655 259.0071, 817.069 258.4805, 832.1724 262.4232, 847.2759 267.1156, 862.3793 248.743, 877.4828 244.5919, 892.5862 254.9164, 907.6897 244.5619, 922.7931 242.345, 937.8966 279.5838, 953 250.5111" style="stroke: rgb(27%,36%,52%); stroke-linecap: butt; stroke-width: 1.7; fill: None; fill-rule: evenodd;"/>
+				<path d="M 788,348 L 814,348 Z" style="stroke: rgb(69%,32%,13%); stroke-linecap: butt; stroke-width: 2;"/>
+				<text x="820" y="344" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,688) scale(1,-1)">stream</text>
+				<polyline points="77 262.5215, 92.10345 273.9513, 107.2069 269.3773, 122.3103 275.4179, 137.4138 277.8886, 152.5172 294.6214, 167.6207 267.8138, 182.7241 262.5736, 197.8276 259.1123, 212.931 268.8571, 228.0345 260.016, 243.1379 273.4621, 258.2414 278.126, 273.3448 286.5104, 288.4483 274.3038, 303.5517 256.4288, 318.6552 271.9207, 333.7586 260.4521, 348.8621 257.893, 363.9655 256.2267, 379.069 265.3658, 394.1724 268.423, 409.2759 249.011, 424.3793 250.8774, 439.4828 274.2281, 454.5862 272.8111, 469.6897 274.4479, 484.7931 262.2388, 499.8966 270.7373, 515 284.3166, 530.1034 277.8369, 545.2069 274.5846, 560.3103 276.5276, 575.4138 286.8703, 590.5172 275.6716, 605.6207 282.0318, 620.7241 283.7704, 635.8276 281.2348, 650.931 278.3261, 666.0345 278.865, 681.1379 260.5593, 696.2414 264.0211, 711.3448 278.6433, 726.4483 248.394, 741.5517 261.9699, 756.6552 254.7483, 771.7586 258.6968, 786.8621 278.0424, 801.9655 255.6342, 817.069 284.1366, 832.1724 281.3396, 847.2759 274.8722, 862.3793 274.4675, 877.4828 275.1618, 892.5862 270.222, 907.6897 272.7492, 922.7931 275.5615, 937.8966 274.8304, 953 276.2872" style="stroke: rgb(69%,32%,13%); stroke-linecap: butt; stroke-width: 1.7; fill: None; fill-rule: evenodd;"/>
+				<text x="73.942" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">1</text>
+				<text x="206.81503448275862" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">10</text>
+				<text x="357.8495172413793" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">20</text>
+				<text x="508.884" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">30</text>
+				<text x="659.9184827586207" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">40</text>
+				<text x="810.9529655172414" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">50</text>
+				<text x="946.884" y="68" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,136) scale(1,-1)">59</text>
+				<text x="350.3055" y="43" style="font-family: Helvetica; font-size: 13px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,86) scale(1,-1)">Single-token decode transition after emission</text>
+				<text x="30" y="15" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,30) scale(1,-1)">GPU time is the union of observed command-buffer execution intersected with explicit synchronization.</text>
+			</g>
+			<rect x="0" y="0" width="1010" height="242" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="30" y="219" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,438) scale(1,-1)">Transition 6 to 7: largest sync increase within this pair</text>
+			<text x="30" y="197" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,394) scale(1,-1)">Each lane is one command. Thin orange: submitted to GPU start. Teal: GPU execution. Dot: host wait returned.</text>
+			<text x="38" y="169" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,338) scale(1,-1)">known  /  buffer 1</text>
+			<path d="M 211.9453,173 L 214.608976,173 Z" style="stroke: rgb(83%,52%,16%); stroke-linecap: butt; stroke-width: 2;"/>
+			<rect x="214.60897590200327" y="170" width="37.62938297360185" height="6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="38" y="154" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,308) scale(1,-1)">known  /  buffer 2</text>
+			<path d="M 233.955575,158 L 252.254865,158 Z" style="stroke: rgb(83%,52%,16%); stroke-linecap: butt; stroke-width: 2;"/>
+			<rect x="252.25486533472412" y="155" width="499.73435609403833" height="6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="38" y="139" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,278) scale(1,-1)">known  /  buffer 3</text>
+			<path d="M 237.001868,143 L 752.500526,143 Z" style="stroke: rgb(83%,52%,16%); stroke-linecap: butt; stroke-width: 2;"/>
+			<rect x="752.5005258231031" y="140" width="0.6000000000000227" height="6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<circle cx="754.7716483457701" cy="143" r="2.8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(15%,22%,31%); fill-rule: evenodd;"/>
+			<text x="38" y="100" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,200) scale(1,-1)">stream  /  buffer 1</text>
+			<path d="M 214.259332,104 L 216.923007,104 Z" style="stroke: rgb(83%,52%,16%); stroke-linecap: butt; stroke-width: 2;"/>
+			<rect x="216.92300730161278" y="101" width="89.4330642702399" height="6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="38" y="85" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,170) scale(1,-1)">stream  /  buffer 2</text>
+			<path d="M 234.95673,89 L 306.395655,89 Z" style="stroke: rgb(83%,52%,16%); stroke-linecap: butt; stroke-width: 2;"/>
+			<rect x="306.3956554066704" y="86" width="623.232635267057" height="6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="38" y="70" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,140) scale(1,-1)">stream  /  buffer 3</text>
+			<path d="M 236.797378,74 L 929.662927,74 Z" style="stroke: rgb(83%,52%,16%); stroke-linecap: butt; stroke-width: 2;"/>
+			<rect x="929.6629265291931" y="71" width="0.6000000000000227" height="6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<circle cx="933.4365722538714" cy="74" r="2.8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(15%,22%,31%); fill-rule: evenodd;"/>
+			<text x="202.22" y="45" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,90) scale(1,-1)">0</text>
+			<text x="281.3876696354543" y="45" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,90) scale(1,-1)">2</text>
+			<text x="360.5553392709086" y="45" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,90) scale(1,-1)">4</text>
+			<text x="439.72300890636285" y="45" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,90) scale(1,-1)">6</text>
+			<text x="518.8906785418171" y="45" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,90) scale(1,-1)">8</text>
+			<text x="595.2783481772715" y="45" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,90) scale(1,-1)">10</text>
+			<text x="674.4460178127257" y="45" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,90) scale(1,-1)">12</text>
+			<text x="753.61368744818" y="45" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,90) scale(1,-1)">14</text>
+			<text x="832.7813570836342" y="45" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,90) scale(1,-1)">16</text>
+			<text x="911.9490267190886" y="45" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,90) scale(1,-1)">18</text>
+			<text x="438.286" y="22" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,44) scale(1,-1)">ms since the preceding token was emitted</text>
+		</g>
+	</g>
+</svg>

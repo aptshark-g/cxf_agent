@@ -104,3 +104,43 @@ E24宿主可在finish返回、ticket已释放后立即调用drop，原快照仍�
 `agent_kv_worker_unlink_hold`是有界诊断入口：只对没有未消费ticket引用的snapshot，验证私有文件身份、O_NOFOLLOW打开后unlink，fd只由owner持有。snapshot原槽位和used budget保留；正常drop才执行最后close并释放记账，close worker也排空fd。已unlink snapshot不能参与后续恢复；prepare沿原异步验收语义可返回ticket，但finish拒绝该恢复，不能被理解为提交成功。重复hold返回BAD_HANDLE，被ticket引用时返回FULL，失败不重新执行工具。操作仍使用原8槽位，不加隐藏无界retired队列。具体对照及验收见[D-PREP §20](prewarm-v1.md#20-e25-删除回收隔离诊断实施前冻结2026-10-31)。
 
 POSIX文件引用语义按[Apple unlink手册](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/unlink.2.html)：最后目录项删除与最后引用关闭可以分开；这提供隔离控制，但不能从API语义推断本机回收一定耗时多少。资源字段为可选观测，不改变worker FIFO、ticket取消、版本或engine所有权。
+
+## 同模型单前缀跨节点接续
+
+本轮目标是由宿主显式发布一个已评估的规范 token 前缀，在另一台机器的独占空槽恢复并追加本地后缀。沿用 b10938 的 llama-server 序列文件接口。原有 worker snapshot 的 session/revision 限制继续适用。身份按 GGUF SHA-256、引擎提交、固定槽配置和规范 token ID 的 SHA-256 匹配；后缀由接收端完整分词后核对前缀边界。两端信任获准的计算节点，以 mTLS 验证身份。状态帧有长度上限和内容哈希，接收完整且校验通过才调用恢复。断流或校验失败终止本次接续。第一版单前缀、单消费者，无自动发现、共享块索引、云端 KV 或自动派发。
+
+验收使用目标端清空槽后的整段计算，与导入后相同后缀的贪心生成逐 token 比对，核对实际命中数量。模型、布局、前缀或摘要不符以及截断必须拒绝。计时区分导出、链路与导入，报告目标端请求到首 token 的观测边界。
+
+### 宿主运行方式
+
+两台机器各准备同一 GGUF 和 b10938 的 `llama-server`。发布端和接收端各有相同的 UTF-8 前缀文件，只有接收端需要后缀文件。缓存匹配借鉴 [LMCache 的模型及布局身份](https://docs.lmcache.ai/client/index.html)。本版传输上游序列文件，按整条前缀匹配。源端先算好状态并输出就绪端口；接收端以完整文本重新分词，遇到 BPE 边界变化会拒绝接续。
+
+发布端的私有 TLS 配置包括 `ca`、`cert`、`key` 和获准客户端叶证书 DER 的 `client_sha256`；接收端配置包括 `ca`、`cert`、`key` 和服务端证书 SAN 对应的 `server_name`。证书路径使用本机绝对路径。授权的发布节点可以提供原生引擎状态，因此双方属于同一信任域；状态可能包含原始 prompt token。模型工具清单不暴露该宿主命令。
+
+```sh
+# Mac
+python3 tools/kv_handoff.py publish --device gpu --server "$LLAMA_SERVER" --model "$GGUF" \
+  --prefix prefix.txt --tls publisher.json --host "$LAN_ADDR" --port 17458
+
+# Windows（或 WSL）；GPU 模式需要匹配的 Metal 或 CUDA 后端
+python3 tools/kv_handoff.py resume --device gpu --server "$LLAMA_SERVER" --model "$GGUF" \
+  --prefix prefix.txt --suffix suffix.txt --tls consumer.json --host "$LAN_ADDR" --port 17458 \
+  --predict 8 --verify-cold
+```
+
+接收端返回前缀身份、文件字节数、引擎实际命中数、生成 token ID 和分段时间。`--verify-cold` 专用于验收，会清空槽并主动运行一次相同完整输入；普通接续只生成一次。模型各加载一次，专用回环引擎在命令结束时退出。首版固定 2048 token 槽、F16 K/V、关闭 Flash Attention、单图像上限 64 MiB。发布端默认完成一次传输即退出；显式 `--transfers N` 可按同一节点授权发送最多 N 次（1–256），并逐笔打印发送回执。链路和导入的时间以接收端单调时钟测量，起点在两端模型就绪且源已导出之后。详情见[双机功能验收](../validation/kv-handoff-20261130.json)。
+
+### 推理节点驻留与跨会话复用
+
+宿主通过 `resident` 启动串行常驻接收端。固定 GGUF、构建、布局和完整前缀，进程独占一个槽。每笔输入独立提供完整后缀，重新分词并验证规范前缀；第一笔拉取、校验并导入，后续请求通过 llama-server 的最长公共 token 前缀保留 KV，前一笔生成文本不进入新请求。命中必须由引擎实际 cache_n 证实；传输或执行异常终止当前 worker，不隐式重传或重试。进程重启须重新导入。
+
+验收沿用 80、320 token，Mac Metal 发布，Windows CUDA 分别运行节点驻留、逐笔重传及本机空槽三组，以同一后缀的冷算 ID 为准。发布端独立计数成功发送的图像；接收端逐笔记录字节、实际 restore、实际缓存命中。首 token 与任务结束均自接收端接受独立请求起算，首次填充和后续请求分列，排除模型启动及源端提前导出。
+
+接收端使用与 `resume` 相同的模型、证书、地址、前缀和生成预算，将角色改为 `resident`，从标准输入逐行读取 JSON。收到 `ready` 后可以陆续提交；首笔请求才连接发布端。下例两行各对应一次独立生成。
+
+```jsonl
+{"session":"inventory","suffix":"How many cups are in two cartons? Answer with a number:"}
+{"session":"translation","suffix":"Translate the word carton into French:"}
+```
+
+每行回复包含原 session 标签、生成 ID、实际 `cached` 数、`hit`、本笔 `transfers/imports/bytes`、`first_ms` 和 `task_ms`。时间从处理这笔后缀开始，包含完整分词、按需传输和生成。标签用于对账，宿主每笔提供完整独立后缀。引擎可复用超过约定前缀的相同 token；输入重分词后跨越边界、空间不足、实际缓存不足或执行失败时返回错误并退出。EOF 关闭专用槽和模型。信任范围限于一个宿主管道和固定前缀，支持多个会话依次进入；并行推理和断电持久化待实现。跨后端和分段计算都可能改变贪心输出；需要与目标端整段冷算逐 token 一致的任务，应选用目标端整段路径。[E126 方法和冷算对照](../benchmarks/METHODOLOGY.md#e126)

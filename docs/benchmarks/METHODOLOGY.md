@@ -1,5 +1,14 @@
 # Measurement and reproduction
 
+<a id="e126"></a>
+## E126 · Windows 推理节点驻留同模型 KV
+
+Mac M5 Metal 导出 Qwen3-0.6B-Q8_0 的 80、320 token 前缀，Windows RTX 3080 Laptop CUDA 使用相同 b10938、2048 token 槽、F16 K/V、关闭 Flash Attention。每档三个策略共用同一常驻目标模型，每次策略切换前清槽。三组分别为一次导入并保留、每笔清槽重新传输导入、每笔清槽在 Windows 计算完整输入。首笔驻留发生实际传输，后续不同后缀共享同一槽中仍有效的规范前缀。
+
+每档每个策略先以两个后缀预热，再跑三轮，每轮 11 个独立后缀，策略顺序循环移位。每笔最多贪心生成 8 个 token。正式数据为每档每组 33 笔，第二笔起的配对比较每格 30 笔；两次 p95 分别取本组首 token 与最终 SSE 回执延迟的最近秩。计时在 Windows 接受后缀时开始，含重新分词、按需 mTLS 收取及校验、导入、生成；启动、源端预填充与导出、基线之间清槽在计时外。模型能力和并发吞吐不在本实验范围。
+
+使用每轮同一后缀的 Windows 空槽输出作为冷算参照，同时单独比较驻留与重传的完整 ID。发布端独立记录每次实际发送，接收端核对传输字节、restore 返回和实际缓存数量。复跑时，Mac 对每档使用原交接命令 `publish --transfers 39`（含预热），Windows 运行 `tests/bench_resident_prefix.py --length 80|320`，其余模型、证书、地址、端口参数见 `--help`。分歧可用 `tests/diagnose_resident_prefix.py` 在 Windows 追加本机分段预填、同一本机状态的保存恢复，以及整段冷算。翻译题在两档本机分段时都重现了分歧；320-token 档另两题在本机分段和本机保存恢复时都与整段冷算一致，使用 Mac 来源前缀时才出现分歧。结果见[原始逐笔证据](../evidence/resident-prefix-20261130.json)、[含首次与后续的分组](data/resident-prefix.csv)和[展示图](figures/resident-prefix.png)。
+
 <a id="e103"></a>
 ## E103 · 匿名会话续接与开放预测
 
@@ -1149,3 +1158,217 @@ python3 -B tests/test_gateway_shared.py --model "$MODEL" --backend "$LLAMA_RUNTI
 ```
 
 [逐笔计时与输出 token](../evidence/gateway-tail-reclaim-20261129.json) · [正确性与断流验收](../validation/gateway-tail-reclaim-20261129.json) · [重算量对照图](figures/gateway-tail-reclaim.png)
+
+<a id="e117"></a>
+
+## E117 · Windows 实时生成与 Mac 预填充复测
+
+在已发布的 `094a4d8` 上重跑 E108 的双机 TUI 用例。Windows 已加载 Bonsai 2 27B；Mac 使用 Qwen3-1.7B Tool Q3_K_M 和两个 CPU 线程。通过 SSH 启动临时 worker 并核账，Windows 和 Mac 之间的正文与控制各用一条局域网 TCP+mTLS 连接。正文按版发送，Mac 在一个请求自己的序列上预填充稳定前缀，收到完整终帧后再生成审查答复。该路径传输正文增量，KV 保存在各自的推理节点。本轮使用单笔审查，不触发 E116 的双槽争用策略。
+
+每对只让 Windows 生成一次交接材料。实时组先运行，收齐组随后用同一份增量、相同的源端偏移和终帧时刻回放。比较每对的正文、最终提示摘要及审查输出的全部 token ID，并逐版核对 Windows 发送记录与 Mac 接收记录。1 对预热后测 20 对正式任务，p95 取各组第 19 个有序样本。计时从 Mac 发出请求到本机推理完成，排除模型加载、SSH 部署、TLS 握手和完成后查账。额外的长预算回放不计入分位数。
+
+实时组 20/20 对在终帧前完成有效预填充，最终提示 153 token，每次复用 64 个。两组全部 27 个输出 token 逐对一致。首 token p95 从 3583.5 降至 3055.5 ms，终帧到首 token 从 1437.8 降至 922.7 ms，整任务从 4292.7 降至 3764.9 ms（缩短 12.3%）。20 对都更快，逐对整任务节省的中位数为 440.4 ms。两组正文期间各成功续租 157 次，续租失败为零。配对样本使用同一题，审查仍误报 36 对 30。当前实时结果可与 E108 的 553 ms 同口径参照；E107 的 1.36 秒来自固定正文双机回放。
+
+```sh
+python3 -Bu tests/bench_bonsai_live_review.py --pairs 20 --out "$NEW_PRIVATE_DIR"
+python3 -B tests/archive_bonsai_live_review.py --repeat "$NEW_PRIVATE_DIR" "$NEW_RESULT_JSON"
+```
+
+[配对原始数据及实测源码指纹](../evidence/bonsai-lan-repeat-20261129.json) · [首 token 和整任务 p95 图](figures/bonsai-lan-repeat.png) · [E108 历史对照](#e108)
+
+<a id="e118"></a>
+
+## E118 · Windows 实时正文长度与 Mac 的预填充收益
+
+沿用 E117 的局域网和 TUI 审查实现。Windows 使用已加载的 Bonsai 2 27B；Mac 每笔独立使用 Qwen3-1.7B Tool Q3_K_M、两个 CPU 线程、32 个审查输出 token 上限。权重与连接在计时前就绪。短题沿用 E117 的仓库交接生成提示；中、长题让 Bonsai 输出给定的 14、28 行仓库交接正文。重复材料的生成速度也可能变化，单次实测长度不能单独决定收益。
+
+每份正文只生成一次。源端记录每个非空增量和相对发送偏移，回放给收齐组时保留首帧前等待与终帧偏移。核对两条源端时间线的版本、文本和偏移摘要，核对每臂 Mac 接收的完整正文、最终提示摘要和输出 token ID。两臂均经过真实 LAN，主机调度仍会造成接收抖动。每轮轮换三种题长的顺序，每对固定先实时、后回放。各档预热一对。正式样本按 Windows 的 SSE 用量回执 `completion_tokens` 分入 1–199、200–399、400–799、800 及以上四档。582 token 试次出现接近一秒的配对后，在三档正式阶段结束后单独追加 48 行交接稿（另行预热、同样重复 20 对）。补测与前三档分时运行。生成上限为 1280，只有自然结束且收到用量和完整终帧的结果进入查账。
+
+Mac 的接收终帧和原生引擎工作回执都用同一单调时钟。**终帧前 KV** 取接收终帧前最后一笔已完成草稿的缓存 token 数。**提交复用** 取最终引擎回执；其中可能包含终帧前已排队、终帧后才算完的草稿。逐笔另存终帧前实际计算 token 总数、最终提示长度和提交时还需计算的 token。首 token 从发出请求计时到 Mac 第一个审查 token；整任务到本机生成完成。计时不含加载、SSH 部署、TLS 握手和结束后查账。
+
+每档整任务收益取收齐组 p95 减实时组 p95（最近秩），另列同一对节省至少 1 秒的次数。只有实测档位能回答是否达到 1 秒，不能从图中连线推断临界 token 数。复跑时指定未使用的私有目录与输出文件。
+
+前三个实测输出长度为 125、288、582 token，每档 20 对逐 token 一致。对应的整任务 p95 差为 376.6、493.3、1140.0 ms。582 token 档的逐对节省中位数为 1088.7 ms，16/20 对达到一秒。此档 Mac 的 590 个最终提示 token 中，终帧前已确认缓存 128 个，提交时复用 512 个，剩余 78 个在最终提交时计算。两组 p95 的差与逐对差的中位数分开报告。
+
+1002 token 档完成 19 对，终帧前有效 KV 为 256–320 个 token（中位 320），最终复用 960/990 个，提交时计算 30 个。整任务 p95 从 11.804 降至 9.968 秒，19 对分别都至少节省一秒。
+
+千 token 档第 11 对的 Windows 正文回执用原 ID 查到 confirmed，共 70 版。Mac 日志只收到 24 版，没有最终提交，本地状态保留 unknown。同期 Mac 电源日志记录了一次 703 秒的维护休眠。该笔未重发、未派发收齐回放。恢复后用临时空闲唤醒断言运行原计划后九对，另加一次预热。千 token 档按 19 个确认对报告，最近秩 p95 为这 19 个样本的最大值；中断单列，健康完成时延不能代表含休眠的服务时延。前三档各 20 对的 p95 取第 19 个有序样本。
+
+```sh
+python3 -B tests/test_bonsai_live_review.py
+python3 -Bu tests/bench_bonsai_lengths.py --directory "$BASE_PRIVATE" --output "$BASE_RESULT"
+python3 -Bu tests/bench_bonsai_lengths.py --long-only --directory "$LONG_PRIVATE" --output "$LONG_RESULT"
+python3 -B tools/bonsai_length_report.py "$BASE_RESULT" "$LONG_RESULT" "$NEW_RESULT_JSON"
+```
+
+发生中断时，运行 `tests/audit_bonsai_length_block.py` 只读核对停止的区段，以 `--pairs` 运行剩余独立样本；合并时用 `--interrupted` 指向核账结果。本次两次长档进程的原生程序及运行库沿用同一构建。
+
+[长度对照图和 p95](README.zh-CN.md#e118--windows--mac-实时流水线的长度对照) · [分档汇总 CSV](data/bonsai-lan-lengths.csv) · [逐对证据与源码指纹](../evidence/bonsai-lan-lengths-20261129.json)
+
+<a id="e119"></a>
+
+### E119 · 云端判断改动影响，Mac 执行并审查测试
+
+两份合成补丁分别改变结账与库存的包含边界。Flash 看到业务要求、补丁和宿主部署的两个套件名，每题只返回一份结构化计划。Mac 校验模块、套件与理由，把套件名绑定到固定的只读沙箱命令。两个套件各测试 33 个整数。退出回执必须与流式输出逐字节相符，并确认完整长度、退出码、无信号、无超时和无 I/O 错误。执行状态以宿主回执为准。1.7B 的文字判断单独评分。两题分别涵盖通过和失败，只考查边界改动与测试选择。
+
+四组共用一份 Mac Metal 权重、两个隔离序列及 2080 个 token 的总 KV 预算，区别只有同时在途任务数（1 或 2）和预填充策略。每个配置在两个顺序相反的区块各预热两笔、正式计十笔。真实云请求和真实工具执行每题各一次；随后用首次规划往返耗时和真实日志分块的时间偏移驱动闭环回放，每笔均重新做本地推理。整任务从任务开始计到审查器输出完毕并释放槽，不含权重加载与闭环之外的排队。首 token 取 Mac 实际输出时刻，额外计算为草稿和提交合计求值数减最终提示长度。每组 p95 取 20 笔中的第 19 小值；目标内正确吞吐以 5 秒内答对的任务数除以两个正式区块总墙钟。多路回放中的云等待可以重叠，未测实时供应商并发排队、限流或广泛模型准确率。
+
+两份实测工具输出约在 157 和 133 ms 内结束。40 次自适应回放的最终提交中有 15 次复用 448 个 token，其余为 0；回执就绪前收到的已完成预填充 token 计数均为 0。两种计数的观测时刻不同。四组均未观察到额外 token 求值。
+
+复跑时先准备本机原有 llama.cpp SDK、运行库和 GGUF，以及仅持钥进程可读的供应商凭据。三个输出目录或文件使用新路径。第一步采集规划请求，其余步骤可离线。套件回执或云请求结果未确认时保留现场查账。逐次采集的日志到达节奏会变化。
+
+```sh
+make draftctl DRAFTCTL_OUT=build/draftctl-impact LLAMA_RUNTIME="$RUNTIME"
+make test-impact-review
+python3 -B tests/impact_plan_capture.py --out "$PRIVATE_RUN/plans" --key-file "$PRIVATE_KEY_FILE"
+python3 -B tests/bench_impact_review.py capture --plans "$PRIVATE_RUN/plans" --out "$PRIVATE_RUN/tools" --model "$MODEL" --backend "$RUNTIME"
+python3 -B tests/bench_impact_review.py bench --captures "$PRIVATE_RUN/tools" --out "$PRIVATE_RUN/measured.json" --model "$MODEL" --backend "$RUNTIME"
+```
+
+[逐笔证据](../evidence/impact-review-20261129.json)保存合成计划、用量、回执摘要、日志分块的字节数与时间偏移、最终审查 token 和分组墙钟。凭据、部署地址与私有原始日志留在展示包之外。
+
+<a id="e120"></a>
+
+### E120 · 同一组云计划下的长测试与失败诊断
+
+仍选 E119 的 checkout 和 inventory 套件，读取归档中的完整云计划与原规划时延。各套件用独立 shell 进程调用对应的修改后策略 576 次，以固定排列遍历 0 至 575，每 24 次真实比较输出进度。套件遇到断言失败继续检查，记录输入、期望与实得，最后返回非零。在本机只读 Seatbelt 沙箱中各执行一次，无人为等待；四组正式比较分别重放同一份输出、分块、终态与时间偏移。原始规划计费属于 E119。E120 对云端的请求数为零。
+
+- **宿主状态**取完整退出回执。核验输出字节数、进程退出码、信号、超时、I/O 状态和流式正文；回执缺失不生成解释。
+- **模型解释**要求通过时回答 `NONE`，失败时给出原失败模块、输入、期望决定和实际决定。逐笔保存原答复、评分及所有输出 token。先在完整日志上测，再增加一次宿主提示。后者仅在验证完整回执后，附上从日志实际读到的失败行；宿主没有根据用例名合成诊断。此项测试衡量模型转述失败证据。另测第三组，同样保留完整日志与一次本机生成。宿主在成功回执后询问是否有失败，在失败回执后追加该条实际断言及对应修改前后代码，要求说明相等边界；该组允许 96 个输出 token。持平条件为同一模型与总 KV 预算，跨输入组的提示和生成长度有差异。
+- **配对测量**沿用 E119 的模型、线程和 2080 总 KV 预算。前两组输出上限为 32 个 token，按状态提问组为 96 个。三种输入条件各有单／双路 × 收齐／流式四组。每组两个区块，第二个区块反转顺序；每区块预热 2 笔、正式记录 10 笔。p95 取 20 笔中的第 19 小值。整任务含原规划等待、真实日志时序回放和本地解码，截止于槽空闲。正确吞吐为诊断正确数除以该组总墙钟，同时报告 5 秒内的正确吞吐。实际负载为两个独立的合成改动，没有在计时阶段并发发起新云请求或重跑套件。
+- **预填充**按同一台 Mac 的单调时钟，计入最终宿主回执提交给本机审查器前已完成且已报告的草稿 token 求值数。提交时复用的 KV 另计；尚在计算的批次可能到最终提交时才可复用。全量日志组以两次真实执行时的完整 token 序列为对照，另外两种输入分别以自己的收齐回放为对照。第三组按断言事实与完整原因分别给分；相等边界只有在说明由包含门限改成排除门限时才算因果解释正确。
+
+在 macOS 上准备与 E119 相同的 GGUF、llama.cpp 运行库和匹配的 SDK，输出位置使用新目录。
+
+```sh
+make draftctl DRAFTCTL_OUT=build/draftctl-impact-long LLAMA_RUNTIME="$RUNTIME"
+make test-impact-review
+python3 -B tests/bench_impact_long.py --model "$MODEL" --backend "$RUNTIME" --out "$RUN/full"
+python3 -B tests/bench_impact_long.py --model "$MODEL" --backend "$RUNTIME" --archived "$RUN/full/measured.json" --out "$RUN/excerpt"
+python3 -B tests/bench_impact_long.py --model "$MODEL" --backend "$RUNTIME" --archived "$RUN/full/measured.json" --host-question --out "$RUN/question"
+python3 -B tests/explain_impact_failure.py --capture "$RUN/full/measured.json" --model "$MODEL" --backend "$RUNTIME" --out "$RUN/explanation.json"
+python3 -B tools/impact_long_report.py --whole "$RUN/full/measured.json" --excerpt "$RUN/excerpt/measured.json" --question "$RUN/question/measured.json" --explanation "$RUN/explanation.json" --out "$RUN/archive.json"
+```
+
+完整日志与仅附失败行时，1.7B 对库存题都答 `NONE`。按状态提问并附补丁时，各组 20/20 能区分通过样本或准确定位失败断言，10/20 通过整题。库存回答准确给出输入 12、期望 ACCEPT、实际 REJECT，却把修改前后都说成严格大于，并达到 96-token 上限。另开一次只看失败行和补丁的本机推理，模型正确指出从包含 12 改为排除 12；该笔不计入四组吞吐。全部 240 笔在各自输入条件内匹配参考 token。三种条件依次测量，比较预填充收益应在各条件内进行。
+
+三组分别保存实测源码指纹。96-token 组完成计时后增加了单笔提示和输出预留的总量检查。计时归属实测二进制，最终构建的 token 对照和超限拒绝见[功能验收](../validation/impact-diagnosis-native-20261129.json)。
+
+[逐笔证据](../evidence/impact-long-20261129.json)包含两条合成日志及其时间偏移、宿主退出回执、原模型答复、提示摘要、token ID、Native 与源码指纹。[四组对照图](figures/impact-long.png)
+
+<a id="e121"></a>
+
+### E121 · 真实云端、Mac 和 Windows 协作
+
+持钥网关向 Flash 发送 E119 两份合成补丁和套件目录。Mac 校验本轮收到的两个计划，在 Seatbelt 中各跑 576 项断言，逐字核对本轮输出与 E120 的日志和宿主回执摘要。经现有 win-27b 窗口的 SSH 回环转发，Windows Bonsai 27B 接收 E120 “按状态提问＋补丁”组的相同用户正文，输出限 96 token。模型模板和引擎各由自己的部署选择。宿主退出码决定通过／失败；评审者分别核对模型所说的模块、输入、期望与实得及旧／新比较符。两道题只支持逐例比较。
+
+对库存另取 E120 已归档的“只给失败行和补丁”问题，Windows 以 256-token 上限生成，Mac 实际收到 62 个输出 token 对应的 SSE 文本。Mac 本地 1.7B 的输入含原日志、补丁和 Windows 的诊断。只有确认完成后才提交本地生成；收齐组在本机按相同到达偏移回放，核对最终提示摘要和生成 token。Windows 发首段时尚未观察到 Mac 已完成的预填充，终帧前观察到 448 个，最终提示为 612 个。此计数包含已在 Mac 的测试材料。时间从本机审查开始到本机摘要返回；规划、测试与 Windows 完整日志审查分别计时。单对读数不计算 p95。两次真实云请求、三次 Windows 请求；收齐对照没有再次请求 Windows。既有 Windows 模型保持原加载状态。
+
+复跑需要已配置的持钥网关凭据与供应商主机、在线的 SSH 窗口配置、已加载的 Windows 模型和匹配的 Mac 运行库。每轮使用新产物目录；各操作派发前落 started 标记，结果未确认时核对原记录。
+
+```sh
+make build/tool-receipt-capture
+make draftctl DRAFTCTL_OUT=build/draftctl-impact-final LLAMA_RUNTIME="$RUNTIME"
+python3 -B tests/impact_plan_capture.py --out "$RUN/plans" --key-file "$PRIVATE_KEY_FILE"
+python3 -B tests/bench_impact_windows.py --plans "$RUN/plans" --out "$RUN/distributed" --model "$MODEL" --backend "$RUNTIME"
+python3 -B tests/test_impact_windows.py
+```
+
+[逐节点回执、输出、时序和源码指纹](../evidence/impact-windows-20261129.json)
+
+<a id="e122"></a>
+
+### E122 · 单／双会话复核 E121 的 370 毫秒
+
+冻结 E121 的 Flash 计划、Mac 失败回执、本地已有材料与 Windows 聚焦提问，每对只从已加载的 Bonsai 27B 取一次实时 SSE。40 份解释均为同一库存题，生成上限 256 token；没有新的云调用或工具执行。已有 SSH 连接转发 Windows 的回环模型服务。Mac 沿用 E121 的 1.7B Tool Q3_K_M、Metal、4 线程、一份常驻权重、双槽总预算 2080；每笔重新建立独立 KV 序列。Windows 端维持已有服务的缓存和并发设置。
+
+以 1、2、2、1 路顺序各测 10 笔。每个区块的两种策略分别加载 Mac 模型，用 E121 已有输出回放预热，预热和模型加载不计时。实时组完成后，收齐组逐笔重放本对各块与终帧相对于请求起点的原始偏移，每笔实际执行 Mac 推理。双路的两笔同时放行，下一批等本批两笔都结束；正确吞吐取两级答对数除以各批首笔开始至最后一笔释放槽的总墙钟。端到端首 token／整任务分别计至 Mac 首 token／槽释放。计时范围与 E121 的下游配对一致。p95 取每组 20 笔的第 19 小值；逐对节省与两组 p95 之差分别报告。
+
+使用同模型同版本的分词器离线重建 Mac 模板、已有材料、Windows 正文、末尾指令和 assistant 帧。每笔完整 ID 的 SHA-256 必须等于 Native 的提示摘要。已有材料与新正文的公共前缀止于第 518 个 Mac token，测试标准输出占位置 [21,383)；Windows 正文结束于第 578 个 token。截断处分词跨界的 token 归后一段。将终帧前已观察到的 Native 草稿求值区间与上述位置相交，收齐后仍可复用的 KV 另按提交位置统计。40 次终帧前均为日志 362、其他已知输入 86、Windows 新正文 0。Windows 的 248 字节解释小于自适应策略下一次快照的 256 字节增量门槛。双路有一笔额外的草稿回执晚于终帧，使最终提交复用 576 个 token，其中 58 个属于 Windows 正文；该笔仍只有 448 个在终帧前确认。
+
+人工逐份不同答复核对输入 12、期望接受、实际拒绝和比较符从包含相等改为排除相等，评分按全文 SHA-256 对应到每一笔；Windows 与 Mac 各只有一种不同答复。40 对均是原题复测。单路／双路中达到 370 毫秒的分别有 13／12 对。回放最大偏差分别为 10／48 毫秒。p95 对个别慢样本敏感，实时组先于同区块回放组，未测跨日期抖动或其他题目。
+
+```sh
+python3 -B tests/bench_impact_pairs.py --model "$MODEL" --backend "$RUNTIME" --binary "$E121_BINARY" --out "$RUN"
+python3 -B tests/archive_impact_pairs.py --run "$RUN" --grades "$GRADES_JSON" --model "$MODEL" --backend "$RUNTIME" --out "$NEW_EVIDENCE"
+python3 -B tests/test_impact_pairs.py
+```
+
+复跑以 E121 已验收的 Mac 二进制和模型指纹为准。评分文件是以 UTF-8 答复 SHA-256 为键的对象，值含 answer、correct、review；现有两条原文及评分见归档的 grades，新答复单独复核。完整分块时间、原生求值区间、终帧、逐笔提示摘要、输出 ID、归因评分和吞吐的批次分母均在[逐对证据](../evidence/impact-pairs-20261129.json)中。[延迟和正确吞吐图](figures/impact-pairs.png)
+
+<a id="e123"></a>
+
+### E123 · 分离已有日志和 Windows 新正文的预填充收益
+
+沿用 E122 的 Flash 计划、Mac 库存失败回执、聚焦诊断材料、Mac 最终问题和原生审查二进制。Windows 只改解释篇幅，先指出故障及原因，再解释阈值上下和刚好相等时的行为。以服务返回的实际 completion token 分档（1–110、111–240、241 以上），同一份已确认的逐帧输出用在该笔全部三组。Windows 在对应并发下经原 SSH 转发实时生成一次；随后三组都在 Mac 本机按原始单调时钟偏移重放，包含请求到第一帧的等待和最后正文到终帧的间隔。没有新增 Flash 调用或测试执行。Mac 继续使用 1.7B Tool Q3_K_M、Metal、4 线程、2080 共享 KV，模型加载和各组预热在计时之外。
+
+| 组别 | 终帧到达前的 Mac 输入 | 终帧处理 |
+| --- | --- | --- |
+| wait-all | 收取固定材料和各帧，引擎等待收齐 | 计算完整提示并生成 |
+| known | 立即提供固定日志、回执、补丁与指令，控制器按时收取并暂存 Windows 正文 | 将暂存正文与末尾问题放在同一个带 stop 的事件中，随后发 DONE |
+| stream | 固定材料和每个 Windows 增量均立即交付，自适应调度仍要求新增 256 字节 | 提交末尾问题并生成 |
+
+每档、每种并发测 20 个来源样本。同笔用相同分块、原始到达时间、完整提示和独立 KV，策略顺序按每四笔一个区块轮换。单路一笔为一批，双路同档两笔同时开始，以本批最晚释放槽计墙钟。首 token 和整任务均从该笔回放起点计，p95 取 20 笔中第 19 小值。正确吞吐取 Windows 和 Mac 归因都正确的任务数除以各批总墙钟。新正文净收益取 known 减 stream，同时报告逐笔差的中位数、流式更快笔数和两组整任务 p95 的差。三者使用不同统计口径。 三种篇幅在两种并发下分别得到 79／147／372 个 Windows token，正文为 438／664／1825 字节。Windows 的计数取供应商 usage，Mac 的 KV 位置取本地分词器，两套 token 各自计量。
+
+分别保存 Windows 实际 token 数、每帧正文和到达时间、Mac 原生草稿求值区间、提交复用和输出 ID。用相同模型的分词器重建完整提交并核对输入 SHA-256。终帧前的实际求值按 E122 的 token 位置分为原测试 stdout、其他已知输入、Windows 新正文。跨文本拼接边界的合并 token 计入后一段。允许新正文进入审查器时，也可能使先前未达稳定前缀量子的已知尾部提前求值；耗时差包含这部分、调度和设备竞争。两种模型按输入 12、期望接受、实际拒绝、比较条件排除相等四项核对全文，正确率限这一个固定回归。
+
+单路三档新增正文提前求值分别为 0、58、250 个 Mac token；双路长档 9 笔为 250，11 笔为 314。79-token 档比 known 多算的 64 个全部属于原先已知的尾部。双路中档 12/20 笔更快，逐笔节省中位数 138 ms，整任务 p95 却从 5677 增至 5812 ms。最长档单／双路整任务 p95 分别缩短 434／405 ms。120 组的完整输入和所有输出 ID 三组一致，两级归因都正确；长档所有 Mac 摘要说清了原因，但均在 96 个输出 token 上限处停在半句。每档 Windows 解释正文只有一种，重复验证的是该固定故障和部署。最大单帧回放时间偏差 89 ms，具体分组见[指标 CSV](data/impact-bands.csv)。
+
+```sh
+python3 -B tests/bench_impact_bands.py capture --run "$FRESH_RUN"
+python3 -B tests/bench_impact_bands.py review --run "$FRESH_RUN" --model "$MODEL" --backend "$RUNTIME" --binary "$E121_BINARY"
+python3 -B tests/archive_impact_bands.py --run "$FRESH_RUN" --model "$MODEL" --backend "$RUNTIME" --grades "$GRADES_JSON" --out "$NEW_EVIDENCE"
+python3 -B tests/test_impact_bands.py
+```
+
+采集和回放分别运行，避免 Mac 回放给实时采集施加反压。每个 Windows 操作先写启动标记，再写确认记录；只有标记的操作留待查账。评分文件沿用 E122 的全文 SHA-256 到原文与人工评分的映射。该实验衡量观测到的跨机正文节奏下的 Mac 审查，不能由回放推断真实端到端背压或生产流量的 p95。[分档对照](README.zh-CN.md) · [逐笔证据](../evidence/impact-bands-20261130.json)
+
+<a id="e124"></a>
+
+### E124 · 双会话 147-token 档的 135 ms 尾延迟
+
+从 E123 的公开归档还原两路原始并发关系、每帧文本与偏移、请求到终帧的间隔。冻结 256 字节门槛、2080 总 KV 预算、四线程、原 1.7B Metal 审查器和提示。10 批各两笔；每两批轮换策略顺序，每组的常驻进程先用同一对原始输入预热。stock_1 和 stock_2 各用 E123 二进制跑完整 20 对。两者之间单独运行 probe，反转同区块的策略顺序。首 token 后共生成 59 个单 token 批次，60 个输出 ID（含终止符）逐一校验。第一轮启动期间还进行了诊断构建，第二轮在编译和探针均结束后独立复验。每笔三段墙钟直接相加；两臂分别排序取第 19 笔。正确吞吐为两级均正确的任务数除以 10 批的墙钟之和。以固定原答复 SHA-256 和完整输出 token ID 核对，未新增云端或 Windows 推理。
+
+诊断二进制只在编译时启用 CXF_REVIEW_LOCK_TRACE。用引擎进程的同一单调时钟记录草稿和最终提交请求锁、获锁、仍持锁时最后一次采样的时刻，以及首 token 发出时刻。将最终提交的等待分别与同批另一槽的草稿、最终预填和首 token 后生成的持锁区间取交集，未覆盖的解锁／唤醒间隔单列。采集终帧到请求锁的延迟，并检查本槽尚在执行的草稿覆盖。最终提交持锁完成整段 greedy 生成；期间同伴无法抢占。分别记录首 token 后的 llama_decode 调用耗时、显式 llama_synchronize 墙钟及其调用线程 CPU 时间。设备同步可包含等待 GPU 完成和操作系统调度；工具没有 GPU 时间线。主机与原生进程各自计算区间，不相减两个时钟的绝对值。
+
+逐笔统计每次草稿和最终提示的实际求值数、复用、对齐重放、失配丢弃与同伴驱逐。提示重复求值总数取这些求值之和减完整提示 token 数，不含随后生成的新 token。历史 E123 有逐笔首 token、终帧、完成时间和草稿求值，但没有锁区间或 decode／同步分项。因此直接归因到当时观测到的阶段，内部机制只使用新回放验证。probe 的性能数据单列。
+
+```sh
+make draftctl CFLAGS='-std=c11 -O2 -Wall -Wextra -Wpedantic -Iinclude -DCXF_REVIEW_LOCK_TRACE' DRAFTCTL_OUT=build/draftctl-e124-probe LLAMA_RUNTIME="$RUNTIME"
+python3 -B tests/bench_impact_tail.py stock --model "$MODEL" --backend "$RUNTIME" --binary "$E123_BINARY" --out "$STOCK_1"
+python3 -B tests/bench_impact_tail.py probe --model "$MODEL" --backend "$RUNTIME" --binary build/draftctl-e124-probe --out "$PROBE"
+python3 -B tests/bench_impact_tail.py stock --model "$MODEL" --backend "$RUNTIME" --binary "$E123_BINARY" --out "$STOCK_2"
+python3 -B tests/archive_impact_tail.py --stock-1 "$STOCK_1" --probe "$PROBE" --stock-2 "$STOCK_2" --out "$NEW_EVIDENCE"
+python3 -B tests/test_impact_tail.py
+```
+
+原始两臂的第 19 笔均为 w2-p1-11。stream 相对 known 到终帧多 2.1 ms，终帧到首 token 少 103.7 ms，首 token 到完成多 236.9 ms，净增 135.3 ms。原始 8 个负收益样本的首 token 都更早，后段都变慢。各笔共用相同最终提示，known 复用 448、stream 复用 576 个 token。原始记录及本轮各策略均未出现重复提示求值。
+
+诊断回放中，两路输入终帧相隔 2184–2199 ms。按笔累加的草稿等锁中位数为 179／314 ms（known／stream），但终帧后没有本槽草稿仍在持锁，最终提交等锁最多 0.007 ms。最终提示预填中位数从 238 降到 113 ms。首 token 后两臂的显式同步中位数为 881／875 ms，调用线程在同步内的 CPU 时间中位数仅 1.5／1.4 ms。探针轮唯一变慢的 w2-p1-08 最终预填省了 111 ms，但首 token 后同步多 155 ms，decode 调用多 7 ms，其余尾部多 5 ms，整笔多 56 ms。w2-p1-11 在探针轮反而快 116 ms。结果适用于原来的输入节奏、同一故障和这一台 Mac。
+
+关探针的两次复验中，整任务 p95 分别从 5660.4 降到 5514.1 ms、从 5560.3 降到 5481.9 ms；正确吞吐分别从 21.60 增到 22.31、从 21.59 增到 22.15 笔/分钟。每轮每臂 20 笔的归因与最终 token 均与 E123 一致。两次复验均未重现历史 p95 回退，本次保留原预填充策略与共享锁调度。[逐笔分解](data/impact-tail.csv) · [原生计时与逐 token 记录](../evidence/impact-tail-20261130.json)
+
+<a id="e125"></a>
+
+### E125 · 首 token 后的 Metal 命令、排队与返回
+
+复用 E124 的离线回放程序和原 E123 二进制，取双会话 147-token 档原有的 20 条 SSE 和 10 批并发关系。两臂分别只预填已有材料（known）或还预填 Windows 正文（stream）。256 字节门槛、2080 总 KV、4 线程、Metal 和每次提交持锁生成的调度沿用 E124。探针轮先跑，关探针轮随后单独运行，每个区块独立预热，沿用 E124 的区块轮换。每轮每臂 20 笔，第 19 小值为整任务 p95。正确吞吐取两级均正确的任务数除以十批墙钟之和。未新增云端或 Windows 推理，也不计历史测试执行和模型加载。
+
+独立构建复用工程已有的进程内 Metal 观察器。每次发出 token 后在 Metal 宿主时基记 ID 和时间，将单 token llama 批次、序列位置、command buffer、显式同步和 waitUntilCompleted 关联；同进程两个槽按独立作用域核对。用 GPUStartTime／GPUEndTime 记录命令执行起止，提交和等待时间用 mach_absolute_time 记录。逐 token 原始表以该 token 发出时刻为零点纳秒，同时存相邻发出间隔，因而可以重建整笔相对时间线。通知回调只取两个时间戳。另用 E124 独立同步计数器核对每笔总量。[Apple 的命令执行时基](https://developer.apple.com/documentation/metal/mtlcommandbuffer/gpustarttime) · [Apple 的等待完成语义](https://developer.apple.com/documentation/metal/mtlcommandbuffer/waituntilcompleted())
+
+在每个显式同步区间内，先取本 token 所有命令 GPU 执行区间的并集，再取至少一个已提交命令在等执行且 GPU 执行并集未覆盖的时间。全部关联命令执行完成后，到同步退出的余量再按观察到的通知交付、回调体、等待线程从回调结束到 wait 返回，以及其他主机时间拆开。不符合上述条件的区间单列。另算包含同步窗口外的整段 GPU 执行并集，用于检查同步等待变长是否仅因调用者更早进入等待。命令执行跨度可含访存、设备内部等待和抢占；回调后返回还包括驱动和调度。这里能给 OS 唤醒延迟设上界，不能独立测出 runnable 到实际调度的时间。
+
+```sh
+make draftctl-metal-tail LLAMA_RUNTIME="$RUNTIME"
+mkdir -m 700 "$METAL_DIR"
+CXF_METAL_TAIL_DIR="$METAL_DIR" python3 -B tests/bench_impact_tail.py probe --model "$MODEL" --backend "$RUNTIME" --binary build/draftctl-metal-tail --out "$PROBE"
+python3 -B tests/bench_impact_tail.py stock --model "$MODEL" --backend "$RUNTIME" --binary "$E123_BINARY" --out "$STOCK"
+python3 -B tests/archive_metal_tail.py --stock "$STOCK" --probe "$PROBE" --metal "$METAL_DIR" --out "$NEW_EVIDENCE"
+python3 -B tests/test_metal_tail.py
+```
+
+40 次探针审查各有 60 个输出 ID、59 次后续单 token 解码，共 2360 次同步及对应的 Metal 等待，7080 个已完成且有 GPU 时间的命令缓冲。同步分项累加与原生计数器的逐笔差最大 0.060 ms。按全部样本合计，32.904 秒同步中 GPU 执行覆盖 32.639 秒，单纯排队 18.32 ms，全部命令完成后的主机区间 246.55 ms。其中完成通知交付 183.55 ms、回调体 0.09 ms、回调后至 wait 返回 23.52 ms、其他 39.40 ms。分项逐笔中位数与汇总比例分别报告。
+
+按配对同步增量排序，w2-p1-15 增加 77.9 ms，同步内 GPU 执行覆盖增加 77.0 ms，完整 GPU 执行并集增加 81.6 ms；w2-p1-09 增加 62.8 ms，GPU 覆盖增加 62.4 ms。逐 token 增量最大的单步是 w2-p1-09 从第 5 个输出 ID 到第 6 个，同步增加 5.98 ms，GPU 覆盖增加 6.01 ms。也观察到主机返回波动，例如 w2-p1-15 的第 35 步有 0.48 ms 增量出现在 GPU 完成以后。E124 探针轮曾异常的 w2-p1-08 本次同步反而少 1.83 ms。探针轮有 6 笔同步变慢，20 笔整任务均更快。E124 未采 command buffer 时间，其历史同步增量的 GPU 与主机分项无法追溯。[逐笔差值](data/metal-tail.csv) · [逐 token 时间线与证据](../evidence/metal-tail-20261130.json)
+
+关探针轮的整任务 p95 从 5511.1 降到 5416.8 ms，正确吞吐从 21.90 升到 22.40 笔/分钟。两臂以及独立诊断轮均为 20/20 归因正确和 20/20 完整输出 ID 匹配。本轮保持运行时策略，实测范围限于固定输入和这台 Mac。

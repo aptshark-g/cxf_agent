@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="860" height="350" preserveAspectRatio="xMinYMin meet" viewBox="0 0 860 350" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="860" height="350"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-350)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="860" height="350" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="26" y="315" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,630) scale(1,-1)">Windows follow-up latency with a shared KV prefix</text>
+			<text x="26" y="292" style="font-family: Helvetica; font-size: 12px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,584) scale(1,-1)">Complete task p95  /  30 independent suffix requests per strategy and length</text>
+			<path d="M 158,62 L 158,250 Z" style="stroke: rgb(83%,86%,87%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="148.0" y="40" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,80) scale(1,-1)">10</text>
+			<path d="M 331.333333,62 L 331.333333,250 Z" style="stroke: rgb(83%,86%,87%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="321.33333333333337" y="40" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,80) scale(1,-1)">100</text>
+			<path d="M 504.666667,62 L 504.666667,250 Z" style="stroke: rgb(83%,86%,87%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="494.6666666666667" y="40" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,80) scale(1,-1)">1000</text>
+			<path d="M 678,62 L 678,250 Z" style="stroke: rgb(83%,86%,87%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="668.0" y="40" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,80) scale(1,-1)">10000</text>
+			<text x="722" y="40" style="font-family: Helvetica; font-size: 10px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,80) scale(1,-1)">milliseconds (log)</text>
+			<text x="25" y="211" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,422) scale(1,-1)">80 tokens</text>
+			<circle cx="328.5322665658139" cy="233" r="4.5" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,40%); fill-rule: evenodd;"/>
+			<text x="337.5322665658139" y="229" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,458) scale(1,-1)">resident  96 ms</text>
+			<circle cx="577.1471711460003" cy="209" r="4.5" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(59%,27%,11%); fill-rule: evenodd;"/>
+			<text x="586.1471711460003" y="205" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,410) scale(1,-1)">retransfer  2619 ms</text>
+			<circle cx="310.49496164746415" cy="185" r="4.5" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(20%,36%,59%); fill-rule: evenodd;"/>
+			<text x="319.49496164746415" y="181" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,362) scale(1,-1)">cold  76 ms</text>
+			<text x="25" y="112" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,224) scale(1,-1)">320 tokens</text>
+			<circle cx="358.192046707665" cy="134" r="4.5" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(3%,49%,40%); fill-rule: evenodd;"/>
+			<text x="367.192046707665" y="130" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,260) scale(1,-1)">resident  143 ms</text>
+			<circle cx="611.1506699595236" cy="110" r="4.5" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(59%,27%,11%); fill-rule: evenodd;"/>
+			<text x="620.1506699595236" y="106" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,212) scale(1,-1)">retransfer  4115 ms</text>
+			<circle cx="326.17000113016707" cy="86" r="4.5" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(20%,36%,59%); fill-rule: evenodd;"/>
+			<text x="335.17000113016707" y="82" style="font-family: Helvetica; font-size: 11px;fill: rgb(8%,14%,21%); stroke:none;" transform="translate(0,164) scale(1,-1)">cold  93 ms</text>
+		</g>
+	</g>
+</svg>

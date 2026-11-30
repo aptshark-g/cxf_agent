@@ -118,6 +118,9 @@ def review(ctrl, body, proc, observe, directory, op, mode, *, request=None, budg
         return dict(mode=mode, answer=''.join(pieces), first_ms=(first-start)/1e6, after_end_ms=(first-end)/1e6,
                     task_ms=(done-start)/1e6, input_sha256=event['input_sha256'], ids=ids,
                     output_sha256=event['output_sha256'], prompt_tokens=event['prompt_tokens'],
+                    pre_end_cached=next((e['cached_tokens'] for at,e in reversed(drafted) if at<end),0),
+                    pre_end_evaluated=sum(e['evaluated'] for at,e in drafted if at<end),
+                    final_evaluated=event['evaluated'],
                     reused=event['reused'], early=sum(at<end and e['evaluated']>0 for at,e in drafted),
                     draft_versions=submitted, versions=view.version, body_sha256=view.digest.hexdigest(),
                     renewal_ms=during, lease_failures=sum(b['status']!='renewed' for b in beats))

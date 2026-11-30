@@ -143,6 +143,16 @@ SPECS = [
     ('E114','gateway-concurrent-review','Two concurrent review sessions on one Mac model','raw',120,None),
     ('E115','gateway-kv-budget','Two reviewer slots with one total KV budget','raw',120,None),
     ('E116','gateway-tail-reclaim','Exact suffix KV reclamation under two-slot pressure','raw',88,None),
+    ('E117','bonsai-lan-repeat','Paired rerun of live Windows generation and stable Mac prefill','raw',42,None),
+    ('E118','bonsai-lan-lengths','Live Windows to Mac review by actual Bonsai output length','raw',168,None),
+    ('E119','impact-review','Cloud change-impact planning with local sandbox tests and review','raw',80,None),
+    ('E120','impact-long','Host-confirmed long tests and local failure diagnosis','raw',240,None),
+    ('E121','impact-windows','Flash planning, Mac sandbox and Windows Bonsai diagnosis','raw',4,None),
+    ('E122','impact-pairs','Repeated Windows SSE and Mac review at one and two concurrent sessions','raw',40,None),
+    ('E123','impact-bands','Incremental prefill of Windows diagnosis by actual completion length','raw',120,None),
+    ('E124','impact-tail','Dual-review tail latency, lock intervals and KV accounting','raw',20,None),
+    ('E125','metal-tail','Per-token Metal execution, pending commands and host return','raw',20,None),
+    ('E126','resident-prefix','Windows resident same-model KV across independent suffixes','raw',210,None),
     ('L01', 'legacy-observations', 'Earlier service, budget and copy observations', 'reported_only', 0, ''),
 ]
 DIMS = ('kind', 'scenario', 'shape', 'size', 'prefix_lines', 'words', 'records',
@@ -166,7 +176,8 @@ def csv_text(fields, rows):
 
 
 def evidence_date(eid):
-    if eid in ('E106','E107','E108','E109','E110','E111','E112','E113','E114','E115','E116'): return '20261129'
+    if eid in ('E123','E124','E125','E126'): return '20261130'
+    if eid in ('E106','E107','E108','E109','E110','E111','E112','E113','E114','E115','E116','E117','E118','E119','E120','E121','E122'): return '20261129'
     if eid in ('E104','E105'): return '20261128'
     if eid in ('E102','E103'): return '20261127'
     if eid in ('E84', 'E85', 'E86', 'E87', 'E88', 'E89', 'E90', 'E91', 'E92', 'E93', 'E94', 'E95', 'E96', 'E97', 'E98','E99','E100','E101'): return '20261126'
@@ -284,6 +295,10 @@ def table(headers, rows):
 def check_summaries(evidence):
     comparisons = 0
     for eid, data in evidence.items():
+        if eid == 'E126':
+            assert resident_prefix_summaries(data) == data['summary']
+            comparisons += len(data['summary'])
+            continue
         if eid in ('E104','E105','E106'):
             continue  # Recomputed and checked by lease_report.
         if eid in ('E52','E53','E54','E55','E56','E57','E59','E61','E62','E63','E71','E72','E73','E74','E75','E76','E77','E78','E79','E80','E81','E82','E102','E103'):continue  # Custom summaries have their own replay below.
@@ -1527,6 +1542,33 @@ def data_products(evidence):
             if row['kind'] == 'memory':
                 row['heap_extra_bytes'] = max(0, row['sampled_heap_peak']-row['heap_before'])
             dimensions = {k: row[k] for k in DIMS if k in row}
+            if eid=='E126':
+                dimensions.update(warmup=row['block'] < 0, followup=row['session'] > 0)
+                row={k:row[k] for k in ('first_ms','task_ms','bytes','imports','transfers','cached')}
+            if eid=='E125':
+                row={f"{run}_{mode}_task_ms":row[run][mode]['task_ms']
+                     for run in ('stock','probe') for mode in ('known','stream')}
+            if eid=='E124':
+                row={f"{run}_{mode}_task_ms":row[run][mode]['task_ms']
+                     for run in ('e123','stock_1','probe','stock_2') for mode in ('known','stream')}
+            if eid=='E123':
+                from impact_band_report import token_band
+                dimensions.update(width=row['width'],band=token_band(row['windows_tokens']))
+                row={f"{mode}_{k}":row[mode][k] for mode in ('wait-all','known','stream') for k in ('first_ms','task_ms')}
+            if eid=='E122':
+                dimensions.update(width=row['width'])
+                row={f"{mode}_{k}":row[mode][k] for mode in ('adaptive','wait_all') for k in ('first_ms','task_ms')}
+            if eid=='E121' and 'case' in row:
+                dimensions['case']=row['case']
+            if eid in ('E119','E120'):
+                if eid=='E120':
+                    dimensions['condition']=row['condition']
+                dimensions.update(width=row['width'],case=row['case'],block=row['block'])
+                row={k:row[k] for k in ('first_ms','task_ms','pre_end_evaluated','reused','extra_evaluations')}
+            if eid=='E118':
+                from bonsai_length_report import band
+                dimensions.update(mode=row['mode'],band=band(row['source_tokens']),warmup=row['warmup'])
+                row={k:row[k] for k in ('first_ms','task_ms','source_tokens','pre_end_cached','reused','final_evaluated')}
             if eid=='E116':
                 dimensions.update(mode=row['mode'],role=row['role'],block=row['block'],pair=row['pair'],warmup=row['warmup'])
                 row={k:row[k] for k in ('task_ms','evaluated','reused','peer_evicted','prefill_evaluated')}
@@ -1548,7 +1590,7 @@ def data_products(evidence):
             if eid=='E109':
                 dimensions.update(case=row['case'],arm=row['arm'],model=row['model'])
                 row=dict(passed=int(row['assessment']['passed']),completion_tokens=row['tokens'])
-            if eid in ('E107','E108'):
+            if eid in ('E107','E108','E117'):
                 dimensions.update(mode=row['mode'],warmup=row['warmup'])
                 row={k:row[k] for k in ('first_ms','after_end_ms','task_ms','early','reused')}
             if eid=='E106':
@@ -1668,6 +1710,14 @@ def validation_rows(evidence):
     add('maintenance', 'read_time_reminder', 'CONFIGURED', 'docs/maintenance-state.json',
         'Read-time reminder only when review age exceeds10 days; no scheduled job; checks never advance review date')
     # Functional supplements are separate from numbered performance experiments.
+    handoff_path = 'docs/validation/kv-handoff-20261130.json'
+    handoff = json.loads((ROOT / handoff_path).read_text())
+    for run in handoff['runs']:
+        count = run['identity']['count']
+        passed = (run['matches'] and run['warm']['cached'] == count and run['cold']['cached'] == 0
+                  and run['warm']['ids'] == run['cold']['ids'] and len(run['warm']['ids']) > 0)
+        add('functional', f"same_model_kv_{run['source_device']}_{count}", 'PASS' if passed else 'FAIL',
+            handoff_path, f"{count} prefix tokens, {run['bytes']} state bytes, receiver cold oracle")
     ownership_path = 'docs/validation/file-ownership-20261128.json'
     ownership = json.loads((ROOT / ownership_path).read_text())
     scan = ownership['build_inventory']
@@ -1945,6 +1995,12 @@ def validation_rows(evidence):
     assert live['views_verified']==43 and ex['extended_ids'][:len(ex['short_ids'])]==ex['short_ids']
     assert live['e107']['ids'][:32]==live['e107']['previous_ids']
     add('functional','D-TUI:bonsai_live_review','PASS',live_path,'Live SSE over mTLS, confirmed-body replay, matching token IDs and extended-output diagnosis.')
+    length_path='docs/evidence/bonsai-lan-lengths-20261129.json'
+    from bonsai_length_report import summarize as summarize_bonsai_lengths
+    lengths=summarize_bonsai_lengths(json.loads((ROOT/length_path).read_bytes()))
+    assert sum(g['n'] for g in lengths)==79
+    add('functional','D-DIST:paired_length_replay','PASS',length_path,
+        'Each live body and its replay matched on provider token count, timeline digest, final prompt and all review IDs. Retained and newly evaluated tokens close the final Mac prompt.')
     lan_path='docs/evidence/lan-review-20261129.json'
     lan=json.loads((ROOT/lan_path).read_bytes())
     assert lan['faults']['partial']==dict(source='unknown',mac='unknown',received=2,commits=0)
@@ -4252,6 +4308,222 @@ def gateway_review_report(evidence,tr):
             tr('[Reproduction and limits](METHODOLOGY.md#e110)','[复跑方法与限制](METHODOLOGY.md#e110)'),'']
 
 
+from resident_prefix_report import section as resident_prefix_section, summaries as resident_prefix_summaries
+
+
+def metal_tail_section(data,tr):
+    from metal_tail_report import summaries, comparisons
+    stats=summaries(data)
+    timing=[[g['run'],g['mode'],g['p95_id'],f"{g['p95_ms']:.1f}",f"{g['per_min']:.2f}",
+             f"{g['correct']}/20",f"{g['matches']}/20"] for g in stats]
+    fields=('sync','gpu','queued','delivery','return_wait','post_other')
+    mechanism=[[g['mode']]+[f"{g[k+'_ms']:.2f}" for k in fields] for g in stats if g['run']=='probe']
+    slow=sorted((x for x in comparisons(data) if x['run']=='probe' and x['sync_delta_ms']>0),
+                key=lambda x:-x['sync_delta_ms'])
+    details=[[x['sample_id']]+[f"{x[k+'_delta_ms']:+.2f}" for k in ('sync','gpu','queued','post_gpu','task')] for x in slow]
+    return ['## '+tr('E125 · What the Mac waits for after the first token','E125 · 首 token 后的 Metal 同步在等什么'),'',
+            tr('The stock run uses the original Mac binary. Only the diagnostic run records Metal commands and adds a timestamp-only completion handler.',
+               '关探针用原 Mac 二进制；独立诊断轮记录 Metal 命令，并安装只记时间的完成回调。'),'',
+            table([tr('Run','轮次'),tr('Arm','策略'),tr('p95 task','p95 样本'),tr('Task p95 ms','整任务 p95 ms'),
+                   tr('Correct/min','正确/分钟'),tr('Correct','归因正确'),tr('Exact IDs','token 一致')],timing),'',
+            tr('Median milliseconds per task, summed over 59 synchronization intervals. GPU and queued intervals are mutually exclusive. Delivery and return are observed host-side intervals.',
+               '每笔先累计 59 次同步，再取逐笔中位数，单位 ms。GPU 执行覆盖与单纯排队互斥。通知交付与等待返回是可观测的主机区间。'),'',
+            table([tr('Arm','策略'),tr('Sync','总同步'),tr('GPU execution','GPU 执行覆盖'),tr('Queue only','单纯排队'),
+                  tr('Notification delivery','完成通知交付'),tr('After handler in wait','回调后等返回'),tr('Other post-GPU','GPU 完成后其他')],mechanism),'',
+            tr('All tasks whose synchronization time increased, stream minus known (ms).',
+               '所有同步变慢的样本，按同步增量排序。各列为 stream 减 known，单位 ms。'),'',
+            table([tr('Task','样本'),tr('Sync','同步'),tr('GPU overlap','GPU 执行覆盖'),tr('Queue only','单纯排队'),
+                   tr('After GPU','GPU 完成后'),tr('Whole task','整任务')],details),'',
+            '![Per-token Metal timeline](figures/metal-tail.png)','',
+            tr('[Method and raw timeline](METHODOLOGY.md#e125) · [Paired metrics](data/metal-tail.csv) · [Every token](data/metal-tail-tokens.csv)',
+               '[口径、原始时间线与复跑](METHODOLOGY.md#e125) · [逐笔对照](data/metal-tail.csv) · [逐 token 分项](data/metal-tail-tokens.csv)'),'']
+
+
+def impact_tail_section(data,tr):
+    from impact_tail_report import per_sample, summaries
+    lines=[]
+    for g in summaries(data):
+        lines.append([g['run'],g['mode'],g['p95_id'],f"{g['task_p95_ms']:.1f}",f"{g['per_min']:.2f}",
+                      f"{g['matching']}/20",g['extra_evaluations']])
+    historical=[r for r in per_sample(data) if r['run']=='e123' and r['task_ms']>0]
+    fields=('terminal_ms','to_first_ms','after_first_ms','task_ms')
+    mechanisms=[]
+    for mode in ('known','stream'):
+        traces=[r['probe'][mode]['profile'] for r in data['rows']]
+        mechanisms.append([mode,f"{statistics.median(t['draft_lock_wait_ms'] for t in traces):.1f}",
+            f"{max(t['lock_wait_ms'] for t in traces):.3f}",
+            *[f"{statistics.median(t[field] for t in traces):.1f}" for field in
+              ('final_prefill_ms','tail_decode_ms','tail_sync_ms','tail_sync_cpu_ms')]])
+    return ['## '+tr('E124 · Dual-session latency attribution','E124 · 双会话 147-token 档尾延迟归因'),'',
+            tr('The same 10 two-request waves were replayed offline. Stock timings use the original binary. The separate probe measures shared engine lock contention, final prompt evaluation and generation after the first token.',
+               '同批 10 对并发请求按原时序离线回放。stock 使用原二进制，probe 单独记录共享引擎锁、最终提示计算和首 token 后的生成。'),'',
+            table([tr('Run','轮次'),tr('Arm','策略'),tr('p95 sample','p95 样本'),tr('Task p95 ms','整任务 p95 ms'),
+                   tr('Correct/min','正确任务/分钟'),tr('Exact token matches','token 一致'),tr('Redundant prompt evaluations','提示重复求值 token')],lines),'',
+            tr('Original slower tasks. All differences are stream minus known, in milliseconds.',
+               '原始记录中流式变慢的各笔。各时间列均为 stream 减 known，单位 ms。'),'',
+            table([tr('Sample','样本'),tr('Through terminal','到终帧'),tr('Terminal to first','终帧到首 token'),
+                   tr('First to completion','首 token 到完成'),tr('Total','总差')],[[r['sample_id']]+[f"{r[k]:+.1f}" for k in fields] for r in historical]),'',
+            tr('Both stock repeats improved p95. In E123 the 135 ms regression came from one task reaching its first token about 102 ms earlier and then taking 237 ms longer. The instrumented repeat isolated one slower stream task: 155 ms more in explicit device synchronization, with no repeated prompt evaluations.',
+               '两次原二进制复测的 p95 都缩短。E123 决定 p95 的那笔提早约 102 ms 发出首 token，后段却多花 237 ms。探针轮唯一变慢的流式样本在显式设备同步内多花 155 ms，提示重复求值为零。'),'',
+            tr('Instrumented replay in milliseconds. Draft waiting is summed per task. Final lock wait is the maximum. The other columns are task medians.',
+               '探针回放，单位 ms。草稿等待先按笔累加再取中位数，最终等锁取最大值，其余各列取逐笔中位数。'),'',
+            table([tr('Arm','策略'),tr('Draft lock wait','草稿等锁'),tr('Max final lock wait','最终等锁最大值'),
+                   tr('Final prefill','最终预填'),tr('Post-first decode calls','首 token 后 decode 耗时'),
+                   tr('Post-first device sync','首 token 后同步耗时'),tr('CPU in sync','同步内线程 CPU')],mechanisms),'',
+            '![Paired historical latency breakdown](figures/impact-tail.png)','',
+            tr('[Method and findings](METHODOLOGY.md#e124) · [Every paired breakdown](data/impact-tail.csv)',
+               '[复跑、结论与限制](METHODOLOGY.md#e124) · [逐笔分解 CSV](data/impact-tail.csv)'),'']
+
+
+def impact_bands_report(data,tr):
+    from impact_band_report import aggregate
+    groups = aggregate(data)
+    values, paired = [], []
+    for g in groups:
+        usage = str(g['windows_min']) if g['windows_min']==g['windows_max'] else f"{g['windows_min']}–{g['windows_max']}"
+        values.append([g['width'],usage,g['mode'],f"{g['first_ms']:.0f}",f"{g['task_ms']:.0f}",
+                       f"{g['windows_correct']}/{g['count']}",f"{g['mac_correct']}/{g['count']}",g['mac_at_limit'],f"{g['correct_min']:.2f}",
+                       f"{g['log_kv']:g} / {g['other_kv']:g} / {g['new_kv']:g}"])
+        if g['mode']=='stream':
+            known = next(k for k in groups if k['mode']=='known' and k['width']==g['width'] and k['band']==g['band'])
+            paired.append([g['width'],usage,f"{g['incremental_ms']:.0f}",f"{known['task_ms']-g['task_ms']:.0f}",
+                           f"{g['incremental_wins']}/{g['count']}",f"{g['token_matches']}/{g['count']}"])
+    return ['## '+tr('E123 · Incremental value of prefilling Windows text','E123 · 提前计算 Windows 新正文的净收益'),'',
+            tr('Each confirmed Windows explanation was timed at its original concurrency and replayed three times on the Mac. Known preloads only the frozen material and releases the Windows text at the terminal. Stream also feeds each Windows delta as it arrives.',
+               'Windows 在对应并发下实时生成每份解释，Mac 按原节奏对同一份解释做三次审查。known 提前计算固定材料，终帧时交付 Windows 正文；stream 还将逐帧收到的新正文交给 Mac 预填充。'),'',
+            table([tr('Sessions','并发'),tr('Windows tokens','Windows token'),tr('Arm','策略'),tr('First p95 ms','首 token p95 ms'),
+                   tr('Task p95 ms','整任务 p95 ms'),tr('Windows correct','Windows 归因正确'),tr('Mac correct','Mac 归因正确'),
+                   tr('At 96 tokens','达 96 token 上限'),tr('Correct/min','正确/分钟'),tr('Early KV: stdout / other known / Windows','提前 KV 中位数（日志／其他已有／新正文）')],values),'',
+            table([tr('Sessions','并发'),tr('Windows tokens','Windows token'),tr('Median paired saving ms','已有组减流式组逐对中位数 ms'),
+                   tr('Task p95 reduction ms','整任务 p95 缩短 ms'),tr('Stream faster','流式更快'),tr('Three-way token matches','三组 token 一致')],paired),'',
+            tr('At 79 Windows tokens the extra 64 prefilled Mac tokens all belonged to the known tail. At 147 tokens with two sessions, 12/20 tasks finished sooner but task p95 rose by 135 ms. Every 372-token summary reached the 96-token Mac cap after giving the correct cause and ended mid-sentence.',
+               '79-token 档多算的 64 个 Mac token 全来自已知尾部。双路 147-token 档有 12/20 笔更快，整任务 p95 却增加 135 ms。372-token 档的 Mac 摘要均在说清故障原因后达到 96-token 上限，末句没有写完。'),'',
+            '![Windows text prefill by length](figures/impact-bands.png)','',
+            tr('[Method, scope and reproduction](METHODOLOGY.md#e123)','[计时范围、限制与复跑](METHODOLOGY.md#e123)'),'']
+
+
+def impact_pairs_report(data,tr):
+    from impact_pair_report import summarize
+    groups=summarize(data)
+    values=[]
+    def ranged(v):
+        return f"{v[1]:g} [{v[0]}–{v[2]}]"
+    for g in sorted(groups,key=lambda g:(g['width'],g['mode']=='adaptive')):
+        early=g['early']
+        values.append([g['width'],g['mode'],f"{g['first']:.0f}",f"{g['task']:.0f}",f"{g['good']}/20",
+                       f"{g['correct_min']:.2f}",ranged(early['log']),ranged(early['other_known']),ranged(early['windows'])])
+    pairs=[[g['width'],g['token_matches'],g['wins'],g['over370'],f"{g['median_saved']:.1f}",f"{g['jitter_ms']:.1f}"]
+           for g in groups if g['mode']=='adaptive']
+    return ['## '+tr('E122 · Repeated Windows to Mac streaming review','E122 · Windows → Mac 流式审查的单／双会话复测'),'',
+            tr('Each Windows answer was generated live once, then replayed locally with identical text and source timing. Each paired run uses fresh KV sessions. Correct throughput requires the upstream diagnosis and downstream summary to explain the boundary change.',
+               'Windows 每份解释只实时生成一次，随后在 Mac 按同一正文与到达时序回放。每笔使用独立 KV 会话。正确吞吐要求 Windows 诊断和 Mac 摘要都说对相等边界的变化。'),'',
+            table([tr('Sessions','并发'),tr('Policy','策略'),tr('First p95 ms','首 token p95 ms'),tr('Task p95 ms','整任务 p95 ms'),
+                   tr('Both correct','两级均正确'),tr('Correct/min','正确/分钟'),tr('Early log KV','提前日志 KV'),
+                   tr('Other known KV','其他已知 KV'),tr('New Windows KV','Windows 新增 KV')],values),'',
+            tr('KV columns are medians [minimum–maximum] of Mac token evaluations confirmed before the Windows terminal. The raw tool stdout is separated from the template, receipt, patch and instructions.',
+               'KV 列为 Windows 终帧前 Mac 已确认求值的 token 数，中位数 [最小–最大]。原测试标准输出与模板、回执、补丁及提问分列。'),'',
+            tr('Each Windows explanation was 248 bytes. The next adaptive snapshot required 256 new bytes, so all 448 tokens evaluated before the terminal came from material already on the Mac.',
+               '每份 Windows 解释都是 248 字节，下一次自适应快照需要 256 个新增字节。这次每笔终帧前算好的 448 个 token 全来自 Mac 已有的材料。'),'',
+            table([tr('Sessions','并发'),tr('Matching output IDs','输出 token 一致对数'),tr('Stream faster','流式更快对数'),
+                   tr('Saved ≥370 ms','节省 ≥370 ms 对数'),tr('Median paired saving ms','逐对节省中位数 ms'),
+                   tr('Worst replay jitter ms','最大回放偏差 ms')],pairs),'',
+            '![Paired Windows to Mac latency and throughput](figures/impact-pairs.png)','',
+            tr('[Measurement and reproduction](METHODOLOGY.md#e122)','[验收口径、限制与复跑](METHODOLOGY.md#e122)'),'']
+
+
+def impact_windows_report(data,tr):
+    pair=data['pair']
+    assert pair['adaptive']['ids']==pair['wait_all']['ids'] and pair['same_prompt']
+    cases=[[n,c['planner']['plan']['suite'],c['exit'],f"{c['windows']['request_ms']:.0f}",
+            c['windows']['tokens'],c['windows']['answer']] for n,c in data['cases'].items()]
+    timing=[[mode,pair[mode]['before_done'],pair[mode]['reused'],f"{pair[mode]['first_ms']:.0f}",
+             f"{pair[mode]['task_ms']:.0f}"] for mode in ('wait_all','adaptive')]
+    return ['## '+tr('E121 · Live Flash planning, Mac execution and Windows diagnosis','E121 · Flash 在线规划、Mac 执行、Windows 27B 诊断'),'',
+            tr('Two fresh gateway requests selected the deployed suites. The Mac ran 576 checks for each. The SSH-attached Windows model received the same full-log task as E120 with the same 96-token cap.',
+               'Flash 经持钥网关在线规划两次。Mac 按计划各跑 576 项检查。Windows 27B 经 SSH 转发接收与 E120 相同的完整日志问题，输出同样限 96 token。'),'',
+            table([tr('Case','用例'),tr('Suite','选中套件'),tr('Host exit','宿主退出码'),tr('Windows round trip (ms)','Windows 往返 ms'),
+                   tr('Tokens','输出 token'),tr('Bonsai answer','Bonsai 原答复')],cases),'',
+            tr('One separate Windows request saw the confirmed failure row and patch. While its diagnosis streamed back, the Mac model prefetched the prompt, including its existing log. A wait-all run then replayed those same deltas and offsets locally. The timer begins with the downstream review and excludes model startup, cloud planning and the sandbox suites.',
+               '另对失败行和补丁发起一笔独立诊断。Windows 边生成，Mac 边预填充已有日志与返回正文。收齐组按同一份输出及时序在 Mac 回放。下表从审查开始计时，不含模型启动、云规划和沙箱执行。'),'',
+            table([tr('Mac mode','Mac 策略'),tr('Confirmed before Windows end','Windows 终帧前求值'),
+                   tr('KV reused','提交复用'),tr('First token (ms)','首 token ms'),tr('Completion (ms)','整段 ms')],timing),'',
+            tr('Both local outputs matched token for token. Observations cover one pair. [Reproduction and scopes](METHODOLOGY.md#e121)',
+               '两组本机输出逐 token 一致。此项为单对观测。[方法和边界](METHODOLOGY.md#e121)'),'']
+
+
+def impact_long_report(data,tr):
+    from impact_long_report import summarize
+    groups=summarize(data)
+    values=[]
+    for g in groups:
+        cond={'whole':tr('Full log','完整日志'),'excerpt':tr('+ assertion excerpt','附失败行'),
+              'question':tr('Host question + patch','按状态提问＋补丁')}[g['condition']]
+        values.append([cond,g['width'],g['policy'],f"{g['assertions']}/{g['n']}",f"{g['correct']}/{g['n']}",
+             f"{g['early']:g} [{g['early_min']}–{g['early_max']}]", f"{g['reused']:g}", f"{g['first_ms']:.0f}",
+             f"{g['task_ms']:.0f}",f"{g['assertions_min']:.2f}",f"{g['correct_min']:.2f}",f"{g['within_min']:.2f}"])
+    cases=data['cases']
+    records=[[name,c['tool']['exit'],f"{c['tool']['end_ns']/1e9:.3f}",
+              c['live']['answer'],c['excerpt_reference']['answer'],c['question_reference']['answer'].replace('\n',' ')] for name,c in cases.items()]
+    return ['## '+tr('E120 · Diagnosing sustained local test output','E120 · 持续输出测试的失败诊断'),'',
+            tr('Reused the two E119 Flash plans. Each sandboxed suite tested 576 inputs and logged 24 batches without inserted delays. The inventory policy changed from >=12 to >12; at 12 the assertion expected ACCEPT and got REJECT. A validated host receipt determines the test status.',
+               '沿用 E119 两份 Flash 计划。每套沙箱测试检查 576 个输入，每 24 项记录一次进度，日志间隔来自实际执行。库存阈值由大于等于 12 改为大于 12，恰好 12 时应接受却被拒绝。测试通过或失败取宿主的已确认回执。'),'',
+            table([tr('Case','用例'),tr('Host exit','宿主退出码'),tr('Log duration (s)','日志时长（秒）'),
+                   tr('Full-log answer','完整日志答复'),tr('Answer with excerpt','附失败行答复'),tr('Host question + patch','状态提问及补丁答复')],records),'',
+            tr('The second condition retains the full stream and appends the observed failing rows after confirmation. The third condition adds the tested patch and asks a question tailored to the confirmed exit, with up to 96 output tokens. Correct throughput requires a correct diagnosis. Latency includes the original planning delay and model output; all formal arms replay the same two timed logs.',
+               '第二组在完整日志后附上从已确认回执中提取的失败断言。第三组在提交时按已确认状态提问，失败时给出实际补丁，允许最多 96 个输出 token。正确吞吐要求模型给出对应诊断。延迟含原规划等待和本机生成。各组均回放同两份日志及其实际时间偏移。'),'',
+            table([tr('Input','模型输入'),tr('Sessions','并发'),tr('Policy','策略'),tr('Assertion correct','断言正确'),tr('Full task','整题正确'),
+                   tr('Early KV median [range]','提前 KV 中位数 [范围]'),tr('Reuse median','提交复用中位数'),
+                   tr('First p95 ms','首 token p95 ms'),tr('Task p95 ms','整任务 p95 ms'),
+                   tr('Assertions/min','断言正确/分钟'),tr('Full tasks/min','整题正确/分钟'),tr('Full tasks within 5 s/min','5 秒内整题正确/分钟')],values),'',
+            tr('The question-and-patch arms identified the failing assertion but described the old comparison incorrectly and reached 96 output tokens. Full-task passes came from the successful suite. All 240 output sequences matched their corresponding references.',
+               '按状态提问组准确指出了库存失败断言，但把旧比较符说错，并达到 96 token 上限。整题通过来自结账用例。240 笔最终输出 token 均与各自参考一致。'),'',
+            '![Sustained test review](figures/impact-long.png)','',
+            tr('Separate untimed local explanation, given the confirmed failure row and before/after patch (96-token cap):',
+               '单独向本机模型提供宿主确认的失败行和修改前后代码，允许最多 96 个输出 token。以下是该笔原答复，未计入上表。'),'',
+            '> '+data['untimed_explanation']['records'][0]['answer'].replace('\n',' '),'',
+            tr('[Measurement, limits and reproduction](METHODOLOGY.md#e120)','[验收、限制与复跑](METHODOLOGY.md#e120)'),'']
+
+
+def impact_review_report(data,tr):
+    from impact_review_report import summarize
+    groups=summarize(data)
+    values=[[g['width'],g['policy'],f"{g['correct']}/{g['n']}",f"{g['first_ms']:.0f}",f"{g['task_ms']:.0f}",
+             f"{g['local_ms']:.0f}",f"{g['within_min']:.1f}",f"{g['reused']:g}",g['extra']] for g in groups]
+    return ['## '+tr('E119 · Cloud planning, local test execution and review','E119 · 云端规划、本地测试与审查'),'',
+            tr('Flash selected both relevant suites in two calls (442 provider tokens). Each sandboxed suite ran 33 checks. The Mac reviewer answered PASS on both logs, including the inventory regression at exactly 12 units.',
+               'Flash 两次规划均选对套件，合计 442 个供应商 token。本机每套执行 33 项检查。库存恰好为 12 的检查失败，Mac 审查器对两份日志都回答了 PASS。'),'',
+            tr('20 timed replays per configuration, two unique tasks. Cloud delays and tool event offsets were replayed, with real local inference. The rate counts correct answers within 5 s per measured wall-clock minute.',
+               '每组 20 笔定时回放，来自两个独立任务。复用已测云端等待和日志到达时序，逐笔执行本机推理。目标内吞吐按测量总墙钟计算，仅计 5 秒内答对的任务。'),'',
+            table([tr('Sessions','会话'),tr('Policy','策略'),tr('Correct','整题通过'),tr('First p95 ms','首 token p95 ms'),
+                   tr('Task p95 ms','整任务 p95 ms'),tr('Local phase p95 ms','扣规划等待 p95 ms'),
+                   tr('Correct/min within 5 s','目标内正确/分钟'),tr('Median reused KV','复用 KV 中位数'),
+                   tr('Max extra tokens','最多额外计算 token')],values),'',
+            '![Cloud planning and local review](figures/impact-review.png)','',
+            tr('[Method and reproduction](METHODOLOGY.md#e119)','[方法与复跑](METHODOLOGY.md#e119)'),'']
+
+
+def bonsai_lengths_report(data,tr):
+    from bonsai_length_report import summarize
+    groups=summarize(data)
+    assert [g['n'] for g in groups]==[20,20,20,19] and len(data['failures'])==1
+    header=[tr('Bonsai tokens','Bonsai 输出 token'),tr('Pairs','对数'),tr('Mac prompt','Mac 提示'),
+            tr('KV before end (median [range])','终帧前 KV 中位数 [范围]'),tr('KV reused','提交复用'),
+            tr('First token p95 (ms)','首 token p95（ms）'),tr('Task p95 (ms)','整任务 p95（ms）'),
+            tr('Task p95 saved (ms)','整任务 p95 节省（ms）'),tr('Pairs saving ≥1 s','逐对节省 ≥1 秒')]
+    def latency(g,k):
+        return f"{g['wait-all'][k]:.0f} → {g['stable'][k]:.0f}"
+    values=[[f"{g['low']}–{g['high']}" if g['low']!=g['high'] else str(g['low']),g['n'],f"{g['prompt']:g}",
+             f"{g['early_kv']:g} [{g['early_range'][0]}–{g['early_range'][1]}]",f"{g['reused']:g}",
+             latency(g,'first_ms'),latency(g,'task_ms'),f"{g['task_saved']:.1f}",f"{g['over_second']}/{g['n']}"] for g in groups]
+    return ['## '+tr('E118 · Cross-host review by output length','E118 · Windows → Mac 实时流水线的长度对照'),'',
+            tr('Wait-all replay → live prefill. Each replay uses the exact source text, offsets and terminal time. The Mac prompt includes the review instructions; tokenizers differ across hosts.',
+               '各延迟列为收齐回放 → 实时预填充。每对复用同一份源端正文、分块、发送偏移和终帧时间。Mac 提示包含审查模板，两端各用自己的分词器。'),'',
+            tr('At 1,002 tokens one live request timed out during Mac sleep. Windows confirmed 70 frames; the Mac received 24. Timing covers the 19 confirmed pairs; the unconfirmed request was never resubmitted.',
+               '1002 token 档有一笔在 Mac 休眠期间中断。Windows 确认 70 版，Mac 收到 24 版。时延统计覆盖 19 个确认对，中断的原操作保留 unknown。'),'',
+            table(header,values),'','![Live review p95 and KV by actual length](figures/bonsai-lan-lengths.png)','',
+            tr('[Paired data and reproduction](METHODOLOGY.md#e118)','[逐对数据、计时与复跑](METHODOLOGY.md#e118)'),'']
+
+
 def bonsai_review_report(data,tr):
     rows=data['rows']
     measures=[]
@@ -4263,14 +4535,26 @@ def bonsai_review_report(data,tr):
     for i in range(0,len(rows),2):
         live,replay=rows[i:i+2]
         assert live['ids']==replay['ids'] and all(live[k]==replay[k] for k in ('input_sha256','body_sha256','source_end_ms'))
-    return ['## '+tr('E108 · Live Bonsai to Mac review in the TUI','E108 · TUI 双机实时生成与审查'),'',
+    repeat = data['experiment']=='E117'
+    title = tr('E117 · Windows to Mac live pipeline rerun','E117 · Windows 到 Mac 实时流水线复测') if repeat else tr('E108 · Live Bonsai to Mac review in the TUI','E108 · TUI 双机实时生成与审查')
+    figure = 'bonsai-lan-repeat' if repeat else 'bonsai-live-review'
+    summary = ['## '+title,'',
             tr('Bonsai generated the warehouse handover once per pair. The Windows worker replayed each confirmed body at the original source cadence. Mac used a two-thread CPU reviewer. One warmup pair was excluded.',
                '每对只请求 Bonsai 生成一次。Mac 实时审查后，Windows 按原节奏回放已确认的正文，Mac 收齐再算。审查模型使用两个 CPU 线程，排除一对预热。'),'',
             table([tr('Policy','策略'),tr('First token p95 (ms)','起点至首 token p95 (ms)'),
                    tr('End to first p95 (ms)','收齐至首 token p95 (ms)'),tr('Task p95 (ms)','整任务 p95 (ms)'),
                    tr('Early prefill','提前完成有效预填充')],measures),'',
-            '![Matched live and replay review latency](figures/bonsai-live-review.png)','',
-            tr('Mac had both twelve-cup statements at version 26 and the thirty-cup tally at version 62. The next submitted draft was version 69. The final 27-token review said 36 versus 30 even with a 256-token budget. On the older E107 body the extended review stopped at 61 tokens and compared crates per day instead of cups per crate.',
+            f'![Matched live and replay review latency](figures/{figure}.png)','']
+    if repeat:
+        assert data['views_verified']==43 and all(r['lease_failures']==0 for r in rows)
+        pairs = [(live, replay) for live, replay in zip(rows[::2], rows[1::2]) if not live['warmup']]
+        assert all(live['mode']=='stable' and replay['mode']=='wait-all' and live['pair']==replay['pair']
+                   and replay['early']==replay['reused']==0 for live, replay in pairs)
+        faster = sum(live['task_ms'] < replay['task_ms'] for live, replay in pairs)
+        return summary+[tr(f'The live arm finished earlier in {faster} of 20 pairs. All review output token IDs matched within each pair.',
+                           f'逐对比较，实时组有 {faster}/20 对更早完成，20 对的审查输出 token 均完全一致。'),'',
+                        tr('[Paired results and scope](METHODOLOGY.md#e117)','[配对结果、复跑与边界](METHODOLOGY.md#e117)'),'']
+    return summary+[tr('Mac had both twelve-cup statements at version 26 and the thirty-cup tally at version 62. The next submitted draft was version 69. The final 27-token review said 36 versus 30 even with a 256-token budget. On the older E107 body the extended review stopped at 61 tokens and compared crates per day instead of cups per crate.',
                '到第 26 版，Mac 已收到前两箱各装 12 个杯子；第 62 版收到“两箱 30 个”，第 69 版把包含这句的前缀交给引擎。最终回答在第 27 个 token 自然结束，误报 36 对 30。上限改为 256 后答复相同。E107 原文延长至 61 个 token 仍在讨论每天能处理多少箱。'),'',
             tr('[Versioned example and extended answers](../evidence/bonsai-live-review-20261129.json) · [Quality, timing and reproduction](METHODOLOGY.md#e108)',
                '[逐版正文和延长后的答复](../evidence/bonsai-live-review-20261129.json) · [内容判断、计时与复跑](METHODOLOGY.md#e108)'),'']
@@ -4618,6 +4902,16 @@ def report(e, catalog, zh=False):
            '同一份甲提案的双向遮蔽与全共享对照。[方案修订](../research/session-affinity-two-way-20261127.md) · [每轮可见内容和发言](../research/session-affinity-two-way-transcript-20261127.md)。'), '',
         tr('Design discussion: two DeepSeek Flash agents revised anonymous session-affinity rules after exchanging counterexamples. [Compared proposals](../research/session-affinity-design-20261127.md) · [Complete dialogue (Chinese)](../research/session-affinity-dialogue-20261127.md).',
            '两名 DeepSeek Flash Agent 交换反例后修改了无会话 ID 的亲和方案。[两组方案与适用边界](../research/session-affinity-design-20261127.md) · [完整讨论原话](../research/session-affinity-dialogue-20261127.md)。'), '',
+        *resident_prefix_section(e['E126'],tr),
+        *metal_tail_section(e['E125'],tr),
+        *impact_tail_section(e['E124'],tr),
+        *impact_bands_report(e['E123'],tr),
+        *impact_pairs_report(e['E122'],tr),
+        *impact_windows_report(e['E121'],tr),
+        *impact_long_report(e['E120'],tr),
+        *impact_review_report(e['E119'],tr),
+        *bonsai_lengths_report(e['E118'],tr),
+        *bonsai_review_report(e['E117'],tr),
         *reclaim_report(e['E116'],e['E115'],tr),
         *gateway_budget_report(e['E115'],e['E111'],e['E114'],tr),
         *gateway_concurrent_report(e['E114'],e['E111'],tr),
@@ -5429,10 +5723,63 @@ def report(e, catalog, zh=False):
 
 
 def outputs(evidence, refresh_inventory=False):
+    from bonsai_length_report import summarize as summarize_bonsai_lengths
+    bonsai_bins=[]
+    for g in summarize_bonsai_lengths(evidence['E118']):
+        bonsai_bins.append(dict(band=g['band'],pairs=g['n'],bonsai_tokens_median=g['tokens'],
+            mac_prompt_median=g['prompt'],pre_end_cached_median=g['early_kv'],pre_end_cached_min=g['early_range'][0],
+            pre_end_cached_max=g['early_range'][1],final_reuse_median=g['reused'],final_evaluated_median=g['evaluated'],
+            wait_first_p95_ms=g['wait-all']['first_ms'],live_first_p95_ms=g['stable']['first_ms'],
+            wait_task_p95_ms=g['wait-all']['task_ms'],live_task_p95_ms=g['stable']['task_ms'],
+            task_p95_saved_ms=g['task_saved'],paired_saved_median_ms=g['pair_median'],pairs_saved_one_second=g['over_second']))
+
     from analyze_json_latency import parts as latency_parts
     catalog, raw, metrics = data_products(evidence)
     checks = check_summaries(evidence)
     validation = validation_rows(evidence)
+    residency = resident_prefix_summaries(evidence['E126'])
+    for group in residency:
+        if group['mode'] == 'resident' and group['population'] == 'followup':
+            validation.append(dict(category='cross-session KV',case=f"E126 {group['prefix_tokens']} tokens",
+                result='PASS' if group['cold_matches']==group['samples'] else 'COLD_TOKEN_DIVERGENCE',
+                evidence='docs/evidence/resident-prefix-20261130.json',
+                detail=f"{group['samples']} resident vs retransfer matched; {group['cold_matches']} matched cold; zero transfers/imports"))
+    from impact_band_report import aggregate as impact_bands
+    from impact_tail_report import per_sample, summaries as tail_summaries
+    from metal_tail_report import comparisons as metal_pairs, summaries as metal_checks, token_rows
+    metal_token_rows=token_rows(evidence['E125'])
+    metal_tail_pairs=metal_pairs(evidence['E125'])
+    for g in metal_checks(evidence['E125']):
+        validation.append(dict(category='per-token Metal timing',case=f"E125 {g['run']} {g['mode']}",
+            result='PASS' if g['correct']==g['matches']==20 else 'FAIL',evidence='docs/evidence/metal-tail-20261130.json',
+            detail=f"{g['correct']}/20 correct, {g['matches']}/20 exact token sequences"))
+    tail_rows=per_sample(evidence['E124'])
+    for g in tail_summaries(evidence['E124']):
+        validation.append(dict(category='paired latency diagnosis',case=f"E124 {g['run']} {g['mode']}",
+            result='PASS' if g['good']==g['matching']==20 else 'FAIL',evidence='docs/evidence/impact-tail-20261130.json',
+            detail=f"{g['good']}/20 correct diagnoses, {g['matching']}/20 matching token sequences"))
+    band_stats = impact_bands(evidence['E123'])
+    for group in band_stats:
+        validation.append(dict(category='length-banded review',case=f"E123 {group['width']} {group['band']} {group['mode']}",
+            result='PASS' if group['correct']==group['token_matches']==group['count'] else 'FAIL',
+            evidence='docs/evidence/impact-bands-20261130.json',
+            detail=f"{group['correct']}/{group['count']} correct at both stages, {group['token_matches']} three-way token matches"))
+    from impact_pair_report import summarize as summarize_impact_pairs
+    for group in summarize_impact_pairs(evidence['E122']):
+        if group['mode'] == 'adaptive':
+            count = group['n']
+            validation.append(dict(category='paired review', case=f"E122 {group['width']} concurrent",
+                result='PASS' if group['good'] == group['token_matches'] == count else 'FAIL',
+                evidence='docs/evidence/impact-pairs-20261129.json',
+                detail=f"{group['good']}/{count} correct diagnoses and summaries, {group['token_matches']}/{count} identical output token sequences"))
+    from impact_long_report import summarize as summarize_long_impact
+    for g in summarize_long_impact(evidence['E120']):
+        validation.append(dict(category='model diagnosis',case=f"E120 {g['condition']} {g['width']} {g['policy']}",
+            result='PASS' if g['correct']==g['n'] else 'FAIL',
+            evidence='docs/evidence/impact-long-20261129.json',detail=f"{g['correct']}/{g['n']} correct diagnoses, {g['matched']} matching token sequences"))
+    for name,case in evidence['E119']['cases'].items():
+        validation.append(dict(category='model verdict',case='E119 '+name,result='PASS' if case['live']['correct'] else 'FAIL',
+            evidence='docs/evidence/impact-review-20261129.json',detail=f"Host exit {case['tool']['exit']}, local answer {case['live']['answer']}"))
     shape_cells=[dict(experiment=eid,**{k:v for k,v in c.items() if k!='errors'},**{k:v for k,v in error.items() if k!='samples'})
                  for eid in ['E16','E17'] for c in evidence[eid]['cell_summary'] for error in c['errors']]
     frozen_cells=[dict(experiment='E19',**{k:v for k,v in c.items() if k!='errors'},**{k:v for k,v in error.items() if k!='samples'})
@@ -5631,8 +5978,14 @@ def outputs(evidence, refresh_inventory=False):
         'docs/benchmarks/data/test-sandbox-summary.csv':csv_text(['kind','case','files','pairs','on_slower','metric','median_ms','min_ms','max_ms','off_wall_median_ms','on_wall_median_ms'],[dict(**{k:r[k] for k in ['kind','case','files','pairs','on_slower','off_wall_median_ms','on_wall_median_ms']},metric=k,median_ms=v['median'],min_ms=v['min'],max_ms=v['max']) for r in evidence['E52']['summary'] for k,v in r.items() if isinstance(v,dict)]),
         'docs/benchmarks/README.md': report(evidence,catalog),
         'docs/benchmarks/README.zh-CN.md': report(evidence,catalog,True),
+        'docs/benchmarks/data/bonsai-lan-lengths.csv': csv_text(list(bonsai_bins[0]),bonsai_bins),
         'docs/benchmarks/data/warehouse-review-answers.md': warehouse_answers(evidence['E109']),
-        'docs/benchmarks/data/catalog.json': dump({'schema_version':1,'snapshot':evidence['E116']['measured_on'],'experiments':catalog}),
+        'docs/benchmarks/data/metal-tail-tokens.csv': csv_text(list(metal_token_rows[0]),metal_token_rows),
+        'docs/benchmarks/data/resident-prefix.csv': csv_text(list(residency[0]),residency),
+        'docs/benchmarks/data/metal-tail.csv': csv_text(list(dict.fromkeys(k for r in metal_tail_pairs for k in r)),metal_tail_pairs),
+        'docs/benchmarks/data/impact-tail.csv': csv_text(list(dict.fromkeys(k for row in tail_rows for k in row)),tail_rows),
+        'docs/benchmarks/data/impact-bands.csv': csv_text(list(band_stats[0]),band_stats),
+        'docs/benchmarks/data/catalog.json': dump({'schema_version':1,'snapshot':evidence['E126']['measured_on'],'experiments':catalog}),
         'docs/benchmarks/data/affinity-loop.csv':csv_text(list(evidence['E103']['rows'][0]),
             [dict(r,confirmed=json.dumps(r['confirmed'])) for r in evidence['E103']['rows']]),
         'docs/benchmarks/data/shared-evidence.csv':csv_text(
@@ -5797,6 +6150,18 @@ def outputs(evidence, refresh_inventory=False):
 def allowlist():
     files = [ROOT/'README.md', ROOT/'README.zh-CN.md', ROOT/'docs/RELEASING.md', ROOT/'docs/basic-agent.md', ROOT/'docs/adaptation-status.md',
              ROOT/'tools/build_benchmark_report.py', ROOT/'tools/render_benchmark_figures.py', ROOT/'tools/render_sandbox_benchmark.py', ROOT/'tools/render_sandbox_final.py', ROOT/'tools/bench_test_sandbox.py', ROOT/'tools/bench_sandbox_cc.py', ROOT/'tools/bench_sandbox_cc_tasks.py', ROOT/'tools/probe_sandbox_cc.c', ROOT/'tools/probe_cc_phase.c', ROOT/'tools/probe_cc_ipc.c', ROOT/'tools/render_sandbox_cc.py', ROOT/'tools/bench_sandbox_cpp.py', ROOT/'tools/bench_sandbox_cpp_tasks.py', ROOT/'tools/build_sandbox_group_candidate.py', ROOT/'tools/probe_sandbox_cpp.c', ROOT/'tools/probe_cpp_cache.c', ROOT/'tools/probe_cpp_compiler.c', ROOT/'tools/probe_sandbox_patterns.c', ROOT/'tools/run_cpp_batch.sh', ROOT/'tools/render_sandbox_cpp.py',ROOT/'tools/bench_cost_estimator.py',ROOT/'tools/bench_roofline_estimator.py',ROOT/'tools/bench_roofline_diagnose.py',ROOT/'tools/bench_cost_shapes.py',ROOT/'tools/bench_frozen_calibration.py',ROOT/'tools/bench_kalman_cost.py',ROOT/'tools/bench_tool_prepare.py',ROOT/'tools/bench_restore_timing.py',ROOT/'tools/bench_restore_balance.py',ROOT/'tools/bench_tool_taskcost.py',ROOT/'tools/bench_tool_isolate.py',ROOT/'tools/bench_tool_launch.py',ROOT/'tools/bench_resident.py',ROOT/'tools/bench_tool_output.py',ROOT/'tools/analyze_output_isolation.py',ROOT/'tools/analyze_output_reap.py',ROOT/'tools/analyze_output_contention.py',ROOT/'tools/analyze_decode_schedule.py',ROOT/'tools/analyze_metal_timeline.py',ROOT/'tools/bench_batch_capacity.py',ROOT/'tools/bench_device_contention.py',ROOT/'tools/analyze_batch_trace.py',ROOT/'tools/probe_schedule_clock.c',ROOT/'tools/probe_model_idle.py',ROOT/'tools/analyze_model_idle.py',ROOT/'tools/probe_output_exit.c',ROOT/'tools/test_tool_prepare_cli.py',ROOT/'tools/analyze_frozen_calibration.py']
+    files += [ROOT/'tools/resident_prefix_report.py',ROOT/'tools/render_resident_prefix.py',
+              ROOT/'tests/bench_resident_prefix.py',ROOT/'tests/archive_resident_prefix.py',
+              ROOT/'tests/diagnose_resident_prefix.py']
+    files += [ROOT/'tools/kv_handoff.py', ROOT/'tests/test_kv_handoff.py', ROOT/'docs/validation/kv-handoff-20261130.json']
+    files += [ROOT/p for p in ('tests/impact_plan_capture.py','tests/bench_impact_review.py',
+              'tests/test_impact_review.py','tests/tool_receipt_capture.c','tools/impact_review_report.py',
+              'tools/render_impact_review.py','tests/bench_impact_long.py','tests/test_impact_long.py',
+              'tests/impact_failure_excerpt.py','tests/explain_impact_failure.py','tests/test_impact_diagnosis_native.py','docs/validation/impact-diagnosis-native-20261129.json','tools/impact_long_report.py','tools/render_impact_long.py','tests/bench_impact_windows.py','tests/test_impact_windows.py','tests/bench_impact_pairs.py','tests/archive_impact_pairs.py',
+              'tools/impact_pair_report.py','tests/test_impact_pairs.py','tools/render_impact_pairs.py','tools/impact_band_report.py','tools/render_impact_bands.py',
+              'tests/test_impact_bands.py','tests/bench_impact_bands.py','tests/archive_impact_bands.py','tests/bench_impact_tail.py','tests/archive_impact_tail.py',
+              'tools/impact_tail_report.py','tests/test_impact_tail.py','tools/render_impact_tail.py','tests/archive_metal_tail.py','tests/test_metal_tail.py',
+              'tools/metal_tail_report.py','tools/render_metal_tail.py')]
     files += [ROOT/'docs/tools-manual.md', ROOT/'docs/tools-catalog.json', ROOT/'docs/maintenance-state.json',
               ROOT/'tools/check_tool_manual.py', ROOT/'tools/check_docs_maintenance.py', ROOT/'tests/test_tool_docs.py', ROOT/'AGENTS.md']
     files += [ROOT/'docs/validation/security-boundary-20261119.json',
@@ -5845,6 +6210,7 @@ def allowlist():
               ROOT/'docs/validation/linux-worker-reconnect-20261124.json']
     files += [ROOT/'tools/render_linux_worker_failover.py', ROOT/'tools/test_linux_worker_failover.py',
               ROOT/'docs/validation/linux-worker-tailnet-20261124.json']
+    files += [ROOT/'tests/audit_bonsai_length_block.py',ROOT/'tools/bonsai_length_report.py',ROOT/'tools/render_bonsai_lengths.py',ROOT/'tests/bench_bonsai_lengths.py']
     files += [ROOT/'tools/reclaim_report.py', ROOT/'tools/render_reclaim.py', ROOT/'tests/bench_gateway_tail_reclaim.py',
               ROOT/'docs/validation/gateway-tail-reclaim-20261129.json']
     files += [ROOT/'tests/review_buffer_profile.py',ROOT/'tests/test_gateway_shared.py',
@@ -6156,7 +6522,7 @@ def main():
     files=allowlist()
     privacy_and_links(files)
     latest_attach = json.loads((ROOT/'docs/validation/tui-attached-windows-20261126.json').read_text())
-    manifest={'schema_version':1,'snapshot':max(evidence['E116']['measured_on'], latest_attach['verified_on']),
+    manifest={'schema_version':1,'snapshot':max(evidence['E126']['measured_on'], latest_attach['verified_on']),
               'scope':'Benchmark data release only; not a whole-repository credential audit or inference rerun',
               'files':[{'path':str(p.relative_to(ROOT)),'bytes':p.stat().st_size,'sha256':sha(p)} for p in files]}
     manifest_path=OUT/'publication-manifest.json'

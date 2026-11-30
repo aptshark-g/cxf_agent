@@ -178,7 +178,7 @@ def validate(files):
 
 
 def manifest(files):
-    return {"schema_version": 1, "prepared": "2026-11-29",
+    return {"schema_version": 1, "prepared": "2026-11-30",
             "scope": "Allowlisted public source and evidence working tree; excludes Git objects and local data; not a new inference benchmark",
             "license": "selected" if (ROOT / "LICENSE").exists() else "not_selected",
             "files": [{"path": p.relative_to(ROOT).as_posix(), "bytes": p.stat().st_size, "sha256": digest(p)} for p in files]}

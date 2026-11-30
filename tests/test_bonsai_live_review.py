@@ -24,6 +24,56 @@ def event(delta,reason=None):
 
 
 class StreamTests(unittest.TestCase):
+    def test_length_groups_and_p95_difference(self):
+        from bonsai_length_report import band, summarize
+        from hashlib import sha256
+        self.assertEqual([band(x) for x in (199,200,399,400,799,800)],
+                         ['1–199','200–399','200–399','400–799','400–799','800+'])
+        rows=[]
+        for pair in range(1,21):
+            common=dict(pair=pair,warmup=False,source_tokens=582,prompt_tokens=590,source_end_ms=1,
+                        body_sha256='text',timeline_sha256='timing',input_sha256='prompt',output_sha256=sha256(b'[9]').hexdigest(),
+                        ids=[9],versions=2,lease_failures=0,after_end_ms=1,first_ms=2)
+            rows.extend([dict(common,mode='stable',early=1,pre_end_cached=128,pre_end_evaluated=128,reused=512,
+                              final_evaluated=78,task_ms=2000 if pair<=18 else 4000),
+                         dict(common,mode='wait-all',early=0,pre_end_cached=0,pre_end_evaluated=0,reused=0,
+                              final_evaluated=590,task_ms=3500 if pair<=18 else 4100)])
+        group,=summarize(dict(rows=rows,cloud_requests=0))
+        self.assertEqual((group['task_saved'],group['pair_median'],group['over_second']),(100,1500,18))
+        self.assertEqual((group['early_kv'],group['reused']),(128,512))
+        rows[-1]['ids']=[10]
+        with self.assertRaises(AssertionError):
+            summarize(dict(rows=rows,cloud_requests=0))
+
+    def test_actual_length_requires_valid_usage_and_normal_terminal(self):
+        body=event(dict(content='twelve cups'))+event({},'stop')
+        def count(n):
+            return b'data: '+json.dumps(dict(choices=[],usage=dict(completion_tokens=n))).encode()+b'\n\n'
+        done=b'data: [DONE]\n\n'
+        usage={}
+        self.assertEqual(list(chunks(io.BytesIO(body+count(3)+done),MODEL,usage)),['twelve cups'])
+        self.assertEqual(usage,{'completion_tokens':3})
+        for invalid in (body+done,body+count(0)+done,body+count(True)+done,body+count(3)+count(3)+done,
+                        event({},'length')+count(3)+done,body+count(3)):
+            with self.assertRaises((EOFError,ValueError)):
+                list(chunks(io.BytesIO(invalid),MODEL,{}))
+
+    def test_confirmed_replay_inherits_source_token_count(self):
+        def generate(config,prompt,started,usage):
+            yield 0,'blue'
+            usage['completion_tokens']=2
+            yield 1,None
+        with tempfile.TemporaryDirectory() as name,patch('bonsai_stream.generate',side_effect=generate) as model:
+            src=Source(Path(name),None,dict(model=MODEL,port=1,generation_limit=64))
+            tx,rx=socket.socketpair()
+            with tx,rx:
+                for req in (dict(action='generate',prompt='fixture',op=OP),dict(action='replay',parent=OP,op='b'*64)):
+                    src.transmit(tx,req)
+                    self.assertEqual([receive(rx)['type'] for _ in range(3)],['accepted','delta','end'])
+                    receipt=src.control(dict(action='id',op=req['op']))
+                    self.assertEqual((receipt['status'],receipt['completion_tokens']),('confirmed',2))
+                model.assert_called_once()
+
     def test_content_only_and_termination(self):
         body=event(dict(reasoning_content='private'))+event(dict(content='12 cups'))+event({},'stop')
         self.assertEqual(list(chunks(io.BytesIO(body+b'data: [DONE]\n\n'),MODEL)),['12 cups'])

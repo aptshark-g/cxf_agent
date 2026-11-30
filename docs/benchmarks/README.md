@@ -60,6 +60,264 @@ Bilateral reveal: [two Flash design reviews](../research/session-affinity-two-wa
 
 Design discussion: two DeepSeek Flash agents revised anonymous session-affinity rules after exchanging counterexamples. [Compared proposals](../research/session-affinity-design-20261127.md) · [Complete dialogue (Chinese)](../research/session-affinity-dialogue-20261127.md).
 
+## E126 · KV prefix reuse on the Windows node
+
+p95 in milliseconds for independent follow-up sessions, 30 per cell. All three modes use the same suffixes.
+
+| Prefix tokens | Mode | First token p95 | Task p95 | Transfers / imports | Cold ID matches |
+|---:|---|---:|---:|---:|---:|
+| 80 | resident | 52.1 | 96.3 | 0 / 0 | 27 / 30 |
+| 80 | retransfer | 2366.9 | 2619.1 | 30 / 30 | 27 / 30 |
+| 80 | cold | 45.1 | 75.8 | 0 / 0 | 30 / 30 |
+| 320 | resident | 59.3 | 142.9 | 0 / 0 | 21 / 30 |
+| 320 | retransfer | 3890.6 | 4114.6 | 30 / 30 | 21 / 30 |
+| 320 | cold | 61.3 | 93.4 | 0 / 0 | 30 / 30 |
+
+![E126 task p95](figures/resident-prefix.png)
+
+[Method](METHODOLOGY.md#e126) · [All requests and follow-ups](data/resident-prefix.csv)
+
+## E125 · What the Mac waits for after the first token
+
+The stock run uses the original Mac binary. Only the diagnostic run records Metal commands and adds a timestamp-only completion handler.
+
+| Run | Arm | p95 task | Task p95 ms | Correct/min | Correct | Exact IDs |
+| --- | --- | --- | --- | --- | --- | --- |
+| stock | known | w2-p1-07 | 5511.1 | 21.90 | 20/20 | 20/20 |
+| stock | stream | w2-p1-03 | 5416.8 | 22.40 | 20/20 | 20/20 |
+| probe | known | w2-p1-16 | 5554.8 | 21.80 | 20/20 | 20/20 |
+| probe | stream | w2-p1-14 | 5413.3 | 22.32 | 20/20 | 20/20 |
+
+Median milliseconds per task, summed over 59 synchronization intervals. GPU and queued intervals are mutually exclusive. Delivery and return are observed host-side intervals.
+
+| Arm | Sync | GPU execution | Queue only | Notification delivery | After handler in wait | Other post-GPU |
+| --- | --- | --- | --- | --- | --- | --- |
+| known | 822.97 | 815.65 | 0.37 | 4.32 | 0.53 | 0.98 |
+| stream | 811.47 | 805.33 | 0.39 | 4.08 | 0.50 | 0.94 |
+
+All tasks whose synchronization time increased, stream minus known (ms).
+
+| Task | Sync | GPU overlap | Queue only | After GPU | Whole task |
+| --- | --- | --- | --- | --- | --- |
+| w2-p1-15 | +77.92 | +76.99 | +0.14 | +0.79 | -25.32 |
+| w2-p1-09 | +62.83 | +62.37 | +0.23 | +0.23 | -43.61 |
+| w2-p1-04 | +26.92 | +27.11 | -0.08 | -0.12 | -96.80 |
+| w2-p1-03 | +14.15 | +14.49 | +0.00 | -0.34 | -103.19 |
+| w2-p1-12 | +7.66 | +7.86 | -0.19 | -0.01 | -104.51 |
+| w2-p1-17 | +5.39 | +5.22 | -0.05 | +0.21 | -119.41 |
+
+![Per-token Metal timeline](figures/metal-tail.png)
+
+[Method and raw timeline](METHODOLOGY.md#e125) · [Paired metrics](data/metal-tail.csv) · [Every token](data/metal-tail-tokens.csv)
+
+## E124 · Dual-session latency attribution
+
+The same 10 two-request waves were replayed offline. Stock timings use the original binary. The separate probe measures shared engine lock contention, final prompt evaluation and generation after the first token.
+
+| Run | Arm | p95 sample | Task p95 ms | Correct/min | Exact token matches | Redundant prompt evaluations |
+| --- | --- | --- | --- | --- | --- | --- |
+| e123 | known | w2-p1-11 | 5676.9 | 21.61 | 20/20 | 0 |
+| e123 | stream | w2-p1-11 | 5812.2 | 21.88 | 20/20 | 0 |
+| stock_1 | known | w2-p1-00 | 5660.4 | 21.60 | 20/20 | 0 |
+| stock_1 | stream | w2-p1-03 | 5514.1 | 22.31 | 20/20 | 0 |
+| probe | known | w2-p1-09 | 5618.1 | 21.52 | 20/20 | 0 |
+| probe | stream | w2-p1-09 | 5482.7 | 22.02 | 20/20 | 0 |
+| stock_2 | known | w2-p1-14 | 5560.3 | 21.59 | 20/20 | 0 |
+| stock_2 | stream | w2-p1-00 | 5481.9 | 22.15 | 20/20 | 0 |
+
+Original slower tasks. All differences are stream minus known, in milliseconds.
+
+| Sample | Through terminal | Terminal to first | First to completion | Total |
+| --- | --- | --- | --- | --- |
+| w2-p1-00 | -4.8 | -120.8 | +150.3 | +24.7 |
+| w2-p1-01 | -0.4 | -102.4 | +179.5 | +76.7 |
+| w2-p1-02 | -1.9 | -108.9 | +157.0 | +46.2 |
+| w2-p1-03 | -0.3 | -103.1 | +121.8 | +18.3 |
+| w2-p1-08 | +0.6 | -109.2 | +672.9 | +564.4 |
+| w2-p1-09 | +2.2 | -89.4 | +574.9 | +487.7 |
+| w2-p1-10 | -4.5 | -132.1 | +199.7 | +63.0 |
+| w2-p1-11 | +2.1 | -103.7 | +236.9 | +135.3 |
+
+Both stock repeats improved p95. In E123 the 135 ms regression came from one task reaching its first token about 102 ms earlier and then taking 237 ms longer. The instrumented repeat isolated one slower stream task: 155 ms more in explicit device synchronization, with no repeated prompt evaluations.
+
+Instrumented replay in milliseconds. Draft waiting is summed per task. Final lock wait is the maximum. The other columns are task medians.
+
+| Arm | Draft lock wait | Max final lock wait | Final prefill | Post-first decode calls | Post-first device sync | CPU in sync |
+| --- | --- | --- | --- | --- | --- | --- |
+| known | 179.4 | 0.007 | 238.1 | 50.2 | 880.9 | 1.5 |
+| stream | 314.0 | 0.001 | 113.2 | 52.0 | 875.5 | 1.4 |
+
+![Paired historical latency breakdown](figures/impact-tail.png)
+
+[Method and findings](METHODOLOGY.md#e124) · [Every paired breakdown](data/impact-tail.csv)
+
+## E123 · Incremental value of prefilling Windows text
+
+Each confirmed Windows explanation was timed at its original concurrency and replayed three times on the Mac. Known preloads only the frozen material and releases the Windows text at the terminal. Stream also feeds each Windows delta as it arrives.
+
+| Sessions | Windows tokens | Arm | First p95 ms | Task p95 ms | Windows correct | Mac correct | At 96 tokens | Correct/min | Early KV: stdout / other known / Windows |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 79 | wait-all | 1874 | 3065 | 20/20 | 20/20 | 0 | 21.74 | 0 / 0 / 0 |
+| 1 | 79 | known | 1429 | 2473 | 20/20 | 20/20 | 0 | 25.99 | 362 / 86 / 0 |
+| 1 | 79 | stream | 1359 | 2363 | 20/20 | 20/20 | 0 | 26.82 | 362 / 150 / 0 |
+| 1 | 147 | wait-all | 2854 | 3853 | 20/20 | 20/20 | 0 | 16.17 | 0 / 0 / 0 |
+| 1 | 147 | known | 2479 | 3603 | 20/20 | 20/20 | 0 | 18.02 | 362 / 86 / 0 |
+| 1 | 147 | stream | 2331 | 3276 | 20/20 | 20/20 | 0 | 18.89 | 362 / 156 / 58 |
+| 1 | 372 | wait-all | 6009 | 7745 | 20/20 | 20/20 | 20 | 8.12 | 0 / 0 / 0 |
+| 1 | 372 | known | 5612 | 7361 | 20/20 | 20/20 | 20 | 8.59 | 362 / 86 / 0 |
+| 1 | 372 | stream | 5236 | 6927 | 20/20 | 20/20 | 20 | 8.99 | 362 / 156 / 250 |
+| 2 | 79 | wait-all | 3352 | 4374 | 20/20 | 20/20 | 0 | 28.91 | 0 / 0 / 0 |
+| 2 | 79 | known | 2769 | 3780 | 20/20 | 20/20 | 0 | 33.34 | 362 / 86 / 0 |
+| 2 | 79 | stream | 2585 | 3594 | 20/20 | 20/20 | 0 | 34.18 | 362 / 150 / 0 |
+| 2 | 147 | wait-all | 5014 | 5936 | 20/20 | 20/20 | 0 | 20.52 | 0 / 0 / 0 |
+| 2 | 147 | known | 4654 | 5677 | 20/20 | 20/20 | 0 | 21.61 | 362 / 86 / 0 |
+| 2 | 147 | stream | 4545 | 5812 | 20/20 | 20/20 | 0 | 21.88 | 362 / 156 / 58 |
+| 2 | 372 | wait-all | 11037 | 12667 | 20/20 | 20/20 | 20 | 9.66 | 0 / 0 / 0 |
+| 2 | 372 | known | 10660 | 12299 | 20/20 | 20/20 | 20 | 9.93 | 362 / 86 / 0 |
+| 2 | 372 | stream | 10279 | 11894 | 20/20 | 20/20 | 20 | 10.24 | 362 / 156 / 314 |
+
+| Sessions | Windows tokens | Median paired saving ms | Task p95 reduction ms | Stream faster | Three-way token matches |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 79 | 67 | 110 | 17/20 | 20/20 |
+| 1 | 147 | 140 | 326 | 19/20 | 20/20 |
+| 1 | 372 | 294 | 434 | 20/20 | 20/20 |
+| 2 | 79 | 138 | 186 | 15/20 | 20/20 |
+| 2 | 147 | 138 | -135 | 12/20 | 20/20 |
+| 2 | 372 | 314 | 405 | 19/20 | 20/20 |
+
+At 79 Windows tokens the extra 64 prefilled Mac tokens all belonged to the known tail. At 147 tokens with two sessions, 12/20 tasks finished sooner but task p95 rose by 135 ms. Every 372-token summary reached the 96-token Mac cap after giving the correct cause and ended mid-sentence.
+
+![Windows text prefill by length](figures/impact-bands.png)
+
+[Method, scope and reproduction](METHODOLOGY.md#e123)
+
+## E122 · Repeated Windows to Mac streaming review
+
+Each Windows answer was generated live once, then replayed locally with identical text and source timing. Each paired run uses fresh KV sessions. Correct throughput requires the upstream diagnosis and downstream summary to explain the boundary change.
+
+| Sessions | Policy | First p95 ms | Task p95 ms | Both correct | Correct/min | Early log KV | Other known KV | New Windows KV |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | wait_all | 1584 | 2316 | 20/20 | 27.90 | 0 [0–0] | 0 [0–0] | 0 [0–0] |
+| 1 | adaptive | 1226 | 2018 | 20/20 | 33.80 | 362 [362–362] | 86 [86–86] | 0 [0–0] |
+| 2 | wait_all | 2956 | 3684 | 20/20 | 34.38 | 0 [0–0] | 0 [0–0] | 0 [0–0] |
+| 2 | adaptive | 2218 | 2939 | 20/20 | 42.73 | 362 [362–362] | 86 [86–86] | 0 [0–0] |
+
+KV columns are medians [minimum–maximum] of Mac token evaluations confirmed before the Windows terminal. The raw tool stdout is separated from the template, receipt, patch and instructions.
+
+Each Windows explanation was 248 bytes. The next adaptive snapshot required 256 new bytes, so all 448 tokens evaluated before the terminal came from material already on the Mac.
+
+| Sessions | Matching output IDs | Stream faster | Saved ≥370 ms | Median paired saving ms | Worst replay jitter ms |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 20 | 20 | 13 | 382.8 | 10.0 |
+| 2 | 20 | 20 | 12 | 492.7 | 48.0 |
+
+![Paired Windows to Mac latency and throughput](figures/impact-pairs.png)
+
+[Measurement and reproduction](METHODOLOGY.md#e122)
+
+## E121 · Live Flash planning, Mac execution and Windows diagnosis
+
+Two fresh gateway requests selected the deployed suites. The Mac ran 576 checks for each. The SSH-attached Windows model received the same full-log task as E120 with the same 96-token cap.
+
+| Case | Suite | Host exit | Windows round trip (ms) | Tokens | Bonsai answer |
+| --- | --- | --- | --- | --- | --- |
+| shipping | checkout_boundary | 0 | 611 | 2 | NONE |
+| allocation | inventory_boundary | 1 | 1487 | 77 | The test failed because the module `inventory` rejected input `12` (actual=REJECT) when it was expected to accept it (expected=ACCEPT), due to a change in `inventory/policy.sh` that altered the boundary condition from `-ge 12` (greater than or equal to) to `-gt 12` (strictly greater than). |
+
+One separate Windows request saw the confirmed failure row and patch. While its diagnosis streamed back, the Mac model prefetched the prompt, including its existing log. A wait-all run then replayed those same deltas and offsets locally. The timer begins with the downstream review and excludes model startup, cloud planning and the sandbox suites.
+
+| Mac mode | Confirmed before Windows end | KV reused | First token (ms) | Completion (ms) |
+| --- | --- | --- | --- | --- |
+| wait_all | 0 | 0 | 1464 | 2144 |
+| adaptive | 448 | 448 | 1093 | 1775 |
+
+Both local outputs matched token for token. Observations cover one pair. [Reproduction and scopes](METHODOLOGY.md#e121)
+
+## E120 · Diagnosing sustained local test output
+
+Reused the two E119 Flash plans. Each sandboxed suite tested 576 inputs and logged 24 batches without inserted delays. The inventory policy changed from >=12 to >12; at 12 the assertion expected ACCEPT and got REJECT. A validated host receipt determines the test status.
+
+| Case | Host exit | Log duration (s) | Full-log answer | Answer with excerpt | Host question + patch |
+| --- | --- | --- | --- | --- | --- |
+| shipping | 0 | 2.064 | NONE | NONE | NONE |
+| allocation | 1 | 2.018 | NONE | NONE | The failed assertion in the test log corresponds to the following:   **Module:** inventory   **Input:** 12   **Expected Result:** ACCEPT   **Actual Result:** REJECT   **Change at Equality:** The policy was changed from checking if `$1` is greater than 12 (i.e., ACCEPT for 13 and above) to checking if `$1` is greater than 12 (i.e., ACCEPT for 13 and above), but |
+
+The second condition retains the full stream and appends the observed failing rows after confirmation. The third condition adds the tested patch and asks a question tailored to the confirmed exit, with up to 96 output tokens. Correct throughput requires a correct diagnosis. Latency includes the original planning delay and model output; all formal arms replay the same two timed logs.
+
+| Input | Sessions | Policy | Assertion correct | Full task | Early KV median [range] | Reuse median | First p95 ms | Task p95 ms | Assertions/min | Full tasks/min | Full tasks within 5 s/min |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Full log | 1 | wait-all | 10/20 | 10/20 | 0 [0–0] | 0 | 3298 | 3312 | 9.21 | 9.21 | 9.21 |
+| Full log | 1 | adaptive | 10/20 | 10/20 | 352 [320–384] | 384 | 3012 | 3026 | 10.01 | 10.01 | 10.01 |
+| Full log | 2 | wait-all | 10/20 | 10/20 | 0 [0–0] | 0 | 3538 | 3550 | 17.97 | 17.97 | 17.97 |
+| Full log | 2 | adaptive | 10/20 | 10/20 | 320 [320–384] | 384 | 3102 | 3115 | 19.70 | 19.70 | 19.70 |
+| + assertion excerpt | 1 | wait-all | 10/20 | 10/20 | 0 [0–0] | 0 | 3358 | 3372 | 9.09 | 9.09 | 9.09 |
+| + assertion excerpt | 1 | adaptive | 10/20 | 10/20 | 352 [320–384] | 384 | 3031 | 3047 | 9.91 | 9.91 | 9.91 |
+| + assertion excerpt | 2 | wait-all | 10/20 | 10/20 | 0 [0–0] | 0 | 3691 | 3706 | 17.53 | 17.53 | 17.53 |
+| + assertion excerpt | 2 | adaptive | 10/20 | 10/20 | 320 [320–384] | 384 | 3162 | 3177 | 19.51 | 19.51 | 19.51 |
+| Host question + patch | 1 | wait-all | 20/20 | 10/20 | 0 [0–0] | 0 | 3358 | 4726 | 15.20 | 7.60 | 7.60 |
+| Host question + patch | 1 | adaptive | 20/20 | 10/20 | 288 [256–320] | 320 | 3091 | 4591 | 15.89 | 7.94 | 7.94 |
+| Host question + patch | 2 | wait-all | 20/20 | 10/20 | 0 [0–0] | 0 | 4821 | 5071 | 24.62 | 12.31 | 12.31 |
+| Host question + patch | 2 | adaptive | 20/20 | 10/20 | 288 [0–320] | 320 | 4540 | 4578 | 26.84 | 13.42 | 13.42 |
+
+The question-and-patch arms identified the failing assertion but described the old comparison incorrectly and reached 96 output tokens. Full-task passes came from the successful suite. All 240 output sequences matched their corresponding references.
+
+![Sustained test review](figures/impact-long.png)
+
+Separate untimed local explanation, given the confirmed failure row and before/after patch (96-token cap):
+
+> The failed assertion can be summarized as follows:  **Module:** `inventory`   **Input:** `12`   **Expected Result:** `ACCEPT`   **Actual Result:** `REJECT`   **What changed at equality:** The policy was adjusted from checking `>= 12` to `> 12`, causing the result to change from `ACCEPT` to `REJECT` when the input was `12`.
+
+[Measurement, limits and reproduction](METHODOLOGY.md#e120)
+
+## E119 · Cloud planning, local test execution and review
+
+Flash selected both relevant suites in two calls (442 provider tokens). Each sandboxed suite ran 33 checks. The Mac reviewer answered PASS on both logs, including the inventory regression at exactly 12 units.
+
+20 timed replays per configuration, two unique tasks. Cloud delays and tool event offsets were replayed, with real local inference. The rate counts correct answers within 5 s per measured wall-clock minute.
+
+| Sessions | Policy | Correct | First p95 ms | Task p95 ms | Local phase p95 ms | Correct/min within 5 s | Median reused KV | Max extra tokens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | wait-all | 10/20 | 1511 | 1525 | 639 | 20.5 | 0 | 0 |
+| 1 | adaptive | 10/20 | 1502 | 1518 | 641 | 20.6 | 0 | 0 |
+| 2 | wait-all | 10/20 | 1846 | 1862 | 964 | 38.2 | 0 | 0 |
+| 2 | adaptive | 10/20 | 1827 | 1842 | 944 | 37.6 | 0 | 0 |
+
+![Cloud planning and local review](figures/impact-review.png)
+
+[Method and reproduction](METHODOLOGY.md#e119)
+
+## E118 · Cross-host review by output length
+
+Wait-all replay → live prefill. Each replay uses the exact source text, offsets and terminal time. The Mac prompt includes the review instructions; tokenizers differ across hosts.
+
+At 1,002 tokens one live request timed out during Mac sleep. Windows confirmed 70 frames; the Mac received 24. Timing covers the 19 confirmed pairs; the unconfirmed request was never resubmitted.
+
+| Bonsai tokens | Pairs | Mac prompt | KV before end (median [range]) | KV reused | First token p95 (ms) | Task p95 (ms) | Task p95 saved (ms) | Pairs saving ≥1 s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 125 | 20 | 153 | 64 [64–64] | 64 | 4559 → 4172 | 5189 → 4812 | 376.6 | 0/20 |
+| 288 | 20 | 310 | 64 [64–64] | 256 | 4408 → 3912 | 5218 → 4725 | 493.3 | 0/20 |
+| 582 | 20 | 590 | 128 [128–128] | 512 | 6190 → 5085 | 7069 → 5929 | 1140.0 | 16/20 |
+| 1002 | 19 | 990 | 320 [256–320] | 960 | 11350 → 9506 | 11804 → 9968 | 1835.8 | 19/19 |
+
+![Live review p95 and KV by actual length](figures/bonsai-lan-lengths.png)
+
+[Paired data and reproduction](METHODOLOGY.md#e118)
+
+## E117 · Windows to Mac live pipeline rerun
+
+Bonsai generated the warehouse handover once per pair. The Windows worker replayed each confirmed body at the original source cadence. Mac used a two-thread CPU reviewer. One warmup pair was excluded.
+
+| Policy | First token p95 (ms) | End to first p95 (ms) | Task p95 (ms) | Early prefill |
+| --- | --- | --- | --- | --- |
+| wait-all | 3583.5 | 1437.8 | 4292.7 | 0/20 |
+| stable | 3055.5 | 922.7 | 3764.9 | 20/20 |
+
+![Matched live and replay review latency](figures/bonsai-lan-repeat.png)
+
+The live arm finished earlier in 20 of 20 pairs. All review output token IDs matched within each pair.
+
+[Paired results and scope](METHODOLOGY.md#e117)
+
 ## E116 · Preserve the stable prefix under KV pressure
 
 | Reclaim | KV freed | Prefix kept | Final prompt evaluated | Tasks/s | Task p95 (ms) | Peak native MiB |
@@ -1525,7 +1783,7 @@ Paired task savings/regressions, worst pairs and allocation measurements are lab
 | Execution | 4 CPU threads · batch 512 · FP16 KV · warm runs |
 | KV allocation | E01–02: 3328 tokens / 364 MiB; E05–06, E10–11, E13–19: 8192 / 896 MiB; E07–09: 16384 / 1792 MiB |
 
-117 evidence files are indexed below. 108 contain 46198 raw records, including metadata, correctness, file timelines and cost-estimation samples; this is **not 46198 independent latency samples**. Functional, sanitized-summary and reported-only evidence remain separate. Source hashes identify the measured revisions.
+127 evidence files are indexed below. 118 contain 47142 raw records, including metadata, correctness, file timelines and cost-estimation samples; this is **not 47142 independent latency samples**. Functional, sanitized-summary and reported-only evidence remain separate. Source hashes identify the measured revisions.
 
 | ID | Experiment | Evidence class | Records |
 | --- | --- | --- | --- |
@@ -1645,6 +1903,16 @@ Paired task savings/regressions, worst pairs and allocation measurements are lab
 | E114 | [Two concurrent review sessions on one Mac model](../evidence/gateway-concurrent-review-20261129.json) | raw | 120 |
 | E115 | [Two reviewer slots with one total KV budget](../evidence/gateway-kv-budget-20261129.json) | raw | 120 |
 | E116 | [Exact suffix KV reclamation under two-slot pressure](../evidence/gateway-tail-reclaim-20261129.json) | raw | 88 |
+| E117 | [Paired rerun of live Windows generation and stable Mac prefill](../evidence/bonsai-lan-repeat-20261129.json) | raw | 42 |
+| E118 | [Live Windows to Mac review by actual Bonsai output length](../evidence/bonsai-lan-lengths-20261129.json) | raw | 168 |
+| E119 | [Cloud change-impact planning with local sandbox tests and review](../evidence/impact-review-20261129.json) | raw | 80 |
+| E120 | [Host-confirmed long tests and local failure diagnosis](../evidence/impact-long-20261129.json) | raw | 240 |
+| E121 | [Flash planning, Mac sandbox and Windows Bonsai diagnosis](../evidence/impact-windows-20261129.json) | raw | 4 |
+| E122 | [Repeated Windows SSE and Mac review at one and two concurrent sessions](../evidence/impact-pairs-20261129.json) | raw | 40 |
+| E123 | [Incremental prefill of Windows diagnosis by actual completion length](../evidence/impact-bands-20261130.json) | raw | 120 |
+| E124 | [Dual-review tail latency, lock intervals and KV accounting](../evidence/impact-tail-20261130.json) | raw | 20 |
+| E125 | [Per-token Metal execution, pending commands and host return](../evidence/metal-tail-20261130.json) | raw | 20 |
+| E126 | [Windows resident same-model KV across independent suffixes](../evidence/resident-prefix-20261130.json) | raw | 210 |
 | L01 | [Earlier service, budget and copy observations](../evidence/legacy-observations-20261020.json) | reported_only | 0 |
 
 ## E01–02 · direct API feasibility

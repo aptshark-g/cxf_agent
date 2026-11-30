@@ -74,15 +74,18 @@ class Source:
             row = db.execute('SELECT receipt FROM ops WHERE op=?', (op,)).fetchone()
             return json.loads(row[0]) if row and row[0] else dict(op=op, status='unknown')
 
-    def timeline(self, req, started):
+    def timeline(self, req, started, metadata):
         if req['action'] == 'generate':
             from bonsai_stream import generate
-            yield from generate(self.model, req['prompt'], started)
+            usage = metadata if 'generation_limit' in self.model else None
+            yield from generate(self.model, req['prompt'], started, usage)
         elif req['action'] == 'replay':
             parent = req['parent']
             receipt = self.control(dict(action='id',op=parent))
             if receipt['status'] != 'confirmed':
                 raise ValueError('original body unconfirmed')
+            if 'completion_tokens' in receipt:
+                metadata['completion_tokens'] = receipt['completion_tokens']
             view = BodyView(parent)
             with (self.root/(parent+'.jsonl')).open(encoding='utf-8') as f:
                 for line in f:
@@ -117,7 +120,8 @@ class Source:
             if action != 'body':
                 send(sock,dict(type='accepted',op=op))
             with (self.root / (op + '.jsonl')).open('x', encoding='utf-8') as journal:
-                for version, (offset, delta) in enumerate(self.timeline(req,started), 1):
+                metadata = {}
+                for version, (offset, delta) in enumerate(self.timeline(req,started,metadata), 1):
                     time.sleep(max(0, (started + offset - time.monotonic_ns()) / 1e9))
                     if delta is None:
                         break
@@ -133,7 +137,7 @@ class Source:
                 raise ValueError('empty body')
             receipt = dict(op=op, status='confirmed', version=view.version, sha256=view.digest.hexdigest())
             if action != 'body':
-                receipt.update(end_ns=offset, action=action)
+                receipt.update(end_ns=offset, action=action, **metadata)
             with db:
                 db.execute('UPDATE ops SET receipt=? WHERE op=?', (json.dumps(receipt), op))
             if fault == 'lost-end':

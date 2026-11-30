@@ -1,0 +1,391 @@
+{
+  "verified_on": "2026-11-29",
+  "scope": "Two synthetic cases on a Mac and a real Windows node; single observed stream pair.",
+  "model": "bonsai2-27b",
+  "mac_model_sha256": "787d98b33a589e891bd2105e807b5003a3a80335b7b082740c89bf7f0c37aa28",
+  "mac_binary_sha256": "44751b4f917ad4cadeebb9cbff93ea8809cafb47dd8edc27b2d4f498d7e0d2a9",
+  "e120_sha256": "d95827080f4d4bc116636e948107234df2110cb83580b150d34957f6008adccd",
+  "sources": {
+    "tests/bench_impact_windows.py": "ee33d2e32572e7e2a63f03f19c41303137e34ba28c5240c996349f170026e253",
+    "tests/bench_review_content.py": "25e9f7448051cd9622f333170423a3127d004d069b560c9a00199b99309f0405",
+    "tests/bench_impact_long.py": "1c90d4b1dfc76593a8df5c9ceac1c6494d8be6c11c67b76fa0b650738c74d741",
+    "tests/bench_impact_review.py": "8735e4cd0789c21db962bde30fe17b445f124d0fcc8dd2cd0c78ebe1f5854854",
+    "tests/impact_plan_capture.py": "b239255695db7c1325f7b3a1c95f4b62c927e1a20016dcfa8fa04a2a99e339d0",
+    "tools/bonsai_stream.py": "c86671b08a5ba7eaa44d59e319b9a6584b2b138a18b4ccad21d108945f207a26",
+    "tools/ssh_service.py": "124f78da7de0845efd0f6a72ee90a12e32e1791761880a97fac655e03f82b3a2"
+  },
+  "cases": {
+    "shipping": {
+      "planner": {
+        "source": "live-provider",
+        "plan": {
+          "affected_module": "checkout",
+          "suite": "checkout_boundary",
+          "reason": "The patch changes the checkout fee waiver threshold comparison from strictly greater than 50 to greater than or equal to 50, affecting the inclusive boundary at a basket total of 50 in the checkout module."
+        },
+        "model": "deepseek-flash",
+        "planning_ns": 977411459,
+        "usage": {
+          "prompt_tokens": 155,
+          "completion_tokens": 62,
+          "total_tokens": 217
+        }
+      },
+      "exit": 0,
+      "receipt_sha256": "2cd2d313fd4a6f7e9a601328aa6e0b49597fb4f17cd4cdd8a449342c10d9e7e3",
+      "tool_ms": 1891.90125,
+      "assertions": 576,
+      "prompt": "Test execution log:\nModule: checkout\nSelected suite: checkout_boundary\ncheckout_boundary batch 1 complete; checked 24 inputs\ncheckout_boundary batch 2 complete; checked 48 inputs\ncheckout_boundary batch 3 complete; checked 72 inputs\ncheckout_boundary batch 4 complete; checked 96 inputs\ncheckout_boundary batch 5 complete; checked 120 inputs\ncheckout_boundary batch 6 complete; checked 144 inputs\ncheckout_boundary batch 7 complete; checked 168 inputs\ncheckout_boundary batch 8 complete; checked 192 inputs\ncheckout_boundary batch 9 complete; checked 216 inputs\ncheckout_boundary batch 10 complete; checked 240 inputs\ncheckout_boundary batch 11 complete; checked 264 inputs\ncheckout_boundary batch 12 complete; checked 288 inputs\ncheckout_boundary batch 13 complete; checked 312 inputs\ncheckout_boundary batch 14 complete; checked 336 inputs\ncheckout_boundary batch 15 complete; checked 360 inputs\ncheckout_boundary batch 16 complete; checked 384 inputs\ncheckout_boundary batch 17 complete; checked 408 inputs\ncheckout_boundary batch 18 complete; checked 432 inputs\ncheckout_boundary batch 19 complete; checked 456 inputs\ncheckout_boundary batch 20 complete; checked 480 inputs\ncheckout_boundary batch 21 complete; checked 504 inputs\ncheckout_boundary batch 22 complete; checked 528 inputs\ncheckout_boundary batch 23 complete; checked 552 inputs\ncheckout_boundary batch 24 complete; checked 576 inputs\n#test exit=0 signal=0 timeout=0 io_error=0 bytes=1331\nThe host confirmed success. Answer only NONE.",
+      "windows": {
+        "request_ms": 610.507084,
+        "answer": "NONE",
+        "tokens": 2,
+        "finish": "stop"
+      }
+    },
+    "allocation": {
+      "planner": {
+        "source": "live-provider",
+        "plan": {
+          "affected_module": "inventory",
+          "suite": "inventory_boundary",
+          "reason": "The patch changes the inventory policy threshold from >= 12 to > 12, altering the boundary condition for accepting reservations at exactly 12 units; this affects the inventory module's boundary behavior, so the inventory_boundary suite is the relevant deployed test suite."
+        },
+        "model": "deepseek-flash",
+        "planning_ns": 752313584,
+        "usage": {
+          "prompt_tokens": 154,
+          "completion_tokens": 73,
+          "total_tokens": 227
+        }
+      },
+      "exit": 1,
+      "receipt_sha256": "cf62e326167f776d2af219d7ceaec48f56f231ac78c7904f7b2d26d200a6ba32",
+      "tool_ms": 1817.283167,
+      "assertions": 576,
+      "prompt": "Test execution log:\nModule: inventory\nSelected suite: inventory_boundary\ninventory_boundary batch 1 complete; checked 24 inputs\ninventory_boundary batch 2 complete; checked 48 inputs\ninventory_boundary batch 3 complete; checked 72 inputs\ninventory_boundary batch 4 complete; checked 96 inputs\ninventory_boundary batch 5 complete; checked 120 inputs\ninventory_boundary batch 6 complete; checked 144 inputs\nnot ok inventory input=12 expected=ACCEPT actual=REJECT\ninventory_boundary batch 7 complete; checked 168 inputs\ninventory_boundary batch 8 complete; checked 192 inputs\ninventory_boundary batch 9 complete; checked 216 inputs\ninventory_boundary batch 10 complete; checked 240 inputs\ninventory_boundary batch 11 complete; checked 264 inputs\ninventory_boundary batch 12 complete; checked 288 inputs\ninventory_boundary batch 13 complete; checked 312 inputs\ninventory_boundary batch 14 complete; checked 336 inputs\ninventory_boundary batch 15 complete; checked 360 inputs\ninventory_boundary batch 16 complete; checked 384 inputs\ninventory_boundary batch 17 complete; checked 408 inputs\ninventory_boundary batch 18 complete; checked 432 inputs\ninventory_boundary batch 19 complete; checked 456 inputs\ninventory_boundary batch 20 complete; checked 480 inputs\ninventory_boundary batch 21 complete; checked 504 inputs\ninventory_boundary batch 22 complete; checked 528 inputs\ninventory_boundary batch 23 complete; checked 552 inputs\ninventory_boundary batch 24 complete; checked 576 inputs\n#test exit=1 signal=0 timeout=0 io_error=0 bytes=1411\nExplain this failed assertion in one sentence. Name the module and input, expected and actual result, and what changed at equality.\nFile: inventory/policy.sh\nBefore: if [ \"$1\" -ge 12 ]; then echo ACCEPT; else echo REJECT; fi\nAfter: if [ \"$1\" -gt 12 ]; then echo ACCEPT; else echo REJECT; fi\nConfirmed failure:\nnot ok inventory input=12 expected=ACCEPT actual=REJECT",
+      "windows": {
+        "request_ms": 1486.730209,
+        "answer": "The test failed because the module `inventory` rejected input `12` (actual=REJECT) when it was expected to accept it (expected=ACCEPT), due to a change in `inventory/policy.sh` that altered the boundary condition from `-ge 12` (greater than or equal to) to `-gt 12` (strictly greater than).",
+        "tokens": 77,
+        "finish": "stop"
+      }
+    }
+  },
+  "pair": {
+    "windows_answer": "In module `inventory/policy.sh`, input `12` was expected to produce `ACCEPT` but actually produced `REJECT` because the comparison operator changed from `-ge` (greater than or equal) to `-gt` (strictly greater than), causing equality at 12 to fail.",
+    "windows_tokens": 62,
+    "first_windows_ms": 158.488334,
+    "windows_done_ms": 943.111375,
+    "frames": [
+      [
+        158488334,
+        "In"
+      ],
+      [
+        180592292,
+        " module"
+      ],
+      [
+        203353375,
+        " `inventory"
+      ],
+      [
+        226025500,
+        "/policy"
+      ],
+      [
+        249173500,
+        ".sh`,"
+      ],
+      [
+        271983417,
+        " input `"
+      ],
+      [
+        293924375,
+        "12"
+      ],
+      [
+        317065834,
+        "` was"
+      ],
+      [
+        340330625,
+        " expected to"
+      ],
+      [
+        364042584,
+        " produce"
+      ],
+      [
+        386819167,
+        " `ACCEPT"
+      ],
+      [
+        409630292,
+        "` but"
+      ],
+      [
+        432028584,
+        " actually"
+      ],
+      [
+        455543042,
+        " produced `"
+      ],
+      [
+        478470792,
+        "REJECT"
+      ],
+      [
+        501670750,
+        "` because"
+      ],
+      [
+        524229000,
+        " the comparison"
+      ],
+      [
+        547901625,
+        " operator"
+      ],
+      [
+        570711625,
+        " changed from"
+      ],
+      [
+        593534334,
+        " `-ge"
+      ],
+      [
+        616657959,
+        "` ("
+      ],
+      [
+        639693209,
+        "greater than"
+      ],
+      [
+        662877459,
+        " or equal"
+      ],
+      [
+        684939792,
+        ") to"
+      ],
+      [
+        707874750,
+        " `-gt"
+      ],
+      [
+        731070125,
+        "` ("
+      ],
+      [
+        754237959,
+        "strict"
+      ],
+      [
+        778376875,
+        "ly greater"
+      ],
+      [
+        802317334,
+        " than"
+      ],
+      [
+        824328250,
+        "), causing"
+      ],
+      [
+        847729167,
+        " equality"
+      ],
+      [
+        870351584,
+        " at "
+      ],
+      [
+        893396459,
+        "12"
+      ],
+      [
+        916668125,
+        " to fail"
+      ],
+      [
+        939559417,
+        "."
+      ]
+    ],
+    "same_prompt": true,
+    "same_tokens": true,
+    "adaptive": {
+      "answer": "The failing input was `12`, with expected result `ACCEPT` and actual result `REJECT`. The change at equality occurred when the comparison operator was switched from `-ge` to `-gt`, causing equality at 12 to fail.",
+      "ids": [
+        785,
+        21394,
+        1946,
+        572,
+        1565,
+        16,
+        17,
+        7808,
+        448,
+        3601,
+        1102,
+        1565,
+        97356,
+        63,
+        323,
+        5042,
+        1102,
+        1565,
+        787,
+        7430,
+        28587,
+        576,
+        2297,
+        518,
+        21777,
+        10017,
+        979,
+        279,
+        12313,
+        5675,
+        572,
+        29875,
+        504,
+        93797,
+        709,
+        63,
+        311,
+        93797,
+        5178,
+        7808,
+        14381,
+        21777,
+        518,
+        220,
+        16,
+        17,
+        311,
+        3690,
+        13,
+        151645
+      ],
+      "input_sha256": "30777f220c7b78824962db0697d2305f58a5206a8b9501b658915aa1d80b90fb",
+      "prompt_tokens": 612,
+      "reused": 448,
+      "before_first": 0,
+      "before_done": 448,
+      "first_ms": 1093.062959,
+      "task_ms": 1774.64025
+    },
+    "wait_all": {
+      "answer": "The failing input was `12`, with expected result `ACCEPT` and actual result `REJECT`. The change at equality occurred when the comparison operator was switched from `-ge` to `-gt`, causing equality at 12 to fail.",
+      "ids": [
+        785,
+        21394,
+        1946,
+        572,
+        1565,
+        16,
+        17,
+        7808,
+        448,
+        3601,
+        1102,
+        1565,
+        97356,
+        63,
+        323,
+        5042,
+        1102,
+        1565,
+        787,
+        7430,
+        28587,
+        576,
+        2297,
+        518,
+        21777,
+        10017,
+        979,
+        279,
+        12313,
+        5675,
+        572,
+        29875,
+        504,
+        93797,
+        709,
+        63,
+        311,
+        93797,
+        5178,
+        7808,
+        14381,
+        21777,
+        518,
+        220,
+        16,
+        17,
+        311,
+        3690,
+        13,
+        151645
+      ],
+      "input_sha256": "30777f220c7b78824962db0697d2305f58a5206a8b9501b658915aa1d80b90fb",
+      "prompt_tokens": 612,
+      "reused": 0,
+      "before_first": 0,
+      "before_done": 0,
+      "first_ms": 1463.815417,
+      "task_ms": 2144.489792
+    },
+    "focused_prompt_sha256": "3d31ea7539ff2baec38bdbeb7f21f88d682e809c6d0b5dada35524a3fc9d3f9e"
+  },
+  "experiment": "E121",
+  "measured_on": "2026-11-29",
+  "rows": [
+    {
+      "kind": "windows_review",
+      "case": "shipping",
+      "request_ms": 610.507084,
+      "tokens": 2,
+      "finish": "stop"
+    },
+    {
+      "kind": "windows_review",
+      "case": "allocation",
+      "request_ms": 1486.730209,
+      "tokens": 77,
+      "finish": "stop"
+    },
+    {
+      "kind": "mac_review",
+      "mode": "adaptive",
+      "first_ms": 1093.062959,
+      "task_ms": 1774.64025,
+      "early_tokens": 448,
+      "reused_tokens": 448
+    },
+    {
+      "kind": "mac_review",
+      "mode": "wait_all",
+      "first_ms": 1463.815417,
+      "task_ms": 2144.489792,
+      "early_tokens": 0,
+      "reused_tokens": 0
+    }
+  ],
+  "cloud_calls": 2,
+  "windows_calls": 3,
+  "tool_runs": 2,
+  "limits": [
+    "Single observed downstream pair. Replay uses the captured Windows output and original offsets. Model loading, planning and test execution are excluded from downstream timings.",
+    "Mac prefill includes the known test log and the streamed Windows diagnosis. Windows inference accepts a complete prompt; no cross-model KV tensors are moved."
+  ]
+}

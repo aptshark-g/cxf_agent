@@ -5,17 +5,16 @@
   "remind_after_days": 10,
   "blocking": false,
   "scheduled_job": false,
-  "last_updated": "2026-11-29",
-  "last_reviewed": "2026-11-29",
+  "last_updated": "2026-11-30",
+  "last_reviewed": "2026-11-30",
   "latest_scoped_review": {
-    "date": "2026-11-29",
-    "scope": "E116 suffix-only peer KV reclamation, exact retained-prefix replay, two-request contention and cancellation isolation",
-    "record": "docs/benchmarks/CHANGELOG.md",
+    "date": "2026-11-30",
+    "scope": "Resident single-prefix multi-session CLI, matched cold and retransfer oracles, and E126 receipt/p95 boundaries",
+    "record": "docs/evidence/resident-prefix-20261130.json",
     "documents": [
-      "docs/design/README.md",
-      "docs/design/hybrid-v1.md",
-      "docs/llama-context-v1.md",
-      "docs/inference-gateway.md"
+      "docs/design/kv-worker-v1.md",
+      "docs/tools-manual.md",
+      "docs/benchmarks/METHODOLOGY.md"
     ]
   },
   "review_scope": "Manual review of 13 tool entries and 13 real /tools profiles on macOS, including the three node-specific definitions. Checked current design registry, tool contract owners, dispatch code, node handlers, window grants, isolation and recovery scope against existing evidence. Historical model outputs, benchmarks and other hardware were not rerun.",
@@ -56,12 +55,12 @@
   "reviewed_sha256": {
     "docs/basic-agent.md": "81c577eab8aaa425cca0c327b098669310103f1ebc92053bdfbf006415b86e71",
     "docs/benchmarks/MAINTENANCE.md": "c6f8ba70caf62bc5648cd24cad6f6c22b93575ca895bc3a1cb29e0a1a22e8cae",
-    "docs/design/README.md": "270cb167951f546d48c17bb38bcc84ff365bf5c38f180bd7cc4d308b77dbbce1",
+    "docs/design/README.md": "a22e044ffbcc84cee87e03c7fdbad92b2afcd579f6849663642e6bba96611e7d",
     "docs/design/action-granularity-v1.md": "0ebe2155f7bc9746c0b1a2907e607c5179d898541a88cda6bb993ccc47fa3ea7",
     "docs/design/data-policy-v1.md": "0c1b59223b73488730b5aaa255e2ea636e5fd896e2671f5292cd405e126d6a38",
-    "docs/design/distributed-control-v1.md": "57c74a317d4f1bc058eb7ec1695bd816d63bd88406d089a116cf78f0bb08bc48",
+    "docs/design/distributed-control-v1.md": "985f197e1b719e86c9f80e9cac802061788befb966f0ee72d65ba00f650f7d36",
     "docs/design/file-ownership-v1.md": "e0b2a63fcd1560b13235ed96720baf449631dfa7f4990466dd52b33d3ff4c46a",
-    "docs/design/hybrid-v1.md": "a41cd7a191dd5b96e8616556bb6ddc4582bf8a9712ed751c72ac1895473ae692",
+    "docs/design/hybrid-v1.md": "018b40adac50c057a6ab9bdee43f548ed5c9832d081d84ff34c21a437b816fb3",
     "docs/design/test-sandbox-portability.md": "c3a4675a85ccd31a6cdbab7487ef595167375c00ab0afb3e0d929e97edb95344",
     "docs/design/test-sandbox-v1.md": "881b698486f8cf1adc7b207a641573cfce5314a5f2d6eb4418ebaa2ab43d8176",
     "docs/design/tool-names-v1.md": "99163a5487169f25be223cd44631432580f9fbe413d55b7888df7a3fd3e4c6c9",
@@ -69,8 +68,10 @@
     "docs/llama-chat-v1.md": "f7330161c43c05c73a102a95a61e85071e028e34d9ded84ca6ad025e54130498",
     "docs/llama-context-v1.md": "d3ffade4e75b64042459aa65ec9993659c15777e38ad31797db65de59d893c22",
     "docs/tools-catalog.json": "6b854444b7b35afc4259bab31b8e7b9204ce0c79241317d5b795c2c5bb68d6c0",
-    "docs/tools-manual.md": "fe437cac38bc71064457d51ad20b86240c14351fc1ec5ff3898f3152cb5953e0",
-    "docs/tui.md": "21ebaeff9566351392f260fc24e0dbc0d8faa3c4bcb7e02a0635a48e46d0d647"
+    "docs/tools-manual.md": "71a2e72dde40ad9b7ed55b21365698bdcb4374f05ba49d710f8e7790c5976059",
+    "docs/tui.md": "47e2deaa21d6efb986fb2889a09eb771b9193bed33899fd3d2be5a9638e63480",
+    "docs/design/kv-worker-v1.md": "c9585b8b174a6df0bff4cca2406e837cd1f5d8d4cab477dd19aa28d09f3e5b89",
+    "docs/benchmarks/METHODOLOGY.md": "634c17d7fd82ccf8fa26419d23345cdaa5eb53baf5964c0ae4f15a1d771bfd9e"
   },
   "checks": [
     "make test-docs",
@@ -90,7 +91,7 @@
     "model_requests": 0,
     "runtime_changed": false,
     "historical_evidence_unchanged": 110,
-    "checked_on": "2026-11-29",
+    "checked_on": "2026-11-30",
     "dispatch_cli_cases": 10,
     "node_window_tests": 20
   },

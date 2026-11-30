@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot": "2026-11-29",
+  "snapshot": "2026-11-30",
   "experiments": [
     {
       "id": "E01",
@@ -2679,6 +2679,189 @@
       "limits": [
         "Ordered two-request waves, no supplier traffic. Phase startup and one warmup pair excluded from timing.",
         "Peak is native lifetime physical footprint and includes preload and warmup."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E117",
+      "title": "Paired rerun of live Windows generation and stable Mac prefill",
+      "evidence_level": "raw",
+      "file": "docs/evidence/bonsai-lan-repeat-20261129.json",
+      "sha256": "3955b41dee5b84dbaf51929c60c6f3e02c01b337f630a1a733c91a3a24a3a9f0",
+      "raw_records": 42,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 42
+      },
+      "official_run": null,
+      "scope": "Warm win-27b TUI. One temperature-zero Bonsai generation per pair, followed by replay of the same deltas, source offsets and end time to the same Mac CPU reviewer.",
+      "limits": [
+        "Single synthetic case and LAN; live necessarily runs first; model loading, TLS setup, and post-generation receipt lookup excluded.",
+        "One warehouse prompt, one ordered LAN comparison. The extended replay is outside the timing sample."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E118",
+      "title": "Live Windows to Mac review by actual Bonsai output length",
+      "evidence_level": "raw",
+      "file": "docs/evidence/bonsai-lan-lengths-20261129.json",
+      "sha256": "49c62b32a476a6d21c080c18cef565212b1690cdc4a6611a38a5efd0be2ed7b5",
+      "raw_records": 168,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 168
+      },
+      "official_run": null,
+      "scope": "Paired local-area network: live Bonsai generation, stable-prefix Mac CPU review, matched wait-all replay.",
+      "limits": [
+        "Twenty scheduled pairs per length, live always first. Each process starts with a separate warm-up. Latency summaries cover confirmed pairs only.",
+        "Prompt shape, content and source cadence change with length. Source time offsets are identical within each pair; network jitter is uncontrolled.",
+        "Ready engines and authenticated connections; loading, handshake and post-completion receipt verification excluded."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E119",
+      "title": "Cloud change-impact planning with local sandbox tests and review",
+      "evidence_level": "raw",
+      "file": "docs/evidence/impact-review-20261129.json",
+      "sha256": "87dc59bf0bc5a8bccd5d3e27d2d36ddf51187c8e3edc0ad579cd9f918d98ee1e",
+      "raw_records": 80,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 80
+      },
+      "official_run": null,
+      "scope": "Synthetic change-impact tasks, sandboxed test.run, local Qwen review, paired timing replay.",
+      "limits": [
+        "Two unique plans and two unique tool executions. Timed arms replay measured planner wait and actual local log offsets.",
+        "Closed loop, one resident model, two physical slots with a shared logical budget of 2080 tokens. Model load excluded."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E120",
+      "title": "Host-confirmed long tests and local failure diagnosis",
+      "evidence_level": "raw",
+      "file": "docs/evidence/impact-long-20261129.json",
+      "sha256": "d95827080f4d4bc116636e948107234df2110cb83580b150d34957f6008adccd",
+      "raw_records": 240,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 240
+      },
+      "official_run": null,
+      "scope": "Archived Flash plans; two real local suites with progress; local Metal inference per replay.",
+      "limits": [
+        "Two unique synthetic change sets. Planner waits, tool bytes and timing are replayed in formal arms.",
+        "Correct diagnostic throughput uses the measured model output; host exit determines test status."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E121",
+      "title": "Flash planning, Mac sandbox and Windows Bonsai diagnosis",
+      "evidence_level": "raw",
+      "file": "docs/evidence/impact-windows-20261129.json",
+      "sha256": "d2fc45f16700824ade800342a12b849f842e087f8dd77e255176ea4b1201a0d2",
+      "raw_records": 4,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "windows_review": 2,
+        "mac_review": 2
+      },
+      "official_run": null,
+      "scope": "Two synthetic cases on a Mac and a real Windows node; single observed stream pair.",
+      "limits": [
+        "Single observed downstream pair. Replay uses the captured Windows output and original offsets. Model loading, planning and test execution are excluded from downstream timings.",
+        "Mac prefill includes the known test log and the streamed Windows diagnosis. Windows inference accepts a complete prompt; no cross-model KV tensors are moved."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E122",
+      "title": "Repeated Windows SSE and Mac review at one and two concurrent sessions",
+      "evidence_level": "raw",
+      "file": "docs/evidence/impact-pairs-20261129.json",
+      "sha256": "47925184c146db42da64821c134e3fb53ffa95172dd668a1c87f2aa921744569",
+      "raw_records": 40,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 40
+      },
+      "official_run": null,
+      "scope": "Paired downstream LAN+Mac timing on the single frozen E121 failure.",
+      "limits": [
+        "Same confirmed inventory failure repeated. Windows live was always captured before its paired local replay.",
+        "Known material includes prompt and receipt; log counts only literal test stdout. Boundary-spanning tokens belong to the following section."
+      ],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E123",
+      "title": "Incremental prefill of Windows diagnosis by actual completion length",
+      "evidence_level": "raw",
+      "file": "docs/evidence/impact-bands-20261130.json",
+      "sha256": "3b9ff6d80ffec6d5f2ea9c59caae8e00e4812700e5a97976b9877d0ce0c991d4",
+      "raw_records": 120,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 120
+      },
+      "official_run": null,
+      "scope": "Three matched downstream replay arms for one confirmed inventory failure on Mac Metal after live Windows capture.",
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E124",
+      "title": "Dual-review tail latency, lock intervals and KV accounting",
+      "evidence_level": "raw",
+      "file": "docs/evidence/impact-tail-20261130.json",
+      "sha256": "1930ec6727bc92b050e9d3ccb3956b510f0816428249a2c908c7418aa5abd565",
+      "raw_records": 20,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 20
+      },
+      "official_run": null,
+      "scope": "Original 20 E123 dual-session 147-token traces. Offline replay on the same Mac Metal reviewer.",
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E125",
+      "title": "Per-token Metal execution, pending commands and host return",
+      "evidence_level": "raw",
+      "file": "docs/evidence/metal-tail-20261130.json",
+      "sha256": "02511e23b4fed6a3ca53860f56ea7d0c031422d2334eb1eed28cb6fc8e72b450",
+      "raw_records": 20,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 20
+      },
+      "official_run": null,
+      "scope": "E124 offline 147-token paired dual sessions, Metal command-buffer timelines",
+      "limits": [],
+      "historical_source_hashes_describe_the_measured_revision": true
+    },
+    {
+      "id": "E126",
+      "title": "Windows resident same-model KV across independent suffixes",
+      "evidence_level": "raw",
+      "file": "docs/evidence/resident-prefix-20261130.json",
+      "sha256": "dcc7d0a17b30a5c0230f95df9bce62899859e11f5f74e8afe1d95995130055fa",
+      "raw_records": 210,
+      "metal_auxiliary_records": 0,
+      "record_kinds": {
+        "timing": 210
+      },
+      "official_run": null,
+      "scope": "Mac M5 Metal to Windows RTX 3080 Laptop CUDA; Qwen3-0.6B-Q8_0, b10938; serial independent suffixes",
+      "limits": [
+        "Direct LAN. Models loaded and source exported before measurement. Target tokenization through final SSE. Cold/transfer baseline slot erasure before timer.",
+        "Three rotated blocks of 11 suffixes following one two-request warmup per mode and length. Nearest-rank p95. Single private slot, no concurrent execution or restart persistence."
       ],
       "historical_source_hashes_describe_the_measured_revision": true
     },

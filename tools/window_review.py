@@ -98,6 +98,8 @@ class ReviewWindow:
             if parent and row['body_sha256']!=original['body_sha256']:
                 raise ValueError('回放与原正文不一致')
             row.update(op=op,parent=parent,source_end_ms=receipt['end_ns']/1e6,budget=budget)
+            if 'completion_tokens' in receipt:
+                row['source_tokens'] = receipt['completion_tokens']
             path=self.root/(op+'.result.json')
             temp=path.with_suffix('.tmp')
             temp.write_bytes(wire(row))

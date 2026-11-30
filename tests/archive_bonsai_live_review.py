@@ -13,7 +13,7 @@ from windows_summary import digest, wire
 from native_launcher import digest as file_digest
 
 
-def archive(out):
+def archive(out, *, repeat=False):
     verified=json.loads((out/'verified.json').read_bytes())
     assert verified['views']==43 and verified['pairs']==20
     session=out/'reviews'/'win-27b'/verified['folder']
@@ -39,10 +39,9 @@ def archive(out):
     long=json.loads((out/'long.json').read_bytes())
     assert long['parent']==example['op'] and long['ids'][:len(example['ids'])]==example['ids']
     assert long['input_sha256']==example['input_sha256'] and long['body_sha256']==example['body_sha256']
-    old=json.loads((out/'e107-long.json').read_bytes())
     analyst=json.loads((out/'windows.json').read_bytes())['profiles']['tool-1.7b']
     sources=json.loads((out/'timed-sources.json').read_bytes())
-    return dict(experiment='E108',measured_on='2026-11-29',rows=rows,
+    result=dict(experiment='E117' if repeat else 'E108',measured_on='2026-11-29',rows=rows,
         scope='Warm win-27b TUI. One temperature-zero Bonsai generation per pair, followed by replay of the same deltas, source offsets and end time to the same Mac CPU reviewer.',
         limits=['Single synthetic case and LAN; live necessarily runs first; model loading, TLS setup, and post-generation receipt lookup excluded.',
                 'Correctness evaluated separately from latency; one extended run per source case.'],
@@ -51,14 +50,20 @@ def archive(out):
         binary_sha256=(out/'binary.sha256').read_text().strip(),timed_sources=sources,
         views_verified=verified['views'],example=dict(pair=1,frames=[f['text'] for f in frames],
              draft_versions=example['draft_versions'],prefix=PREFIX,suffix=SUFFIX,
-             short=example['answer'],short_ids=example['ids'],extended=long['answer'],extended_ids=long['ids']),
-        e107=old)
+             short=example['answer'],short_ids=example['ids'],extended=long['answer'],extended_ids=long['ids']))
+    if repeat:
+        assert all(r['lease_failures']==0 for r in rows)
+        result['limits'][-1]='One warehouse prompt, one ordered LAN comparison. The extended replay is outside the timing sample.'
+    else:
+        result['e107']=json.loads((out/'e107-long.json').read_bytes())
+    return result
 
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('run',type=Path); ap.add_argument('output',type=Path)
+    ap.add_argument('--repeat',action='store_true',help='Archive the E117 paired rerun independently of historical E107 diagnostics')
     args=ap.parse_args()
-    data=archive(args.run)
+    data=archive(args.run,repeat=args.repeat)
     with args.output.open('x') as f:
         json.dump(data,f,ensure_ascii=False,indent=2); f.write('\n')

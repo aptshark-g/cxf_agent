@@ -12,7 +12,7 @@
 | D-TUI | [会话式 TUI 与统一运行时控制面](../tui.md) | 双击启动、编辑上下文、命名后端切换、同窗工具回执、SSH 和授权节点窗口已实现 | [跨节点窗口与恢复](../tui.md#跨节点工具窗口) · [本地服务生命周期](../tui.md#按名称托管本地服务已实现)。通用进程重启、任意会话持久化和自动选点待实现 |
 | D-CTX | [核心 C token、session 和 KV](../llama-context-v1.md) | 可选原生后端已实现 | 状态归推理引擎所有；实测权重驻留范围见 [Mac Metal 验收](../llama-context-v1.md#mac-metal-权重验收) |
 | D-CHAT | [原生模板、工具解析和 Native CLI](../llama-chat-v1.md) | 固定 Qwen3 模板已验收 | 工具使用内部 ID；模型自主调用的结果见 [E85–E87](../benchmarks/METHODOLOGY.md#e85) |
-| D-KV | [KV owner worker v1](kv-worker-v1.md) | 从实现与阶段记录补齐的当前契约 | 基础worker已实现；E10；E21–E26接Native工具窗／可选提前清理及unlink-hold诊断，未做通用自动调度 |
+| D-KV | [KV owner worker v1](kv-worker-v1.md) | 从实现与阶段记录补齐的当前契约 | 新增[同模型跨节点单前缀接续](kv-worker-v1.md#同模型单前缀跨节点接续)；E10；E21–E26接Native工具窗／可选提前清理及unlink-hold诊断，未做通用自动调度 |
 | D-STREAM | [Stream v1](stream-v1.md) | 从实现与阶段记录补齐的当前契约 | 已实现API／回放；E11/E28独立Stream真实进程常驻输入；tools仍为空。E29另在Native/test.run接线，独立草稿审查见 D-HYBRID/E78 |
 | D-DRAFT | [局域网草稿预填充 v1](draft-prefill-v1.md) | 独立最小版已实现 | Mac 本机 C draftctl 直连 libllama，E77 为 CPU／Metal 实测。E75/E76 保留原型证据 |
 | D-PREP | [提前意图与按需预热 v1](prewarm-v1.md) | Native 工具结果到达时可按显式策略预填充 | 单 owner；通用意图、ADOPT、跨请求调度与异步冷启动待实现。各策略与历史对照见契约 §21–33 |

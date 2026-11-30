@@ -1,6 +1,26 @@
 # 项目状态（一页纸）
 
+同模型跨节点 KV 接续已有显式宿主入口。Windows 可常驻一个已导入前缀，供多个独立后缀顺序复用。自动调度仍待实现。[运行方式与双机验收](design/kv-worker-v1.md#宿主运行方式)
+
+E125 对齐了双路中档 2360 次单 token 同步，GPU 命令执行覆盖占同步总时长的 99.2%。[逐笔结论与限制](benchmarks/METHODOLOGY.md#e125)
+
+E124 将双路中档历史 p95 回退定位在同笔首 token 后的 237 ms 增量；原始样本流式先出首 token。独立锁和设备计时见[逐笔复盘](benchmarks/METHODOLOGY.md#e124)。
+
+E123 保持 256 字节门槛，372-token 解释的全流式组比仅预填已有材料逐笔节省中位数 294 ms（单路）和 314 ms（双路）。双路 147-token 档的整任务 p95 增加 135 ms。[三组分档对照](benchmarks/METHODOLOGY.md#e123)
+
+E122 沿用 E121 的库存题，单／双会话各 20 对都更快，整任务 p95 分别缩短 298／744 ms。终帧前完成的 448 个 Mac token 全来自已有材料。[复测与口径](benchmarks/METHODOLOGY.md#e122)
+
+E121 真实端云三段跑通。Windows Bonsai 27B 在完整库存日志中准确说明了相等边界回归；其独立诊断流回 Mac 时，Mac 在 Windows 终帧前完成 448 个提示 token 的预填充。[双机实测](benchmarks/METHODOLOGY.md#e121)
+
+E120 在原两套策略上各执行 576 项检查。完整日志流式审查在回执前完成 320–384 个 token 的预填充，单／双路整任务 p95 分别缩短约 0.29／0.44 秒。按宿主状态提问并附补丁后，1.7B 能报告库存失败的输入、期望与实得，但带完整日志时仍解释错旧比较符；双路整任务 p95 从 5.071 降至 4.578 秒。[结果与复跑](benchmarks/METHODOLOGY.md#e120)
+
+E119 跑通两笔真实 Flash 规划和 Mac 沙箱测试。双路回放把正确吞吐从约 21 提至 38 笔/分钟；本机 1.7B 对失败回执误报通过，两道题只答对一道。[方法与逐笔结果](benchmarks/METHODOLOGY.md#e119)
+
 当前 Agent 工具按部署挂载。参数与回执见[工具手册](tools-manual.md)，普通工作区和 Windows 文件／Mac 分析窗口分别列出。
+
+E118 Windows Bonsai → Mac 审查的四档实际输出为 125、288、582、1002 token。整任务 p95 分别缩短 0.377、0.493、1.140、1.836 秒。79 对完成样本的全部审查 token 一致，另有一次休眠期间中断，按原 ID 查账后保留 unknown。[分档图与复跑](benchmarks/METHODOLOGY.md#e118)
+
+E117 实测 Windows Bonsai 27B 生成期间，Mac 审查器提前复用 64/153 个提示 token，20 对输出一致。整任务 p95 从 4.293 秒降至 3.765 秒。[双机复测](benchmarks/METHODOLOGY.md#e117)
 
 E116 两条长草稿争用共享 KV 时按缺口回收尾部。Mac 实测保留 653 个 token，吞吐从 0.978 升至 1.069 笔/秒，整任务 p95 从 2089 降至 1888 ms，Native 峰值约 376 MiB。最终 token 与断流隔离通过。[对照与复跑](benchmarks/METHODOLOGY.md#e116)
 

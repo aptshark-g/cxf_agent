@@ -59,3 +59,52 @@ extern "C" void agent_metal_probe_end(){std::unique_lock<std::mutex>l(mu);if(!en
  fflush(dest);fprintf(stderr,"[metal-probe] {\"kind\":\"metal\",\"scope_id\":%llu,\"scope_kind\":%d,\"buffers\":%zu,\"valid_buffers\":%u,\"gpu_sum_ms\":%.6f,\"queue_sum_ms\":%.6f,\"driver_sum_ms\":%.6f,\"blocking_waits\":%u,\"late_waits\":%u,\"wake_sum_ms\":%.6f,\"wake_max_ms\":%.6f}\n",scope_id,scope_kind,recs.size(),valid,gpu_sum*1000,queue_sum*1000,driver_sum*1000,blocking,late,wake_sum*1000,max_wake*1000);fflush(stderr);
  auto done=std::move(recs);recs.clear();waits.clear();lookup.clear();scope_kind=0;l.unlock();for(auto*r:done){[r->cb release];delete r;}
 }
+
+#ifdef CXF_METAL_TAIL
+#include <unistd.h>
+#include <limits.h>
+
+// The reviewer holds the engine lock throughout generation. Buffer token and sync
+// marks there and serialize after the final token, using the Metal probe's clock.
+struct TailMark { unsigned ordinal; int id; double emitted, sync_begin, sync_end; };
+static std::vector<TailMark> tail_marks;
+static bool tail_active;
+extern "C" int agent_metal_tail_setup(const char *directory) {
+    char path[PATH_MAX];
+    if (!directory || snprintf(path,sizeof(path),"%s/%ld-XXXXXX",directory,(long)getpid()) >= (int)sizeof(path)) return 0;
+    int fd=mkstemp(path);
+    if(fd<0) return 0;
+    close(fd);
+    agent_metal_probe_init(path);
+    agent_metal_probe_completion(1);
+    return 1;
+}
+extern "C" unsigned agent_metal_tail_begin(void) {
+    agent_metal_probe_begin(1);
+    tail_marks.clear();
+    tail_active=true;
+    return (unsigned)scope_id;
+}
+extern "C" void agent_metal_tail_token(unsigned ordinal,int id) {
+    tail_marks.push_back({ordinal,id,stamp(),0,0});
+}
+extern "C" void agent_metal_tail_api(int phase) {
+    agent_metal_probe_api(phase);
+    if(!tail_active) return;
+    auto &m=tail_marks.back();
+    if(phase==2) {
+        assert(!m.sync_begin);
+        m.sync_begin=stamp();
+    } else if(phase==0 && m.sync_begin && !m.sync_end) {
+        m.sync_end=stamp();
+    }
+}
+extern "C" void agent_metal_tail_end(void) {
+    tail_active=false;
+    for(const auto &m:tail_marks)
+        fprintf(dest,"{\"kind\":\"metal_token\",\"scope_id\":%llu,\"ordinal\":%u,\"id\":%d,"
+                "\"emitted\":%.9f,\"sync_begin\":%.9f,\"sync_end\":%.9f}\n",
+                scope_id,m.ordinal,m.id,m.emitted,m.sync_begin,m.sync_end);
+    agent_metal_probe_end();
+}
+#endif

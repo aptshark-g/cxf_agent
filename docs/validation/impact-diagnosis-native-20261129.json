@@ -1,0 +1,13 @@
+{
+  "checked_on": "2026-11-29",
+  "experiment": "E120",
+  "binary_sha256": "44751b4f917ad4cadeebb9cbff93ea8809cafb47dd8edc27b2d4f498d7e0d2a9",
+  "model_sha256": "787d98b33a589e891bd2105e807b5003a3a80335b7b082740c89bf7f0c37aa28",
+  "source_sha256": "077412c9c9032647b539a5845091acbe5743df3a5ccd4dc12bb3ee3152360cf0",
+  "pass_cases": [
+    "same_full_log_prompt_and_tokens",
+    "same_host_question_prompt_and_tokens",
+    "oversize_output_reservation_refused_before_generation"
+  ],
+  "timing_remeasured": false
+}

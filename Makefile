@@ -258,6 +258,21 @@ test-linux-worker: build/agentctl build/cxf-worker-read
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_linux_worker.py $(if $(CXF_WORKER_TEST_IMAGE),--docker-image "$(CXF_WORKER_TEST_IMAGE)")
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_linux_worker_reconnect.py $(if $(CXF_WORKER_TEST_IMAGE),--docker-image "$(CXF_WORKER_TEST_IMAGE)")
 
+build/tool-receipt-capture: tests/tool_receipt_capture.c tests/agent_basic.o tests/agent_policy.o tests/agent_sandbox.o
+	@mkdir -p build
+	$(CC) $(CFLAGS) -Itests -o $@ $^ $(LDFLAGS) $(LDLIBS)
+
+test-impact-review: build/tool-receipt-capture
+	python3 -B tests/test_impact_review.py
+	python3 -B tests/test_impact_long.py
+	python3 -B tests/test_impact_windows.py
+	python3 -B tests/test_impact_pairs.py
+	python3 -B tests/test_impact_bands.py
+	python3 -B tests/test_impact_tail.py
+	python3 -B tests/test_metal_tail.py
+
+.PHONY: test-impact-review
+
 test-inference-gateway: build/agentctl
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_inference_gateway.py
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_gateway_sse.py
@@ -311,6 +326,16 @@ draftctl:
 	  -L"$(LLAMA_RUNTIME)" -Wl,-rpath,"$(abspath $(LLAMA_RUNTIME))" \
 	  -lllama -lggml -lggml-base -pthread $(LDFLAGS) $(LDLIBS) -o "$(DRAFTCTL_OUT)"
 
+# Diagnostic build only. Ordinary draftctl does not link the Metal observer.
+draftctl-metal-tail:
+	@mkdir -p build
+	$(CXX) -std=c++17 -O2 -DCXF_METAL_TAIL -c tests/agent_metal_probe.mm -o build/agent-metal-tail.o
+	$(MAKE) draftctl DRAFTCTL_OUT=build/draftctl-metal-tail \
+	    CFLAGS="$(CFLAGS) -DCXF_REVIEW_LOCK_TRACE -DCXF_METAL_TAIL" \
+	    LDFLAGS="$(LDFLAGS) build/agent-metal-tail.o -lc++ -framework Metal -framework Foundation"
+
+.PHONY: draftctl-metal-tail
+
 test-native-draft: draftctl
 	python3 -B tests/test_native_draft.py --draftctl "$(DRAFTCTL_OUT)" \
 	  --backend "$(LLAMA_RUNTIME)" --model "$(LLAMA_MODEL)"
@@ -349,3 +374,7 @@ clean:
 	       tests/agent_fs.o tests/agent_net.o $(LLM_OBJ) tests/agent_basic.o
 
 .PHONY: all test test-repl test-llama test-native-chat test-kv-worker test-stream test-linux-sandbox test-linux-worker test-inference-gateway test-draft-prefill draftctl test-native-draft bench budget live gen probe clean
+
+.PHONY: test-kv-handoff
+test-kv-handoff:
+	python3 tests/test_kv_handoff.py

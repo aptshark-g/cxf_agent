@@ -1,6 +1,24 @@
 # llama.cpp 适配现状
 
+宿主可通过 mTLS 把同模型的一条完整前缀 KV 交给另一节点的专用 llama-server 槽，并从接收端继续生成。Windows 常驻接收端支持同一前缀的独立后缀顺序命中。E126 的驻留输出与逐次重传全部相同，部分输入与 Windows 整段冷算产生不同 token。[逐档结果](benchmarks/data/resident-prefix.csv)[入口与限制](design/kv-worker-v1.md#宿主运行方式)
+
+独立 Metal 诊断构建可把双槽审查的 token ID、命令提交、GPU 起止和完成通知关联。原二进制另跑 p95 和正确吞吐。[双路逐 token 归因](benchmarks/METHODOLOGY.md#e125)
+
+双槽审查可用独立诊断构建记录引擎锁和首 token 后的 decode／同步。原二进制复测与探针结果分别归档。[147-token 尾延迟](benchmarks/METHODOLOGY.md#e124)
+
+Windows 正文经自适应快照进入 Mac 的本地 KV。E123 在 79／147／372 个实际 Windows token 下核对了 120 组三路输出；短档只提前完成已有材料的尾部，长档终帧前提前求值 250–314 个新正文 token。[分档复跑与限制](benchmarks/METHODOLOGY.md#e123)
+
+E122 分开核算跨机流式审查中已有测试日志、其他已知输入和 Windows 新正文的预填充。单／双路各 20 对的最终 token 全部一致。[复测与口径](benchmarks/METHODOLOGY.md#e122)
+
+E121 验收入口复用持钥网关与已加载的 Windows Bonsai，Mac 执行两个由 Flash 选定的套件。Windows 收齐日志再诊断，Windows 输出到 Mac 的方向支持实时预填充。[双机实测](benchmarks/METHODOLOGY.md#e121)
+
+端云测试验收入口支持两个固定套件。Mac 按已确认的云端计划执行测试，常驻模型读取日志，最终状态由宿主回执确定。E120 增加持续输出、失败断言引用与独立诊断计分。[短日志基线](benchmarks/METHODOLOGY.md#e119) · [长日志对照](benchmarks/METHODOLOGY.md#e120)
+
 当前公开工具覆盖普通工作区、Linux 只读 worker 和 Windows 文件／Mac 分析窗口。挂载条件、节点参数和回执格式见[工具手册](tools-manual.md)。
+
+E118 Windows Bonsai → Mac 审查的四档实际输出为 125、288、582、1002 token。整任务 p95 分别缩短 0.377、0.493、1.140、1.836 秒。79 对完成样本的全部审查 token 一致，另有一次休眠期间中断，按原 ID 查账后保留 unknown。[分档图与复跑](benchmarks/METHODOLOGY.md#e118)
+
+E117 实测 Windows Bonsai 27B 生成期间，Mac 审查器提前复用 64/153 个提示 token，20 对输出一致。整任务 p95 从 4.293 秒降至 3.765 秒。[双机复测](benchmarks/METHODOLOGY.md#e117)
 
 E116 两条长草稿争用共享 KV 时按缺口回收尾部。Mac 实测保留 653 个 token，吞吐从 0.978 升至 1.069 笔/秒，整任务 p95 从 2089 降至 1888 ms，Native 峰值约 376 MiB。最终 token 与断流隔离通过。[对照与复跑](benchmarks/METHODOLOGY.md#e116)
 

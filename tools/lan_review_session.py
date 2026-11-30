@@ -62,6 +62,8 @@ def deployment(out, host, faults=None, *, service=None, fixture=None):
             files[n] = (ROOT/'tools'/n).read_bytes()
         if service:
             cfg['model_service'] = dict(model=service['model'],port=service['port'])
+            if 'generation_limit' in service:
+                cfg['model_service']['generation_limit'] = service['generation_limit']
             files['bonsai_stream.py'] = (ROOT/'tools/bonsai_stream.py').read_bytes()
         else:
             files['replay.json'] = fixture.read_bytes()

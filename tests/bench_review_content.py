@@ -63,8 +63,8 @@ def local_review(proc, observe, text):
                 finish='stop' if len(ids)<LIMIT else 'budget_reached')
 
 
-def windows_review(port, model, text):
-    req=dict(model=model,temperature=0,stream=False,max_tokens=LIMIT,messages=[dict(role='user',content=text)])
+def windows_review(port, model, text, limit=LIMIT):
+    req=dict(model=model,temperature=0,stream=False,max_tokens=limit,messages=[dict(role='user',content=text)])
     conn=http.client.HTTPConnection('127.0.0.1',port,timeout=120)
     try:
         conn.request('POST','/v1/chat/completions',wire(req),{'Content-Type':'application/json'})

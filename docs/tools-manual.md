@@ -1,6 +1,6 @@
 # 工具使用手册
 
-最后更新：2026-11-29。覆盖当前 `agentctl` 的公开工具及相关宿主操作。维护与提醒规则见[维护协议](benchmarks/MAINTENANCE.md)。
+最后更新：2026-11-30。覆盖当前 `agentctl` 的公开工具及相关宿主操作。维护与提醒规则见[维护协议](benchmarks/MAINTENANCE.md)。
 
 本页是使用入口；接口和安全边界仍以[设计登记](design/README.md)中各主题的唯一契约为准。工具定义快照见[实际清单](tools-catalog.json)，可用 `python3 tools/check_tool_manual.py --live` 与当前二进制逐项核对。
 
@@ -19,6 +19,10 @@
 | `llm_local` | `{"args":"mac/report.md"}` | Mac 取回本任务已确认的文件、校验摘要并交给所配 Native 模型，成功返回 `#local Mac analysis` 和分析正文。 |
 
 未知结果用 `/receipts 操作ID` 查账。启用双端汇总账本后，原窗口可离线恢复 Mac 已提交的答复；仅 Windows 已提交时，重连后按原 ID 查询。Windows 明确返回 `unknown` 后保留手动查询，同一 ID 的已确认答复在历史中只显示一次。宿主命令及历史回执的恢复条件见[跨节点窗口](tui.md#跨节点工具窗口)和[汇总接管契约](design/distributed-control-v1.md#已派发汇总的控制器接管)。
+
+## 宿主操作：同模型 KV 接续
+
+运行 `tools/kv_handoff.py publish|resume` 在指定节点间交接一个前缀；接收端选 `resident` 可以按行提交多个独立后缀，后续请求复用已导入的 KV。配置、参数示例、返回值和失败处理见[KV 宿主运行方式](design/kv-worker-v1.md#宿主运行方式)。
 
 ## 宿主操作：查文件归属
 
